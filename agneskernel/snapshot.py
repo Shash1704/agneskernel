@@ -4,19 +4,23 @@ GitHub Pages can only serve files, so it cannot run the pipeline, call Agnes or 
 review. Instead we render the same templates and view code the live server uses, from
 export files (which already have local paths scrubbed), and write plain HTML:
 
-    out/index.html             the runs page
-    out/runs/<id>/index.html   one page per run
+    out/index.html             the dashboard of the featured run (like the server's "/")
+    out/runs/<id>/index.html   one dashboard per run
+
+GitHub Pages lets browsers keep a page for 10 minutes, so every internal link carries
+?v=<build hash>: a rebuilt site always gets new URLs and is fetched fresh.
 
 No API key is read or written, and the pages contain no controls that change anything.
 """
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 from contextlib import closing
 from pathlib import Path
 
-from agneskernel.server import TEMPLATES, index_context, run_page_context
+from agneskernel.server import TEMPLATES, featured_run_id, index_context, run_page_context, run_summaries
 from agneskernel.store import Store, load_export
 
 REPO_URL = "https://github.com/Shash1704/agneskernel"
@@ -28,6 +32,16 @@ def _machine_label(run: dict) -> str:
     info = json.loads(run.get("machine_info_json") or "{}")
     parts = [info.get("platform"), f"{info['cpu_count']} cores" if info.get("cpu_count") else None]
     return " · ".join(p for p in parts if p) or "the team's machine"
+
+
+def build_version(exports: list[Path]) -> str:
+    """Short hash of everything that shapes the pages: exports, templates and view code."""
+    pkg = Path(__file__).parent
+    h = hashlib.sha1()
+    for f in [*map(Path, exports), *sorted((pkg / "templates").glob("*.html")),
+              pkg / "ui.py", pkg / "server.py", pkg / "snapshot.py"]:
+        h.update(f.read_bytes())
+    return h.hexdigest()[:10]
 
 
 def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL) -> list[Path]:
@@ -45,13 +59,19 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
                   "snapshot_machine": _machine_label(store.get_run(run_ids[0]))}
 
         # Links are relative so the site works under github.io/<repo>/ and from disk.
-        ctx = index_context(store, run_url="runs/{}/index.html")
-        ctx.update(common, home="index.html", run_url="runs/{}/index.html")
-        written.append(_write(out_dir / "index.html", TEMPLATES.get_template("index.html").render(ctx)))
+        v = f"?v={build_version(exports)}"
+        root_runs = "runs/{}/index.html" + v
+        featured = featured_run_id(run_summaries(store))
+        if featured is None:
+            ctx, page = index_context(store, run_url=root_runs), "index.html"
+        else:
+            ctx, page = run_page_context(store, featured, run_url=root_runs), "run.html"
+        ctx.update(common, home="index.html" + v, run_url=root_runs)
+        written.append(_write(out_dir / "index.html", TEMPLATES.get_template(page).render(ctx)))
 
         for run_id in run_ids:
-            ctx = run_page_context(store, run_id, run_url="../{}/index.html")
-            ctx.update(common, home="../../index.html", run_url="../{}/index.html")
+            ctx = run_page_context(store, run_id, run_url="../{}/index.html" + v)
+            ctx.update(common, home="../../index.html" + v, run_url="../{}/index.html" + v)
             page = out_dir / "runs" / str(run_id) / "index.html"
             written.append(_write(page, TEMPLATES.get_template("run.html").render(ctx)))
     return written

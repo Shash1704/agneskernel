@@ -1,199 +1,20 @@
 {% extends "base.html" %}
-{% from "_macros.html" import status_pill, result_pill, icon, state %}
+{# Only shown before the first run exists; afterwards "/" opens a run's dashboard (run.html),
+   which has the same All runs / How it works tabs. #}
 
 {% block tabs %}
-<a href="#runs" class="on">Runs</a>
+<a href="#runs" class="on">All runs</a>
 <a href="#how">How it works</a>
 {% endblock %}
 
-{% block style %}
-<style>
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .kpis .card { padding: 14px 16px; }
-  .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-  .review-card { display: flex; flex-direction: column; gap: 10px; border-color: rgba(249, 115, 22, .35); }
-  .review-card:hover { border-color: rgba(249, 115, 22, .7); text-decoration: none; }
-  .path { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-  .path .arrow { color: var(--faint); font-size: 11px; }
-  .start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .flow { width: 100%; height: auto; display: block; max-width: 1000px; margin: 0 auto; }
-  .flow .hero rect { fill: rgba(249, 115, 22, .16); stroke: var(--hot); stroke-width: 1.5; }
-  .flow .edge.fail { stroke: var(--red); stroke-dasharray: 3 4; opacity: .55; }
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-  .steps .num { font-family: var(--mono); color: var(--hot); font-size: 12px; }
-  @media (max-width: 1000px) { .kpis, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-</style>
-{% endblock %}
-
 {% block head %}
-{% set latest = runs[0] if runs else none %}
 <div style="min-width:0">
   <h1>Kernel runs</h1>
-  <div class="sub">{% if latest %}{{ runs|length }} run(s) · last one
-    <time data-ago datetime="{{ latest.created_at }}">{{ latest.created_at.replace("T", " ")[:16] }} UTC</time>{% else %}No runs yet{% endif %}
-    · Agnes writes a Numba kernel; it is kept only if verified within tolerance, faster than NumPy, and approved by a person.</div>
-</div>
-<div class="head-actions" id="start">
-  {% if static %}
-    <span class="muted" style="font-size:12px">Start a run locally:</span>
-    <code class="mono chip">python -m agneskernel.cli run softmax</code>
-  {% else %}
-  <div class="start">
-    <label class="field">Operator <select id="operator">{% for op in operators %}<option>{{ op }}</option>{% endfor %}</select></label>
-    <label class="field">Dtype <select id="dtype"><option value="both">float32 + float64</option><option>float32</option><option>float64</option></select></label>
-    <button class="primary" id="start-btn">Start run</button>
-  </div>
-  {% endif %}
+  <div class="sub">Agnes writes a Numba kernel; it is kept only if verified within tolerance, faster than NumPy,
+    and approved by a person.</div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div id="start-msg" class="banner info" hidden></div>
-{% set waiting_all = runs|selectattr("status", "equalto", "awaiting_review")|list %}
-{# Runs recorded before benchmarking existed can only be rejected: keep them out of the way. #}
-{% set waiting = waiting_all|selectattr("speedup")|list %}
-{% set unbenched = waiting_all|rejectattr("speedup")|list %}
-{% set verified = runs|selectattr("speedup")|list %}
-{% set best = verified|map(attribute="speedup")|max if verified else none %}
-
-{# ================================================================ RUNS #}
-<section data-view="runs" aria-label="Runs">
-  <div class="kpis">
-    <div class="card">
-      <div class="card-title">Waiting for your review</div>
-      {{ state("warn" if waiting else "ok", "verified and benchmarked: approve or reject" if waiting else "Nothing to do") }}
-      <div class="metric">{{ waiting|length }}<small>run(s)</small></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Verified and benchmarked</div>
-      {{ state("", "passed every automatic check") }}
-      <div class="metric">{{ verified|length }}<small>/ {{ runs|length }} runs</small></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Best speedup vs NumPy</div>
-      {{ state("ok" if best and best > 1 else "", "slowest dtype, all threads") }}
-      <div class="metric">{{ "%.2f×"|format(best) if best else "—" }}</div>
-    </div>
-    <div class="card">
-      <div class="card-title">Spent on Agnes</div>
-      {{ state("", "all runs, from reported token usage") }}
-      <div class="metric">${{ "%.4f"|format(runs|sum(attribute="cost")) }}</div>
-    </div>
-  </div>
-
-  {% if waiting %}
-  <h2 class="section-title">Waiting for your review · verified within tolerance and faster than NumPy</h2>
-  <div class="review-cards">
-    {% for r in waiting %}
-    <a class="card review-card" href="{{ run_url.format(r.id) }}#review">
-      <div class="card-title"><span>Run #{{ r.id }} · {{ r.operator }}</span>{{ icon("out") }}</div>
-      <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
-        {% if r.speedup %}<span class="metric">{{ "%.2f"|format(r.speedup) }}×</span>
-          <span class="muted" style="font-size:12px">faster than NumPy{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
-        {% else %}<span class="metric faint">—</span><span class="muted" style="font-size:12px">no benchmark: can only be rejected</span>{% endif %}
-      </div>
-      <div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}</div>
-      <span class="btn primary" style="justify-content:center">Review this kernel</span>
-    </a>
-    {% endfor %}
-  </div>
-  {% endif %}
-  {% if unbenched %}
-  <p class="muted" style="font-size:12.5px; margin:12px 2px 0">
-    {{ unbenched|length }} older run(s) are also awaiting review but have no benchmark (recorded before it existed), so
-    they can only be rejected:
-    {% for r in unbenched %}<a href="{{ run_url.format(r.id) }}#review" style="text-decoration:underline">#{{ r.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
-  {% endif %}
-
-  <h2 class="section-title">All runs</h2>
-  {% if runs %}
-  <div class="card" style="overflow-x:auto; padding: 6px 12px">
-  <table>
-    <thead><tr><th>run</th><th>status</th><th>rounds</th><th class="num">speedup</th><th class="num">1 thread</th>
-      <th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
-    <tbody>
-    {% for r in runs %}
-      <tr class="link" data-href="{{ run_url.format(r.id) }}">
-        <td><a href="{{ run_url.format(r.id) }}">Run #{{ r.id }} · {{ r.operator }}</a></td>
-        <td>{{ status_pill(r.status) }}</td>
-        <td><div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}
-          {% if not r.path %}<span class="faint" style="font-size:12px">none yet</span>{% endif %}</div></td>
-        <td class="num {{ 'good' if r.speedup and r.speedup > 1 else ('badtxt' if r.speedup else 'faint') }}">{{ "%.2f×"|format(r.speedup) if r.speedup else "—" }}</td>
-        <td class="num {{ 'faint' if not r.single else '' }}">{{ "%.2f×"|format(r.single) if r.single else "—" }}</td>
-        <td class="num">${{ "%.6f"|format(r.cost) }}</td>
-        <td class="num muted">{{ r.created_at.replace("T", " ")[:16] }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  {% else %}
-  <div class="card" style="text-align:center; padding:40px">
-    <div class="metric" style="font-size:20px">No runs yet</div>
-    <p class="muted">Pick an operator at the top right and press <strong>Start run</strong>. A run takes about a minute.</p>
-  </div>
-  {% endif %}
-</section>
-
-{# ================================================================ HOW IT WORKS #}
-<section data-view="how" aria-label="How it works" hidden>
-  <div class="card">
-    <svg class="graph flow" viewBox="0 0 1000 250" role="img" aria-label="Pipeline overview">
-      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
-      {% set nodes = [(12, 110, "Spec", "softmax.yaml"), (148, 150, "Writer", writer_model),
-                      (324, 100, "Safety", "AST scan"), (450, 100, "Sandbox", "hidden inputs"),
-                      (576, 120, "Accuracy gate", "54 cases"), (722, 120, "Benchmark", "vs NumPy"),
-                      (868, 120, "Human review", "approve / reject")] %}
-      {% for x, w, t, sub in nodes %}{% if not loop.last %}{% set nx = nodes[loop.index][0] %}
-        <line class="edge" x1="{{ x + w }}" y1="60" x2="{{ nx }}" y2="60" marker-end="url(#arr)"/>{% endif %}{% endfor %}
-      {% for x, w, t, sub in nodes %}
-        <g class="node {{ 'hero' if t == 'Writer' else '' }} {{ 'stage review pending' if t == 'Human review' else '' }}">
-          <rect x="{{ x }}" y="30" width="{{ w }}" height="60" rx="12"/>
-          <text class="t1" x="{{ x + 14 }}" y="56">{{ t }}</text>
-          <text class="t2" x="{{ x + 14 }}" y="75">{{ sub }}</text>
-        </g>
-      {% endfor %}
-      {% for fx in [374, 500, 636, 782] %}<path class="edge fail" d="M{{ fx }},90 C{{ fx }},140 580,130 580,170"/>{% endfor %}
-      <g class="node"><rect x="480" y="170" width="200" height="56" rx="12"/>
-        <text class="t1" x="494" y="194">Repair</text><text class="t2" x="494" y="213">{{ repair_model }}</text></g>
-      <path class="edge repair" marker-end="url(#arr)" d="M480,198 C300,198 223,170 223,93"/>
-      <g class="chip"><rect x="262" y="176" width="118" height="20" rx="10"/><text x="321" y="190" text-anchor="middle">fix &amp; retry ≤ 3</text></g>
-    </svg>
-  </div>
-  <div class="steps">
-    <div class="card"><div class="num">01</div><div class="card-title" style="margin:4px 0">Write</div>
-      <div class="muted" style="font-size:12.5px">{{ writer_model }} rewrites the NumPy reference as a Numba kernel.</div></div>
-    <div class="card"><div class="num">02</div><div class="card-title" style="margin:4px 0">Check</div>
-      <div class="muted" style="font-size:12.5px">A safety scan, then a sandbox runs it on 54 hidden inputs and compares
-        every element with the reference.</div></div>
-    <div class="card"><div class="num">03</div><div class="card-title" style="margin:4px 0">Repair</div>
-      <div class="muted" style="font-size:12.5px">Any failure goes to {{ repair_model }} with the error, up to 3 rounds.</div></div>
-    <div class="card"><div class="num">04</div><div class="card-title" style="margin:4px 0">Benchmark &amp; review</div>
-      <div class="muted" style="font-size:12.5px">A verified kernel is timed against NumPy; a person approves or rejects it.</div></div>
-  </div>
-</section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-// Whole table rows open their run.
-document.querySelectorAll("tr[data-href]").forEach((tr) => tr.addEventListener("click", (e) => {
-  if (!e.target.closest("a")) window.location = tr.dataset.href;
-}));
-{% if not static %}
-document.getElementById("start-btn").addEventListener("click", async (e) => {
-  e.target.disabled = true;
-  const msg = document.getElementById("start-msg");
-  msg.hidden = false; msg.textContent = "Starting the run...";
-  const res = await fetch("/runs", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({operator: document.getElementById("operator").value,
-                          dtype: document.getElementById("dtype").value}),
-  });
-  const data = await res.json();
-  if (res.ok) { window.location = `/runs/${data.run_id}/page`; }
-  else { msg.textContent = data.detail || "Could not start the run."; e.target.disabled = false; }
-});
-{% endif %}
-</script>
+{% include "_runs.html" %}
 {% endblock %}

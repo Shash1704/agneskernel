@@ -228,8 +228,20 @@ def run_summaries(store: Store, limit: int = 50) -> list[dict]:
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
+    """Landing page: the dashboard of the run that most needs attention (all runs are a tab).
+    With no runs yet it is the plain runs page with the Start control."""
     with closing(open_store()) as store:
-        return TEMPLATES.TemplateResponse(request, "index.html", index_context(store))
+        runs = run_summaries(store)
+        fid = featured_run_id(runs)
+        if fid is None:
+            return TEMPLATES.TemplateResponse(request, "index.html", index_context(store))
+        return TEMPLATES.TemplateResponse(request, "run.html", run_page_context(store, fid))
+
+
+def featured_run_id(runs: list[dict]) -> int | None:
+    """Newest run waiting for review that has a benchmark (so it can be approved), else the newest run."""
+    ready = [r for r in runs if r["status"] == "awaiting_review" and r["speedup"]]
+    return (ready or runs)[0]["id"] if runs else None
 
 
 def index_context(store: Store, run_url: str = "/runs/{}/page") -> dict:
@@ -254,7 +266,6 @@ def run_page(request: Request, run_id: int):
 
 def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") -> dict:
     d = run_detail(store, run_id)
-    recent = [r for r in run_summaries(store, 12) if r["id"] != run_id][:8]
     spec = load_spec(d["operator"])
     final = d["final_attempt"]
     shown = final if final and final.get("code") else next(
@@ -275,7 +286,8 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
     bench = shown.get("bench") if shown else None
     bench = bench if bench and bench.get("ok") else None
     return {
-        "nav": "run", "rail_run_href": run_url.format(run_id), "recent": recent,
+        **index_context(store, run_url),  # the All runs / How it works tabs and the run picker
+        "nav": "run", "rail_run_href": run_url.format(run_id),
         "graph": pipeline_graph(d["attempts"], d["status"], selected["id"] if selected else None),
         "selected_id": selected["id"] if selected else None,
         "ref_html": highlight(spec.reference_source()),

@@ -159,3 +159,23 @@ def test_error_tracebacks_hide_local_paths(monkeypatch):
     html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
     assert "ValueError: boom" in html and "&lt;sandbox&gt;/candidate.py" in html
     assert "agneskernel_" not in html  # sandbox temp-dir names are scrubbed for display
+
+
+def test_featured_run_prefers_reviewable_runs():
+    runs = [{"id": 3, "status": "rejected", "speedup": None},
+            {"id": 2, "status": "awaiting_review", "speedup": None},     # no benchmark: cannot be approved
+            {"id": 1, "status": "awaiting_review", "speedup": 2.0}]
+    assert server.featured_run_id(runs) == 1
+    assert server.featured_run_id(runs[:2]) == 3          # nothing reviewable -> newest run
+    assert server.featured_run_id([]) is None
+
+
+def test_landing_page_is_the_featured_runs_dashboard(monkeypatch):
+    empty = server.index(page("/")).body.decode()
+    assert "No runs yet" in empty and 'id="start-btn"' in empty        # first visit: start a run
+
+    use_fake(monkeypatch, [reply(GOOD_NUMBA)])
+    run_id = start_and_finish()
+    html = server.index(page("/")).body.decode()
+    assert f"Run #{run_id} · softmax" in html and 'class="cell"' in html   # heat map on the landing page
+    assert 'href="#runs"' in html and 'id="run-pick"' in html and 'id="start-btn"' in html

@@ -1,6 +1,7 @@
 """Tests for the static, read-only snapshot used for GitHub Pages."""
 
 import json
+import re
 from pathlib import Path
 
 from agneskernel.cli import main
@@ -27,8 +28,10 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
 
     index = (tmp_path / "index.html").read_text()
     page = (tmp_path / "runs/10/index.html").read_text()
-    assert 'href="runs/10/index.html"' in index
-    assert 'href="../../index.html"' in page
+    # Front page = the featured run's dashboard; links carry a build version (cache-busting).
+    assert re.search(r'href="runs/10/index\.html\?v=[0-9a-f]{10}', index)
+    assert re.search(r'href="\.\./\.\./index\.html\?v=[0-9a-f]{10}', page)
+    assert 'class="cell"' in index and "Run #10" in index
     for html in (index, page):
         assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
         assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html

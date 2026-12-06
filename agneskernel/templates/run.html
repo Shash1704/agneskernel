@@ -8,6 +8,8 @@
 {% if code_html %}<a href="#code">Code</a>{% endif %}
 {% if gate_attempt %}<a href="#accuracy">Accuracy</a>{% endif %}
 {% if bench %}<a href="#benchmark">Benchmark</a>{% endif %}
+<a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
+<a href="#how">How it works</a>
 {% endblock %}
 
 {% block style %}
@@ -20,20 +22,20 @@
   .metric-row .spark { flex: none; max-width: 40%; height: auto; }
   .heat { justify-self: center; position: relative; padding: 8px 0; }
   .heat-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px 120px; }
-  .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 52px); gap: 4px; }
+  .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 62px); gap: 4px; }
   .heat-cols { margin-left: 120px; margin-bottom: 6px; }
   .heat-cols div { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.25; }
   .heat-cols div span { display: block; color: var(--faint); font-family: var(--mono); font-size: 9.5px; }
   .heat-main { display: flex; gap: 8px; }
-  .heat-rows { width: 112px; display: grid; grid-auto-rows: 32px; gap: 4px; }
+  .heat-rows { width: 112px; display: grid; grid-auto-rows: 38px; gap: 4px; }
   .heat-rows div { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: right; align-self: center;
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .heat-body { position: relative; }
-  .heat-cells { grid-auto-rows: 32px; position: relative; z-index: 1; }
+  .heat-cells { grid-auto-rows: 38px; position: relative; z-index: 1; }
   .heat-cells.glow { position: absolute; inset: 0; z-index: 0; filter: blur(26px) saturate(1.5); opacity: .8;
                      transform: scale(1.18); pointer-events: none; }
   .heat-cells.glow div { border-radius: 4px; }
-  .cell { width: 52px; height: 32px; padding: 0; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .07);
+  .cell { width: 62px; height: 38px; padding: 0; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .07);
           cursor: pointer; display: grid; place-items: center; color: #09090b; font-weight: 700; font-size: 13px; }
   .cell:hover { border-color: rgba(255, 255, 255, .7); }
   .selbox { position: absolute; border: 1.5px dashed rgba(255, 255, 255, .85); pointer-events: none; z-index: 2;
@@ -92,7 +94,6 @@
 
 {# ================================================================ header #}
 {% block head %}
-<a class="iconbtn" href="{{ home }}" title="All runs" aria-label="Back to all runs">{{ icon("back") }}</a>
 <div style="min-width:0">
   <h1>Run #{{ run.id }} · {{ run.operator }} {{ status_pill(run.status) }}</h1>
   <div class="sub">Started <time data-ago datetime="{{ run.created_at }}">{{ run.created_at.replace("T", " ")[:16] }} UTC</time>
@@ -125,6 +126,11 @@
   </div>
 </div>
 <div class="head-actions">
+  <label class="field">Run
+    <select id="run-pick" aria-label="Open another run">
+      {% for r in runs %}<option value="{{ run_url.format(r.id) }}" {% if r.id == run.id %}selected{% endif %}>
+        #{{ r.id }} · {{ r.status.replace("_", " ") }}{% if r.speedup %} · {{ "%.2f"|format(r.speedup) }}×{% endif %}</option>{% endfor %}
+    </select></label>
   {% if run.attempts|length > 1 %}
   <label class="field">Round
     <select id="round" aria-label="Round shown in Attempts and Code">
@@ -446,11 +452,12 @@
     {% if single %}The 1-thread column repeats the benchmark with one thread for both sides: NumPy's softmax uses a
     single core, so this shows how much of the speedup comes from better code rather than from more cores.
     Approval is decided on the {{ bench.threads }}-thread number.{% endif %}</p>
+  <p class="faint mono" style="font-size:11px; margin: 18px 2px 0">
+    {% for k, v in run.machine_info.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </section>
 {% endif %}
 
-<p class="faint mono" style="font-size:11px; margin: 26px 2px 0">
-  {% for k, v in run.machine_info.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% include "_runs.html" %}
 {% endblock %}
 
 {% block scripts %}
@@ -476,6 +483,8 @@ document.querySelectorAll(".graph .attempt").forEach((el) => {
   el.addEventListener("click", go);
   el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 });
+const runPick = document.getElementById("run-pick");
+if (runPick) runPick.addEventListener("change", () => (window.location = runPick.value));
 const roundPick = document.getElementById("round");
 if (roundPick) roundPick.addEventListener("change", () => selectAttempt(roundPick.value));
 

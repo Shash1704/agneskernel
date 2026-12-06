@@ -1,0 +1,177 @@
+"""Run candidate code in a separate, restricted Python process.
+
+Why a subprocess: a buggy or hostile kernel can crash, hang, or eat memory. Running it in
+`python -I` (isolated: ignores PYTHON* env vars and user site-packages, does not put the
+script folder on sys.path) with a minimal environment (no API key), a wall-clock timeout,
+and on Linux CPU/memory rlimits, keeps the parent process (and our key) safe.
+
+Inputs and outputs travel as .npy files in a fresh temp directory. Reference outputs are
+computed in the parent and never enter the sandbox.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from pydantic import BaseModel
+
+from agneskernel.failures import FailureType
+from agneskernel.inputs import Case
+
+STDERR_LIMIT = 2000
+
+RUNNER = r'''
+"""Sandbox runner: load candidate.py, call kernel() on every input, save outputs."""
+import importlib.util, json, sys, traceback
+from pathlib import Path
+
+work = Path(sys.argv[1])
+
+def finish(result):
+    (work / "result.json").write_text(json.dumps(result))
+    sys.exit(0)
+
+try:
+    import numpy as np
+    spec = importlib.util.spec_from_file_location("candidate", work / "candidate.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    kernel = mod.kernel
+except Exception:
+    finish({"ok": False, "failure_type": "compile", "case": None, "error": traceback.format_exc()})
+
+try:
+    from numba.core.errors import NumbaError
+except Exception:
+    NumbaError = ()
+
+manifest = json.loads((work / "manifest.json").read_text())
+for i, name in enumerate(manifest):
+    x = np.load(work / f"in_{i:04d}.npy")
+    try:
+        out = kernel(x)
+    except NumbaError:  # typing/lowering errors surface on first call with new types
+        finish({"ok": False, "failure_type": "compile", "case": name, "error": traceback.format_exc()})
+    except Exception:
+        finish({"ok": False, "failure_type": "runtime", "case": name, "error": traceback.format_exc()})
+    if not isinstance(out, np.ndarray):
+        finish({"ok": False, "failure_type": "runtime", "case": name,
+                "error": f"kernel returned {type(out).__name__}, expected numpy.ndarray"})
+    np.save(work / f"out_{i:04d}.npy", out)
+finish({"ok": True})
+'''
+
+
+class SandboxResult(BaseModel):
+    ok: bool
+    failure_type: FailureType | None = None
+    case: str | None = None          # the input case that triggered the failure, if any
+    error: str = ""                  # truncated traceback / stderr
+    workdir: str
+
+    def output(self, index: int) -> np.ndarray:
+        return np.load(Path(self.workdir) / f"out_{index:04d}.npy")
+
+
+# A crash leaves no Python traceback, so this is all the repair model will learn about it.
+# Numba does no bounds checking by default, so a bad index reads/writes wild memory
+# (SIGSEGV/SIGBUS) instead of raising IndexError like NumPy would.
+CRASH_HINTS = {
+    "SIGSEGV": "segmentation fault: almost always an out-of-bounds array index (Numba does not "
+               "bounds-check). Check loop ranges, row/column order, and the shape of `out`.",
+    "SIGBUS": "bus error: almost always an out-of-bounds or misaligned memory access (Numba does "
+              "not bounds-check). Check loop ranges, row/column order, and the shape of `out`.",
+    "SIGABRT": "aborted: Numba/LLVM hit an internal error, often from unsupported types or "
+               "constructs. Simplify the code and use plain loops over NumPy arrays.",
+    "SIGKILL": "killed: most likely exceeded the memory limit. Avoid large temporary arrays.",
+    "SIGXCPU": "exceeded the CPU-time limit. Remove redundant passes and any infinite loops.",
+    "SIGFPE": "floating-point/arithmetic exception, e.g. integer division by zero.",
+}
+
+
+def describe_exit(returncode: int) -> str:
+    """Turn a raw exit code into a sentence a person (or the repair model) can act on.
+    On POSIX, subprocess reports death-by-signal N as returncode -N."""
+    if returncode >= 0:
+        return f"The kernel process exited with code {returncode} without reporting a result."
+    try:
+        name = signal.Signals(-returncode).name
+    except ValueError:
+        return f"The kernel process was killed by unknown signal {-returncode}."
+    hint = CRASH_HINTS.get(name, "the process was terminated by the operating system.")
+    return f"The kernel process crashed with {name} (exit code {returncode}): {hint}"
+
+
+def _truncate(text: str, limit: int = STDERR_LIMIT) -> str:
+    # Keep the END of a traceback: that is where the actual error message is.
+    return text if len(text) <= limit else "...[truncated]...\n" + text[-limit:]
+
+
+def _limits(mem_bytes: int, cpu_s: int):
+    """preexec_fn for Linux: cap address space and CPU seconds of the child."""
+    def apply() -> None:
+        import resource
+        resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
+    return apply
+
+
+def minimal_env(workdir: Path, threads: int | None = None) -> dict[str, str]:
+    """Only what Python/Numba need. Deliberately excludes AGNES_API_KEY and everything else."""
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": str(workdir),
+        "NUMBA_CACHE_DIR": str(workdir / ".numba_cache"),
+    }
+    if threads:
+        env["OMP_NUM_THREADS"] = env["NUMBA_NUM_THREADS"] = str(threads)
+    return env
+
+
+def run_in_sandbox(
+    code: str,
+    cases: list[Case],
+    workdir: Path,
+    timeout_s: int = 60,
+    threads: int | None = None,
+    mem_bytes: int = 4 * 1024**3,
+    cpu_s: int = 120,
+) -> SandboxResult:
+    """Run `kernel` from `code` on every case inside `workdir` (caller owns its cleanup)."""
+    workdir.mkdir(parents=True, exist_ok=True)
+    (workdir / "candidate.py").write_text(code)
+    (workdir / "runner.py").write_text(RUNNER)
+    (workdir / "manifest.json").write_text(json.dumps([c.name for c in cases]))
+    for i, c in enumerate(cases):
+        np.save(workdir / f"in_{i:04d}.npy", c.x)  # .npy keeps Fortran order -> non_contiguous survives
+
+    preexec = _limits(mem_bytes, cpu_s) if sys.platform.startswith("linux") else None
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", str(workdir / "runner.py"), str(workdir)],
+            cwd=workdir, env=minimal_env(workdir, threads), timeout=timeout_s,
+            capture_output=True, text=True, preexec_fn=preexec,
+        )
+    except subprocess.TimeoutExpired as e:
+        stderr = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
+        return SandboxResult(ok=False, failure_type="timeout", workdir=str(workdir),
+                             error=_truncate(f"Timed out after {timeout_s}s (includes Numba compile).\n{stderr}"))
+
+    result_file = workdir / "result.json"
+    if not result_file.exists():
+        # Process died without reporting: segfault, rlimit kill, out-of-memory...
+        # Put the explanation last: _truncate keeps the END of the text.
+        stderr = proc.stderr.strip()
+        detail = f"{stderr}\n{describe_exit(proc.returncode)}" if stderr else describe_exit(proc.returncode)
+        return SandboxResult(ok=False, failure_type="runtime", workdir=str(workdir), error=_truncate(detail))
+    r = json.loads(result_file.read_text())
+    if r["ok"]:
+        return SandboxResult(ok=True, workdir=str(workdir))
+    return SandboxResult(ok=False, failure_type=r["failure_type"], case=r.get("case"),
+                         error=_truncate(r["error"]), workdir=str(workdir))

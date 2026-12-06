@@ -1,0 +1,209 @@
+"""Orchestration: write -> extract -> safety -> sandbox -> gate, with a repair loop.
+
+    spec -> write (writer model) -> extract -> safety -> sandbox on hidden inputs -> gate
+       fail and repairs left: repair (repair model) -> extract -> safety -> ...
+       gate passes          : benchmark vs NumPy on the largest shape
+            faster (> 1.0x)  : status "awaiting_review" (a human approves or rejects)
+            not faster       : failure "slower" -> repair, like any other failure
+       no repairs left      : status "rejected" ("rejected_slower" if the last one was only slow)
+
+Every attempt, failed or not, is written to the SQLite store. The client is anything with
+a `chat(role, messages)` method, so the whole loop runs offline with FakeAgnesClient.
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+from pathlib import Path
+from typing import Callable
+
+from pydantic import BaseModel
+
+from agneskernel.agnes_client import AgnesReply, ChatClient, explain_api_error
+from agneskernel.bench import BenchResult, run_benchmark
+from agneskernel.extract import ExtractError, extract_code
+from agneskernel.failures import FailureType
+from agneskernel.gate import GateReport, check_case, evaluate
+from agneskernel.inputs import Case, generate_cases, new_seed
+from agneskernel.prompts import repair_messages, write_messages
+from agneskernel.safety import scan
+from agneskernel.sandbox import run_in_sandbox
+from agneskernel.spec import OperatorSpec
+from agneskernel.store import AttemptRecord, Store
+
+
+class CandidateEval(BaseModel):
+    passed: bool
+    failure_type: FailureType | None = None
+    error: str = ""
+    gate: GateReport | None = None
+    bench: BenchResult | None = None
+
+
+def gate_summary(report: GateReport) -> str:
+    """Short text describing how wrong the worst case was (no hidden arrays included)."""
+    w = report.worst_case
+    if w is None:
+        return "no cases evaluated"
+    n_fail = len(report.failed)
+    head = f"{n_fail}/{len(report.cases)} cases failed" if n_fail else "all cases verified within tolerance"
+    detail = f"worst case: {w.name}"
+    if w.reason:
+        detail += f" ({w.reason})"
+    if w.bad_fraction:
+        detail += f"; {w.bad_fraction:.1%} of elements wrong"
+    if w.max_abs is not None:
+        detail += f"; max_abs={w.max_abs:.3e}, rel_l2={w.rel_l2:.3e}"
+    if w.worst_index is not None:
+        detail += f"; at index {w.worst_index}: got {w.worst_out!r}, expected {w.worst_ref!r}"
+    # Which kinds of input break it (names only, e.g. "large_pos[float32]") — never the arrays.
+    kinds = sorted({f"{c.name.split('/')[-1]}[{c.name.split('/')[0]}]" for c in report.failed})
+    if kinds:
+        detail += f". Failing case kinds: {', '.join(kinds)}"
+    return f"{head}. {detail}"
+
+
+def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: int = 60) -> CandidateEval:
+    safety = scan(code, spec)
+    if not safety.ok:
+        return CandidateEval(passed=False, failure_type=safety.failure_type, error="\n".join(safety.reasons))
+
+    ref_fn = spec.reference_fn()
+    with tempfile.TemporaryDirectory(prefix="agneskernel_") as tmp:
+        run = run_in_sandbox(code, cases, Path(tmp), timeout_s=timeout_s)
+        if not run.ok:
+            where = f" on case {run.case}" if run.case else ""
+            return CandidateEval(passed=False, failure_type=run.failure_type, error=f"Failed{where}:\n{run.error}")
+        # Load outputs one at a time so we never hold every array in memory at once.
+        results = [
+            check_case(c.name, run.output(i), ref_fn(c.x), spec.tolerance_for(c.dtype))
+            for i, c in enumerate(cases)
+        ]
+
+    report = evaluate(results)
+    if report.passed:
+        return CandidateEval(passed=True, gate=report)
+    return CandidateEval(passed=False, failure_type="accuracy", error=gate_summary(report), gate=report)
+
+
+def _no_code_reason(reply: AgnesReply, err: ExtractError) -> str:
+    """Say WHY there is no code. A reply cut off at the token limit is not a format mistake,
+    and the repair model needs a different instruction (think less, answer sooner)."""
+    if reply.finish_reason == "length":
+        return (
+            f"The reply was cut off at the output-token limit ({reply.completion_tokens} tokens, "
+            f"{reply.reasoning_tokens} of them spent reasoning) before a complete code block was "
+            "written. Keep your reasoning brief and output the full ```python code block."
+        )
+    return str(err)
+
+
+Benchmark = Callable[[str, OperatorSpec, list[str], int], BenchResult]
+
+
+def default_benchmark(threads: int | None = None) -> Benchmark:
+    def bench(code: str, spec: OperatorSpec, dtypes: list[str], seed: int) -> BenchResult:
+        return run_benchmark(code, spec, dtypes, seed, threads=threads)
+    return bench
+
+
+def apply_benchmark(ev: CandidateEval, bench: BenchResult) -> CandidateEval:
+    """Gate passed; decide on speed. Never reports a speedup for a kernel that failed the gate."""
+    if not bench.ok:
+        return ev.model_copy(update={"passed": False, "failure_type": "runtime", "bench": bench,
+                                     "error": f"Verified within tolerance, but the benchmark run failed:\n{bench.error}"})
+    if bench.speedup is None or bench.speedup <= 1.0:
+        return ev.model_copy(update={"passed": False, "failure_type": "slower", "bench": bench,
+                                     "error": f"Verified within tolerance but not faster than NumPy. {bench.describe()}"})
+    return ev.model_copy(update={"bench": bench})
+
+
+class RunResult(BaseModel):
+    run_id: int
+    seed: int
+    status: str                       # awaiting_review | rejected | rejected_slower | error
+    attempts: list[AttemptRecord]
+    final_code: str | None = None
+    error: str | None = None          # set when status == "error"
+
+    @property
+    def total_cost(self) -> float:
+        return sum(a.cost_usd for a in self.attempts)
+
+    @property
+    def total_tokens(self) -> tuple[int, int]:
+        return (sum(a.prompt_tokens for a in self.attempts), sum(a.completion_tokens for a in self.attempts))
+
+
+def run_pipeline(
+    spec: OperatorSpec,
+    client: ChatClient,
+    store: Store,
+    dtypes: list[str] | None = None,
+    max_repairs: int = 3,
+    seed: int | None = None,
+    timeout_s: int = 60,
+    on_attempt: Callable[[AttemptRecord, CandidateEval], None] | None = None,
+    benchmark: Benchmark | None = None,
+    run_id: int | None = None,
+) -> RunResult:
+    """Run one full write + repair loop and log it. Never raises on candidate failures;
+    an API failure ends the run with status "error" (attempts so far stay logged).
+
+    `benchmark` defaults to the real sandboxed benchmark; tests pass a fake. Pass `run_id`
+    to continue a run row created earlier (the server does this to answer immediately)."""
+    dtypes = dtypes or list(spec.dtypes)
+    seed = new_seed() if seed is None else seed
+    benchmark = benchmark or default_benchmark()
+    cases = generate_cases(spec, seed, dtypes)  # same hidden cases for every round of this run
+    if run_id is None:
+        run_id = store.create_run(spec.name, seed, dtypes)
+    else:
+        store.set_status(run_id, "running")
+    attempts: list[AttemptRecord] = []
+
+    role, messages = "writer", write_messages(spec, dtypes)
+    for rnd in range(max_repairs + 1):
+        try:
+            reply = client.chat(role, messages)
+        except Exception as e:  # network/auth/rate-limit exhausted: stop, keep the log
+            msg = f"Round {rnd}: {explain_api_error(e)}"
+            store.finish_run(run_id, "error", error=msg)
+            return RunResult(run_id=run_id, seed=seed, status="error", attempts=attempts, error=msg)
+
+        try:
+            code: str | None = extract_code(reply.text)
+            ev = evaluate_code(code, spec, cases, timeout_s=timeout_s)
+        except ExtractError as e:
+            code, ev = None, CandidateEval(passed=False, failure_type="syntax", error=_no_code_reason(reply, e))
+
+        if ev.passed and code is not None:  # only gate-verified kernels are ever timed
+            ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
+
+        record = AttemptRecord(
+            round=rnd, model=reply.model, prompt=json.dumps(messages), response=reply.text,
+            code=code, failure_type=ev.failure_type, error=ev.error,
+            gate_json=ev.gate.model_dump_json() if ev.gate else None,
+            bench_json=ev.bench.model_dump_json() if ev.bench else None,
+            prompt_tokens=reply.prompt_tokens, completion_tokens=reply.completion_tokens,
+            cost_usd=reply.cost_usd, finish_reason=reply.finish_reason,
+            reasoning_tokens=reply.reasoning_tokens,
+        )
+        attempt_id = store.add_attempt(run_id, record)
+        attempts.append(record)
+        if on_attempt:
+            on_attempt(record, ev)
+
+        if ev.passed:
+            store.finish_run(run_id, "awaiting_review", final_attempt_id=attempt_id)
+            return RunResult(run_id=run_id, seed=seed, status="awaiting_review",
+                             attempts=attempts, final_code=code)
+
+        # Next round is a repair. If there was no code block, show the raw reply instead.
+        role = "repair"
+        messages = repair_messages(spec, dtypes, code or reply.text, ev.failure_type, ev.error)
+
+    status = "rejected_slower" if ev.failure_type == "slower" else "rejected"
+    store.finish_run(run_id, status, final_attempt_id=attempt_id)
+    return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts)

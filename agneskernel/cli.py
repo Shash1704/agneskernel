@@ -1,0 +1,365 @@
+"""Command-line entry point.
+
+    python -m agneskernel.cli run softmax [--dtype float32] [--rounds 3] [--show-code]
+    python -m agneskernel.cli run softmax --code-file my_kernel.py   # check a local kernel, no API
+    python -m agneskernel.cli runs                                     # list saved runs
+    python -m agneskernel.cli replay 10            # or: replay demo/run_10.json (offline)
+    python -m agneskernel.cli export 10            # -> demo/run_10.json
+
+`run` does write -> safety -> sandbox -> gate -> benchmark, then up to --rounds repair
+rounds, logging every attempt to SQLite. Speedup is shown only for gate-verified kernels.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import sys
+from contextlib import closing
+from collections import defaultdict
+from pathlib import Path
+
+from rich.console import Console
+from rich.syntax import Syntax
+from rich.table import Table
+
+from agneskernel.agnes_client import AgnesClient, AgnesConfigError
+from agneskernel.bench import BenchResult, run_benchmark
+from agneskernel.config import get_settings
+from agneskernel.gate import GateReport
+from agneskernel.inputs import generate_cases, new_seed
+from agneskernel.pipeline import (CandidateEval, apply_benchmark, default_benchmark, evaluate_code,
+                                  gate_summary, run_pipeline)
+from agneskernel.spec import load_spec
+from agneskernel.fake_client import ReplayClient
+from agneskernel.store import AttemptRecord, Store, load_export
+
+console = Console()
+COLUMNS = ("round", "model", "result", "max-abs", "rel-L2", "speedup", "tokens in/out", "cost $")
+
+
+def _new_attempt_table(title: str) -> Table:
+    t = Table(title=title)
+    for col in COLUMNS:
+        t.add_column(col, no_wrap=True)
+    return t
+
+
+def _row(a: AttemptRecord, ev: CandidateEval) -> list[str]:
+    w = ev.gate.worst_case if ev.gate else None
+    # "verified" = verified within tolerance on the test suite (full wording in the summary line)
+    result = "[green]verified[/]" if ev.passed else f"[red]{ev.failure_type}[/]"
+    return [
+        str(a.round), a.model, result,
+        f"{w.max_abs:.2e}" if w and w.max_abs is not None else "-",
+        f"{w.rel_l2:.2e}" if w and w.rel_l2 is not None else "-",
+        _speedup_cell(ev.bench),
+        f"{a.prompt_tokens}/{a.completion_tokens}",
+        f"{a.cost_usd:.6f}",
+    ]
+
+
+def _speedup_cell(b: BenchResult | None) -> str:
+    # No benchmark => no speedup. Benchmarks only run on gate-verified kernels.
+    if b is None or not b.ok or b.speedup is None:
+        return "-"
+    colour = "green" if b.speedup > 1.0 else "red"
+    flag = " [yellow]![/]" if b.suspicious else ""
+    return f"[{colour}]{b.speedup:.2f}x[/]{flag}"
+
+
+def _bench_table(b: BenchResult) -> Table:
+    pin = "pinned" if b.pinned else "NOT pinned (Linux only)"
+    t = Table(title=f"Benchmark vs NumPy: {b.threads} threads, {pin}, "
+                    f"{b.warmup} warm-up + {b.repeats} timed runs, interleaved")
+    single = b.per_dtype_single()
+    cols = ["dtype", "shape", "NumPy median ms (p10-p90)", "kernel median ms (p10-p90)", "speedup"]
+    if single:
+        cols.append("speedup, 1 thread")
+    for col in cols:
+        t.add_column(col, no_wrap=True)
+    ms = lambda ns: f"{ns / 1e6:.3f}"
+    for c in b.cases:
+        row = [c.dtype, "x".join(map(str, c.shape)),
+               f"{ms(c.baseline.median_ns)} ({ms(c.baseline.p10_ns)}-{ms(c.baseline.p90_ns)})",
+               f"{ms(c.candidate.median_ns)} ({ms(c.candidate.p10_ns)}-{ms(c.candidate.p90_ns)})",
+               f"{c.speedup:.2f}x"]
+        if single:
+            s = single.get(c.dtype)
+            row.append("-" if s is None else f"[{'green' if s > 1 else 'red'}]{s:.2f}x[/]")
+        t.add_row(*row)
+    return t
+
+
+def _print_bench(b: BenchResult | None) -> None:
+    if b is None or not b.ok:
+        return
+    console.print(_bench_table(b))
+    if b.per_dtype_single():
+        console.print("[dim]Decision uses the configured threads; the 1-thread column shows how much "
+                      "of the speedup is better code rather than more cores (NumPy softmax uses one core).[/]")
+    if b.suspicious:
+        console.print("[yellow]Speedup above 50x is suspicious: inspect the kernel by hand before approving.[/]")
+
+
+def _case_table(report: GateReport) -> Table:
+    """Pass counts per case kind and dtype, so you can see *which* edge cases break."""
+    counts: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
+    for c in report.cases:
+        dtype, _, kind = c.name.split("/")
+        counts[(kind, dtype)][0] += c.passed
+        counts[(kind, dtype)][1] += 1
+    dtypes = sorted({d for _, d in counts})
+    t = Table(title="Accuracy gate per case kind (passed/total)")
+    t.add_column("case kind")
+    for d in dtypes:
+        t.add_column(d)
+    for kind in dict.fromkeys(k for k, _ in counts):
+        cells = []
+        for d in dtypes:
+            p, n = counts.get((kind, d), [0, 0])
+            cells.append(f"[{'green' if p == n else 'red'}]{p}/{n}[/]")
+        t.add_row(kind, *cells)
+    return t
+
+
+def _short_error(ev: CandidateEval, lines: int = 6) -> str:
+    """Last few lines of the error: enough to read on screen, the full text is in the DB."""
+    tail = [ln for ln in ev.error.strip().splitlines() if ln.strip()][-lines:]
+    return "\n".join(tail)
+
+
+def _header(spec_name: str, dtypes: list[str], seed: int | str) -> None:
+    console.print(f"[bold]AgnesKernel[/] operator={spec_name} dtypes={dtypes} seed={seed} "
+                  f"machine={platform.machine()} {platform.system()} py{platform.python_version()}")
+
+
+def cmd_run_local(args: argparse.Namespace) -> int:
+    """Check a hand-written kernel file: no API call, nothing stored."""
+    spec = load_spec(args.operator)
+    dtypes = args.dtype or list(spec.dtypes)
+    seed = new_seed()
+    _header(spec.name, dtypes, seed)
+    code = Path(args.code_file).read_text()
+    if args.show_code:
+        console.print(Syntax(code, "python", line_numbers=True))
+    ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), get_settings().sandbox_timeout_s)
+    if ev.passed:
+        console.print("Verified within tolerance; benchmarking against NumPy...")
+        ev = apply_benchmark(ev, run_benchmark(code, spec, dtypes, seed, threads=_threads(args)))
+    a = AttemptRecord(round=0, model="local file", prompt="", response="", code=code,
+                      failure_type=ev.failure_type, error=ev.error)
+    t = _new_attempt_table("Local kernel (no API call)")
+    t.add_row(*_row(a, ev))
+    console.print(t)
+    if ev.gate:
+        console.print(_case_table(ev.gate))
+        console.print(gate_summary(ev.gate))
+    _print_bench(ev.bench)
+    if not ev.passed and ev.failure_type != "accuracy":
+        console.print(f"[red]{ev.failure_type} failure:[/]\n{_short_error(ev, 15)}")
+    return 0 if ev.passed else 1
+
+
+def _threads(args: argparse.Namespace) -> int:
+    return args.threads or get_settings().bench_threads
+
+
+def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int,
+           args: argparse.Namespace, run_id: int, repair_model: str):
+    """Run the pipeline and print each attempt as it finishes; returns the RunResult."""
+    settings = get_settings()
+    summary = _new_attempt_table("Attempts")
+    last_gate: list[GateReport] = []
+    last_bench: list[BenchResult] = []
+
+    def on_attempt(a: AttemptRecord, ev: CandidateEval) -> None:
+        row = _row(a, ev)
+        summary.add_row(*row)
+        t = _new_attempt_table(f"Attempt {a.round} ({'write' if a.round == 0 else 'repair'})")
+        t.add_row(*row)
+        console.print(t)
+        if getattr(args, "show_code", False) and a.code:
+            console.print(Syntax(a.code, "python", line_numbers=True))
+        if ev.gate:
+            last_gate[:] = [ev.gate]
+        if ev.bench:
+            last_bench[:] = [ev.bench]
+            _print_bench(ev.bench)
+        if not ev.passed:
+            console.print(f"[red]{ev.failure_type}:[/] {_short_error(ev)}\n")
+            if a.round < rounds:
+                console.print(f"Sending the failure to {repair_model} for repair...")
+
+    result = run_pipeline(spec, client, store, dtypes, max_repairs=rounds, seed=seed,
+                          timeout_s=settings.sandbox_timeout_s, on_attempt=on_attempt,
+                          benchmark=default_benchmark(_threads(args)), run_id=run_id)
+
+    console.rule("Run summary")
+    console.print(summary)
+    if last_gate:
+        console.print(_case_table(last_gate[0]))
+        console.print(gate_summary(last_gate[0]))
+    if last_bench and result.status == "awaiting_review":
+        console.print(f"Benchmark: {last_bench[0].describe()}")
+    return result
+
+
+def _print_status(result, label: str) -> None:
+    p_tok, c_tok = result.total_tokens
+    colour = {"awaiting_review": "green"}.get(result.status, "red")
+    console.print(f"{label}: status [{colour}]{result.status}[/] after {len(result.attempts)} "
+                  f"attempt(s); tokens {p_tok}+{c_tok}; cost ${result.total_cost:.6f}")
+    if result.error:
+        console.print(f"[red]{result.error}[/]")
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    if args.code_file:
+        return cmd_run_local(args)
+
+    settings = get_settings()
+    spec = load_spec(args.operator)
+    dtypes = args.dtype or list(spec.dtypes)
+    rounds = settings.max_repair_rounds if args.rounds is None else args.rounds
+    try:
+        client = AgnesClient(settings)
+    except AgnesConfigError as e:
+        console.print(f"[red]{e}[/]")
+        return 2
+
+    with closing(Store(settings.db_path)) as store:
+        seed = new_seed()
+        # Create the run row here (not inside the pipeline) so Ctrl-C can close it properly.
+        run_id = store.create_run(spec.name, seed, dtypes)
+        _header(spec.name, dtypes, seed)
+        console.print(f"Run #{run_id}. Writer: {settings.writer_model}, repair: {settings.repair_model}, "
+                      f"up to {rounds} repair round(s). Logging to {settings.db_path}")
+        console.print(f"Asking {settings.writer_model} for a Numba kernel...")
+        try:
+            result = _drive(spec, client, store, dtypes, rounds, seed, args, run_id, settings.repair_model)
+        except KeyboardInterrupt:
+            store.finish_run(run_id, "error", error="Interrupted by the user (Ctrl-C).")
+            console.print(f"\n[yellow]Stopped. Run #{run_id} is saved as 'error' with the attempts so far.[/]")
+            return 130
+        _print_status(result, f"Run [bold]#{run_id}[/]")
+        console.print(f"Review it in the browser: /runs/{run_id}/page (start the server with "
+                      "`.venv/bin/uvicorn agneskernel.server:app`)")
+    return 0 if result.status == "awaiting_review" else 1
+
+
+def _load_recorded(source: str) -> dict:
+    """A run id from the local DB, or a path to an exported .json file."""
+    if source.isdigit():
+        with closing(Store(get_settings().db_path)) as store:
+            data = store.export_run(int(source))
+        if data is None:
+            raise LookupError(f"Run #{source} is not in {get_settings().db_path}. "
+                              "Use `python -m agneskernel.cli runs` to list saved runs, or pass an exported .json file.")
+        return data
+    if not Path(source).exists():
+        raise LookupError(f"'{source}' is neither a run id nor an existing file.")
+    return load_export(source)
+
+
+def cmd_replay(args: argparse.Namespace) -> int:
+    """Re-run a saved run offline: recorded model replies, live safety/sandbox/gate/bench."""
+    data = _load_recorded(args.source)
+    run, recorded = data["run"], data["attempts"]
+    if not recorded:
+        console.print(f"[red]Run #{run['id']} has no recorded attempts to replay.[/]")
+        return 1
+    spec = load_spec(run["operator"])
+    dtypes = json.loads(run["dtypes"])
+    console.print(f"[bold yellow]REPLAY of run #{run['id']}[/] ({run['created_at']} UTC, recorded status "
+                  f"'{run['status']}'). No API calls: the model replies are the recorded ones, and every "
+                  "check (safety, sandbox, accuracy gate, benchmark) runs again live on this machine. "
+                  "Tokens and cost shown are from the original run.")
+    _header(spec.name, dtypes, run["seed"])
+
+    # In-memory store: a replay is a demonstration, not a new run in the log.
+    with closing(Store(":memory:")) as store:
+        run_id = store.create_run(spec.name, run["seed"], dtypes)
+        result = _drive(spec, ReplayClient(recorded), store, dtypes, len(recorded) - 1, run["seed"],
+                        args, run_id, "the recorded repair reply")
+    _print_status(result, "Replay")
+
+    then = [a["failure_type"] or "verified" for a in recorded]
+    now = [a.failure_type or "verified" for a in result.attempts]
+    if then == now:
+        console.print(f"[green]Replay matches the recorded run:[/] {' -> '.join(now)}")
+    else:
+        console.print(f"[yellow]Replay differs from the recorded run.[/] Recorded: {' -> '.join(then)}; "
+                      f"replayed: {' -> '.join(now)}. (Code changes since the recording, e.g. a more "
+                      "lenient code extractor, or timing noise near 1.0x, can cause this.)")
+    return 0 if result.status == "awaiting_review" else 1
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    with closing(Store(get_settings().db_path)) as store:
+        data = store.export_run(args.run_id)
+    if data is None:
+        raise LookupError(f"Run #{args.run_id} is not in {get_settings().db_path}.")
+    out = Path(args.output or f"demo/run_{args.run_id}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, indent=1))
+    console.print(f"Exported run #{args.run_id} ({len(data['attempts'])} attempts) to {out}. "
+                  f"Replay it anywhere with: python -m agneskernel.cli replay {out}")
+    return 0
+
+
+def cmd_runs(args: argparse.Namespace) -> int:
+    store = Store(get_settings().db_path)
+    t = Table(title="Saved runs")
+    for col in ("id", "operator", "created (UTC)", "status", "attempts", "seed"):
+        t.add_column(col)
+    for r in store.list_runs():
+        t.add_row(str(r["id"]), r["operator"], r["created_at"], r["status"],
+                  str(len(store.attempts(r["id"]))), str(r["seed"]))
+    console.print(t)
+    store.close()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="agneskernel")
+    sub = parser.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("run", help="write a kernel with Agnes, check it, repair on failure")
+    run.add_argument("operator")
+    run.add_argument("--dtype", action="append", choices=["float32", "float64"],
+                     help="restrict to a dtype (repeatable); default: all in the spec")
+    run.add_argument("--rounds", type=int, help="max repair rounds (default from config: 3)")
+    run.add_argument("--show-code", action="store_true", help="print each candidate's code")
+    run.add_argument("--code-file", help="check a local kernel file instead of calling the API")
+    run.add_argument("--threads", type=int, help="benchmark threads for baseline AND kernel "
+                     "(default AGNES_BENCH_THREADS, else all cores)")
+    sub.add_parser("runs", help="list saved runs")
+    rep = sub.add_parser("replay", help="re-run a saved run offline (no API calls)")
+    rep.add_argument("source", help="run id from the local DB, or an exported .json file")
+    rep.add_argument("--show-code", action="store_true", help="print each candidate's code")
+    rep.add_argument("--threads", type=int, help="benchmark threads (default AGNES_BENCH_THREADS)")
+    exp = sub.add_parser("export", help="save a run as JSON (the .db file is not in git)")
+    exp.add_argument("run_id", type=int)
+    exp.add_argument("-o", "--output", help="output path (default demo/run_<id>.json)")
+    args = parser.parse_args(argv)
+    commands = {"run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export}
+    try:
+        return commands[args.command](args)
+    except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file
+        console.print(f"[red]{e}[/]")
+        return 2
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Stopped.[/]")
+        return 130
+    except Exception as e:  # last resort: one readable line, full traceback only on request
+        if os.environ.get("AGNES_DEBUG"):
+            raise
+        console.print(f"[red]Unexpected error: {type(e).__name__}: {e}[/]\n"
+                      "Run again with AGNES_DEBUG=1 to see the full traceback.")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

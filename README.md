@@ -1,0 +1,254 @@
+# AgnesKernel
+
+AgnesKernel asks Agnes AI models to rewrite a slow NumPy operator as a faster Numba kernel
+**on the same CPU**, and accepts the rewrite only if it:
+
+1. compiles and runs inside a sandbox,
+2. matches the NumPy reference **within stated FP32/FP64 tolerances** on fresh, hidden,
+   randomized and edge-case inputs,
+3. is actually faster under a fair benchmark,
+4. is approved by a person on a review page.
+
+Failed candidates are repaired in a loop: the error (or a summary of how wrong the output
+was) goes to a cheaper repair model, up to 3 rounds.
+
+> We never say a kernel is "proven" equivalent. A kernel that passes is **verified within
+> tolerance on the test suite**. That wording is used in the code, logs and UI too.
+
+Review 1 scope: **row-wise softmax** only. Sparse × dense (CSR) and a 2D stencil come later.
+
+---
+
+## How it works
+
+```
+spec (YAML) ──► write prompt ──► agnes-3.0-flash ──► extract code block
+                                                         │
+          ┌──────────────────────────────────────────────┘
+          ▼
+   safety scan (ast)  ──►  sandbox subprocess  ──►  accuracy gate  ──►  benchmark vs NumPy
+   blocked imports/names    python -I, no API key,    54 hidden cases     same process, interleaved,
+   fastmath, no `kernel`    timeout, rlimits (Linux)  NaN/Inf positions   warm-up excluded, + 1-thread run
+          │                        │                       │                    │
+          └──── any failure ───────┴───────────────────────┴──── not faster ────┘
+                         │
+                         ▼
+        repair prompt ──► agnes-2.5-flash ──► back to extract   (max 3 repair rounds)
+
+   verified + faster ──► status "awaiting_review" ──► human Approve / Reject in the browser
+```
+
+Every attempt, including failures, is stored in SQLite (`agneskernel.db`).
+
+| Failure type | Meaning |
+|---|---|
+| `syntax` | no code block in the reply, or invalid Python (including replies cut off at the token limit) |
+| `safety` | forbidden import or name, `fastmath=True`, or no top-level `kernel` |
+| `compile` | import failed or Numba could not compile it |
+| `runtime` | raised an error, returned the wrong type, or crashed the process (the signal is explained, e.g. SIGBUS = out-of-bounds access) |
+| `timeout` | took longer than 60 s, including the Numba compile |
+| `accuracy` | ran, but some hidden case is outside tolerance or has NaN/Inf in different places |
+| `slower` | verified within tolerance, but not faster than NumPy |
+
+---
+
+## Setup (macOS or Linux/WSL2)
+
+Needs Python 3.11 or newer.
+
+```bash
+python3.11 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r requirements.txt
+```
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and paste your Agnes key after `AGNES_API_KEY=` (create one at
+platform.agnes-ai.com → API Key). `.env` is git-ignored. Never commit it.
+
+## Commands
+
+Run the tests (no network or API key needed):
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+Write, check, repair and benchmark a softmax kernel (live API calls; usually under a minute):
+
+```bash
+.venv/bin/python -m agneskernel.cli run softmax --show-code
+```
+
+Options: `--dtype float32` (repeatable), `--rounds 3`, `--threads 4`.
+
+List saved runs:
+
+```bash
+.venv/bin/python -m agneskernel.cli runs
+```
+
+Replay a saved run **offline**. The recorded model replies are reused, and every check
+(safety, sandbox, gate, benchmark) runs again live on this machine:
+
+```bash
+.venv/bin/python -m agneskernel.cli replay demo/run_10.json
+```
+
+Export a run from the local database to a JSON file you can commit (home-folder paths are stripped):
+
+```bash
+.venv/bin/python -m agneskernel.cli export 10
+```
+
+Check a kernel you wrote by hand, without the API:
+
+```bash
+.venv/bin/python -m agneskernel.cli run softmax --code-file my_kernel.py
+```
+
+Start the web UI, then open http://127.0.0.1:8000:
+
+```bash
+.venv/bin/uvicorn agneskernel.server:app --port 8000
+```
+
+The UI lists runs and has a **Start run** button. Each run page shows the reference-vs-kernel diff, the accuracy
+table, benchmark numbers (all threads and 1 thread), tokens and cost, every failed attempt
+with its error and code diff, and Approve / Reject. The API key never reaches the browser.
+
+---
+
+## Demo script (Review 1)
+
+1. `pytest -q`: all tests pass offline.
+2. `cli run softmax`: a live run. Point out each attempt's result, the per-case-kind accuracy
+   table, and the benchmark table.
+3. Open the UI and walk through the run page, then approve or reject.
+4. **If the network or API fails:** run `cli replay demo/run_10.json`. That run was repaired
+   twice. Its first kernel used `np.NINF`, which was removed in NumPy 2.0 (`runtime`). The
+   repair hit a Numba type error (`compile`). The second repair was verified within
+   tolerance. Replay reproduces `runtime -> compile -> verified` with no internet.
+
+## Results so far (all live runs, not cherry-picked)
+
+Machine: Apple M5, 10 cores (4 performance + 6 efficiency), macOS 26.4 arm64,
+Python 3.11.16, NumPy 2.4.6, Numba 0.68.1.
+
+| Run | Attempts | Path | Speedup (10 thr / 1 thr) | Cost |
+|---|---|---|---|---|
+| 1 | 1 | verified | not benchmarked\* | $0.000089 |
+| 2 | 4 | safety → syntax → syntax → syntax (rejected)\*\* | — | $0.000177 |
+| 3 | 1 | verified | not benchmarked\* | $0.000209 |
+| 4 | 1 | verified | not benchmarked\* | $0.000159 |
+| 5 | 2 | safety → verified | not benchmarked\* | $0.000176 |
+| 6 | 1 | verified | not benchmarked\* | $0.000075 |
+| 7 | 4 | compile → runtime → compile → compile (rejected) | — | $0.000092 |
+| 8 | 1 | verified | not benchmarked\* | $0.000110 |
+| 9 | 2 | syntax\*\*\* → verified | 3.69× (1 thr: 0.83×, re-measured later) | $0.000194 |
+| 10 | 3 | runtime → compile → verified | 1.69× / 0.28× | $0.000206 |
+
+\* Recorded before the benchmark existed. These runs cannot be approved, only rejected.
+\*\* The repair model used its whole 4,096-token default output on reasoning and returned an
+empty answer. Fixed by raising the output limit (`AGNES_MAX_OUTPUT_TOKENS=16384`).
+\*\*\* The reply's code block was never closed. The extractor now accepts that.
+
+Costs above count the writer model only: the repair model's price is set to 0 in config
+until we confirm Agnes's pricing for `agnes-2.5-flash` (set `AGNES_REPAIR_PRICE_*`).
+
+**Read the speedups honestly.** NumPy's softmax runs on one core; the Numba kernels use all
+of them (`prange`). At 1 thread, the kernels seen so far are about as fast as NumPy or
+slower (0.28×–1.09×). So most of the speedup today comes from parallelism, not better
+single-core code. Every benchmark therefore reports both numbers. Approval is decided on
+the configured thread count.
+
+## Benchmark fairness
+
+- NumPy (the vectorized reference, not a Python loop) and the kernel run in the **same**
+  sandbox process, on the **same** input, at the largest shape (512×4096).
+- `OMP_NUM_THREADS` and `NUMBA_NUM_THREADS` are set to the same value for both.
+- 5 warm-up calls each (excludes Numba JIT compile), then 30 timed calls each with
+  `time.perf_counter_ns`, **interleaved** (NumPy, kernel, NumPy, kernel…), with GC off.
+- Median, p10 and p90 are reported. The headline speedup is the slower dtype.
+- On Linux the process is pinned to fixed cores (`os.sched_setaffinity`). On macOS
+  pinning isn't available, so results say "not pinned".
+- Above 50× is flagged **suspicious** and must be checked by hand.
+- Only kernels that passed the accuracy gate in the same run are benchmarked.
+- Timing noise: at 10 unpinned threads the same kernel measured 1.40×–1.69× across runs.
+  On Apple Silicon, `AGNES_BENCH_THREADS=4` (performance cores only) is steadier.
+
+## Accuracy gate
+
+For each hidden case: same shape and dtype; NaN positions identical; +Inf and −Inf positions
+identical; then `np.allclose(out, ref, rtol, atol, equal_nan=True)`. Tolerances are
+`float32: rtol 1e-5, atol 1e-6` and `float64: rtol 1e-10, atol 1e-12`.
+
+The 9 case kinds × 3 shapes × 2 dtypes = 54 cases are: `normal`, `large_pos` (~1e4, catches
+softmax without max-subtraction), `large_neg`, `all_equal_rows`, `tiny` (~1e-30),
+`mixed_sign`, `non_contiguous` (transposed view), `with_inf`, `with_nan`. They use a **fresh
+seed every run** (logged, so any run can be reproduced). The repair model gets error
+metrics (max-abs, rel-L2, worst case and element), never the hidden arrays.
+
+## Safety model, and its limits
+
+- **Before running:** an `ast` scan allows only `numpy`, `numba` and `math`. It blocks
+  `open/eval/exec/compile/__import__/globals/locals`, `os/sys/subprocess/socket/pickle/ctypes`,
+  `getattr`-style indirection, dunder attributes, any reference to the reference function
+  or `agneskernel`, and `fastmath=True`.
+- **While running:** a separate `python -I` process with a minimal environment (no API key),
+  a timeout, and on Linux memory and CPU-time limits.
+- This is defence in depth for a hackathon, **not** a hardened security boundary
+  (no container or seccomp).
+
+## Configuration (`.env`)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `AGNES_API_KEY` | — | required for live runs |
+| `AGNES_BASE_URL` | `https://apihub.agnes-ai.com/v1` | OpenAI-compatible endpoint |
+| `AGNES_WRITER_MODEL` / `AGNES_REPAIR_MODEL` | `agnes-3.0-flash` / `agnes-2.5-flash` | models |
+| `AGNES_WRITER_PRICE_IN/OUT` | 0.05 / 0.15 | USD per 1M tokens |
+| `AGNES_REPAIR_PRICE_IN/OUT` | 0 / 0 | set once pricing is confirmed |
+| `AGNES_MAX_REPAIR_ROUNDS` | 3 | repair rounds after the first write |
+| `AGNES_SANDBOX_TIMEOUT_S` | 60 | per candidate, includes Numba compile |
+| `AGNES_MAX_OUTPUT_TOKENS` | 16384 | reasoning models need room to think and answer |
+| `AGNES_BENCH_THREADS` | 0 (= all cores) | threads for NumPy and the kernel |
+| `AGNES_DB_PATH` | `agneskernel.db` in the repo root | SQLite run log |
+
+Set `AGNES_DEBUG=1` to see full tracebacks instead of one-line error messages.
+
+## Project layout
+
+```
+agneskernel/
+  config.py        settings from env/.env           spec.py        OperatorSpec (pydantic)
+  specs/*.yaml     operator specs                    operators/     NumPy references
+  agnes_client.py  API calls, retries, tokens, cost  fake_client.py fake + replay clients (offline)
+  prompts.py       write + repair templates          extract.py     code block from a reply
+  safety.py        AST scan                          sandbox.py     subprocess runner
+  inputs.py        hidden test cases                 gate.py        accuracy gate
+  bench.py         benchmark harness                 pipeline.py    write → gate → bench → repair loop
+  store.py         SQLite run log + export           failures.py    failure-type names
+  cli.py           run / runs / replay / export      server.py      FastAPI app + pages
+  templates/       index.html, run.html
+demo/run_10.json   exported demo run (replayable offline)
+tests/             pytest suite (offline: fake client, fake benchmark where needed)
+```
+
+## Known limitations
+
+- **Not yet run on Linux/WSL2**, the target for benchmarks, so core pinning and rlimits are
+  untested. All numbers above are from macOS.
+- Repair-model costs show $0 until its price is configured.
+- The repair model (`agnes-2.5-flash`) often fails at Numba type errors (run 7). Repair
+  succeeded in runs 5, 9 and 10.
+- Server tests call the route functions directly. FastAPI's `TestClient` needs `httpx`,
+  which is not in our stack.
+- Small additions beyond the original plan: `pyyaml` (YAML specs) and `jinja2` (pages);
+  extra DB columns `runs.dtypes`, `runs.error`, `attempts.finish_reason` and
+  `attempts.reasoning_tokens`.

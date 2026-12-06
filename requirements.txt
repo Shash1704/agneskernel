@@ -1,0 +1,12 @@
+numpy
+numba
+scipy
+openai
+fastapi
+uvicorn
+pydantic>=2
+python-dotenv
+pytest
+rich
+jinja2
+pyyaml

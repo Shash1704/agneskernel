@@ -1,0 +1,215 @@
+"""SQLite run log: every run, every attempt (including failures), and human reviews.
+
+Why log failures too: the repair story ("attempt 1 failed to compile, attempt 2 was
+verified within tolerance") is the demo, and `replay` (Milestone 5) rebuilds a run from
+these rows without calling the API.
+
+Plain `sqlite3`, one file, no ORM. Small additions beyond the spec'd columns:
+runs.dtypes (needed to replay a run), runs.error (why a run stopped, e.g. API down), and
+attempts.finish_reason / reasoning_tokens (to spot replies cut off at the token limit).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    operator TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    seed INTEGER NOT NULL,
+    machine_info_json TEXT NOT NULL,
+    status TEXT NOT NULL,
+    final_attempt_id INTEGER,
+    dtypes TEXT NOT NULL,
+    error TEXT
+);
+CREATE TABLE IF NOT EXISTS attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    round INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    response TEXT NOT NULL,
+    code TEXT,
+    failure_type TEXT,
+    error TEXT,
+    gate_json TEXT,
+    bench_json TEXT,
+    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+    completion_tokens INTEGER NOT NULL DEFAULT 0,
+    cost_usd REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    finish_reason TEXT,
+    reasoning_tokens INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS reviews (
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    decision TEXT NOT NULL CHECK (decision IN ('approve', 'reject')),
+    reviewer TEXT,
+    note TEXT,
+    created_at TEXT NOT NULL
+);
+"""
+
+
+EXPORT_FORMAT = "agneskernel-run/1"
+
+
+def load_export(path: str | Path) -> dict:
+    data = json.loads(Path(path).read_text())
+    if data.get("format") != EXPORT_FORMAT:
+        raise ValueError(f"{path} is not an AgnesKernel run export (expected format {EXPORT_FORMAT}).")
+    return data
+
+
+class AttemptRecord(BaseModel):
+    round: int
+    model: str
+    prompt: str            # JSON-encoded chat messages
+    response: str
+    code: str | None
+    failure_type: str | None
+    error: str
+    gate_json: str | None = None
+    bench_json: str | None = None
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    cost_usd: float = 0.0
+    finish_reason: str | None = None
+    reasoning_tokens: int = 0
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def machine_info() -> dict[str, Any]:
+    """What a judge needs to interpret timings: CPU, cores, OS, library versions."""
+    import numba
+    import numpy
+
+    return {
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "cpu_count": os.cpu_count(),
+        "python": platform.python_version(),
+        "numpy": numpy.__version__,
+        "numba": numba.__version__,
+    }
+
+
+class Store:
+    def __init__(self, path: str | Path) -> None:
+        self.path = str(path)
+        # check_same_thread=False: the FastAPI server (Milestone 4) writes from a background thread.
+        self.conn = sqlite3.connect(self.path, check_same_thread=False)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Add columns introduced after a DB file was first created (keeps old runs)."""
+        have = {r["name"] for r in self.conn.execute("PRAGMA table_info(attempts)")}
+        for col, ddl in (("finish_reason", "TEXT"), ("reasoning_tokens", "INTEGER NOT NULL DEFAULT 0")):
+            if col not in have:
+                self.conn.execute(f"ALTER TABLE attempts ADD COLUMN {col} {ddl}")
+        self.conn.commit()
+
+    def close(self) -> None:
+        self.conn.close()
+
+    # --- writes ---------------------------------------------------------------------
+
+    def create_run(self, operator: str, seed: int, dtypes: list[str], info: dict | None = None,
+                   status: str = "running") -> int:
+        cur = self.conn.execute(
+            "INSERT INTO runs (operator, created_at, seed, machine_info_json, status, dtypes) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (operator, _now(), seed, json.dumps(info or machine_info()), status, json.dumps(dtypes)),
+        )
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def add_attempt(self, run_id: int, a: AttemptRecord) -> int:
+        cols = list(AttemptRecord.model_fields)
+        cur = self.conn.execute(
+            f"INSERT INTO attempts (run_id, {', '.join(cols)}, created_at) "
+            f"VALUES (?, {', '.join('?' for _ in cols)}, ?)",
+            (run_id, *(getattr(a, c) for c in cols), _now()),
+        )
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def finish_run(self, run_id: int, status: str, final_attempt_id: int | None = None,
+                   error: str | None = None) -> None:
+        self.conn.execute(
+            "UPDATE runs SET status = ?, final_attempt_id = ?, error = ? WHERE id = ?",
+            (status, final_attempt_id, error, run_id),
+        )
+        self.conn.commit()
+
+    def set_status(self, run_id: int, status: str) -> None:
+        self.conn.execute("UPDATE runs SET status = ? WHERE id = ?", (status, run_id))
+        self.conn.commit()
+
+    def add_review(self, run_id: int, decision: str, reviewer: str | None, note: str | None) -> None:
+        self.conn.execute(
+            "INSERT INTO reviews (run_id, decision, reviewer, note, created_at) VALUES (?, ?, ?, ?, ?)",
+            (run_id, decision, reviewer, note, _now()),
+        )
+        self.conn.commit()
+
+    # --- reads ----------------------------------------------------------------------
+
+    def get_run(self, run_id: int) -> dict | None:
+        row = self.conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+        return dict(row) if row else None
+
+    def list_runs(self, limit: int = 50) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM runs ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def attempts(self, run_id: int) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM attempts WHERE run_id = ? ORDER BY round, id", (run_id,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def export_run(self, run_id: int) -> dict | None:
+        """Everything needed to show or replay a run, as plain JSON-able data.
+        The .db file is git-ignored, so an export is how a demo run travels with the repo."""
+        from agneskernel.prompts import scrub_paths  # local import: prompts is a higher layer
+
+        run = self.get_run(run_id)
+        if run is None:
+            return None
+        # Exports get committed and shared: strip home-folder and sandbox temp paths that
+        # tracebacks contain. Tokens, code and replies are kept as they were.
+        clean = lambda row: {k: scrub_paths(v) if isinstance(v, str) else v for k, v in row.items()}
+        return {"format": EXPORT_FORMAT, "run": clean(run),
+                "attempts": [clean(a) for a in self.attempts(run_id)],
+                "reviews": [clean(r) for r in self.reviews(run_id)]}
+
+    def mark_interrupted(self, reason: str) -> int:
+        """Runs left 'queued'/'running' by a crash or restart can never finish: say so."""
+        cur = self.conn.execute(
+            "UPDATE runs SET status = 'error', error = ? WHERE status IN ('queued', 'running')", (reason,))
+        self.conn.commit()
+        return cur.rowcount
+
+    def reviews(self, run_id: int) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM reviews WHERE run_id = ? ORDER BY created_at", (run_id,)
+        ).fetchall()
+        return [dict(r) for r in rows]

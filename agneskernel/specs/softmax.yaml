@@ -1,0 +1,10 @@
+name: softmax
+reference: agneskernel.operators.softmax:softmax_ref
+signature: "def kernel(x: np.ndarray) -> np.ndarray"
+description: "Row-wise softmax over the last axis of a 2D array."
+dtypes: [float32, float64]
+shapes: [[1, 7], [64, 1023], [512, 4096]]
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-6}
+  float64: {rtol: 1.0e-10, atol: 1.0e-12}
+allowed_backends: [numba]

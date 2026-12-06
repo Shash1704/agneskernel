@@ -1,0 +1,71 @@
+"""Central settings: reads environment variables (and a local .env file) once.
+
+Everything that might change between machines or demos — model IDs, base URL, prices,
+limits — lives here so no other module hardcodes it. Tolerances live in the per-operator
+YAML specs, not here, because they differ by operator.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PACKAGE_DIR = Path(__file__).resolve().parent
+SPECS_DIR = PACKAGE_DIR / "specs"
+
+# override=False: a real environment variable always wins over the .env file.
+load_dotenv(override=False)
+
+
+def _float(name: str, default: float) -> float:
+    return float(os.environ.get(name, default))
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
+@dataclass(frozen=True)
+class Settings:
+    api_key: str | None
+    base_url: str
+    writer_model: str
+    repair_model: str
+    # USD per 1M tokens
+    writer_price_in: float
+    writer_price_out: float
+    repair_price_in: float
+    repair_price_out: float
+    max_repair_rounds: int
+    sandbox_timeout_s: int
+    db_path: str
+    # Reasoning models (agnes-2.5-flash) think before answering, and the thinking counts
+    # toward this limit. Agnes's default (~4096) can be used up before any code is written.
+    max_output_tokens: int
+    # Threads for BOTH baseline and candidate during benchmarking (0 = all cores).
+    bench_threads: int
+    # API retry policy (free tier ~30 req/min): bounded exponential backoff with jitter.
+    max_retries: int = 5
+    backoff_cap_s: float = 30.0
+
+
+def get_settings() -> Settings:
+    """Build Settings from the current environment. The API key may be None (offline/tests)."""
+    return Settings(
+        api_key=os.environ.get("AGNES_API_KEY") or None,
+        base_url=os.environ.get("AGNES_BASE_URL", "https://apihub.agnes-ai.com/v1"),
+        writer_model=os.environ.get("AGNES_WRITER_MODEL", "agnes-3.0-flash"),
+        repair_model=os.environ.get("AGNES_REPAIR_MODEL", "agnes-2.5-flash"),
+        writer_price_in=_float("AGNES_WRITER_PRICE_IN", 0.05),
+        writer_price_out=_float("AGNES_WRITER_PRICE_OUT", 0.15),
+        repair_price_in=_float("AGNES_REPAIR_PRICE_IN", 0.0),
+        repair_price_out=_float("AGNES_REPAIR_PRICE_OUT", 0.0),
+        max_repair_rounds=_int("AGNES_MAX_REPAIR_ROUNDS", 3),
+        sandbox_timeout_s=_int("AGNES_SANDBOX_TIMEOUT_S", 60),
+        bench_threads=_int("AGNES_BENCH_THREADS", 0) or (os.cpu_count() or 1),
+        max_output_tokens=_int("AGNES_MAX_OUTPUT_TOKENS", 16384),
+        db_path=os.environ.get("AGNES_DB_PATH", str(PACKAGE_DIR.parent / "agneskernel.db")),
+    )

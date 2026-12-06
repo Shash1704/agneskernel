@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill, result_pill, icon %}
+
+{% block sidebar %}
+<div class="side-head"><h2>Kernel runs</h2></div>
+<ul class="tree">
+  <li>
+    <a class="item active" href="#runs">{{ icon("layers") }}<span class="grow">All runs</span><span class="chip sm muted">{{ runs|length }}</span></a>
+    <ul class="tree">
+    {% for status, label in [("awaiting_review", "Awaiting review"), ("approved", "Approved"), ("running", "Running"),
+                             ("queued", "Queued"), ("rejected", "Rejected"), ("rejected_slower", "Rejected · slower"),
+                             ("rejected_by_reviewer", "Rejected by reviewer"), ("error", "Errors")] %}
+      {% if by_status.get(status) %}
+      <li><a class="item" href="#runs">{{ icon("flow") }}<span class="grow">{{ label }}</span><span class="chev">{{ by_status[status] }}</span></a>
+        <ul class="tree">
+        {% for r in runs if r.status == status %}
+          <li><a class="item" href="/runs/{{ r.id }}/page"><span class="grow">Run #{{ r.id }} · {{ r.operator }}</span>
+            {% if r.speedup %}<span class="mono faint" style="font-size:11.5px">{{ "%.2f"|format(r.speedup) }}×</span>{% endif %}</a></li>
+        {% endfor %}
+        </ul>
+      </li>
+      {% endif %}
+    {% endfor %}
+    </ul>
+  </li>
+  <li><a class="item section" href="#new">{{ icon("code") }}<span class="grow">Start a run</span><span class="chev">›</span></a></li>
+  <li><a class="item section" href="/docs">{{ icon("flow") }}<span class="grow">API docs</span><span class="chev">›</span></a></li>
+</ul>
+{% endblock %}
+
+{% block head %}
+<h1>Kernel runs <span class="chip">verify · benchmark · review</span></h1>
+<div class="subtitle">Agnes writes a Numba kernel; it is accepted only if it is verified within tolerance on hidden inputs,
+  faster than NumPy, and approved by a person.</div>
+{% endblock %}
+
+{% block content %}
+<section class="canvas" id="new" aria-label="How a run works">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px">
+    <span class="label">How a run works</span>
+    <span class="faint" style="font-size:12px">every failure goes back to the repair model, up to 3 rounds</span>
+  </div>
+  <div style="overflow-x:auto">
+  <svg class="graph flow" viewBox="0 0 1000 250" style="max-width:1000px" role="img" aria-label="Pipeline overview">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+    {% set nodes = [(12, 110, "Spec", run_op_label|default("softmax.yaml")), (148, 150, "Writer", writer_model),
+                    (324, 100, "Safety", "AST scan"), (450, 100, "Sandbox", "hidden inputs"),
+                    (576, 120, "Accuracy gate", "54 cases"), (722, 120, "Benchmark", "vs NumPy"),
+                    (868, 120, "Human review", "approve / reject")] %}
+    {% for x, w, t, sub in nodes %}{% if not loop.last %}{% set nx = nodes[loop.index][0] %}
+      <line class="edge" x1="{{ x + w }}" y1="60" x2="{{ nx }}" y2="60" marker-end="url(#arr)"/>{% endif %}{% endfor %}
+    {% for x, w, t, sub in nodes %}
+      <g class="node {{ 'hero' if t == 'Writer' else '' }} {{ 'stage review pending' if t == 'Human review' else '' }}">
+        <rect x="{{ x }}" y="30" width="{{ w }}" height="60" rx="12"/>
+        <text class="t1" x="{{ x + 14 }}" y="56">{{ t }}</text>
+        <text class="t2" x="{{ x + 14 }}" y="75">{{ sub }}</text>
+      </g>
+    {% endfor %}
+    {% for fx in [374, 500, 636, 782] %}
+      <path class="edge fail" d="M{{ fx }},90 C{{ fx }},140 580,130 580,170"/>
+    {% endfor %}
+    <g class="node"><rect x="480" y="170" width="200" height="56" rx="12"/>
+      <text class="t1" x="494" y="194">Repair</text><text class="t2" x="494" y="213">{{ repair_model }}</text></g>
+    <path class="edge repair" marker-end="url(#arr)" d="M480,198 C300,198 223,170 223,93"/>
+    <g class="chip"><rect x="262" y="176" width="118" height="20" rx="10"/><text x="321" y="190" text-anchor="middle">fix &amp; retry ≤ 3</text></g>
+  </svg>
+  </div>
+
+  <div class="card" style="margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; border-color: rgba(168,85,247,.5); max-width: 760px">
+    <strong style="margin-right:4px">Start a run</strong>
+    <label class="muted" style="font-size:12.5px">Operator
+      <select id="operator">{% for op in operators %}<option>{{ op }}</option>{% endfor %}</select></label>
+    <label class="muted" style="font-size:12.5px">Dtype
+      <select id="dtype"><option value="both">float32 + float64</option><option>float32</option><option>float64</option></select></label>
+    <button class="primary" id="start">Start run</button>
+    <span id="start-msg" class="muted" style="font-size:12.5px"></span>
+  </div>
+</section>
+
+<section class="panel" id="runs">
+  <h3>Runs</h3>
+  {% if runs %}
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:10px">
+    {% for r in runs %}
+    <a class="card run-card" href="/runs/{{ r.id }}/page" style="color:inherit; display:block">
+      <div style="display:flex; align-items:center; gap:8px">
+        <span class="muted" style="width:16px; height:16px; display:inline-flex">{{ icon("layers") }}</span>
+        <strong>Run #{{ r.id }} · {{ r.operator }}</strong><span style="flex:1"></span>{{ status_pill(r.status) }}
+      </div>
+      <div style="display:flex; gap:4px; flex-wrap:wrap; margin:10px 0">
+        {% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="faint" style="font-size:11px">→</span>{% endif %}{% endfor %}
+        {% if not r.path %}<span class="faint" style="font-size:12px">no attempts yet</span>{% endif %}
+      </div>
+      <div style="display:flex; align-items:baseline; gap:12px">
+        {% if r.speedup %}
+          <span class="big {{ 'good' if r.speedup > 1 else 'badtxt' }}">{{ "%.2f"|format(r.speedup) }}×</span>
+          {% if r.single %}<span class="muted" style="font-size:12px">1 thread {{ "%.2f"|format(r.single) }}×</span>{% endif %}
+        {% else %}<span class="big faint">—</span><span class="faint" style="font-size:12px">no benchmark</span>{% endif %}
+      </div>
+      <div class="faint" style="font-size:11.5px; margin-top:8px">{{ r.created_at.replace("T", " ")[:16] }} UTC ·
+        {{ r.n_attempts }} attempt(s) · ${{ "%.6f"|format(r.cost) }}</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No runs yet. Start one above.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .graph .hero rect { fill: #5b21b6; stroke: var(--accent); stroke-width: 1.5; filter: drop-shadow(0 6px 18px rgba(124,58,237,.45)); }
+  .graph .hero .t2 { fill: #e9d5ff; }
+  .graph .edge.fail { stroke: var(--bad); stroke-dasharray: 3 4; opacity: .55; }
+  .run-card:hover { border-color: rgba(168,85,247,.55); text-decoration: none; }
+</style>
+<script>
+document.getElementById("start").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  const msg = document.getElementById("start-msg");
+  msg.textContent = "Starting...";
+  const res = await fetch("/runs", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({operator: document.getElementById("operator").value,
+                          dtype: document.getElementById("dtype").value}),
+  });
+  const data = await res.json();
+  if (res.ok) { window.location = `/runs/${data.run_id}/page`; }
+  else { msg.textContent = data.detail || "Could not start the run."; e.target.disabled = false; }
+});
+</script>
+{% endblock %}

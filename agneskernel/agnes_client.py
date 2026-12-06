@@ -1,0 +1,143 @@
+"""Thin wrapper around the Agnes AI chat API (OpenAI-compatible).
+
+Responsibilities:
+  * call /chat/completions through the official `openai` package with our base_url,
+  * retry HTTP 429/503 with bounded exponential backoff + jitter (free tier ~30 req/min),
+  * record prompt/completion tokens from every reply and turn them into a USD cost.
+
+The network call is injectable (`transport`), so tests and the offline demo can use a
+fake without touching the internet. The API key is read from Settings, never hardcoded.
+"""
+
+from __future__ import annotations
+
+import random
+import time
+from typing import Any, Callable, Literal, Protocol
+
+from pydantic import BaseModel
+
+from agneskernel.config import Settings, get_settings
+
+Role = Literal["writer", "repair"]
+RETRYABLE_STATUS = {429, 503}
+
+# transport(model, messages) -> an OpenAI-style ChatCompletion object
+Transport = Callable[[str, list[dict[str, str]]], Any]
+
+
+class AgnesReply(BaseModel):
+    text: str
+    model: str
+    role: Role
+    prompt_tokens: int
+    completion_tokens: int
+    cost_usd: float
+    retries: int = 0
+    finish_reason: str | None = None   # "stop" = finished; "length" = cut off at max tokens
+    reasoning_tokens: int = 0          # hidden thinking tokens (already inside completion_tokens)
+
+
+class ChatClient(Protocol):
+    """Anything with this method can drive the pipeline (real client or a fake)."""
+
+    def chat(self, role: Role, messages: list[dict[str, str]]) -> AgnesReply: ...
+
+
+class AgnesConfigError(RuntimeError):
+    pass
+
+
+def explain_api_error(exc: Exception, settings: Settings | None = None) -> str:
+    """Turn an API exception into one sentence someone can act on during a live demo."""
+    s = settings or get_settings()
+    status = getattr(exc, "status_code", None)
+    offline_tip = "For an offline demo use: python -m agneskernel.cli replay <run_id or file>."
+    if status in (401, 403):
+        return f"Agnes rejected the API key (HTTP {status}). Check AGNES_API_KEY in .env."
+    if status == 404:
+        return (f"Agnes returned 404: the model name or base URL is wrong. Check AGNES_WRITER_MODEL "
+                f"({s.writer_model}), AGNES_REPAIR_MODEL ({s.repair_model}) and AGNES_BASE_URL ({s.base_url}).")
+    if status == 429:
+        return (f"Agnes rate limit still exceeded after {s.max_retries} retries. Wait a minute and try "
+                f"again. {offline_tip}")
+    if status is not None and status >= 500:
+        return f"Agnes server error (HTTP {status}); the service may be down. {offline_tip}"
+    if status is not None:
+        return f"Agnes refused the request (HTTP {status}): {str(exc)[:300]}"
+    name = type(exc).__name__
+    if "Timeout" in name:
+        return f"Agnes did not answer in time. {offline_tip}"
+    if "Connection" in name:
+        return f"Could not reach Agnes at {s.base_url}. Check the internet connection. {offline_tip}"
+    return f"Agnes API call failed: {name}: {str(exc)[:300]}"
+
+
+def backoff_delay(attempt: int, cap_s: float, base_s: float = 1.0) -> float:
+    """'Full jitter' backoff: uniform in [0, min(cap, base * 2^attempt)].
+    Jitter spreads retries out so parallel clients don't hammer the API in lockstep."""
+    return random.uniform(0.0, min(cap_s, base_s * (2 ** attempt)))
+
+
+def _openai_transport(settings: Settings) -> Transport:
+    from openai import OpenAI  # imported lazily so offline tests never need network setup
+
+    if not settings.api_key:
+        raise AgnesConfigError("AGNES_API_KEY is not set. Copy .env.example to .env and add your key.")
+    # max_retries=0: we do our own retry policy below so it is visible and testable.
+    client = OpenAI(api_key=settings.api_key, base_url=settings.base_url, max_retries=0, timeout=300)  # long reasoning can take minutes
+
+    def call(model: str, messages: list[dict[str, str]]) -> Any:
+        return client.chat.completions.create(
+            model=model, messages=messages, temperature=0.2, max_tokens=settings.max_output_tokens,
+        )
+
+    return call
+
+
+class AgnesClient:
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        transport: Transport | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self._transport = transport or _openai_transport(self.settings)
+        self._sleep = sleep
+
+    def _model_and_prices(self, role: Role) -> tuple[str, float, float]:
+        s = self.settings
+        if role == "writer":
+            return s.writer_model, s.writer_price_in, s.writer_price_out
+        return s.repair_model, s.repair_price_in, s.repair_price_out
+
+    def chat(self, role: Role, messages: list[dict[str, str]]) -> AgnesReply:
+        model, price_in, price_out = self._model_and_prices(role)
+        retries = 0
+        while True:
+            try:
+                resp = self._transport(model, messages)
+                break
+            except Exception as exc:  # the SDK raises APIStatusError subclasses carrying .status_code
+                status = getattr(exc, "status_code", None)
+                if status not in RETRYABLE_STATUS or retries >= self.settings.max_retries:
+                    raise
+                self._sleep(backoff_delay(retries, self.settings.backoff_cap_s))
+                retries += 1
+
+        usage = getattr(resp, "usage", None)
+        p_tok = int(getattr(usage, "prompt_tokens", 0) or 0)
+        c_tok = int(getattr(usage, "completion_tokens", 0) or 0)
+        details = getattr(usage, "completion_tokens_details", None)
+        r_tok = int(getattr(details, "reasoning_tokens", 0) or 0)
+        choice = resp.choices[0]
+        # Only the answer (`content`) is used; the model's thinking (`reasoning_content`) is
+        # never parsed for code nor sent back in a repair prompt.
+        text = choice.message.content or ""
+        cost = p_tok * price_in / 1e6 + c_tok * price_out / 1e6
+        return AgnesReply(
+            text=text, model=model, role=role,
+            prompt_tokens=p_tok, completion_tokens=c_tok, cost_usd=cost, retries=retries,
+            finish_reason=getattr(choice, "finish_reason", None), reasoning_tokens=r_tok,
+        )

@@ -201,6 +201,21 @@ class Store:
                 "attempts": [clean(a) for a in self.attempts(run_id)],
                 "reviews": [clean(r) for r in self.reviews(run_id)]}
 
+    def import_run(self, data: dict) -> int:
+        """Load an export back in with its original ids (so 'Run #10' stays run 10).
+        Used by the static snapshot; columns the export does not have keep their defaults."""
+        def insert(table: str, row: dict) -> None:
+            cols = [c["name"] for c in self.conn.execute(f"PRAGMA table_info({table})") if c["name"] in row]
+            self.conn.execute(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})",
+                              [row[c] for c in cols])
+        insert("runs", data["run"])
+        for a in data["attempts"]:
+            insert("attempts", a)
+        for r in data.get("reviews", []):
+            insert("reviews", r)
+        self.conn.commit()
+        return int(data["run"]["id"])
+
     def mark_interrupted(self, reason: str) -> int:
         """Runs left 'queued'/'running' by a crash or restart can never finish: say so."""
         cur = self.conn.execute(

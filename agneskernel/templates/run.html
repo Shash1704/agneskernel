@@ -4,7 +4,7 @@
 
 {# ---------------------------------------------------------------- sidebar tree #}
 {% block sidebar %}
-<div class="side-head"><a href="/" aria-label="All runs">‹</a><h2>Run explorer</h2></div>
+<div class="side-head"><a href="{{ home }}" aria-label="All runs">‹</a><h2>Run explorer</h2></div>
 <ul class="tree">
   <li>
     <a class="item active" href="#pipeline">{{ icon("layers") }}<span class="grow">Run #{{ run.id }} · {{ run.operator }}</span><span class="chev">▾</span></a>
@@ -24,7 +24,7 @@
     </ul>
   </li>
   {% for r in recent %}
-  <li><a class="item section" href="/runs/{{ r.id }}/page">{{ icon("layers") }}<span class="grow">Run #{{ r.id }} · {{ r.operator }}</span>
+  <li><a class="item section" href="{{ run_url.format(r.id) }}">{{ icon("layers") }}<span class="grow">Run #{{ r.id }} · {{ r.operator }}</span>
       <span class="chev">›</span></a></li>
   {% endfor %}
 </ul>
@@ -129,7 +129,10 @@
 
     <div class="card" id="review" style="border-color: rgba(168,85,247,.45)">
       <div class="label">Human review</div>
-      {% if run.status == "awaiting_review" %}
+      {% if static %}
+        <p class="muted" style="font-size:12.5px; margin:6px 0 0">Recorded status: {{ run.status.replace("_", " ") }}.
+          Approve / Reject happen in the local app, where a person signs off on the kernel.</p>
+      {% elif run.status == "awaiting_review" %}
         <p class="muted" style="font-size:12.5px; margin:6px 0 10px">{% if can_approve %}Verified within tolerance and faster than
           NumPy. {% endif %}Accepted only once a person approves it.</p>
         {% if not can_approve %}
@@ -299,7 +302,7 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
   copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
 });
 
-// Review
+{% if not static %}// Review
 document.querySelectorAll("button[data-decision]").forEach((btn) => btn.addEventListener("click", async () => {
   document.querySelectorAll("button[data-decision]").forEach((b) => (b.disabled = true));
   const msg = document.getElementById("review-msg");
@@ -310,6 +313,6 @@ document.querySelectorAll("button[data-decision]").forEach((btn) => btn.addEvent
   if (res.ok) { window.location.reload(); }
   else { msg.textContent = (await res.json()).detail || "Review failed.";
          document.querySelectorAll("button[data-decision]").forEach((b) => (b.disabled = false)); }
-}));
+}));{% endif %}
 </script>
 {% endblock %}

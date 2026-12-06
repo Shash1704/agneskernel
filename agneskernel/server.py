@@ -49,6 +49,8 @@ from agneskernel.ui import highlight, pipeline_graph
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Tracebacks contain temp-dir and home paths; shorten them so the screen stays readable.
 TEMPLATES.env.filters["scrub"] = scrub_paths
+# Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
+TEMPLATES.env.globals.update(home="/", run_url="/runs/{}/page", static=False)
 ACTIVE = {"queued", "running"}
 
 @asynccontextmanager
@@ -226,24 +228,32 @@ def run_summaries(store: Store, limit: int = 50) -> list[dict]:
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     with closing(open_store()) as store:
-        runs = run_summaries(store)
+        return TEMPLATES.TemplateResponse(request, "index.html", index_context(store))
+
+
+def index_context(store: Store, run_url: str = "/runs/{}/page") -> dict:
+    runs = run_summaries(store)
     operators = sorted(p.stem for p in SPECS_DIR.glob("*.yaml"))
     by_status: dict[str, int] = defaultdict(int)
     for r in runs:
         by_status[r["status"]] += 1
-    return TEMPLATES.TemplateResponse(request, "index.html", {
+    return {
         "runs": runs, "operators": operators, "by_status": dict(by_status), "nav": "runs",
         "writer_model": get_settings().writer_model, "repair_model": get_settings().repair_model,
-        "rail_run_href": f"/runs/{runs[0]['id']}/page" if runs else None,
+        "rail_run_href": run_url.format(runs[0]["id"]) if runs else None,
         "refresh": any(r["status"] in ACTIVE for r in runs),
-    })
+    }
 
 
 @app.get("/runs/{run_id}/page", response_class=HTMLResponse)
 def run_page(request: Request, run_id: int):
     with closing(open_store()) as store:
-        d = run_detail(store, run_id)
-        recent = [r for r in run_summaries(store, 12) if r["id"] != run_id][:8]
+        return TEMPLATES.TemplateResponse(request, "run.html", run_page_context(store, run_id))
+
+
+def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") -> dict:
+    d = run_detail(store, run_id)
+    recent = [r for r in run_summaries(store, 12) if r["id"] != run_id][:8]
     spec = load_spec(d["operator"])
     final = d["final_attempt"]
     shown = final if final and final.get("code") else next(
@@ -260,8 +270,8 @@ def run_page(request: Request, run_id: int):
             prev_code, prev_label = a["code"], f"attempt {a['round']}"
 
     selected = (shown or (d["attempts"][-1] if d["attempts"] else None))
-    return TEMPLATES.TemplateResponse(request, "run.html", {
-        "nav": "run", "rail_run_href": f"/runs/{run_id}/page", "recent": recent,
+    return {
+        "nav": "run", "rail_run_href": run_url.format(run_id), "recent": recent,
         "graph": pipeline_graph(d["attempts"], d["status"], selected["id"] if selected else None),
         "selected_id": selected["id"] if selected else None,
         "ref_html": highlight(spec.reference_source()),
@@ -275,4 +285,4 @@ def run_page(request: Request, run_id: int):
         "kind_counts": _kind_counts(gate_attempt["gate"]) if gate_attempt else None,
         "refresh": d["status"] in ACTIVE,
         "can_approve": is_benchmarked_faster(d),
-    })
+    }

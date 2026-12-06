@@ -177,28 +177,31 @@
 <body>
 <div class="app">
   <nav class="rail" aria-label="Main">
-    <a href="/" title="AgnesKernel" aria-label="AgnesKernel home">
+    <a href="{{ home }}" title="AgnesKernel" aria-label="AgnesKernel home">
       <svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="5" y="5" width="30" height="30" rx="9"/><path d="M16 14l-5 6 5 6M24 14l5 6-5 6"/>
       </svg>
     </a>
-    <a class="icon {{ 'active' if nav == 'runs' }}" href="/" title="Runs" aria-label="Runs">
+    <a class="icon {{ 'active' if nav == 'runs' }}" href="{{ home }}" title="Runs" aria-label="Runs">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
     </a>
-    <a class="icon {{ 'active' if nav == 'new' }}" href="/#new" title="Start a run" aria-label="Start a run">
+    <a class="icon {{ 'active' if nav == 'new' }}" href="{{ home }}#new" title="Start a run" aria-label="Start a run">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3 3"/><path d="M12 9v6M9 12h6"/></svg>
     </a>
-    <a class="icon {{ 'active' if nav == 'run' }}" href="{{ rail_run_href or '/' }}" title="Current run" aria-label="Current run">
+    <a class="icon {{ 'active' if nav == 'run' }}" href="{{ rail_run_href or home }}" title="Current run" aria-label="Current run">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>
     </a>
-    <a class="icon" href="/docs" title="API docs" aria-label="API docs">
+    {% if not static %}<a class="icon" href="/docs" title="API docs" aria-label="API docs">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6h3a3 3 0 013 3v0M8.5 18h3a3 3 0 003-3v0"/></svg>
-    </a>
+    </a>{% endif %}
   </nav>
 
   <aside class="sidebar">{% block sidebar %}{% endblock %}</aside>
 
   <main class="main">
+    {% if static %}<div class="banner info" style="margin-bottom:14px"><strong>Read-only snapshot</strong> of a run
+      recorded on {{ snapshot_machine }}. Nothing runs here: starting runs, calling Agnes and approving kernels
+      need the local server (<a href="{{ repo_url }}#readme">see the README</a>).</div>{% endif %}
     <header class="page-head">{% block head %}{% endblock %}</header>
     {% block content %}{% endblock %}
   </main>

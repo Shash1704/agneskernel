@@ -310,6 +310,15 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_snapshot(args: argparse.Namespace) -> int:
+    from agneskernel.snapshot import build_snapshot  # imports the web stack only when needed
+
+    pages = build_snapshot([Path(e) for e in args.exports], Path(args.output))
+    console.print(f"Wrote a read-only snapshot ({len(pages)} pages) to {args.output}/. "
+                  f"Open {args.output}/index.html, or publish the folder with GitHub Pages.")
+    return 0
+
+
 def cmd_runs(args: argparse.Namespace) -> int:
     store = Store(get_settings().db_path)
     t = Table(title="Saved runs")
@@ -343,8 +352,12 @@ def main(argv: list[str] | None = None) -> int:
     exp = sub.add_parser("export", help="save a run as JSON (the .db file is not in git)")
     exp.add_argument("run_id", type=int)
     exp.add_argument("-o", "--output", help="output path (default demo/run_<id>.json)")
+    snap = sub.add_parser("snapshot", help="render exported runs as a static, read-only website")
+    snap.add_argument("exports", nargs="+", help="exported run .json files (see `export`)")
+    snap.add_argument("-o", "--output", default="docs", help="output folder (default docs/, for GitHub Pages)")
     args = parser.parse_args(argv)
-    commands = {"run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export}
+    commands = {"run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
+                "snapshot": cmd_snapshot}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file

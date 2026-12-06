@@ -1,0 +1,51 @@
+"""Tests for the static, read-only snapshot used for GitHub Pages."""
+
+import json
+from pathlib import Path
+
+from agneskernel.cli import main
+from agneskernel.snapshot import build_snapshot
+from agneskernel.store import Store, load_export
+
+DEMO = Path(__file__).parent.parent / "demo" / "run_10.json"
+SECRET = "sk-test-must-never-reach-the-snapshot"
+
+
+def test_import_run_keeps_original_ids():
+    data = load_export(DEMO)
+    store = Store(":memory:")
+    assert store.import_run(data) == 10
+    assert [a["id"] for a in store.attempts(10)] == [a["id"] for a in data["attempts"]]
+    assert store.get_run(10)["status"] == data["run"]["status"]
+
+
+def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGNES_API_KEY", SECRET)
+    files = build_snapshot([DEMO], tmp_path)
+    assert {p.relative_to(tmp_path).as_posix() for p in files} == {"index.html", "runs/10/index.html"}
+    assert (tmp_path / ".nojekyll").exists()
+
+    index = (tmp_path / "index.html").read_text()
+    page = (tmp_path / "runs/10/index.html").read_text()
+    assert 'href="runs/10/index.html"' in index
+    assert 'href="../../index.html"' in page
+    for html in (index, page):
+        assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
+        assert "fetch(" not in html and "data-decision" not in html and 'id="start"' not in html
+        assert "Read-only snapshot" in html
+        assert SECRET not in html and "/Users/" not in html
+        assert "proven" not in html.lower()
+    # The run page still shows the real content.
+    assert "Verified within tolerance" in page and "1.69×" in page and 'class="diff"' in page
+
+
+def test_snapshot_keeps_unrelated_files(tmp_path):
+    (tmp_path / "CNAME").write_text("example.org")
+    build_snapshot([DEMO], tmp_path)
+    assert (tmp_path / "CNAME").read_text() == "example.org"
+
+
+def test_cli_snapshot(tmp_path):
+    assert main(["snapshot", str(DEMO), "-o", str(tmp_path / "site")]) == 0
+    assert (tmp_path / "site" / "runs" / "10" / "index.html").exists()
+    assert json.loads(DEMO.read_text())["run"]["id"] == 10

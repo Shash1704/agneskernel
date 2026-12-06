@@ -17,6 +17,10 @@ was) goes to a cheaper repair model, up to 3 rounds.
 
 Review 1 scope: **row-wise softmax** only. Sparse × dense (CSR) and a 2D stencil come later.
 
+**Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI
+showing recorded demo run #10. GitHub Pages only serves files, so nothing runs there: no
+Agnes calls, no sandbox, no approvals. To use the real thing, run it locally (below).
+
 ---
 
 ## How it works
@@ -121,6 +125,14 @@ Start the web UI, then open http://127.0.0.1:8000:
 The UI lists runs and has a **Start run** button. Each run page shows the reference-vs-kernel diff, the accuracy
 table, benchmark numbers (all threads and 1 thread), tokens and cost, every failed attempt
 with its error and code diff, and Approve / Reject. The API key never reaches the browser.
+
+Static, read-only snapshot of exported runs (this is what GitHub Pages serves from `docs/`):
+
+```bash
+.venv/bin/python -m agneskernel.cli snapshot demo/run_10.json -o docs
+```
+
+Rebuild it after changing the templates or exporting a new demo run, then commit `docs/`.
 
 ---
 
@@ -234,9 +246,11 @@ agneskernel/
   inputs.py        hidden test cases                 gate.py        accuracy gate
   bench.py         benchmark harness                 pipeline.py    write → gate → bench → repair loop
   store.py         SQLite run log + export           failures.py    failure-type names
-  cli.py           run / runs / replay / export      server.py      FastAPI app + pages
-  templates/       index.html, run.html
+  cli.py           run / runs / replay / export /    server.py      FastAPI app + pages
+                   snapshot                          snapshot.py    static read-only site
+  ui.py            code highlighter, pipeline graph  templates/     index.html, run.html
 demo/run_10.json   exported demo run (replayable offline)
+docs/              generated snapshot served by GitHub Pages
 tests/             pytest suite (offline: fake client, fake benchmark where needed)
 ```
 

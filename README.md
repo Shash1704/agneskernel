@@ -122,9 +122,18 @@ Start the web UI, then open http://127.0.0.1:8000:
 .venv/bin/uvicorn agneskernel.server:app --port 8000
 ```
 
-The UI lists runs and has a **Start run** button. Each run page shows the reference-vs-kernel diff, the accuracy
-table, benchmark numbers (all threads and 1 thread), tokens and cost, every failed attempt
-with its error and code diff, and Approve / Reject. The API key never reaches the browser.
+The runs page puts the kernels waiting for your review first, with a **Start run** control
+at the top right. Each run page has tabs:
+
+- **Overview**: a one-line next step (e.g. "read the code, then approve or reject it"), an
+  accuracy heat map of all 54 hidden test cases (each cell coloured by how much of its
+  tolerance the kernel used: dark = far inside, white = failed; click a cell for details),
+  speedup, repair rounds, timing spread, tokens per round, and Approve / Reject.
+- **Attempts**: the pipeline graph per round, with each round's error, tokens and prompt.
+- **Code**: reference vs candidate side by side, or as a diff, with a Copy button.
+- **Accuracy** and **Benchmark**: the full tables.
+
+The API key never reaches the browser.
 
 Static, read-only snapshot of exported runs (this is what GitHub Pages serves from `docs/`):
 
@@ -248,7 +257,7 @@ agneskernel/
   store.py         SQLite run log + export           failures.py    failure-type names
   cli.py           run / runs / replay / export /    server.py      FastAPI app + pages
                    snapshot                          snapshot.py    static read-only site
-  ui.py            code highlighter, pipeline graph  templates/     index.html, run.html
+  ui.py            highlighter, graph, heat map      templates/     index.html, run.html
 demo/run_10.json   exported demo run (replayable offline)
 docs/              generated snapshot served by GitHub Pages
 tests/             pytest suite (offline: fake client, fake benchmark where needed)

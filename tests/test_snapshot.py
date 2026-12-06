@@ -31,7 +31,7 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     assert 'href="../../index.html"' in page
     for html in (index, page):
         assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
-        assert "fetch(" not in html and "data-decision" not in html and 'id="start"' not in html
+        assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html
         assert "Read-only snapshot" in html
         assert SECRET not in html and "/Users/" not in html
         assert "proven" not in html.lower()

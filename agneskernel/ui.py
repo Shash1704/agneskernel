@@ -1,11 +1,14 @@
-"""Server-side helpers for the web UI: a tiny Python syntax highlighter and the pipeline
-node graph (SVG). Both are rendered on the server with no CDN, so the demo works offline.
+"""Server-side helpers for the web UI: a tiny Python syntax highlighter, the pipeline node
+graph, the accuracy heat map and a few small charts (all SVG/HTML). Everything is rendered on
+the server with no CDN or chart library, so the demo works offline and as static files.
 """
 
 from __future__ import annotations
 
 import html
+import math
 import re
+from typing import Any, Callable
 
 from markupsafe import Markup
 
@@ -174,3 +177,178 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
                          f'<text class="t2" x="{rx + 14}" y="{cy + 15}">{cap}</text></g>')
     parts.append("</svg>")
     return Markup("".join(parts))
+
+
+# --- accuracy heat map ---------------------------------------------------------------
+# Each hidden test case is one cell. Its "heat" is how much of the tolerance budget the
+# kernel used at its worst element: |out - ref| / (atol + rtol * |ref|). 1.0 is the
+# pass/fail line, so cool cells are far inside tolerance and white-hot cells failed.
+
+HEAT_STOPS = [(0.0, (18, 20, 42)), (0.3, (62, 34, 128)), (0.55, (176, 32, 72)),
+              (0.72, (234, 88, 12)), (0.86, (250, 190, 40)), (1.0, (255, 248, 230))]
+
+
+def heat_color(t: float) -> str:
+    """t in [0, 1] -> hex colour on a dark-blue -> red -> orange -> white scale."""
+    t = min(max(t, 0.0), 1.0)
+    for (t0, c0), (t1, c1) in zip(HEAT_STOPS, HEAT_STOPS[1:]):
+        if t <= t1:
+            f = (t - t0) / (t1 - t0)
+            r, g, b = (round(a + (z - a) * f) for a, z in zip(c0, c1))
+            return f"#{r:02x}{g:02x}{b:02x}"
+    return "#fff8e6"
+
+
+def tolerance_used(case: dict, rtol: float, atol: float) -> float:
+    """Share of the tolerance used at the worst element (inf for a failed case)."""
+    if not case["passed"]:
+        return float("inf")
+    if not case.get("max_abs"):
+        return 0.0
+    ref = abs(case["worst_ref"]) if case.get("worst_ref") is not None else 0.0
+    return case["max_abs"] / (atol + rtol * ref)
+
+
+def _heat_t(ratio: float) -> float:
+    # Log scale: 1e-7 of the budget -> almost black, 100% -> 0.9, failed -> 1.0 (white).
+    if ratio == float("inf"):
+        return 1.0
+    if ratio <= 0:
+        return 0.0
+    return min(max(0.9 * (math.log10(ratio) + 7) / 7, 0.02), 0.9)
+
+
+def _pct(ratio: float) -> str:
+    if ratio == float("inf"):
+        return "failed"
+    if ratio == 0:
+        return "0%"
+    return "<0.01%" if ratio < 1e-4 else f"{ratio * 100:.2g}%"
+
+
+def accuracy_heatmap(gate: dict, tolerance: Callable[[str], Any]) -> dict:
+    """Gate report -> {cols, rows, cells (by name), selected} for the heat-map grid.
+    Columns are dtype x shape, rows are input kinds, in the order the cases were generated."""
+    cols: list[tuple[str, str]] = []
+    kinds: list[str] = []
+    cells: dict[str, dict] = {}
+    for c in gate["cases"]:
+        dtype, shape, kind = c["name"].split("/")
+        if (dtype, shape) not in cols:
+            cols.append((dtype, shape))
+        if kind not in kinds:
+            kinds.append(kind)
+        tol = tolerance(dtype)
+        ratio = tolerance_used(c, tol.rtol, tol.atol)
+        t = _heat_t(ratio)
+        cells[c["name"]] = {**c, "kind": kind, "dtype": dtype, "shape": shape.replace("x", "×"),
+                            "rtol": tol.rtol, "atol": tol.atol, "used": _pct(ratio), "t": round(t, 3),
+                            "color": heat_color(t)}
+    worst = max(cells.values(), key=lambda x: (not x["passed"], x["t"]))
+    return {
+        "cols": [(d.replace("float", "f"), s.replace("x", "×")) for d, s in cols],
+        "rows": [(k, [cells.get(f"{d}/{s}/{k}") for d, s in cols]) for k in kinds],
+        "cells": cells,
+        "selected": worst["name"],
+        "failed": sum(not c["passed"] for c in cells.values()),
+    }
+
+
+# --- small server-side charts (SVG, no JS library) -----------------------------------
+
+def sparkbars(values: list[float], width: int = 112, height: int = 30, hot: set[int] | None = None) -> Markup:
+    """Thin vertical bars like a sparkline; indices in `hot` are drawn in the alert colour."""
+    if not values:
+        return Markup("")
+    top = max(values) or 1.0
+    step = width / len(values)
+    bars = []
+    for i, v in enumerate(values):
+        h = max(2.0, v / top * height)
+        cls = ' class="hot"' if hot and i in hot else ""
+        bars.append(f'<rect{cls} x="{i * step + step * 0.25:.1f}" y="{height - h:.1f}" '
+                    f'width="{max(step * 0.5, 1):.1f}" height="{h:.1f}" rx="0.6"/>')
+    return Markup(f'<svg class="spark" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+                  f'aria-hidden="true">{"".join(bars)}</svg>')
+
+
+def ring(frac: float, cls: str, size: int = 84) -> Markup:
+    """A thin circular gauge filled to `frac` (0..1)."""
+    r = size / 2 - 4
+    circ = 2 * math.pi * r
+    on = max(min(frac, 1.0), 0.0) * circ
+    c = size / 2
+    return Markup(
+        f'<svg class="ring {cls}" viewBox="0 0 {size} {size}" width="{size}" height="{size}" aria-hidden="true">'
+        f'<circle class="track" cx="{c}" cy="{c}" r="{r:.1f}"/>'
+        f'<circle class="fill" cx="{c}" cy="{c}" r="{r:.1f}" stroke-dasharray="{on:.1f} {circ:.1f}" '
+        f'transform="rotate(-90 {c} {c})"/></svg>')
+
+
+def repair_path(attempts: list[dict], width: int = 250, height: int = 104) -> Markup:
+    """How far each round got through the 5 stages; repairs show as the line climbing."""
+    if not attempts:
+        return Markup("")
+    top, bottom, left, right = 16, height - 22, 30, width - 30
+    n = len(attempts)
+    xs = [left + (right - left) * (i / (n - 1) if n > 1 else 0.5) for i in range(n)]
+    reached = [sum(s == "pass" for _k, s, _c in stage_states(a)) for a in attempts]
+    ys = [bottom - (bottom - top) * r / len(STAGES) for r in reached]
+    grid = "".join(f'<line class="grid" x1="{left}" x2="{right}" y1="{bottom - (bottom - top) * k / len(STAGES):.1f}" '
+                   f'y2="{bottom - (bottom - top) * k / len(STAGES):.1f}"/>' for k in range(len(STAGES) + 1))
+    path = " ".join(f"{'M' if i == 0 else 'L'}{x:.1f},{y:.1f}" for i, (x, y) in enumerate(zip(xs, ys)))
+    dots = []
+    for a, x, y in zip(attempts, xs, ys):
+        ok = a.get("failure_type") is None
+        label = "verified" if ok else a["failure_type"]
+        dots.append(f'<circle class="{"ok" if ok else "bad"}" cx="{x:.1f}" cy="{y:.1f}" r="4.5"/>'
+                    f'<text class="lbl" x="{x:.1f}" y="{y - 9:.1f}" text-anchor="middle">{_esc(label)}</text>'
+                    f'<text class="ax" x="{x:.1f}" y="{height - 6}" text-anchor="middle">R{a["round"]}</text>')
+    return Markup(f'<svg class="minichart" viewBox="0 0 {width} {height}" role="img" '
+                  f'aria-label="Stages reached per round">{grid}<path class="line" d="{path}"/>{"".join(dots)}</svg>')
+
+
+def bench_ranges(bench: dict, width: int = 250) -> Markup:
+    """Median time as a bar (shorter = faster) with a p10-p90 whisker, NumPy vs kernel, per dtype."""
+    cases = bench.get("cases") or []
+    if not cases:
+        return Markup("")
+    hi = max(max(c["baseline"]["p90_ns"], c["candidate"]["p90_ns"]) for c in cases) or 1
+    left, right, row = 30, width - 52, 16
+    x = lambda ns: left + (right - left) * ns / hi
+    parts, y = [], 6
+    for c in cases:
+        parts.append(f'<text class="ax" x="0" y="{y + row - 1}">{_esc(c["dtype"].replace("float", "f"))}</text>')
+        for key, cls in (("baseline", "base"), ("candidate", "cand")):
+            t = c[key]
+            parts.append(f'<rect class="{cls}" x="{left}" y="{y}" width="{max(x(t["median_ns"]) - left, 2):.1f}" height="9" rx="2"/>'
+                         f'<line class="whisker" x1="{x(t["p10_ns"]):.1f}" x2="{x(t["p90_ns"]):.1f}" y1="{y + 4.5}" y2="{y + 4.5}"/>'
+                         f'<text class="lbl" x="{right + 6}" y="{y + 8}">{t["median_ns"] / 1e6:.2f} ms</text>')
+            y += row
+        y += 10
+    return Markup(f'<svg class="minichart" viewBox="0 0 {width} {y}" role="img" '
+                  f'aria-label="Median time per dtype, NumPy vs kernel">{"".join(parts)}</svg>')
+
+
+def token_bars(attempts: list[dict], width: int = 250, height: int = 104) -> Markup:
+    """Stacked bars per round: prompt tokens, visible output, hidden reasoning."""
+    if not attempts:
+        return Markup("")
+    totals = [a["prompt_tokens"] + a["completion_tokens"] for a in attempts]
+    top = max(totals) or 1
+    base, plot = height - 18, height - 26
+    step = width / len(attempts)
+    bw = min(26.0, step * 0.45)
+    parts = []
+    for i, a in enumerate(attempts):
+        reasoning = a.get("reasoning_tokens") or 0
+        segs = [("prompt", a["prompt_tokens"]), ("out", a["completion_tokens"] - reasoning), ("reason", reasoning)]
+        x, y = i * step + (step - bw) / 2, base
+        for cls, v in segs:
+            h = plot * max(v, 0) / top
+            if h > 0:
+                y -= h
+                parts.append(f'<rect class="{cls}" x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2"/>')
+        parts.append(f'<text class="ax" x="{x + bw / 2:.1f}" y="{height - 4}" text-anchor="middle">R{a["round"]}</text>')
+    return Markup(f'<svg class="minichart" viewBox="0 0 {width} {height}" role="img" '
+                  f'aria-label="Tokens per round">{"".join(parts)}</svg>')

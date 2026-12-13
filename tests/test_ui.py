@@ -40,8 +40,8 @@ def test_graph_draws_repairs_selection_and_review():
 
 from types import SimpleNamespace  # noqa: E402
 
-from agneskernel.ui import (accuracy_heatmap, heat_color, repair_path, sparkbars,  # noqa: E402
-                            token_bars, tolerance_used)
+from agneskernel.ui import (accuracy_heatmap, heat_color, token_bars,  # noqa: E402
+                            tolerance_used)
 
 TOL = lambda dtype: SimpleNamespace(rtol=1e-5, atol=1e-6) if dtype == "float32" else SimpleNamespace(rtol=1e-10, atol=1e-12)
 
@@ -76,11 +76,7 @@ def test_heatmap_grid_layout_and_worst_case_selected():
 
 
 def test_small_charts_render():
-    assert str(sparkbars([1, 2, 3], hot={2})).count("<rect") == 3 and 'class="hot"' in str(sparkbars([1, 2], hot={1}))
-    assert str(sparkbars([])) == ""
     atts = [dict(a(1, 0, "runtime"), prompt_tokens=100, completion_tokens=50, reasoning_tokens=0),
             dict(a(2, 1, None), prompt_tokens=200, completion_tokens=300, reasoning_tokens=250)]
-    path = str(repair_path(atts))
-    assert ">runtime<" in path and ">verified<" in path and 'class="bad"' in path and 'class="ok"' in path
     bars = str(token_bars(atts))
     assert bars.count('class="reason"') == 1 and ">R0<" in bars and ">R1<" in bars

@@ -179,3 +179,16 @@ def test_landing_page_is_the_featured_runs_dashboard(monkeypatch):
     html = server.index(page("/")).body.decode()
     assert f"Run #{run_id} · softmax" in html and 'class="cell"' in html   # heat map on the landing page
     assert 'href="#runs"' in html and 'id="run-pick"' in html and 'id="start-btn"' in html
+
+
+def test_summary_puts_the_three_checks_and_the_decision_up_front(monkeypatch):
+    use_fake(monkeypatch, [reply(GOOD_NUMBA)])
+    run_id = start_and_finish()
+    html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
+    summary = html.split('data-view="overview"')[1].split('data-view="code"')[0]
+    for expected in ("Accuracy: same answers as NumPy?", "Speed: faster than NumPy?", "Human review: accept it?",
+                     'data-decision="approve"', 'data-decision="reject"', 'class="cell"'):
+        assert expected in summary, expected                       # no tab-hopping to approve
+    nav = html.split('aria-label="Sections"')[1].split("</nav>")[0]
+    assert nav.count("<a ") == 5                                   # Summary, Code, Rounds, Details, All runs
+    assert 'href="#start"' in html and "New run" in html           # labelled actions, not bare icons

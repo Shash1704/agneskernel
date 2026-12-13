@@ -44,8 +44,7 @@ from agneskernel.pipeline import default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
-from agneskernel.ui import (accuracy_heatmap, bench_ranges, highlight, pipeline_graph, repair_path, ring,
-                            sparkbars, token_bars)
+from agneskernel.ui import accuracy_heatmap, bench_ranges, highlight, pipeline_graph, token_bars
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Tracebacks contain temp-dir and home paths; shorten them so the screen stays readable.
@@ -303,32 +302,19 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "can_approve": is_benchmarked_faster(d),
         "heat": heat,
         "bench": bench,
-        **_overview_charts(d["attempts"], heat, bench),
+        **_overview_charts(d["attempts"], bench),
     }
 
 
-def _overview_charts(attempts: list[dict], heat: dict | None, bench: dict | None) -> dict:
-    """Numbers and small SVG charts for the overview dashboard (all from data already stored)."""
+def _overview_charts(attempts: list[dict], bench: dict | None) -> dict:
+    """Headline numbers and the two small SVG charts on the Details tab (all from stored data)."""
     st = (bench or {}).get("single_thread") or {}
     single = {c["dtype"]: c["speedup"] for c in st.get("cases", [])} if st.get("ok") else {}
-    cells = list(heat["cells"].values()) if heat else []
-    n_fail = sum(not c["passed"] for c in cells)
     return {
         "single": single,
         # the dtype whose speedup is the headline (the slowest one)
         "headline": min(bench["cases"], key=lambda c: c["speedup"]) if bench and bench.get("cases") else None,
         "charts": {
-            "acc_spark": sparkbars([c["t"] + 0.04 for c in cells],
-                                   hot={i for i, c in enumerate(cells) if not c["passed"]}) if cells else None,
-            "speed_spark": sparkbars([c["speedup"] for c in bench["cases"]] + list(single.values()),
-                                     hot={i for i, v in enumerate([c["speedup"] for c in bench["cases"]]
-                                                                   + list(single.values())) if v <= 1})
-                           if bench else None,
-            "token_spark": sparkbars([a["prompt_tokens"] + a["completion_tokens"] for a in attempts],
-                                     hot={i for i, a in enumerate(attempts) if a["failure_type"]}),
-            "ring_pass": ring((len(cells) - n_fail) / len(cells) if cells else 0, "pass"),
-            "ring_fail": ring(n_fail / len(cells) if cells else 0, "fail"),
-            "repair": repair_path(attempts),
             "bench": bench_ranges(bench) if bench else None,
             "tokens": token_bars(attempts),
         },

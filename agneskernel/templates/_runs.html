@@ -30,31 +30,13 @@
   </div>
   <div id="start-msg" class="banner info" hidden style="margin-top:10px"></div>
 
-  <div class="kpis">
-    <div class="card">
-      <div class="card-title">Waiting for your review</div>
-      {{ state("warn" if waiting else "ok", "verified and benchmarked: approve or reject" if waiting else "Nothing to do") }}
-      <div class="metric">{{ waiting|length }}<small>run(s)</small></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Verified and benchmarked</div>
-      {{ state("", "passed every automatic check") }}
-      <div class="metric">{{ verified|length }}<small>/ {{ runs|length }} runs</small></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Best speedup vs NumPy</div>
-      {{ state("ok" if best and best > 1 else "", "slowest dtype, all threads") }}
-      <div class="metric">{{ "%.2f×"|format(best) if best else "—" }}</div>
-    </div>
-    <div class="card">
-      <div class="card-title">Spent on Agnes</div>
-      {{ state("", "all runs, from reported token usage") }}
-      <div class="metric">${{ "%.4f"|format(runs|sum(attribute="cost")) }}</div>
-    </div>
-  </div>
+  {# One line of totals instead of four cards: the numbers matter less than the runs below. #}
+  {% if runs %}<p class="totals">{{ runs|length }} runs · {{ verified|length }} accurate and benchmarked
+    {%- if best %} · best {{ "%.2f"|format(best) }}× faster than NumPy{% endif %}
+    · ${{ "%.4f"|format(runs|sum(attribute="cost")) }} spent on Agnes</p>{% endif %}
 
   {% if waiting %}
-  <h2 class="section-title">Waiting for your review · verified within tolerance and faster than NumPy</h2>
+  <h2 class="section-title">Waiting for a decision · accurate and faster than NumPy</h2>
   <div class="review-cards">
     {% for r in waiting %}
     <a class="card review-card" href="{{ run_url.format(r.id) }}#review">
@@ -64,7 +46,7 @@
         <span class="muted" style="font-size:12px">faster than NumPy{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
       </div>
       <div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}</div>
-      <span class="btn primary" style="justify-content:center">Review this kernel</span>
+      <span class="btn primary" style="justify-content:center">Open and decide</span>
     </a>
     {% endfor %}
   </div>
@@ -76,11 +58,11 @@
     {% for r in unbenched %}<a href="{{ run_url.format(r.id) }}#review" style="text-decoration:underline">#{{ r.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
   {% endif %}
 
-  <h2 class="section-title">All runs · click a row to open its dashboard</h2>
+  <h2 class="section-title">All runs · click one to open it</h2>
   {% if runs %}
   <div class="card" style="overflow-x:auto; padding: 6px 12px">
   <table>
-    <thead><tr><th>run</th><th>status</th><th>rounds</th><th class="num">speedup</th><th class="num">1 thread</th>
+    <thead><tr><th>run</th><th>status</th><th>how it went</th><th class="num">speedup</th>
       <th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     {% for r in runs %}
@@ -90,7 +72,6 @@
         <td><div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}
           {% if not r.path %}<span class="faint" style="font-size:12px">none yet</span>{% endif %}</div></td>
         <td class="num {{ 'good' if r.speedup and r.speedup > 1 else ('badtxt' if r.speedup else 'faint') }}">{{ "%.2f×"|format(r.speedup) if r.speedup else "—" }}</td>
-        <td class="num {{ 'faint' if not r.single else '' }}">{{ "%.2f×"|format(r.single) if r.single else "—" }}</td>
         <td class="num">${{ "%.6f"|format(r.cost) }}</td>
         <td class="num muted">{{ r.created_at.replace("T", " ")[:16] }}</td>
       </tr>
@@ -147,7 +128,7 @@
   .start-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
                 border-color: rgba(249, 115, 22, .3); margin-bottom: 10px; }
   .start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .totals { color: var(--muted); font-size: 12.5px; margin: 14px 2px 0; }
   .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
   .review-card { display: flex; flex-direction: column; gap: 10px; border-color: rgba(249, 115, 22, .35); }
   .review-card:hover { border-color: rgba(249, 115, 22, .7); text-decoration: none; }
@@ -159,7 +140,7 @@
   .flow .edge.fail { stroke: var(--red); stroke-dasharray: 3 4; opacity: .55; }
   .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
   .steps .num { font-family: var(--mono); color: var(--hot); font-size: 12px; }
-  @media (max-width: 1000px) { .kpis, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 <script>
 // Whole table rows open their run.

@@ -2,92 +2,95 @@
 {% from "_macros.html" import status_pill, result_pill, ms, icon, state %}
 {% block title %}Run #{{ run.id }} · AgnesKernel{% endblock %}
 
+{# Five tabs, in the order a reviewer needs them: the verdict, the code, how it got there,
+   the raw numbers, and other runs. "How it works" lives in the top bar. #}
 {% block tabs %}
-<a href="#overview" class="on">Overview</a>
-<a href="#attempts">Attempts <span class="faint">{{ run.attempts|length }}</span></a>
+<a href="#overview" class="on">Summary</a>
 {% if code_html %}<a href="#code">Code</a>{% endif %}
-{% if gate_attempt %}<a href="#accuracy">Accuracy</a>{% endif %}
-{% if bench %}<a href="#benchmark">Benchmark</a>{% endif %}
+<a href="#attempts">Rounds <span class="faint">{{ run.attempts|length }}</span></a>
+{% if gate_attempt or bench %}<a href="#details">Details</a>{% endif %}
 <a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
-<a href="#how">How it works</a>
 {% endblock %}
 
 {% block style %}
 <style>
-  /* ---- overview hero: metric cards | heat map | selected-case card ---- */
-  .hero { display: grid; grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 22px; align-items: center; min-height: 430px; }
-  .stack { display: flex; flex-direction: column; gap: 10px; }
-  .stack .card { padding: 13px 15px; }
-  .metric-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-  .metric-row .spark { flex: none; max-width: 40%; height: auto; }
-  .heat { justify-self: center; position: relative; padding: 8px 0; }
-  .heat-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px 120px; }
-  .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 62px); gap: 4px; }
+  /* ---- the three checks: accuracy | speed | human review ---- */
+  .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .check { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; min-height: 190px; }
+  .check .step { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .check .step b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
+                   font-size: 12px; border: 1px solid var(--line-2); color: var(--muted); }
+  .check.ok .step b { background: var(--ok-bg); border-color: rgba(134, 239, 172, .4); color: var(--ok); }
+  .check.bad .step b { background: var(--bad-bg); border-color: rgba(248, 113, 113, .4); color: var(--bad); }
+  .check.todo { border-color: rgba(249, 115, 22, .45); box-shadow: 0 0 0 1px rgba(249, 115, 22, .12), 0 10px 40px rgba(249, 115, 22, .08); }
+  .check.todo .step b { background: rgba(249, 115, 22, .15); border-color: var(--hot); color: #fdba74; }
+  .check .big { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
+  .check .big small { font-size: 13px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .check .say { color: var(--muted); font-size: 12.5px; }
+  .check .foot { margin-top: auto; padding-top: 8px; font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .check .foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .check .foot a:hover { color: var(--ink); }
+  .decide { display: flex; gap: 8px; margin-top: 8px; }
+  .decide button { flex: 1; justify-content: center; padding: 10px 14px; font-size: 13px; }
+
+  /* ---- heat map card: map | selected case ---- */
+  .heatcard { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; padding: 18px 20px; }
+  .heatcard h2, .rounds h2 { margin: 0; font-size: 15px; font-weight: 400; }
+  .heatcard .say { color: var(--muted); font-size: 12.5px; margin: 2px 0 14px; }
+  .heat { position: relative; overflow-x: auto; padding: 6px 6px 4px; }
+  .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 58px); gap: 4px; }
   .heat-cols { margin-left: 120px; margin-bottom: 6px; }
   .heat-cols div { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.25; }
   .heat-cols div span { display: block; color: var(--faint); font-family: var(--mono); font-size: 9.5px; }
   .heat-main { display: flex; gap: 8px; }
-  .heat-rows { width: 112px; display: grid; grid-auto-rows: 38px; gap: 4px; }
+  .heat-rows { width: 112px; flex: none; display: grid; grid-auto-rows: 34px; gap: 4px; }
   .heat-rows div { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: right; align-self: center;
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .heat-body { position: relative; }
-  .heat-cells { grid-auto-rows: 38px; position: relative; z-index: 1; }
-  .heat-cells.glow { position: absolute; inset: 0; z-index: 0; filter: blur(26px) saturate(1.5); opacity: .8;
-                     transform: scale(1.18); pointer-events: none; }
-  .heat-cells.glow div { border-radius: 4px; }
-  .cell { width: 62px; height: 38px; padding: 0; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .07);
+  .heat-cells { grid-auto-rows: 34px; position: relative; z-index: 1; }
+  .cell { width: 58px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .07);
           cursor: pointer; display: grid; place-items: center; color: #09090b; font-weight: 700; font-size: 13px; }
   .cell:hover { border-color: rgba(255, 255, 255, .7); }
-  .selbox { position: absolute; border: 1.5px dashed rgba(255, 255, 255, .85); pointer-events: none; z-index: 2;
-            transition: all .18s ease; }
-  .selbox i { position: absolute; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; background: #050506; }
-  .selbox i:nth-child(1) { left: -6px; top: -6px; } .selbox i:nth-child(2) { right: -6px; top: -6px; }
-  .selbox i:nth-child(3) { left: -6px; bottom: -6px; } .selbox i:nth-child(4) { right: -6px; bottom: -6px; }
-  .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 120px; font-size: 11px; color: var(--muted); }
-  .legend .scale { width: 160px; height: 6px; border-radius: 3px;
+  .selbox { position: absolute; border: 1.5px dashed rgba(255, 255, 255, .85); border-radius: 6px; pointer-events: none;
+            z-index: 2; transition: all .18s ease; }
+  .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 120px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+  .legend .scale { width: 150px; height: 6px; border-radius: 3px;
                    background: linear-gradient(90deg, #12142a, #3e2280, #b02048, #ea580c, #fabe28, #fff8e6); }
-  .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 5px 0;
+  .inspector { border-left: 1px solid var(--line); padding-left: 20px; }
+  .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 0;
                     border-bottom: 1px solid var(--line); }
   .inspector .row span:last-child { font-family: var(--mono); color: var(--ink); text-align: right; }
   .inspector .row span:first-child { color: var(--muted); }
-  .bar { margin: 10px 0 4px; }
+  .bar { margin: 12px 0 6px; }
   .bar .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
   .bar .top b { color: var(--ink); font-weight: 400; font-family: var(--mono); }
-  .bar .track { height: 3px; background: rgba(255, 255, 255, .08); border-radius: 2px; margin-top: 5px; overflow: hidden; }
-  .bar .track i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
-  .bar .track i.hot { background: linear-gradient(90deg, #b02048, var(--hot), var(--amber)); }
-  .empty { text-align: center; padding: 40px 20px; max-width: 520px; justify-self: center; }
+  .bar .track { height: 4px; background: rgba(255, 255, 255, .08); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar .track i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b02048, var(--hot), var(--amber)); }
 
-  /* thin progress strip under the hero */
-  .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 26px 0 12px; }
-  .strip .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
-  .strip .top b { font-weight: 400; color: var(--ink); font-family: var(--mono); }
-  .strip .track { height: 2px; background: rgba(255, 255, 255, .1); margin-top: 7px; }
-  .strip .track i { display: block; height: 100%; background: rgba(255, 255, 255, .75); }
+  /* ---- how the kernel got here: one line of rounds ---- */
+  .rounds { margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; }
+  .rounds .path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .rounds .step-r { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .rounds .arrow { color: var(--faint); }
+  .empty { text-align: center; padding: 34px 20px; }
 
-  /* bottom row of five cards */
-  .cards5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  .cards5 .card { display: flex; flex-direction: column; min-height: 220px; }
-  .cards5 .card > .body { flex: 1; display: flex; flex-direction: column; justify-content: center; margin-top: 10px; }
-  .rings { display: flex; align-items: center; justify-content: space-between; }
-  .ringbox { position: relative; display: grid; place-items: center; }
-  .ringbox span { position: absolute; font-size: 10.5px; color: var(--muted); }
-  .rings .mid { text-align: center; } .rings .mid .metric { font-size: 30px; }
-  #review textarea { margin-top: 4px; }
-
-  .view-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+  /* ---- other views ---- */
+  .view-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
   .view-head h2 { margin: 0; font-size: 18px; font-weight: 300; }
-  .attempt-detail { margin-top: 14px; }
+  .view-say { color: var(--muted); font-size: 12.5px; max-width: 900px; margin: 0 0 14px; }
+  .attempt-detail { margin-top: 12px; }
   .usage { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .roundpick { display: flex; gap: 2px; background: rgba(255, 255, 255, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+  .roundpick button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px; }
+  .roundpick button.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
+  .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .details-charts .card .minichart { max-width: 420px; margin: 10px auto 0; }
 
-  @media (max-width: 1250px) {
-    .hero { grid-template-columns: minmax(0, 1fr); }
-    .stack { flex-direction: row; flex-wrap: wrap; } .stack .card { flex: 1 1 220px; }
-    .cards5 { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-  }
-  @media (max-width: 700px) {
-    .heat-cols, .heat-cells { grid-template-columns: repeat(var(--cols), 40px); }
-    .cell { width: 40px; } .strip { grid-template-columns: 1fr; }
+  @media (max-width: 1100px) {
+    .checks { grid-template-columns: minmax(0, 1fr); }
+    .heatcard { grid-template-columns: minmax(0, 1fr); }
+    .inspector { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+    .details-charts { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 {% endblock %}
@@ -97,32 +100,18 @@
 <div style="min-width:0">
   <h1>Run #{{ run.id }} · {{ run.operator }} {{ status_pill(run.status) }}</h1>
   <div class="sub">Started <time data-ago datetime="{{ run.created_at }}">{{ run.created_at.replace("T", " ")[:16] }} UTC</time>
-    · {{ run.dtypes|join(" + ") }} · {{ run.attempts|length }} round(s) · hidden-input seed <span class="mono">{{ run.seed }}</span></div>
-
-  {# One plain-language sentence on where the run stands and what to do next. #}
-  <div class="next">
-    <span class="dot" aria-hidden="true"></span>
-    {% if run.status in ("queued", "running") %}
-      <span>Running. This page refreshes every 3 seconds.</span>
-    {% elif run.status == "awaiting_review" and can_approve %}
-      <span>Verified within tolerance and <strong>{{ "%.2f"|format(bench.speedup) }}× faster</strong> than NumPy.
-        Next: read the code, then {{ "the team approves or rejects it" if static else "approve or reject it" }}.</span>
-      <a class="btn" href="#code">Read the code</a><a class="btn primary" href="#review">Go to review</a>
-    {% elif run.status == "awaiting_review" %}
-      <span>Verified within tolerance, but this run has no benchmark, so it can only be rejected.</span>
-      <a class="btn" href="#review">Go to review</a>
-    {% elif run.status == "approved" %}
-      <span>Approved by a person: this kernel is accepted.</span><a class="btn" href="#code">See the code</a>
-    {% elif run.status == "rejected_by_reviewer" %}
-      <span>Rejected by a reviewer.</span><a class="btn" href="#review">See the note</a>
-    {% elif run.status == "rejected_slower" %}
-      <span>Verified within tolerance but not faster than NumPy, so it was not accepted.</span>
-      <a class="btn" href="#benchmark">See the benchmark</a>
-    {% elif run.status == "rejected" %}
-      <span>No round passed every check, so nothing was accepted.</span><a class="btn" href="#attempts">See what failed</a>
-    {% else %}
-      <span>The run stopped before finishing.</span><a class="btn" href="#attempts">See the attempts</a>
-    {% endif %}
+    · {{ run.dtypes|join(" + ") }} · {{ run.attempts|length }} round(s)</div>
+  {# One plain-language sentence: where the run stands and what to do next. #}
+  <div class="next"><span class="dot" aria-hidden="true"></span>
+    {% if run.status in ("queued", "running") %}Running now. This page refreshes every 3 seconds.
+    {% elif run.status == "awaiting_review" and can_approve %}Passed both automatic checks.
+      {{ "The last step is a person's sign-off." if static else "Your turn: read the code, then approve or reject it." }}
+    {% elif run.status == "awaiting_review" %}Verified, but recorded before benchmarking existed, so it can only be rejected.
+    {% elif run.status == "approved" %}Approved by a person: this kernel is accepted.
+    {% elif run.status == "rejected_by_reviewer" %}Rejected by a reviewer.
+    {% elif run.status == "rejected_slower" %}Accurate, but not faster than NumPy, so it was not accepted.
+    {% elif run.status == "rejected" %}No round passed every check, so nothing was accepted.
+    {% else %}The run stopped before finishing.{% endif %}
   </div>
 </div>
 <div class="head-actions">
@@ -131,13 +120,6 @@
       {% for r in runs %}<option value="{{ run_url.format(r.id) }}" {% if r.id == run.id %}selected{% endif %}>
         #{{ r.id }} · {{ r.status.replace("_", " ") }}{% if r.speedup %} · {{ "%.2f"|format(r.speedup) }}×{% endif %}</option>{% endfor %}
     </select></label>
-  {% if run.attempts|length > 1 %}
-  <label class="field">Round
-    <select id="round" aria-label="Round shown in Attempts and Code">
-      {% for a in run.attempts %}<option value="{{ a.id }}" {% if a.id == selected_id %}selected{% endif %}>
-        {{ a.round }} · {{ "write" if a.round == 0 else "repair" }} · {{ a.failure_type or "verified" }}</option>{% endfor %}
-    </select></label>
-  {% endif %}
 </div>
 {% endblock %}
 
@@ -149,214 +131,134 @@
 {% endif %}
 {% set n_cases = gate_attempt.gate.cases|length if gate_attempt else 0 %}
 {% set n_failed = heat.failed if heat else 0 %}
+{% set accurate = gate_attempt and gate_attempt.gate.passed %}
 
-{# ================================================================ OVERVIEW #}
-<section data-view="overview" aria-label="Overview">
-<div class="hero">
-  {# ---------------- left: three metric cards #}
-  <div class="stack">
-    <div class="card">
-      <div class="card-title">Accuracy <a href="#accuracy" aria-label="Accuracy details">{{ icon("out") }}</a></div>
-      {% if gate_attempt and gate_attempt.gate.passed %}{{ state("ok", "Verified within tolerance") }}
-      {% elif gate_attempt %}{{ state("bad", n_failed ~ " case(s) failed") }}
-      {% else %}{{ state("", "No round reached the gate") }}{% endif %}
-      <div class="metric-row">
-        <div class="metric">{% if gate_attempt %}{{ n_cases - n_failed }}<small>/ {{ n_cases }} cases</small>{% else %}—{% endif %}</div>
-        {{ charts.acc_spark or "" }}
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Speedup vs NumPy {% if bench %}<a href="#benchmark" aria-label="Benchmark details">{{ icon("out") }}</a>{% endif %}</div>
-      {% if bench %}{{ state("ok" if bench.speedup > 1 else "bad", "Faster" if bench.speedup > 1 else "Slower") }}
-      {% else %}{{ state("", "Only verified kernels are benchmarked") }}{% endif %}
-      <div class="metric-row">
-        <div class="metric">{% if bench %}{{ "%.2f"|format(bench.speedup) }}×<small>{{ bench.threads }} threads</small>{% else %}—{% endif %}</div>
-        {{ charts.speed_spark or "" }}
-      </div>
-      {% if single %}{% set st = bench.single_thread.speedup %}
-      <div class="muted" style="font-size:11.5px; margin-top:4px">1 thread: <span class="{{ 'good' if st > 1 else 'badtxt' }}">{{ "%.2f"|format(st) }}×</span></div>{% endif %}
-    </div>
-    <div class="card">
-      <div class="card-title">Rounds <a href="#attempts" aria-label="All rounds">{{ icon("out") }}</a></div>
-      {% set repairs = run.attempts|length - 1 %}
-      {% if run.attempts|length == 0 %}{{ state("", "No rounds yet") }}
-      {% elif repairs == 0 %}{{ state("ok" if not run.attempts[0].failure_type else "bad", "First try") }}
-      {% else %}{{ state("warn", repairs ~ " repair round(s) · $" ~ "%.4f"|format(run.totals.cost_usd)) }}{% endif %}
-      <div class="metric-row">
-        <div class="metric">{{ run.attempts|length }}<small>rounds</small></div>
-        {{ charts.token_spark }}
-      </div>
-    </div>
+{# ================================================================ SUMMARY #}
+<section data-view="overview" aria-label="Summary">
+<div class="checks">
+  {# ---- 1. accuracy #}
+  <div class="card check {{ 'ok' if accurate else ('bad' if gate_attempt or run.status not in ('queued', 'running') else '') }}">
+    <div class="step"><b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b>Accuracy: same answers as NumPy?</div>
+    {% if gate_attempt %}
+      <div class="big">{{ n_cases - n_failed }}<small>of {{ n_cases }} hidden tests passed</small></div>
+      <div class="say">{% if accurate %}Verified within tolerance on fresh random inputs, including extreme values, NaN and Inf.
+        {% else %}{{ n_failed }} test(s) gave answers outside the allowed tolerance.{% endif %}</div>
+    {% else %}
+      <div class="big">—</div>
+      <div class="say">{{ "Waiting for the first kernel." if run.status in ("queued", "running") else "No round got far enough to be tested." }}</div>
+    {% endif %}
+    <div class="foot">{% if gate_attempt %}<a href="#accuracy">See every test</a>{% endif %}<a href="#attempts">See the rounds</a></div>
   </div>
 
-  {# ---------------- centre: accuracy heat map #}
-  {% if heat %}
-  <div class="heat" style="--cols: {{ heat.cols|length }}">
-    <div class="heat-title"><span class="label">Hidden test cases · round {{ gate_attempt.round }}</span>
-      <span class="faint" style="font-size:11px">click a cell</span></div>
-    <div class="heat-cols">{% for d, s in heat.cols %}<div>{{ d }}<span>{{ s }}</span></div>{% endfor %}</div>
-    <div class="heat-main">
-      <div class="heat-rows">{% for kind, _ in heat.rows %}<div title="{{ kind }}">{{ kind }}</div>{% endfor %}</div>
-      <div class="heat-body">
-        <div class="heat-cells glow" aria-hidden="true">{% for _, cells in heat.rows %}{% for c in cells %}<div style="background:{{ c.color if c else 'transparent' }}"></div>{% endfor %}{% endfor %}</div>
-        <div class="heat-cells" role="grid" aria-label="Tolerance used per test case">
-          {% for _, cells in heat.rows %}{% for c in cells %}
-            {% if c %}<button class="cell" data-name="{{ c.name }}" style="background:{{ c.color }}"
-              title="{{ c.name }} · {{ 'failed' if not c.passed else c.used ~ ' of tolerance used' }}"
-              aria-label="{{ c.name }}: {{ 'failed' if not c.passed else c.used ~ ' of tolerance used' }}">{{ "!" if not c.passed else "" }}</button>
-            {% else %}<div></div>{% endif %}
-          {% endfor %}{% endfor %}
-        </div>
-        <div class="selbox" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      </div>
-    </div>
-    <div class="legend"><span>far inside tolerance</span><span class="scale"></span><span>at the limit · white = failed</span></div>
+  {# ---- 2. speed #}
+  {% set faster = bench and bench.speedup > 1 %}
+  <div class="card check {{ 'ok' if faster else ('bad' if bench else '') }}">
+    <div class="step"><b>{{ "✓" if faster else ("✕" if bench else "2") }}</b>Speed: faster than NumPy?</div>
+    {% if bench %}
+      <div class="big">{{ "%.2f"|format(bench.speedup) }}×<small>{{ "faster" if faster else "slower" }}</small></div>
+      <div class="say">{% if headline %}{{ ms(headline.candidate.median_ns) }} ms vs {{ ms(headline.baseline.median_ns) }} ms for NumPy
+        on a {{ headline.shape|join("×") }} input, {{ bench.threads }} threads.{% endif %}
+        {% if single %}{% set st = bench.single_thread.speedup %}On 1 thread: <span class="{{ 'good' if st > 1 else 'badtxt' }}">{{ "%.2f"|format(st) }}×</span>.{% endif %}</div>
+      <div class="foot"><a href="#benchmark">See the timings</a></div>
+    {% else %}
+      <div class="big">—</div>
+      <div class="say">Only kernels that pass the accuracy check are timed.</div>
+    {% endif %}
   </div>
 
-  {# ---------------- right: selected case #}
-  {% set c = heat.cells[heat.selected] %}
-  <aside class="card inspector" id="case-card" aria-live="polite">
-    <div class="card-title"><span>Selected case</span><a href="#accuracy" aria-label="All cases">{{ icon("out") }}</a></div>
-    <div class="mono" id="cc-name" style="margin:10px 0 2px; font-size:12px; word-break:break-all">{{ c.name }}</div>
-    <div id="cc-state">{{ state("ok", "Passed") if c.passed else state("bad", "Failed: " ~ c.reason) }}</div>
-    <div class="bar"><div class="top"><span>Tolerance used (worst element)</span><b id="cc-used">{{ c.used }}</b></div>
-      <div class="track"><i class="hot" id="cc-usedbar" style="width:{{ (c.t * 100)|round(1) }}%"></i></div></div>
-    <div class="bar"><div class="top"><span>Elements outside tolerance</span><b id="cc-bad">{{ "%.1f"|format(c.bad_fraction * 100) }}%</b></div>
-      <div class="track"><i id="cc-badbar" style="width:{{ (c.bad_fraction * 100)|round(1) }}%"></i></div></div>
-    <div style="margin-top:10px">
-      <div class="row"><span>max-abs error</span><span id="cc-maxabs">{{ "%.2e"|format(c.max_abs) if c.max_abs is not none else "—" }}</span></div>
-      <div class="row"><span>rel-L2 error</span><span id="cc-rell2">{{ "%.2e"|format(c.rel_l2) if c.rel_l2 is not none else "—" }}</span></div>
-      <div class="row"><span>worst element</span><span id="cc-worst">{% if c.worst_index %}{{ c.worst_index }}{% else %}—{% endif %}</span></div>
-      <div class="row"><span>tolerance ({{ c.dtype }})</span><span id="cc-tol">rtol {{ c.rtol }} · atol {{ c.atol }}</span></div>
-    </div>
-    <a class="btn" href="#accuracy" style="margin-top:12px; justify-content:center">See all {{ n_cases }} cases</a>
-  </aside>
-  {% else %}
-  <div class="card empty" style="grid-column: span 2">
-    <div class="metric" style="font-size:20px">No round reached the accuracy gate</div>
-    <p class="muted">Each round failed earlier (in extract, safety or the sandbox). The Attempts tab shows each error.</p>
-    <a class="btn" href="#attempts">See the attempts</a>
-  </div>
-  {% endif %}
-</div>
-
-{# ---------------- thin progress strip #}
-{% if headline %}
-<div class="strip">
-  <div><div class="top"><span>NumPy median · {{ headline.dtype }} {{ headline.shape|join("×") }}</span><b>{{ ms(headline.baseline.median_ns) }} ms</b></div>
-    <div class="track"><i style="width:100%"></i></div></div>
-  <div><div class="top"><span>Kernel median · same input</span><b>{{ ms(headline.candidate.median_ns) }} ms</b></div>
-    <div class="track"><i style="width:{{ [100, 100 * headline.candidate.median_ns / headline.baseline.median_ns]|min|round(1) }}%"></i></div></div>
-  <div><div class="top"><span>Tokens used · {{ run.attempts|length }} round(s)</span><b>{{ "{:,}".format(run.totals.prompt_tokens + run.totals.completion_tokens) }}</b></div>
-    <div class="track"><i style="width:{{ (100 * run.totals.reasoning_tokens / [run.totals.prompt_tokens + run.totals.completion_tokens, 1]|max)|round(1) }}%"
-      title="share spent on hidden reasoning"></i></div></div>
-</div>
-{% else %}<div style="height:16px"></div>{% endif %}
-
-{# ---------------- five cards #}
-<div class="cards5">
-  <div class="card">
-    <div class="card-title"><span>{{ n_cases - n_failed }} passed · {{ n_failed }} failed</span><a href="#accuracy" aria-label="Accuracy">{{ icon("out") }}</a></div>
-    <div class="body">
-      {% if gate_attempt %}
-      <div class="rings">
-        <div class="ringbox">{{ charts.ring_pass }}<span>Passed</span></div>
-        <div class="mid"><div class="metric">{{ n_failed }}</div><div class="muted" style="font-size:11px">failed cases</div></div>
-        <div class="ringbox">{{ charts.ring_fail }}<span>Failed</span></div>
-      </div>
-      {% else %}<p class="muted" style="text-align:center">Not reached</p>{% endif %}
-    </div>
-    <div class="card-foot"><span>hidden inputs, fresh seed</span><span>{{ n_cases }} cases</span></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title"><span>Repair path</span><a href="#attempts" aria-label="Attempts">{{ icon("out") }}</a></div>
-    <div class="body">{{ charts.repair }}</div>
-    <div class="card-foot"><span>stages passed per round</span><span>{{ run.attempts|selectattr("failure_type")|list|length }} failed</span></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title"><span>Timing spread</span>{% if bench %}<a href="#benchmark" aria-label="Benchmark">{{ icon("out") }}</a>{% endif %}</div>
-    <div class="body">{% if bench %}{{ charts.bench }}{% else %}<p class="muted" style="text-align:center">Not benchmarked</p>{% endif %}</div>
-    <div class="card-foot"><span class="key"><i style="background:rgba(255,255,255,.3)"></i>NumPy</span>
-      <span class="key"><i style="background:var(--hot)"></i>kernel</span><span>median, p10–p90</span></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title"><span>Tokens by round</span><a href="#attempts" aria-label="Attempts">{{ icon("out") }}</a></div>
-    <div class="body">{{ charts.tokens }}</div>
-    <div class="card-foot"><span class="key"><i style="background:rgba(255,255,255,.25)"></i>prompt</span>
-      <span class="key"><i style="background:var(--ink)"></i>output</span><span class="key"><i style="background:var(--hot)"></i>reasoning</span></div>
-  </div>
-
-  <div class="card" id="review">
-    <div class="card-title"><span>Human review</span>{{ status_pill(run.status) }}</div>
-    <div class="body" style="justify-content:flex-start">
+  {# ---- 3. human review: the decision lives right here, not behind a tab #}
+  {% set todo = run.status == "awaiting_review" and not static %}
+  <div class="card check {{ 'todo' if todo else ('ok' if run.status == 'approved' else ('bad' if run.status == 'rejected_by_reviewer' else '')) }}" id="review">
+    <div class="step"><b>{{ "✓" if run.status == "approved" else ("✕" if run.status == "rejected_by_reviewer" else "3") }}</b>Human review: accept it?</div>
     {% if static %}
-      <p class="muted" style="font-size:12.5px; margin:0">Recorded status: {{ run.status.replace("_", " ") }}.
-        Approve / Reject happen in the local app, where a person signs off on the kernel.</p>
+      <div class="big" style="font-size:22px">{{ run.status.replace("_", " ")|capitalize }}</div>
+      <div class="say">A person signs off in the local app. This snapshot is read-only.</div>
     {% elif run.status == "awaiting_review" %}
-      <p class="muted" style="font-size:12px; margin:0 0 8px">{% if can_approve %}Verified within tolerance and faster than
-        NumPy. {% endif %}Accepted only once a person approves it.</p>
-      {% if not can_approve %}
-      <div class="banner warn" style="font-size:12px">This run has no benchmark result (it was recorded before
-        benchmarking existed), so it cannot be approved. It can still be rejected.</div>
-      {% endif %}
-      <textarea id="note" rows="2" placeholder="Note (optional)"></textarea>
-      <div style="display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap">
+      {% if can_approve %}<div class="say">Nothing is accepted until a person approves it.
+        <a href="#code" style="text-decoration:underline">Read the code</a> first.</div>
+      {% else %}<div class="banner warn" style="font-size:12px; margin:4px 0 0">This run has no benchmark result, so it
+        cannot be approved. It can still be rejected.</div>{% endif %}
+      <textarea id="note" rows="2" placeholder="Note for the team (optional)"></textarea>
+      <div class="decide">
         {% if can_approve %}<button class="approve" data-decision="approve">Approve</button>{% endif %}
         <button class="reject" data-decision="reject">Reject</button>
       </div>
-      <span id="review-msg" class="muted" style="font-size:12px"></span>
-    {% elif not run.reviews %}
-      <p class="muted" style="font-size:12.5px; margin:0">
-        {% if run.status in ("queued", "running") %}Available when the run finishes with a verified, faster kernel.
-        {% else %}Nothing to review: no round was both verified within tolerance and faster.{% endif %}</p>
+      <span id="review-msg" class="badtxt" style="font-size:12px"></span>
+    {% elif run.reviews %}
+      {% set r = run.reviews[-1] %}
+      <div class="big" style="font-size:22px">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
+      <div class="say">{{ r.created_at.replace("T", " ")[:16] }} UTC{% if r.reviewer %} · {{ r.reviewer }}{% endif %}</div>
+      {% if r.note %}<div style="margin-top:4px">“{{ r.note }}”</div>{% endif %}
+    {% else %}
+      <div class="big">—</div>
+      <div class="say">{{ "Opens when the run finishes with an accurate, faster kernel." if run.status in ("queued", "running")
+        else "Nothing to review: no round was both accurate and faster." }}</div>
     {% endif %}
-    {% for r in run.reviews %}
-      <div style="margin-top:6px; font-size:12px" class="muted">{{ "Approved" if r.decision == "approve" else "Rejected" }}
-        {{ r.created_at.replace("T", " ")[:16] }} UTC{% if r.reviewer %} · {{ r.reviewer }}{% endif %}
-        {% if r.note %}<div style="color:var(--ink); margin-top:4px">“{{ r.note }}”</div>{% endif %}</div>
-    {% endfor %}
-    </div>
   </div>
 </div>
-</section>
 
-{# ================================================================ ATTEMPTS #}
-<section data-view="attempts" aria-label="Attempts" hidden>
-  <div class="view-head"><h2>Rounds</h2><span class="muted" style="font-size:12.5px">Click a round to see its error, tokens and prompt.
-    ✓ passed · ✕ failed · – not run</span></div>
-  <div class="card" style="overflow-x:auto">{{ graph }}</div>
+{# ---- the heat map: every hidden test as one square #}
+{% if heat %}
+<div class="card heatcard">
+  <div style="min-width:0">
+    <h2>Hidden tests · round {{ gate_attempt.round }}</h2>
+    <div class="say">Each square is one test. Dark = the answer was far inside the allowed error; white with “!” = failed.
+      Click a square to see its numbers.</div>
+    <div class="heat" style="--cols: {{ heat.cols|length }}">
+      <div class="heat-cols">{% for d, s in heat.cols %}<div>{{ d }}<span>{{ s }}</span></div>{% endfor %}</div>
+      <div class="heat-main">
+        <div class="heat-rows">{% for kind, _ in heat.rows %}<div title="{{ kind }}">{{ kind.replace("_", " ") }}</div>{% endfor %}</div>
+        <div class="heat-body">
+          <div class="heat-cells" role="grid" aria-label="Share of the allowed error used per test">
+            {% for _, cells in heat.rows %}{% for c in cells %}
+              {% if c %}<button class="cell" data-name="{{ c.name }}" style="background:{{ c.color }}"
+                title="{{ c.name }} · {{ 'failed' if not c.passed else c.used ~ ' of tolerance used' }}"
+                aria-label="{{ c.name }}: {{ 'failed' if not c.passed else c.used ~ ' of tolerance used' }}">{{ "!" if not c.passed else "" }}</button>
+              {% else %}<div></div>{% endif %}
+            {% endfor %}{% endfor %}
+          </div>
+          <div class="selbox" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="legend"><span>far inside tolerance</span><span class="scale"></span><span>at the limit</span></div>
+    </div>
+  </div>
 
-  {% for a in run.attempts %}
-  <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <strong style="font-weight:400; font-size:15px">Round {{ a.round }} · {{ "write" if a.round == 0 else "repair" }}</strong>
-      <span class="mono muted">{{ a.model }}</span>
-      <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
-      {% if a.finish_reason == "length" %}<span class="chip warn">cut off at token limit</span>{% endif %}
-    </div>
-    {% if a.failure_type %}
-      <div class="label" style="margin-top:12px">{{ "Residual summary" if a.failure_type == "accuracy" else "Error" }}</div>
-      <pre class="err">{{ a.error|scrub }}</pre>
-    {% else %}
-      <p style="margin:10px 0">Verified within tolerance on all {{ a.gate.cases|length if a.gate else 0 }} hidden cases
-        {%- if a.bench and a.bench.ok %}, {{ "%.2f"|format(a.bench.speedup) }}× vs NumPy{% endif %}.</p>
-    {% endif %}
-    <div class="usage">
-      <span class="chip">{{ a.prompt_tokens }} in</span><span class="chip">{{ a.completion_tokens }} out</span>
-      {% if a.reasoning_tokens %}<span class="chip muted">{{ a.reasoning_tokens }} reasoning</span>{% endif %}
-      <span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>
-      {% if a.finish_reason %}<span class="chip muted">finish: {{ a.finish_reason }}</span>{% endif %}
-      {% if a.code %}<a class="chip" href="#code">open code →</a>{% endif %}
-    </div>
-    {% if not a.code and a.response %}
-    <details><summary>Model reply (no code could be extracted)</summary><pre>{{ a.response }}</pre></details>
-    {% endif %}
-    <details><summary>Prompt sent to the model</summary><pre>{{ a.prompt[-1].content if a.prompt else "" }}</pre></details>
-  </article>
-  {% endfor %}
+  {% set c = heat.cells[heat.selected] %}
+  <aside class="inspector" id="case-card" aria-live="polite">
+    <div class="label">Selected test</div>
+    <div class="mono" id="cc-name" style="margin:8px 0 2px; font-size:12px; word-break:break-all">{{ c.name }}</div>
+    <div id="cc-state">{{ state("ok", "Passed") if c.passed else state("bad", "Failed: " ~ c.reason) }}</div>
+    <div class="bar"><div class="top"><span>Allowed error used</span><b id="cc-used">{{ c.used }}</b></div>
+      <div class="track"><i id="cc-usedbar" style="width:{{ (c.t * 100)|round(1) }}%"></i></div></div>
+    <div class="row"><span>largest error</span><span id="cc-maxabs">{{ "%.2e"|format(c.max_abs) if c.max_abs is not none else "—" }}</span></div>
+    <div class="row"><span>overall error (rel-L2)</span><span id="cc-rell2">{{ "%.2e"|format(c.rel_l2) if c.rel_l2 is not none else "—" }}</span></div>
+    <div class="row"><span>allowed ({{ c.dtype }})</span><span id="cc-tol">rtol {{ c.rtol }} · atol {{ c.atol }}</span></div>
+  </aside>
+</div>
+{% elif run.status not in ("queued", "running") %}
+<div class="card empty" style="margin-top:12px">
+  <div style="font-size:16px">No round got far enough to be tested</div>
+  <p class="muted">Each round failed earlier: the code could not be read, was unsafe, or crashed.</p>
+  <a class="btn" href="#attempts">See what went wrong</a>
+</div>
+{% endif %}
+
+{# ---- how it got here, in one line #}
+{% if run.attempts %}
+<div class="card rounds">
+  <h2>How it got here</h2>
+  <div class="path">
+    {% for a in run.attempts %}
+      <span class="step-r">{{ "Written" if a.round == 0 else "Repaired" }} {{ result_pill(a.failure_type, true) }}</span>
+      {% if not loop.last %}<span class="arrow">→</span>{% endif %}
+    {% endfor %}
+  </div>
+  <span class="muted" style="font-size:12px">{{ "{:,}".format(run.totals.prompt_tokens + run.totals.completion_tokens) }} tokens
+    · ${{ "%.4f"|format(run.totals.cost_usd) }}</span>
+  <a class="btn" href="#attempts">See each round</a>
+</div>
+{% endif %}
 </section>
 
 {# ================================================================ CODE #}
@@ -366,18 +268,22 @@
     <div class="editor-head">
       <h2 style="margin:0 6px 0 0; font-size:18px; font-weight:300">Code</h2>
       <div class="tabs" role="tablist">
-        <button class="on" data-tab="side">Reference ↔ candidate</button>
-        <button data-tab="diff">Diff</button>
+        <button class="on" data-tab="side">Side by side</button>
+        <button data-tab="diff">Changes</button>
       </div>
+      {% if run.attempts|length > 1 %}
+      <div class="roundpick" aria-label="Round to show">
+        {% for a in run.attempts %}<button data-attempt="{{ a.id }}" class="{{ 'on' if a.id == selected_id else '' }}">Round {{ a.round }}</button>{% endfor %}
+      </div>{% endif %}
       <span style="flex:1"></span>
-      <button id="copy" title="Copy the selected candidate's code">Copy code</button>
+      <button id="copy" title="Copy the kernel's code">Copy kernel</button>
     </div>
     <div data-pane="side" class="editor-grid">
-      <div><div class="pane-title"><span>reference (NumPy) · {{ run.operator }}</span><span>vectorized baseline</span></div>{{ ref_html }}</div>
+      <div><div class="pane-title"><span>Original · NumPy {{ run.operator }}</span><span>what we started from</span></div>{{ ref_html }}</div>
       <div>
         {% for a in run.attempts if a.id in code_html %}
         <div class="cand" data-attempt="{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
-          <div class="pane-title"><span>candidate · round {{ a.round }} · {{ a.model }}</span>{{ result_pill(a.failure_type, true) }}</div>
+          <div class="pane-title"><span>Agnes kernel · round {{ a.round }} · {{ a.model }}</span>{{ result_pill(a.failure_type, true) }}</div>
           {{ code_html[a.id] }}
           <textarea class="raw" hidden>{{ a.code }}</textarea>
         </div>
@@ -396,18 +302,55 @@
 </section>
 {% endif %}
 
-{# ================================================================ ACCURACY #}
-{% if gate_attempt %}
-<section data-view="accuracy" aria-label="Accuracy" hidden>
-  <div class="view-head"><h2>Accuracy gate · round {{ gate_attempt.round }}</h2>
-    {% if gate_attempt.gate.passed %}<span class="chip ok">verified within tolerance on all {{ n_cases }} cases</span>
-    {% else %}<span class="chip bad">{{ n_failed }} of {{ n_cases }} cases failed</span>{% endif %}</div>
-  <p class="muted" style="font-size:12.5px; max-width:900px; margin:0 0 14px">Fresh random inputs every run, never shown to the model.
-    A case passes when every element is within <span class="mono">atol + rtol·|ref|</span> and NaN / ±Inf positions match.
-    “Tolerance used” is the error at the worst element divided by that limit: 100% is the pass/fail line.
-    This is a test suite, not a proof of equivalence.</p>
+{# ================================================================ ROUNDS #}
+<section data-view="attempts" aria-label="Rounds" hidden>
+  <div class="view-head"><h2>Rounds</h2></div>
+  <p class="view-say">Round 0 is written by {{ run.attempts[0].model if run.attempts else "the writer model" }}; each
+    failure is sent back for repair, up to 3 times. Click a round to see its error and token use.
+    ✓ passed · ✕ failed · – not reached.</p>
+  <div class="card" style="overflow-x:auto">{{ graph }}</div>
+
+  {% for a in run.attempts %}
+  <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+      <strong style="font-weight:400; font-size:15px">Round {{ a.round }} · {{ "written" if a.round == 0 else "repair" }}</strong>
+      <span class="mono muted">{{ a.model }}</span>
+      <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
+      {% if a.finish_reason == "length" %}<span class="chip warn">cut off at token limit</span>{% endif %}
+    </div>
+    {% if a.failure_type %}
+      <div class="label" style="margin-top:12px">{{ "What was wrong (sent to the repair model)" if a.failure_type == "accuracy" else "Error" }}</div>
+      <pre class="err">{{ a.error|scrub }}</pre>
+    {% else %}
+      <p style="margin:10px 0">Verified within tolerance on all {{ a.gate.cases|length if a.gate else 0 }} hidden tests
+        {%- if a.bench and a.bench.ok %}, {{ "%.2f"|format(a.bench.speedup) }}× vs NumPy{% endif %}.</p>
+    {% endif %}
+    <div class="usage">
+      <span class="chip">{{ a.prompt_tokens }} tokens in</span><span class="chip">{{ a.completion_tokens }} out</span>
+      {% if a.reasoning_tokens %}<span class="chip muted">{{ a.reasoning_tokens }} reasoning</span>{% endif %}
+      <span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>
+      {% if a.code %}<a class="chip" href="#code">open code →</a>{% endif %}
+    </div>
+    {% if not a.code and a.response %}
+    <details><summary>Model reply (no code could be extracted)</summary><pre>{{ a.response }}</pre></details>
+    {% endif %}
+    <details><summary>Prompt sent to the model</summary><pre>{{ a.prompt[-1].content if a.prompt else "" }}</pre></details>
+  </article>
+  {% endfor %}
+</section>
+
+{# ================================================================ DETAILS: accuracy + benchmark tables #}
+{% if gate_attempt or bench %}
+<section data-view="details" aria-label="Details" hidden>
+  {% if gate_attempt %}
+  <div class="view-head" id="accuracy"><h2>Accuracy · round {{ gate_attempt.round }}</h2>
+    {% if gate_attempt.gate.passed %}<span class="chip ok">verified within tolerance on all {{ n_cases }} tests</span>
+    {% else %}<span class="chip bad">{{ n_failed }} of {{ n_cases }} tests failed</span>{% endif %}</div>
+  <p class="view-say">Fresh random inputs every run, never shown to the model. A test passes when every element is within
+    <span class="mono">atol + rtol·|ref|</span> and NaN / ±Inf positions match. “Allowed error used” is the worst element's
+    error divided by that limit: 100% is the pass/fail line. This is a test suite, not a proof of equivalence.</p>
   <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>case</th><th>result</th><th class="num">tolerance used</th><th class="num">max-abs</th><th class="num">rel-L2</th>
+    <thead><tr><th>test</th><th>result</th><th class="num">allowed error used</th><th class="num">max-abs</th><th class="num">rel-L2</th>
       <th class="num">wrong elements</th><th>reason</th></tr></thead>
     <tbody>
     {% for c in gate_attempt.gate.cases %}{% set h = heat.cells[c.name] %}
@@ -421,13 +364,10 @@
     {% endfor %}
     </tbody>
   </table></div>
-</section>
-{% endif %}
+  {% endif %}
 
-{# ================================================================ BENCHMARK #}
-{% if bench %}
-<section data-view="benchmark" aria-label="Benchmark" hidden>
-  <div class="view-head"><h2>Benchmark</h2>
+  {% if bench %}
+  <div class="view-head" id="benchmark" style="margin-top:28px"><h2>Benchmark</h2>
     <span class="chip {{ 'ok' if bench.speedup > 1 else 'bad' }}">{{ "%.2f"|format(bench.speedup) }}× (slowest dtype)</span></div>
   <div class="card" style="overflow-x:auto"><table>
     <thead><tr><th>dtype</th><th>shape</th><th class="num">NumPy ms, median (p10–p90)</th>
@@ -444,7 +384,7 @@
     {% endfor %}
     </tbody>
   </table></div>
-  <p class="muted" style="font-size:12.5px; margin:12px 2px 0; max-width:1000px">Same process and same input for both ·
+  <p class="view-say" style="margin-top:12px; max-width:1000px">Same process and same input for both ·
     {{ bench.threads }} threads for NumPy and the kernel ·
     {{ "pinned to fixed cores" if bench.pinned else "not pinned (core pinning is Linux-only)" }} ·
     {{ bench.warmup }} warm-up calls (excludes Numba compile) then {{ bench.repeats }} timed calls, interleaved ·
@@ -452,7 +392,18 @@
     {% if single %}The 1-thread column repeats the benchmark with one thread for both sides: NumPy's softmax uses a
     single core, so this shows how much of the speedup comes from better code rather than from more cores.
     Approval is decided on the {{ bench.threads }}-thread number.{% endif %}</p>
-  <p class="faint mono" style="font-size:11px; margin: 18px 2px 0">
+  {% endif %}
+
+  <div class="details-charts">
+    {% if bench %}<div class="card"><div class="card-title"><span>Timing spread</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(255,255,255,.3)"></i>NumPy</span>
+      &nbsp;<span class="key"><i style="background:var(--hot)"></i>kernel</span> · median, p10–p90</span></div>{{ charts.bench }}</div>{% endif %}
+    <div class="card"><div class="card-title"><span>Tokens by round</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(255,255,255,.25)"></i>prompt</span>
+      &nbsp;<span class="key"><i style="background:var(--ink)"></i>output</span>
+      &nbsp;<span class="key"><i style="background:var(--hot)"></i>reasoning</span></span></div>{{ charts.tokens }}</div>
+  </div>
+  <p class="faint mono" style="font-size:11px; margin: 18px 2px 0">hidden-input seed={{ run.seed }} ·
     {% for k, v in run.machine_info.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </section>
 {% endif %}
@@ -462,11 +413,12 @@
 
 {% block scripts %}
 <script>
-// ---- rounds: the graph, the Round picker and the code editor all follow one selection
+// ---- one selected round, shared by the Rounds graph and the Code tab's round buttons
 function selectAttempt(id) {
   id = String(id);
   document.querySelectorAll(".graph .attempt").forEach((g) => g.classList.toggle("selected", g.dataset.attempt === id));
   document.querySelectorAll(".attempt-detail").forEach((c) => (c.hidden = c.id !== `detail-${id}`));
+  document.querySelectorAll(".roundpick button").forEach((b) => b.classList.toggle("on", b.dataset.attempt === id));
   let hasCode = false;
   document.querySelectorAll(".cand, .cand-diff").forEach((c) => {
     const on = c.dataset.attempt === id;
@@ -475,20 +427,17 @@ function selectAttempt(id) {
   });
   const none = document.querySelector(".cand-none");
   if (none) none.hidden = hasCode;
-  const pick = document.getElementById("round");
-  if (pick) pick.value = id;
 }
 document.querySelectorAll(".graph .attempt").forEach((el) => {
   const go = () => selectAttempt(el.dataset.attempt);
   el.addEventListener("click", go);
   el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 });
+document.querySelectorAll(".roundpick button").forEach((b) => b.addEventListener("click", () => selectAttempt(b.dataset.attempt)));
 const runPick = document.getElementById("run-pick");
 if (runPick) runPick.addEventListener("change", () => (window.location = runPick.value));
-const roundPick = document.getElementById("round");
-if (roundPick) roundPick.addEventListener("change", () => selectAttempt(roundPick.value));
 
-// ---- code editor tabs + copy
+// ---- code tabs + copy
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
   document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
@@ -498,11 +447,11 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
   const cur = [...document.querySelectorAll(".cand")].find((c) => !c.hidden);
   if (!cur) return;
   await navigator.clipboard.writeText(cur.querySelector("textarea.raw").value);
-  copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy code"), 1200);
+  copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy kernel"), 1200);
 });
 
 {% if heat %}
-// ---- heat map: clicking a cell moves the dashed selection and fills the "Selected case" card
+// ---- heat map: clicking a square moves the dashed outline and fills the "Selected test" panel
 const CELLS = {{ heat.cells|tojson }};
 const okIcon = {{ state("ok", "Passed")|tojson }};
 const badIcon = (reason) => {{ state("bad", "Failed: ")|tojson }}.replace("Failed: ", "Failed: " + reason.replace(/</g, "&lt;"));
@@ -515,12 +464,9 @@ function selectCell(name) {
   document.getElementById("cc-state").innerHTML = c.passed ? okIcon : badIcon(c.reason || "");
   set("cc-used", c.used);
   document.getElementById("cc-usedbar").style.width = (c.t * 100).toFixed(1) + "%";
-  set("cc-bad", (c.bad_fraction * 100).toFixed(1) + "%");
-  document.getElementById("cc-badbar").style.width = (c.bad_fraction * 100).toFixed(1) + "%";
   set("cc-maxabs", sci(c.max_abs)); set("cc-rell2", sci(c.rel_l2));
-  set("cc-worst", c.worst_index ? `[${c.worst_index.join(", ")}]` : "—");
   set("cc-tol", `rtol ${c.rtol} · atol ${c.atol}`);
-  const box = document.querySelector(".selbox"), pad = 6;
+  const box = document.querySelector(".selbox"), pad = 4;
   Object.assign(box.style, {left: btn.offsetLeft - pad + "px", top: btn.offsetTop - pad + "px",
                             width: btn.offsetWidth + 2 * pad + "px", height: btn.offsetHeight + 2 * pad + "px"});
   document.querySelectorAll(".cell").forEach((b) => b.setAttribute("aria-pressed", b === btn));

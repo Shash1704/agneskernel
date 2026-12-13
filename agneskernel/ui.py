@@ -256,58 +256,6 @@ def accuracy_heatmap(gate: dict, tolerance: Callable[[str], Any]) -> dict:
 
 # --- small server-side charts (SVG, no JS library) -----------------------------------
 
-def sparkbars(values: list[float], width: int = 112, height: int = 30, hot: set[int] | None = None) -> Markup:
-    """Thin vertical bars like a sparkline; indices in `hot` are drawn in the alert colour."""
-    if not values:
-        return Markup("")
-    top = max(values) or 1.0
-    step = width / len(values)
-    bars = []
-    for i, v in enumerate(values):
-        h = max(2.0, v / top * height)
-        cls = ' class="hot"' if hot and i in hot else ""
-        bars.append(f'<rect{cls} x="{i * step + step * 0.25:.1f}" y="{height - h:.1f}" '
-                    f'width="{max(step * 0.5, 1):.1f}" height="{h:.1f}" rx="0.6"/>')
-    return Markup(f'<svg class="spark" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
-                  f'aria-hidden="true">{"".join(bars)}</svg>')
-
-
-def ring(frac: float, cls: str, size: int = 84) -> Markup:
-    """A thin circular gauge filled to `frac` (0..1)."""
-    r = size / 2 - 4
-    circ = 2 * math.pi * r
-    on = max(min(frac, 1.0), 0.0) * circ
-    c = size / 2
-    return Markup(
-        f'<svg class="ring {cls}" viewBox="0 0 {size} {size}" width="{size}" height="{size}" aria-hidden="true">'
-        f'<circle class="track" cx="{c}" cy="{c}" r="{r:.1f}"/>'
-        f'<circle class="fill" cx="{c}" cy="{c}" r="{r:.1f}" stroke-dasharray="{on:.1f} {circ:.1f}" '
-        f'transform="rotate(-90 {c} {c})"/></svg>')
-
-
-def repair_path(attempts: list[dict], width: int = 250, height: int = 104) -> Markup:
-    """How far each round got through the 5 stages; repairs show as the line climbing."""
-    if not attempts:
-        return Markup("")
-    top, bottom, left, right = 16, height - 22, 30, width - 30
-    n = len(attempts)
-    xs = [left + (right - left) * (i / (n - 1) if n > 1 else 0.5) for i in range(n)]
-    reached = [sum(s == "pass" for _k, s, _c in stage_states(a)) for a in attempts]
-    ys = [bottom - (bottom - top) * r / len(STAGES) for r in reached]
-    grid = "".join(f'<line class="grid" x1="{left}" x2="{right}" y1="{bottom - (bottom - top) * k / len(STAGES):.1f}" '
-                   f'y2="{bottom - (bottom - top) * k / len(STAGES):.1f}"/>' for k in range(len(STAGES) + 1))
-    path = " ".join(f"{'M' if i == 0 else 'L'}{x:.1f},{y:.1f}" for i, (x, y) in enumerate(zip(xs, ys)))
-    dots = []
-    for a, x, y in zip(attempts, xs, ys):
-        ok = a.get("failure_type") is None
-        label = "verified" if ok else a["failure_type"]
-        dots.append(f'<circle class="{"ok" if ok else "bad"}" cx="{x:.1f}" cy="{y:.1f}" r="4.5"/>'
-                    f'<text class="lbl" x="{x:.1f}" y="{y - 9:.1f}" text-anchor="middle">{_esc(label)}</text>'
-                    f'<text class="ax" x="{x:.1f}" y="{height - 6}" text-anchor="middle">R{a["round"]}</text>')
-    return Markup(f'<svg class="minichart" viewBox="0 0 {width} {height}" role="img" '
-                  f'aria-label="Stages reached per round">{grid}<path class="line" d="{path}"/>{"".join(dots)}</svg>')
-
-
 def bench_ranges(bench: dict, width: int = 250) -> Markup:
     """Median time as a bar (shorter = faster) with a p10-p90 whisker, NumPy vs kernel, per dtype."""
     cases = bench.get("cases") or []

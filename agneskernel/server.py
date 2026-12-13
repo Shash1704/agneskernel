@@ -35,12 +35,12 @@ from typing import Callable, Literal
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
 from agneskernel.config import SPECS_DIR, get_settings
 from agneskernel.inputs import new_seed
-from agneskernel.pipeline import default_benchmark, run_pipeline
+from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
@@ -75,6 +75,10 @@ def open_store() -> Store:
 class StartRun(BaseModel):
     operator: str = "softmax"
     dtype: Literal["both", "float32", "float64"] = "both"
+
+
+class EditIn(BaseModel):
+    code: str = Field(min_length=1, max_length=20_000)
 
 
 class ReviewIn(BaseModel):
@@ -205,6 +209,33 @@ def review_run(run_id: int, body: ReviewIn) -> dict:
         return {"run_id": run_id, "status": status}
 
 
+@app.post("/runs/{run_id}/edit")
+def edit_kernel(run_id: int, body: EditIn) -> dict:
+    """Re-check a reviewer's edited kernel (same checks as model code, fresh hidden inputs).
+    Synchronous: it takes about as long as one round, and the page waits for the answer."""
+    with closing(open_store()) as store:
+        run = store.get_run(run_id)
+        if run is None:
+            raise HTTPException(404, f"Run {run_id} not found")
+        if run["status"] != "awaiting_review":
+            raise HTTPException(409, f"Run {run_id} is '{run['status']}'; only runs awaiting review can be edited.")
+        # One sandbox job at a time: the CPU is shared with the benchmark, so overlapping
+        # jobs would make both the timing and the timeout unreliable.
+        if not _run_lock.acquire(blocking=False):
+            raise HTTPException(409, "Another run is being checked right now. Try again when it finishes.")
+        try:
+            settings = get_settings()
+            res = check_human_edit(load_spec(run["operator"]), store, run_id, body.code,
+                                   benchmark=default_benchmark(settings.bench_threads),
+                                   timeout_s=settings.sandbox_timeout_s)
+        finally:
+            _run_lock.release()
+        ev = res.eval
+        return {"run_id": run_id, "attempt_id": res.attempt_id, "accepted": res.accepted, "seed": res.seed,
+                "failure_type": ev.failure_type, "error": scrub_paths(ev.error),
+                "speedup": ev.bench.speedup if ev.bench and ev.bench.ok else None}
+
+
 # --- HTML ---------------------------------------------------------------------------
 
 def run_summaries(store: Store, limit: int = 50) -> list[dict]:
@@ -212,7 +243,10 @@ def run_summaries(store: Store, limit: int = 50) -> list[dict]:
     out = []
     for r in store.list_runs(limit):
         attempts = store.attempts(r["id"])
-        bench = next((_loads(a["bench_json"]) for a in reversed(attempts) if a["bench_json"]), None) or {}
+        final = next((a for a in attempts if a["id"] == r["final_attempt_id"]), None)
+        benched = final if final and final["bench_json"] else next(
+            (a for a in reversed(attempts) if a["bench_json"]), None)
+        bench = _loads(benched["bench_json"]) if benched else {}
         single = (bench.get("single_thread") or {}).get("speedup") if bench.get("ok") else None
         out.append({
             **{k: v for k, v in r.items() if k != "machine_info_json"},
@@ -252,7 +286,7 @@ def index_context(store: Store, run_url: str = "/runs/{}/page") -> dict:
     return {
         "runs": runs, "operators": operators, "by_status": dict(by_status), "nav": "runs",
         "writer_model": get_settings().writer_model, "repair_model": get_settings().repair_model,
-        "rail_run_href": run_url.format(runs[0]["id"]) if runs else None,
+        "rail_run_href": run_url.format(runs[0]["id"]) if runs else None, "human_edit": HUMAN_EDIT,
         "refresh": any(r["status"] in ACTIVE for r in runs),
     }
 
@@ -269,7 +303,8 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
     final = d["final_attempt"]
     shown = final if final and final.get("code") else next(
         (a for a in reversed(d["attempts"]) if a.get("code")), None)
-    gate_attempt = next((a for a in reversed(d["attempts"]) if a["gate"]), None)
+    gate_attempt = shown if shown and shown["gate"] else next(
+        (a for a in reversed(d["attempts"]) if a["gate"]), None)
 
     # Each attempt is diffed against the previous attempt that had code (or the reference
     # for the first one), so a repair round shows exactly what the repair model changed.
@@ -300,6 +335,8 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "kind_counts": _kind_counts(gate_attempt["gate"]) if gate_attempt else None,
         "refresh": d["status"] in ACTIVE,
         "can_approve": is_benchmarked_faster(d),
+        # Edit before approve: only while a person still has to decide, and only in the live app.
+        "can_edit": d["status"] == "awaiting_review" and bool(shown and shown.get("code")),
         "heat": heat,
         "bench": bench,
         **_overview_charts(d["attempts"], bench),

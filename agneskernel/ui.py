@@ -132,7 +132,7 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 
         # attempt node
         sel = " selected" if a["id"] == selected_id else ""
-        kind = "write" if a["round"] == 0 else "repair"
+        kind = "edit" if a["model"] == "human edit" else ("write" if a["round"] == 0 else "repair")
         parts.append(
             f'<g class="node attempt{sel}" data-attempt="{a["id"]}" tabindex="0" role="button" '
             f'aria-label="Round {a["round"]}">'

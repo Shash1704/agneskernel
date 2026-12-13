@@ -85,6 +85,9 @@
   .roundpick button.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
   .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   .details-charts .card .minichart { max-width: 420px; margin: 10px auto 0; }
+  .code-edit { display: block; width: 100%; min-height: 460px; margin: 0; border-radius: 0 0 10px 10px; resize: vertical;
+               font-family: var(--mono); font-size: 12.5px; line-height: 1.65; tab-size: 4; white-space: pre;
+               background: rgba(0, 0, 0, .35); color: #e4e4e7; padding: 12px 14px; }
 
   @media (max-width: 1100px) {
     .checks { grid-template-columns: minmax(0, 1fr); }
@@ -175,7 +178,8 @@
       <div class="say">A person signs off in the local app. This snapshot is read-only.</div>
     {% elif run.status == "awaiting_review" %}
       {% if can_approve %}<div class="say">Nothing is accepted until a person approves it.
-        <a href="#code" style="text-decoration:underline">Read the code</a> first.</div>
+        <a href="#code" style="text-decoration:underline">Read the code</a> first, or
+        <a href="#edit" style="text-decoration:underline">edit it</a> (your edit is re-checked before you can approve).</div>
       {% else %}<div class="banner warn" style="font-size:12px; margin:4px 0 0">This run has no benchmark result, so it
         cannot be approved. It can still be rejected.</div>{% endif %}
       <textarea id="note" rows="2" placeholder="Note for the team (optional)"></textarea>
@@ -250,7 +254,7 @@
   <h2>How it got here</h2>
   <div class="path">
     {% for a in run.attempts %}
-      <span class="step-r">{{ "Written" if a.round == 0 else "Repaired" }} {{ result_pill(a.failure_type, true) }}</span>
+      <span class="step-r">{{ "Edited by a person" if a.model == human_edit else ("Written" if a.round == 0 else "Repaired") }} {{ result_pill(a.failure_type, true) }}</span>
       {% if not loop.last %}<span class="arrow">→</span>{% endif %}
     {% endfor %}
   </div>
@@ -270,6 +274,7 @@
       <div class="tabs" role="tablist">
         <button class="on" data-tab="side">Side by side</button>
         <button data-tab="diff">Changes</button>
+        {% if can_edit and not static %}<button data-tab="edit">Edit</button>{% endif %}
       </div>
       {% if run.attempts|length > 1 %}
       <div class="roundpick" aria-label="Round to show">
@@ -298,6 +303,26 @@
       </div>
       {% endfor %}
     </div>
+    {% if can_edit and not static %}
+    {# Edit before approve: the reviewer's version is re-checked like model code before it can be approved. #}
+    <div data-pane="edit" id="edit" hidden>
+      <p class="view-say" style="margin-top:0">Change the kernel, then press <strong>Check my edit</strong>. Your version goes
+        through the same checks as Agnes's code: safety scan, sandbox, {{ n_cases or "all" }} <em>fresh</em> hidden tests and the
+        benchmark. Only if it passes and is faster does it become the kernel you approve. If it fails, nothing changes
+        and you see why.</p>
+      <div class="pane-title" style="border:1px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0">
+        <span>Editing round {{ shown.round }} · {{ shown.model }}</span><span>Python · Numba</span></div>
+      <textarea id="edit-code" class="code-edit" spellcheck="false" autocomplete="off" autocapitalize="off"
+        aria-label="Kernel code to edit">{{ shown.code }}</textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap">
+        <button class="primary" id="edit-check">Check my edit</button>
+        <button id="edit-reset">Undo my changes</button>
+        <span id="edit-msg" class="muted" style="font-size:12.5px"></span>
+      </div>
+      <pre class="err" id="edit-err" hidden></pre>
+      <textarea id="edit-original" hidden>{{ shown.code }}</textarea>
+    </div>
+    {% endif %}
   </div>
 </section>
 {% endif %}
@@ -313,7 +338,7 @@
   {% for a in run.attempts %}
   <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <strong style="font-weight:400; font-size:15px">Round {{ a.round }} · {{ "written" if a.round == 0 else "repair" }}</strong>
+      <strong style="font-weight:400; font-size:15px">Round {{ a.round }} · {{ "human edit" if a.model == human_edit else ("written" if a.round == 0 else "repair") }}</strong>
       <span class="mono muted">{{ a.model }}</span>
       <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
       {% if a.finish_reason == "length" %}<span class="chip warn">cut off at token limit</span>{% endif %}
@@ -326,15 +351,16 @@
         {%- if a.bench and a.bench.ok %}, {{ "%.2f"|format(a.bench.speedup) }}× vs NumPy{% endif %}.</p>
     {% endif %}
     <div class="usage">
-      <span class="chip">{{ a.prompt_tokens }} tokens in</span><span class="chip">{{ a.completion_tokens }} out</span>
+      {% if a.model != human_edit %}<span class="chip">{{ a.prompt_tokens }} tokens in</span><span class="chip">{{ a.completion_tokens }} out</span>{% endif %}
       {% if a.reasoning_tokens %}<span class="chip muted">{{ a.reasoning_tokens }} reasoning</span>{% endif %}
-      <span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>
+      {% if a.model != human_edit %}<span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>{% endif %}
       {% if a.code %}<a class="chip" href="#code">open code →</a>{% endif %}
     </div>
     {% if not a.code and a.response %}
     <details><summary>Model reply (no code could be extracted)</summary><pre>{{ a.response }}</pre></details>
     {% endif %}
-    <details><summary>Prompt sent to the model</summary><pre>{{ a.prompt[-1].content if a.prompt else "" }}</pre></details>
+    {% if a.model == human_edit %}<p class="muted" style="font-size:12.5px; margin:8px 0 0">{{ a.prompt[-1].content if a.prompt else "" }}</p>
+    {% else %}<details><summary>Prompt sent to the model</summary><pre>{{ a.prompt[-1].content if a.prompt else "" }}</pre></details>{% endif %}
   </article>
   {% endfor %}
 </section>
@@ -449,6 +475,53 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
   await navigator.clipboard.writeText(cur.querySelector("textarea.raw").value);
   copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy kernel"), 1200);
 });
+
+{% if can_edit and not static %}
+// ---- edit before approve: send the edited kernel to be re-checked, then show the outcome
+const editBox = document.getElementById("edit-code"), editMsg = document.getElementById("edit-msg"),
+      editErr = document.getElementById("edit-err"), editBtn = document.getElementById("edit-check");
+function openEdit() {
+  if (location.hash !== "#edit") return;
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === "edit"));
+  document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== "edit"));
+  editBox.focus();
+}
+openEdit(); window.addEventListener("hashchange", openEdit);
+editBox.addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor
+  if (e.key !== "Tab") return;
+  e.preventDefault();
+  editBox.setRangeText("    ", editBox.selectionStart, editBox.selectionEnd, "end");
+});
+document.getElementById("edit-reset").addEventListener("click", () => {
+  editBox.value = document.getElementById("edit-original").value; editErr.hidden = true; editMsg.textContent = "";
+});
+editBtn.addEventListener("click", async () => {
+  if (editBox.value === document.getElementById("edit-original").value) {
+    editMsg.textContent = "Nothing changed yet: edit the code first."; return;
+  }
+  editBtn.disabled = true; editErr.hidden = true; editMsg.className = "muted";
+  editMsg.textContent = "Checking on fresh hidden inputs, then benchmarking. This takes about a minute…";
+  try {
+    const res = await fetch("/runs/{{ run.id }}/edit", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code: editBox.value}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The edit could not be checked.");
+    if (data.accepted) {
+      editMsg.className = "good";
+      editMsg.textContent = `Passed: verified within tolerance and ${data.speedup.toFixed(2)}× faster. It is now the kernel you approve.`;
+      setTimeout(() => { window.location.hash = "#review"; window.location.reload(); }, 1400);
+      return;
+    }
+    editMsg.className = "badtxt";
+    editMsg.textContent = `Your edit failed the ${data.failure_type} check, so nothing changed. Fix it and check again.`;
+    editErr.textContent = data.error; editErr.hidden = false;
+  } catch (err) {
+    editMsg.className = "badtxt"; editMsg.textContent = err.message;
+  }
+  editBtn.disabled = false;
+});
+{% endif %}
 
 {% if heat %}
 // ---- heat map: clicking a square moves the dashed outline and fills the "Selected test" panel

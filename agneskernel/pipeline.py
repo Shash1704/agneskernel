@@ -207,3 +207,57 @@ def run_pipeline(
     status = "rejected_slower" if ev.failure_type == "slower" else "rejected"
     store.finish_run(run_id, status, final_attempt_id=attempt_id)
     return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts)
+
+
+# --- human edit before approval ---------------------------------------------------------
+
+HUMAN_EDIT = "human edit"   # the "model" name stored on attempts a reviewer wrote
+
+
+class EditResult(BaseModel):
+    attempt_id: int
+    accepted: bool             # True: the edit is now the kernel that approval applies to
+    seed: int
+    eval: CandidateEval
+
+
+def check_human_edit(
+    spec: OperatorSpec,
+    store: Store,
+    run_id: int,
+    code: str,
+    benchmark: Benchmark | None = None,
+    timeout_s: int = 60,
+    seed: int | None = None,
+) -> EditResult:
+    """A reviewer's edited kernel goes through exactly the same checks as model code:
+    safety scan -> sandbox -> accuracy gate -> benchmark. It uses a FRESH seed, so the edit is
+    tested on hidden inputs nobody has seen. It is logged as a new round either way; only a
+    verified, faster edit replaces the run's final kernel. A failed edit changes nothing else."""
+    run = store.get_run(run_id)
+    if run is None:
+        raise ValueError(f"Run {run_id} not found")
+    dtypes = json.loads(run["dtypes"])
+    seed = new_seed() if seed is None else seed
+    benchmark = benchmark or default_benchmark()
+    previous = store.attempts(run_id)
+    based_on = next((a for a in previous if a["id"] == run["final_attempt_id"]), None)
+
+    ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), timeout_s=timeout_s)
+    if ev.passed:  # only gate-verified kernels are ever timed
+        ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
+
+    note = (f"Edited by a reviewer from round {based_on['round'] if based_on else '?'}. "
+            f"Checked on fresh hidden inputs (seed {seed}) with the same safety scan, sandbox, "
+            "accuracy gate and benchmark as model-written code.")
+    record = AttemptRecord(
+        round=(max(a["round"] for a in previous) + 1) if previous else 0, model=HUMAN_EDIT,
+        prompt=json.dumps([{"role": "user", "content": note}]), response="", code=code,
+        failure_type=ev.failure_type, error=ev.error,
+        gate_json=ev.gate.model_dump_json() if ev.gate else None,
+        bench_json=ev.bench.model_dump_json() if ev.bench else None,
+    )
+    attempt_id = store.add_attempt(run_id, record)
+    if ev.passed:
+        store.finish_run(run_id, "awaiting_review", final_attempt_id=attempt_id)
+    return EditResult(attempt_id=attempt_id, accepted=ev.passed, seed=seed, eval=ev)

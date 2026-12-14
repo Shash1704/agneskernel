@@ -52,7 +52,9 @@ CREATE TABLE IF NOT EXISTS attempts (
     cost_usd REAL NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     finish_reason TEXT,
-    reasoning_tokens INTEGER NOT NULL DEFAULT 0
+    reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+    retries INTEGER NOT NULL DEFAULT 0,
+    retry_wait_s REAL NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS reviews (
     run_id INTEGER NOT NULL REFERENCES runs(id),
@@ -89,6 +91,8 @@ class AttemptRecord(BaseModel):
     cost_usd: float = 0.0
     finish_reason: str | None = None
     reasoning_tokens: int = 0
+    retries: int = 0              # API calls retried after 429/503/... before this reply (R10)
+    retry_wait_s: float = 0.0     # total seconds spent backing off
 
 
 def _now() -> str:
@@ -123,7 +127,8 @@ class Store:
     def _migrate(self) -> None:
         """Add columns introduced after a DB file was first created (keeps old runs)."""
         have = {r["name"] for r in self.conn.execute("PRAGMA table_info(attempts)")}
-        for col, ddl in (("finish_reason", "TEXT"), ("reasoning_tokens", "INTEGER NOT NULL DEFAULT 0")):
+        for col, ddl in (("finish_reason", "TEXT"), ("reasoning_tokens", "INTEGER NOT NULL DEFAULT 0"),
+                         ("retries", "INTEGER NOT NULL DEFAULT 0"), ("retry_wait_s", "REAL NOT NULL DEFAULT 0")):
             if col not in have:
                 self.conn.execute(f"ALTER TABLE attempts ADD COLUMN {col} {ddl}")
         self.conn.commit()

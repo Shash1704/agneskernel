@@ -52,7 +52,8 @@ def _row(a: AttemptRecord, ev: CandidateEval) -> list[str]:
     # "verified" = verified within tolerance on the test suite (full wording in the summary line)
     result = "[green]verified[/]" if ev.passed else f"[red]{ev.failure_type}[/]"
     return [
-        str(a.round), a.model, result,
+        # "+2 retries": Agnes answered 429/503 and we backed off before this reply (R10).
+        str(a.round), a.model + (f" [yellow]+{a.retries} retr{'y' if a.retries == 1 else 'ies'}[/]" if a.retries else ""), result,
         f"{w.max_abs:.2e}" if w and w.max_abs is not None else "-",
         f"{w.rel_l2:.2e}" if w and w.rel_l2 is not None else "-",
         _speedup_cell(ev.bench),

@@ -2,7 +2,9 @@
 
 Responsibilities:
   * call /chat/completions through the official `openai` package with our base_url,
-  * retry HTTP 429/503 with bounded exponential backoff + jitter (free tier ~30 req/min),
+  * retry HTTP 429/503 with bounded exponential backoff + jitter (free tier ~30 req/min);
+    also 502/504 and dropped connections, which are just as temporary. A server's Retry-After
+    is honoured (never beyond the cap). Worst case per call: max_retries x cap = 5 x 30 s,
   * record prompt/completion tokens from every reply and turn them into a USD cost.
 
 The network call is injectable (`transport`), so tests and the offline demo can use a
@@ -17,11 +19,12 @@ from typing import Any, Callable, Literal, Protocol
 
 from pydantic import BaseModel
 
-from agneskernel.redact import redact
 from agneskernel.config import Settings, get_settings
+from agneskernel.redact import redact
 
 Role = Literal["writer", "repair"]
-RETRYABLE_STATUS = {429, 503}
+# 429 = rate limited, 503 = overloaded (the R10 pair); 502/504 = a gateway blip on the way there.
+RETRYABLE_STATUS = {429, 502, 503, 504}
 
 # transport(model, messages) -> an OpenAI-style ChatCompletion object
 Transport = Callable[[str, list[dict[str, str]]], Any]
@@ -35,6 +38,7 @@ class AgnesReply(BaseModel):
     completion_tokens: int
     cost_usd: float
     retries: int = 0
+    retry_wait_s: float = 0.0          # total time spent backing off before this reply
     finish_reason: str | None = None   # "stop" = finished; "length" = cut off at max tokens
     reasoning_tokens: int = 0          # hidden thinking tokens (already inside completion_tokens)
 
@@ -85,6 +89,29 @@ def backoff_delay(attempt: int, cap_s: float, base_s: float = 1.0) -> float:
     return random.uniform(0.0, min(cap_s, base_s * (2 ** attempt)))
 
 
+def retry_after_s(exc: Exception) -> float | None:
+    """Seconds the server asked us to wait (Retry-After / retry-after-ms headers), if any."""
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    try:
+        if headers.get("retry-after-ms") is not None:
+            return max(float(headers["retry-after-ms"]) / 1000, 0.0)
+        if headers.get("retry-after") is not None:
+            return max(float(headers["retry-after"]), 0.0)
+    except (TypeError, ValueError):  # an HTTP-date or junk: fall back to our own backoff
+        return None
+    return None
+
+
+def is_retryable(exc: Exception) -> bool:
+    """Temporary failures only. A timeout is NOT retried: each try may already have waited
+    minutes for a long reasoning reply, and retrying would blow the 5-minute run budget (R11)."""
+    status = getattr(exc, "status_code", None)
+    if status is not None:
+        return status in RETRYABLE_STATUS
+    name = type(exc).__name__
+    return "Connection" in name and "Timeout" not in name
+
+
 def _openai_transport(settings: Settings) -> Transport:
     from openai import OpenAI  # imported lazily so offline tests never need network setup
 
@@ -120,16 +147,21 @@ class AgnesClient:
 
     def chat(self, role: Role, messages: list[dict[str, str]]) -> AgnesReply:
         model, price_in, price_out = self._model_and_prices(role)
-        retries = 0
+        retries, waited = 0, 0.0
         while True:
             try:
                 resp = self._transport(model, messages)
                 break
             except Exception as exc:  # the SDK raises APIStatusError subclasses carrying .status_code
-                status = getattr(exc, "status_code", None)
-                if status not in RETRYABLE_STATUS or retries >= self.settings.max_retries:
+                if not is_retryable(exc) or retries >= self.settings.max_retries:
                     raise
-                self._sleep(backoff_delay(retries, self.settings.backoff_cap_s))
+                cap = self.settings.backoff_cap_s
+                delay = backoff_delay(retries, cap)
+                asked = retry_after_s(exc)
+                if asked is not None:  # the server knows best when it will have room again
+                    delay = min(max(delay, asked), cap)
+                self._sleep(delay)
+                waited += delay
                 retries += 1
 
         usage = getattr(resp, "usage", None)
@@ -144,6 +176,6 @@ class AgnesClient:
         cost = p_tok * price_in / 1e6 + c_tok * price_out / 1e6
         return AgnesReply(
             text=text, model=model, role=role,
-            prompt_tokens=p_tok, completion_tokens=c_tok, cost_usd=cost, retries=retries,
+            prompt_tokens=p_tok, completion_tokens=c_tok, cost_usd=cost, retries=retries, retry_wait_s=round(waited, 2),
             finish_reason=getattr(choice, "finish_reason", None), reasoning_tokens=r_tok,
         )

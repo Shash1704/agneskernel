@@ -347,6 +347,8 @@
       <span class="mono muted">{{ a.model }}</span>
       <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
       {% if a.finish_reason == "length" %}<span class="chip warn">cut off at token limit</span>{% endif %}
+      {% if a.retries %}<span class="chip warn" title="HTTP 429/503 from Agnes: retried with bounded exponential backoff (R10)">
+        Agnes busy: retried {{ a.retries }}× · waited {{ "%.1f"|format(a.retry_wait_s or 0) }} s</span>{% endif %}
     </div>
     {% if a.failure_type %}
       <div class="label" style="margin-top:12px">{{ "What was wrong (sent to the repair model)" if a.failure_type == "accuracy" else "Error" }}</div>

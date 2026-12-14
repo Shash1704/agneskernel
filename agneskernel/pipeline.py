@@ -192,6 +192,7 @@ def run_pipeline(
             prompt_tokens=reply.prompt_tokens, completion_tokens=reply.completion_tokens,
             cost_usd=reply.cost_usd, finish_reason=reply.finish_reason,
             reasoning_tokens=reply.reasoning_tokens,
+            retries=reply.retries, retry_wait_s=reply.retry_wait_s,
         )
         attempt_id = store.add_attempt(run_id, record)
         attempts.append(record)

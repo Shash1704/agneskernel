@@ -175,7 +175,8 @@
     <div class="step"><b>{{ "✓" if run.status == "approved" else ("✕" if run.status == "rejected_by_reviewer" else "3") }}</b>Human review: accept it?</div>
     {% if static %}
       <div class="big" style="font-size:22px">{{ run.status.replace("_", " ")|capitalize }}</div>
-      <div class="say">A person signs off in the local app. This snapshot is read-only.</div>
+      <div class="say">A person signs off in the local app. {% if can_edit %}You can still
+        <a href="#edit" style="text-decoration:underline">open the kernel in the editor</a> here.{% endif %}</div>
     {% elif run.status == "awaiting_review" %}
       {% if can_approve %}<div class="say">Nothing is accepted until a person approves it.
         <a href="#code" style="text-decoration:underline">Read the code</a> first, or
@@ -274,7 +275,7 @@
       <div class="tabs" role="tablist">
         <button class="on" data-tab="side">Side by side</button>
         <button data-tab="diff">Changes</button>
-        {% if can_edit and not static %}<button data-tab="edit">Edit</button>{% endif %}
+        {% if can_edit %}<button data-tab="edit">Edit</button>{% endif %}
       </div>
       {% if run.attempts|length > 1 %}
       <div class="roundpick" aria-label="Round to show">
@@ -303,19 +304,23 @@
       </div>
       {% endfor %}
     </div>
-    {% if can_edit and not static %}
+    {% if can_edit %}
     {# Edit before approve: the reviewer's version is re-checked like model code before it can be approved. #}
     <div data-pane="edit" id="edit" hidden>
       <p class="view-say" style="margin-top:0">Change the kernel, then press <strong>Check my edit</strong>. Your version goes
         through the same checks as Agnes's code: safety scan, sandbox, {{ n_cases or "all" }} <em>fresh</em> hidden tests and the
         benchmark. Only if it passes and is faster does it become the kernel you approve. If it fails, nothing changes
         and you see why.</p>
+      {% if static %}<div class="banner info" style="font-size:12.5px">You can edit the kernel on this page.
+        <strong>Checking</strong> an edit runs your code in a sandbox, on fresh hidden inputs and in a benchmark,
+        which a static web page can't do, so it happens in the local app (<a href="{{ repo_url }}#readme">setup</a>).</div>{% endif %}
       <div class="pane-title" style="border:1px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0">
         <span>Editing round {{ shown.round }} · {{ shown.model }}</span><span>Python · Numba</span></div>
       <textarea id="edit-code" class="code-edit" spellcheck="false" autocomplete="off" autocapitalize="off"
         aria-label="Kernel code to edit">{{ shown.code }}</textarea>
       <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap">
         <button class="primary" id="edit-check">Check my edit</button>
+        {% if static %}<button id="edit-copy">Copy my edit</button>{% endif %}
         <button id="edit-reset">Undo my changes</button>
         <span id="edit-msg" class="muted" style="font-size:12.5px"></span>
       </div>
@@ -476,7 +481,7 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
   copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy kernel"), 1200);
 });
 
-{% if can_edit and not static %}
+{% if can_edit %}
 // ---- edit before approve: send the edited kernel to be re-checked, then show the outcome
 const editBox = document.getElementById("edit-code"), editMsg = document.getElementById("edit-msg"),
       editErr = document.getElementById("edit-err"), editBtn = document.getElementById("edit-check");
@@ -499,6 +504,14 @@ editBtn.addEventListener("click", async () => {
   if (editBox.value === document.getElementById("edit-original").value) {
     editMsg.textContent = "Nothing changed yet: edit the code first."; return;
   }
+  {% if static %}
+  editMsg.className = "muted";
+  editMsg.textContent = "Not checked: this snapshot has no server. Copy your edit and check it in the local app:";
+  editErr.textContent = "# 1. Set up the app as the README says: {{ repo_url }}#readme\n"
+    + ".venv/bin/uvicorn agneskernel.server:app --port 8000\n"
+    + "# 2. Open the run, then Code → Edit, paste your edit and press Check my edit";
+  editErr.hidden = false;
+  {% else %}
   editBtn.disabled = true; editErr.hidden = true; editMsg.className = "muted";
   editMsg.textContent = "Checking on fresh hidden inputs, then benchmarking. This takes about a minute…";
   try {
@@ -520,7 +533,14 @@ editBtn.addEventListener("click", async () => {
     editMsg.className = "badtxt"; editMsg.textContent = err.message;
   }
   editBtn.disabled = false;
+  {% endif %}
 });
+{% if static %}
+document.getElementById("edit-copy").addEventListener("click", async (e) => {
+  await navigator.clipboard.writeText(editBox.value);
+  e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy my edit"), 1200);
+});
+{% endif %}
 {% endif %}
 
 {% if heat %}

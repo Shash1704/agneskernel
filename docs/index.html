@@ -277,7 +277,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="index.html?v=f11265f6e0" aria-label="AgnesKernel home">
+  <a class="brand" href="index.html?v=b3f12b2adf" aria-label="AgnesKernel home">
     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
       <path d="M16 2.5l11.7 6.75v13.5L16 29.5 4.3 22.75V9.25z"/><path d="M12.5 12.5l-3 3.5 3 3.5M19.5 12.5l3 3.5-3 3.5"/>
     </svg>AgnesKernel</a>
@@ -315,7 +315,7 @@
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="runs/10/index.html?v=f11265f6e0" selected>
+      <option value="runs/10/index.html?v=b3f12b2adf" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -360,7 +360,8 @@
     <div class="step"><b>3</b>Human review: accept it?</div>
     
       <div class="big" style="font-size:22px">Awaiting review</div>
-      <div class="say">A person signs off in the local app. This snapshot is read-only.</div>
+      <div class="say">A person signs off in the local app. You can still
+        <a href="#edit" style="text-decoration:underline">open the kernel in the editor</a> here.</div>
     
   </div>
 </div>
@@ -703,7 +704,7 @@
       <div class="tabs" role="tablist">
         <button class="on" data-tab="side">Side by side</button>
         <button data-tab="diff">Changes</button>
-        
+        <button data-tab="edit">Edit</button>
       </div>
       
       <div class="roundpick" aria-label="Round to show">
@@ -1245,6 +1246,123 @@ def kernel(x: np.ndarray) -&gt; np.ndarray:
     </table>
       </div>
       
+    </div>
+    
+    
+    <div data-pane="edit" id="edit" hidden>
+      <p class="view-say" style="margin-top:0">Change the kernel, then press <strong>Check my edit</strong>. Your version goes
+        through the same checks as Agnes's code: safety scan, sandbox, 54 <em>fresh</em> hidden tests and the
+        benchmark. Only if it passes and is faster does it become the kernel you approve. If it fails, nothing changes
+        and you see why.</p>
+      <div class="banner info" style="font-size:12.5px">You can edit the kernel on this page.
+        <strong>Checking</strong> an edit runs your code in a sandbox, on fresh hidden inputs and in a benchmark,
+        which a static web page can't do, so it happens in the local app (<a href="https://github.com/Shash1704/agneskernel#readme">setup</a>).</div>
+      <div class="pane-title" style="border:1px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0">
+        <span>Editing round 2 · agnes-2.5-flash</span><span>Python · Numba</span></div>
+      <textarea id="edit-code" class="code-edit" spellcheck="false" autocomplete="off" autocapitalize="off"
+        aria-label="Kernel code to edit">import numpy as np
+from numba import njit, prange
+
+
+@njit(parallel=True, fastmath=False)
+def _softmax_2d(x, out, n_rows, n_cols):
+    for i in prange(n_rows):
+        # Pass 1: compute row max, tracking NaN / +inf
+        m = x[i, 0]
+        bad = False
+        if np.isnan(m):
+            bad = True
+        elif m == np.inf:
+            bad = True
+
+        if not bad:
+            for j in range(1, n_cols):
+                val = x[i, j]
+                if np.isnan(val):
+                    bad = True
+                    break
+                if val == np.inf:
+                    bad = True
+                    break
+                if val &gt; m:
+                    m = val
+
+        # Any NaN, any +inf, or all -inf  =&gt;  entire row is NaN
+        if bad or m == -np.inf:
+            for j in range(n_cols):
+                out[i, j] = np.nan
+            continue
+
+        # Normal case: m is finite
+        s = 0.0
+        for j in range(n_cols):
+            s += np.exp(x[i, j] - m)
+
+        for j in range(n_cols):
+            out[i, j] = np.exp(x[i, j] - m) / s
+
+
+def kernel(x: np.ndarray) -&gt; np.ndarray:
+    out = np.empty_like(x)
+    n_rows, n_cols = x.shape
+    _softmax_2d(x, out, n_rows, n_cols)
+    return out
+</textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap">
+        <button class="primary" id="edit-check">Check my edit</button>
+        <button id="edit-copy">Copy my edit</button>
+        <button id="edit-reset">Undo my changes</button>
+        <span id="edit-msg" class="muted" style="font-size:12.5px"></span>
+      </div>
+      <pre class="err" id="edit-err" hidden></pre>
+      <textarea id="edit-original" hidden>import numpy as np
+from numba import njit, prange
+
+
+@njit(parallel=True, fastmath=False)
+def _softmax_2d(x, out, n_rows, n_cols):
+    for i in prange(n_rows):
+        # Pass 1: compute row max, tracking NaN / +inf
+        m = x[i, 0]
+        bad = False
+        if np.isnan(m):
+            bad = True
+        elif m == np.inf:
+            bad = True
+
+        if not bad:
+            for j in range(1, n_cols):
+                val = x[i, j]
+                if np.isnan(val):
+                    bad = True
+                    break
+                if val == np.inf:
+                    bad = True
+                    break
+                if val &gt; m:
+                    m = val
+
+        # Any NaN, any +inf, or all -inf  =&gt;  entire row is NaN
+        if bad or m == -np.inf:
+            for j in range(n_cols):
+                out[i, j] = np.nan
+            continue
+
+        # Normal case: m is finite
+        s = 0.0
+        for j in range(n_cols):
+            s += np.exp(x[i, j] - m)
+
+        for j in range(n_cols):
+            out[i, j] = np.exp(x[i, j] - m) / s
+
+
+def kernel(x: np.ndarray) -&gt; np.ndarray:
+    out = np.empty_like(x)
+    n_rows, n_cols = x.shape
+    _softmax_2d(x, out, n_rows, n_cols)
+    return out
+</textarea>
     </div>
     
   </div>
@@ -2240,7 +2358,7 @@ Rules (a violation means the kernel is rejected):
   <h2 class="section-title">Waiting for a decision · accurate and faster than NumPy</h2>
   <div class="review-cards">
     
-    <a class="card review-card" href="runs/10/index.html?v=f11265f6e0#review">
+    <a class="card review-card" href="runs/10/index.html?v=b3f12b2adf#review">
       <div class="card-title"><span>Run #10 · softmax</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg></div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">1.69×</span>
@@ -2262,8 +2380,8 @@ Rules (a violation means the kernel is rejected):
       <th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     
-      <tr class="link current" data-href="runs/10/index.html?v=f11265f6e0">
-        <td><a href="runs/10/index.html?v=f11265f6e0">Run #10 · softmax</a></td>
+      <tr class="link current" data-href="runs/10/index.html?v=b3f12b2adf">
+        <td><a href="runs/10/index.html?v=b3f12b2adf">Run #10 · softmax</a></td>
         <td><span class="chip ">awaiting review</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip bad sm">compile</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2447,6 +2565,44 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
   if (!cur) return;
   await navigator.clipboard.writeText(cur.querySelector("textarea.raw").value);
   copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy kernel"), 1200);
+});
+
+
+// ---- edit before approve: send the edited kernel to be re-checked, then show the outcome
+const editBox = document.getElementById("edit-code"), editMsg = document.getElementById("edit-msg"),
+      editErr = document.getElementById("edit-err"), editBtn = document.getElementById("edit-check");
+function openEdit() {
+  if (location.hash !== "#edit") return;
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === "edit"));
+  document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== "edit"));
+  editBox.focus();
+}
+openEdit(); window.addEventListener("hashchange", openEdit);
+editBox.addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor
+  if (e.key !== "Tab") return;
+  e.preventDefault();
+  editBox.setRangeText("    ", editBox.selectionStart, editBox.selectionEnd, "end");
+});
+document.getElementById("edit-reset").addEventListener("click", () => {
+  editBox.value = document.getElementById("edit-original").value; editErr.hidden = true; editMsg.textContent = "";
+});
+editBtn.addEventListener("click", async () => {
+  if (editBox.value === document.getElementById("edit-original").value) {
+    editMsg.textContent = "Nothing changed yet: edit the code first."; return;
+  }
+  
+  editMsg.className = "muted";
+  editMsg.textContent = "Not checked: this snapshot has no server. Copy your edit and check it in the local app:";
+  editErr.textContent = "# 1. Set up the app as the README says: https://github.com/Shash1704/agneskernel#readme\n"
+    + ".venv/bin/uvicorn agneskernel.server:app --port 8000\n"
+    + "# 2. Open the run, then Code → Edit, paste your edit and press Check my edit";
+  editErr.hidden = false;
+  
+});
+
+document.getElementById("edit-copy").addEventListener("click", async (e) => {
+  await navigator.clipboard.writeText(editBox.value);
+  e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy my edit"), 1200);
 });
 
 

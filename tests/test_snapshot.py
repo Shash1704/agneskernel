@@ -36,6 +36,8 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
         assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
         assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html
         assert "Read-only snapshot" in html
+        # The editor is shown, but checking an edit needs the server: the page says so, never fakes a result.
+        assert 'id="edit-code"' in html and 'id="edit-copy"' in html and "Not checked: this snapshot has no server" in html
         assert SECRET not in html and "/Users/" not in html
         assert "proven" not in html.lower()
     # The run page still shows the real content.

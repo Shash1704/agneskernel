@@ -27,6 +27,7 @@ from agneskernel.failures import FailureType
 from agneskernel.gate import GateReport, check_case, evaluate
 from agneskernel.inputs import Case, generate_cases, new_seed
 from agneskernel.prompts import repair_messages, write_messages
+from agneskernel.redact import redact
 from agneskernel.safety import scan
 from agneskernel.sandbox import run_in_sandbox
 from agneskernel.spec import OperatorSpec
@@ -180,6 +181,8 @@ def run_pipeline(
 
         if ev.passed and code is not None:  # only gate-verified kernels are ever timed
             ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
+        # Kernel stderr is untrusted text: scrub secrets before it is stored or sent to the repair model.
+        ev = ev.model_copy(update={"error": redact(ev.error)})
 
         record = AttemptRecord(
             round=rnd, model=reply.model, prompt=json.dumps(messages), response=reply.text,
@@ -246,6 +249,7 @@ def check_human_edit(
     ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), timeout_s=timeout_s)
     if ev.passed:  # only gate-verified kernels are ever timed
         ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
+    ev = ev.model_copy(update={"error": redact(ev.error)})
 
     note = (f"Edited by a reviewer from round {based_on['round'] if based_on else '?'}. "
             f"Checked on fresh hidden inputs (seed {seed}) with the same safety scan, sandbox, "

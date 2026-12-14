@@ -17,6 +17,7 @@ from typing import Any, Callable, Literal, Protocol
 
 from pydantic import BaseModel
 
+from agneskernel.redact import redact
 from agneskernel.config import Settings, get_settings
 
 Role = Literal["writer", "repair"]
@@ -49,8 +50,13 @@ class AgnesConfigError(RuntimeError):
 
 
 def explain_api_error(exc: Exception, settings: Settings | None = None) -> str:
-    """Turn an API exception into one sentence someone can act on during a live demo."""
+    """Turn an API exception into one sentence someone can act on during a live demo.
+    The API's own error text can echo the key (or part of it), so the result is redacted."""
     s = settings or get_settings()
+    return redact(_explain(exc, s), s.api_key)
+
+
+def _explain(exc: Exception, s: Settings) -> str:
     status = getattr(exc, "status_code", None)
     offline_tip = "For an offline demo use: python -m agneskernel.cli replay <run_id or file>."
     if status in (401, 403):

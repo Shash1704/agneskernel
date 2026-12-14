@@ -21,6 +21,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from agneskernel.redact import redact
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -143,6 +145,8 @@ class Store:
 
     def add_attempt(self, run_id: int, a: AttemptRecord) -> int:
         cols = list(AttemptRecord.model_fields)
+        # Last line of defence for R9: nothing key-shaped is ever written to the database.
+        a = a.model_copy(update={"error": redact(a.error), "response": redact(a.response)})
         cur = self.conn.execute(
             f"INSERT INTO attempts (run_id, {', '.join(cols)}, created_at) "
             f"VALUES (?, {', '.join('?' for _ in cols)}, ?)",
@@ -155,7 +159,7 @@ class Store:
                    error: str | None = None) -> None:
         self.conn.execute(
             "UPDATE runs SET status = ?, final_attempt_id = ?, error = ? WHERE id = ?",
-            (status, final_attempt_id, error, run_id),
+            (status, final_attempt_id, redact(error) if error else error, run_id),
         )
         self.conn.commit()
 

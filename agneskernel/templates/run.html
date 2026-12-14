@@ -127,7 +127,7 @@
 {% endblock %}
 
 {% block content %}
-{% if run.error %}<div class="banner bad"><strong>Run stopped:</strong> {{ run.error }}</div>{% endif %}
+{% if run.error %}<div class="banner bad"><strong>Run stopped:</strong> {{ run.error|scrub }}</div>{% endif %}
 {% if bench and bench.suspicious %}
 <div class="banner warn"><strong>Suspicious speedup (&gt; 50×).</strong> Inspect the kernel by hand before approving:
   it may be skipping work the reference does.</div>

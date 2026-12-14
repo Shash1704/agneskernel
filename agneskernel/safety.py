@@ -23,6 +23,13 @@ BLOCKED_NAMES = {
     # extra: these let code reach blocked objects indirectly (e.g. getattr(np, "o"+"s"))
     "getattr", "setattr", "delattr", "vars", "breakpoint", "input", "importlib", "builtins",
 }
+# numpy can read and write files by itself (np.loadtxt("../.env", dtype=str) reads the API key
+# file). A kernel only needs its input array, so all file I/O and native-code loaders are out (R9).
+BLOCKED_NUMPY = {
+    "load", "loadtxt", "genfromtxt", "fromfile", "fromregex", "save", "savez", "savez_compressed",
+    "savetxt", "tofile", "memmap", "open_memmap", "DataSource", "npyio", "ctypeslib", "f2py",
+    "distutils", "testing", "show_config", "info",
+}
 
 
 class SafetyResult(BaseModel):
@@ -50,10 +57,17 @@ def scan(code: str, spec: OperatorSpec | None = None) -> SafetyResult:
             for alias in node.names:
                 if _root(alias.name) not in ALLOWED_IMPORTS:
                     reasons.append(f"line {line}: import of '{alias.name}' is not allowed (only numpy, numba, math)")
+                elif any(part in BLOCKED_NUMPY for part in alias.name.split(".")[1:]):  # import numpy.lib.npyio
+                    reasons.append(f"line {line}: import of '{alias.name}' is not allowed")
         elif isinstance(node, ast.ImportFrom):
             mod = node.module or ""
             if node.level or _root(mod) not in ALLOWED_IMPORTS:
                 reasons.append(f"line {line}: import from '{mod or '.'}' is not allowed (only numpy, numba, math)")
+            for alias in node.names:  # from numpy import loadtxt
+                if alias.name in BLOCKED_NUMPY or alias.name in BLOCKED_NAMES:
+                    reasons.append(f"line {line}: importing '{alias.name}' is not allowed")
+            if any(part in BLOCKED_NUMPY for part in mod.split(".")[1:]):  # from numpy.lib.npyio import ...
+                reasons.append(f"line {line}: import from '{mod}' is not allowed")
         elif isinstance(node, ast.Name):
             if node.id in BLOCKED_NAMES:
                 reasons.append(f"line {line}: use of '{node.id}' is not allowed")
@@ -66,6 +80,8 @@ def scan(code: str, spec: OperatorSpec | None = None) -> SafetyResult:
                 reasons.append(f"line {line}: dunder attribute '.{node.attr}' is not allowed")
             elif node.attr in BLOCKED_NAMES:
                 reasons.append(f"line {line}: attribute '.{node.attr}' is not allowed")
+            elif node.attr in BLOCKED_NUMPY:
+                reasons.append(f"line {line}: '.{node.attr}' (file or native-code access) is not allowed")
         elif isinstance(node, ast.keyword) and node.arg == "fastmath":
             if not (isinstance(node.value, ast.Constant) and node.value.value is False):
                 reasons.append(f"line {line}: fastmath must not be enabled")

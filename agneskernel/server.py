@@ -42,13 +42,15 @@ from agneskernel.config import SPECS_DIR, get_settings
 from agneskernel.inputs import new_seed
 from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
+from agneskernel.redact import redact
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
 from agneskernel.ui import accuracy_heatmap, bench_ranges, highlight, pipeline_graph, token_bars
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Tracebacks contain temp-dir and home paths; shorten them so the screen stays readable.
-TEMPLATES.env.filters["scrub"] = scrub_paths
+# Every error shown in a page also passes through redact (R9), even rows stored before it existed.
+TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
 TEMPLATES.env.globals.update(home="/", run_url="/runs/{}/page", static=False)
 ACTIVE = {"queued", "running"}
@@ -104,7 +106,7 @@ def execute_run(run_id: int, operator: str, dtypes: list[str], seed: int) -> Non
                          timeout_s=settings.sandbox_timeout_s,
                          benchmark=default_benchmark(settings.bench_threads), run_id=run_id)
         except Exception as e:  # our bug, not the model's: never leave a run stuck "running"
-            store.finish_run(run_id, "error", error=f"Internal error: {type(e).__name__}: {e}")
+            store.finish_run(run_id, "error", error=redact(f"Internal error: {type(e).__name__}: {e}"))
 
 
 # --- view model shared by JSON and HTML ---------------------------------------------
@@ -122,8 +124,10 @@ def run_detail(store: Store, run_id: int) -> dict:
         a = dict(a)
         a["gate"], a["bench"] = _loads(a.pop("gate_json")), _loads(a.pop("bench_json"))
         a["prompt"] = _loads(a["prompt"])
+        a["error"], a["response"] = redact(a["error"]), redact(a["response"])  # R9, also for old rows
         attempts.append(a)
     final = next((a for a in attempts if a["id"] == run["final_attempt_id"]), None)
+    run["error"] = redact(run["error"]) if run.get("error") else run.get("error")
     return {
         **run,
         "dtypes": _loads(run["dtypes"]),
@@ -232,7 +236,7 @@ def edit_kernel(run_id: int, body: EditIn) -> dict:
             _run_lock.release()
         ev = res.eval
         return {"run_id": run_id, "attempt_id": res.attempt_id, "accepted": res.accepted, "seed": res.seed,
-                "failure_type": ev.failure_type, "error": scrub_paths(ev.error),
+                "failure_type": ev.failure_type, "error": redact(scrub_paths(ev.error)),
                 "speedup": ev.bench.speedup if ev.bench and ev.bench.ok else None}
 
 

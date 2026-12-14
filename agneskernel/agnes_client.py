@@ -19,6 +19,7 @@ from typing import Any, Callable, Literal, Protocol
 
 from pydantic import BaseModel
 
+from agneskernel.budget import bounded, remaining
 from agneskernel.config import Settings, get_settings
 from agneskernel.redact import redact
 
@@ -121,7 +122,8 @@ def _openai_transport(settings: Settings) -> Transport:
     client = OpenAI(api_key=settings.api_key, base_url=settings.base_url, max_retries=0, timeout=300)  # long reasoning can take minutes
 
     def call(model: str, messages: list[dict[str, str]]) -> Any:
-        return client.chat.completions.create(
+        # Never wait longer than the run has left (R11); 300 s alone is the per-call ceiling.
+        return client.with_options(timeout=bounded(300)).chat.completions.create(
             model=model, messages=messages, temperature=0.2, max_tokens=settings.max_output_tokens,
         )
 
@@ -160,6 +162,9 @@ class AgnesClient:
                 asked = retry_after_s(exc)
                 if asked is not None:  # the server knows best when it will have room again
                     delay = min(max(delay, asked), cap)
+                left = remaining()
+                if left is not None and delay >= left:  # waiting would overrun the run budget (R11)
+                    raise
                 self._sleep(delay)
                 waited += delay
                 retries += 1

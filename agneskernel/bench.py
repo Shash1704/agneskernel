@@ -32,6 +32,7 @@ from pathlib import Path
 import numpy as np
 from pydantic import BaseModel
 
+from agneskernel.budget import bounded, remaining
 from agneskernel.sandbox import _limits, _truncate, describe_exit, minimal_env
 from agneskernel.spec import OperatorSpec
 
@@ -190,9 +191,11 @@ def run_benchmark(
     """Benchmark `kernel` against the reference on the largest shape with `threads`
     threads, plus (if threads > 1) the same benchmark with 1 thread for comparison."""
     threads = threads or os.cpu_count() or 1
-    main = _run_once(code, spec, dtypes, seed, threads, warmup, repeats, timeout_s, shape)
-    if main.ok and with_single_thread and threads > 1:
-        main.single_thread = _run_once(code, spec, dtypes, seed, 1, warmup, repeats, timeout_s, shape)
+    main = _run_once(code, spec, dtypes, seed, threads, warmup, repeats, int(bounded(timeout_s)), shape)
+    # The 1-thread comparison is informative only; skip it rather than overrun the run budget (R11).
+    left = remaining()
+    if main.ok and with_single_thread and threads > 1 and (left is None or left > 15):
+        main.single_thread = _run_once(code, spec, dtypes, seed, 1, warmup, repeats, int(bounded(timeout_s)), shape)
     return main
 
 

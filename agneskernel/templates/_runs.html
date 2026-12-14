@@ -1,6 +1,6 @@
 {# "All runs" and "How it works" views, shared by the dashboard (run.html) and the empty
    runs page (index.html). Expects: runs, operators, writer_model, repair_model, run_url, static. #}
-{% from "_macros.html" import status_pill, result_pill, icon, state %}
+{% from "_macros.html" import status_pill, result_pill, icon, state, took %}
 {% set waiting_all = runs|selectattr("status", "equalto", "awaiting_review")|list %}
 {# Runs recorded before benchmarking existed can only be rejected: keep them out of the way. #}
 {% set waiting = waiting_all|selectattr("speedup")|list %}
@@ -63,7 +63,7 @@
   <div class="card" style="overflow-x:auto; padding: 6px 12px">
   <table>
     <thead><tr><th>run</th><th>status</th><th>how it went</th><th class="num">speedup</th>
-      <th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
+      <th class="num">time</th><th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     {% for r in runs %}
       <tr class="link{{ ' current' if run is defined and r.id == run.id else '' }}" data-href="{{ run_url.format(r.id) }}">
@@ -72,6 +72,7 @@
         <td><div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}
           {% if not r.path %}<span class="faint" style="font-size:12px">none yet</span>{% endif %}</div></td>
         <td class="num {{ 'good' if r.speedup and r.speedup > 1 else ('badtxt' if r.speedup else 'faint') }}">{{ "%.2f×"|format(r.speedup) if r.speedup else "—" }}</td>
+        <td class="num">{{ took(r.duration_s) }}</td>
         <td class="num">${{ "%.6f"|format(r.cost) }}</td>
         <td class="num muted">{{ r.created_at.replace("T", " ")[:16] }}</td>
       </tr>

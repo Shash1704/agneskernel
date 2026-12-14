@@ -11,6 +11,14 @@
   {%- else -%}<span class="chip bad{{ size }}">{{ ft }}</span>{%- endif -%}
 {%- endmacro %}
 
+{# R11: "44 s" / "2 min 33 s"; past the 5-minute budget it is shown in red. #}
+{% macro took(s, budget=300) -%}
+  {%- if s is none -%}—{%- else -%}
+  <span class="{{ 'badtxt' if budget and s > budget else '' }}" title="R11 target: under {{ (budget / 60)|round|int }} min">
+  {%- if s < 60 %}{{ s|round|int }} s{% else %}{{ (s // 60)|int }} min {{ (s % 60)|round|int }} s{% endif %}</span>
+  {%- endif -%}
+{%- endmacro %}
+
 {% macro ms(ns) -%}{{ "%.3f"|format(ns / 1e6) }}{%- endmacro %}
 
 {% macro icon(name) -%}

@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS runs (
     status TEXT NOT NULL,
     final_attempt_id INTEGER,
     dtypes TEXT NOT NULL,
-    error TEXT
+    error TEXT,
+    finished_at TEXT
 );
 CREATE TABLE IF NOT EXISTS attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -131,6 +132,9 @@ class Store:
                          ("retries", "INTEGER NOT NULL DEFAULT 0"), ("retry_wait_s", "REAL NOT NULL DEFAULT 0")):
             if col not in have:
                 self.conn.execute(f"ALTER TABLE attempts ADD COLUMN {col} {ddl}")
+        runs = {r["name"] for r in self.conn.execute("PRAGMA table_info(runs)")}
+        if "finished_at" not in runs:  # R11: run duration = finished_at - created_at
+            self.conn.execute("ALTER TABLE runs ADD COLUMN finished_at TEXT")
         self.conn.commit()
 
     def close(self) -> None:
@@ -163,8 +167,8 @@ class Store:
     def finish_run(self, run_id: int, status: str, final_attempt_id: int | None = None,
                    error: str | None = None) -> None:
         self.conn.execute(
-            "UPDATE runs SET status = ?, final_attempt_id = ?, error = ? WHERE id = ?",
-            (status, final_attempt_id, redact(error) if error else error, run_id),
+            "UPDATE runs SET status = ?, final_attempt_id = ?, error = ?, finished_at = ? WHERE id = ?",
+            (status, final_attempt_id, redact(error) if error else error, _now(), run_id),
         )
         self.conn.commit()
 

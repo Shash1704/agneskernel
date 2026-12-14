@@ -196,7 +196,8 @@ def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int
 
     result = run_pipeline(spec, client, store, dtypes, max_repairs=rounds, seed=seed,
                           timeout_s=settings.sandbox_timeout_s, on_attempt=on_attempt,
-                          benchmark=default_benchmark(_threads(args)), run_id=run_id)
+                          benchmark=default_benchmark(_threads(args)), run_id=run_id,
+                          budget_s=settings.run_budget_s or None)
 
     console.rule("Run summary")
     console.print(summary)
@@ -212,7 +213,7 @@ def _print_status(result, label: str) -> None:
     p_tok, c_tok = result.total_tokens
     colour = {"awaiting_review": "green"}.get(result.status, "red")
     console.print(f"{label}: status [{colour}]{result.status}[/] after {len(result.attempts)} "
-                  f"attempt(s); tokens {p_tok}+{c_tok}; cost ${result.total_cost:.6f}")
+                  f"attempt(s) in {result.elapsed_s:.0f} s; tokens {p_tok}+{c_tok}; cost ${result.total_cost:.6f}")
     if result.error:
         console.print(f"[red]{result.error}[/]")
 

@@ -27,6 +27,7 @@ from __future__ import annotations
 import difflib
 import json
 import threading
+from datetime import datetime
 from collections import defaultdict
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
@@ -104,7 +105,8 @@ def execute_run(run_id: int, operator: str, dtypes: list[str], seed: int) -> Non
             run_pipeline(load_spec(operator), client, store, dtypes,
                          max_repairs=settings.max_repair_rounds, seed=seed,
                          timeout_s=settings.sandbox_timeout_s,
-                         benchmark=default_benchmark(settings.bench_threads), run_id=run_id)
+                         benchmark=default_benchmark(settings.bench_threads), run_id=run_id,
+                         budget_s=settings.run_budget_s or None)
         except Exception as e:  # our bug, not the model's: never leave a run stuck "running"
             store.finish_run(run_id, "error", error=redact(f"Internal error: {type(e).__name__}: {e}"))
 
@@ -129,6 +131,8 @@ def run_detail(store: Store, run_id: int) -> dict:
     final = next((a for a in attempts if a["id"] == run["final_attempt_id"]), None)
     run["error"] = redact(run["error"]) if run.get("error") else run.get("error")
     return {
+        "duration_s": run_duration_s(run, attempts),
+        "budget_s": get_settings().run_budget_s,
         **run,
         "dtypes": _loads(run["dtypes"]),
         "machine_info": _loads(run.pop("machine_info_json")),
@@ -158,6 +162,15 @@ def _kind_counts(gate: dict) -> tuple[list[str], list[tuple[str, list[tuple[int,
     dtypes = sorted({d for _, d in counts})
     kinds = list(dict.fromkeys(k for k, _ in counts))
     return dtypes, [(k, [tuple(counts.get((k, d), (0, 0))) for d in dtypes]) for k in kinds]
+
+
+def run_duration_s(run: dict, attempts: list[dict]) -> float | None:
+    """Seconds from start to finish (R11). Runs recorded before finished_at existed fall back
+    to their last attempt's timestamp, which is within a second of the end."""
+    end = run.get("finished_at") or (attempts[-1]["created_at"] if attempts and run["status"] not in ACTIVE else None)
+    if not end:
+        return None
+    return max((datetime.fromisoformat(end) - datetime.fromisoformat(run["created_at"])).total_seconds(), 0.0)
 
 
 def is_benchmarked_faster(detail: dict) -> bool:
@@ -259,6 +272,7 @@ def run_summaries(store: Store, limit: int = 50) -> list[dict]:
             "speedup": bench.get("speedup") if bench.get("ok") else None,
             "single": single,
             "cost": sum(a["cost_usd"] for a in attempts),
+            "duration_s": run_duration_s(r, attempts),
         })
     return out
 

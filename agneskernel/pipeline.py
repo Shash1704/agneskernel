@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -22,6 +23,7 @@ from pydantic import BaseModel
 
 from agneskernel.agnes_client import AgnesReply, ChatClient, explain_api_error
 from agneskernel.bench import BenchResult, run_benchmark
+from agneskernel.budget import bounded, remaining, time_budget
 from agneskernel.extract import ExtractError, extract_code
 from agneskernel.failures import FailureType
 from agneskernel.gate import GateReport, check_case, evaluate
@@ -72,7 +74,7 @@ def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: i
 
     ref_fn = spec.reference_fn()
     with tempfile.TemporaryDirectory(prefix="agneskernel_") as tmp:
-        run = run_in_sandbox(code, cases, Path(tmp), timeout_s=timeout_s)
+        run = run_in_sandbox(code, cases, Path(tmp), timeout_s=int(bounded(timeout_s)))
         if not run.ok:
             where = f" on case {run.case}" if run.case else ""
             return CandidateEval(passed=False, failure_type=run.failure_type, error=f"Failed{where}:\n{run.error}")
@@ -127,6 +129,7 @@ class RunResult(BaseModel):
     attempts: list[AttemptRecord]
     final_code: str | None = None
     error: str | None = None          # set when status == "error"
+    elapsed_s: float = 0.0            # wall-clock time of the whole run (R11: under 5 minutes)
 
     @property
     def total_cost(self) -> float:
@@ -148,12 +151,28 @@ def run_pipeline(
     on_attempt: Callable[[AttemptRecord, CandidateEval], None] | None = None,
     benchmark: Benchmark | None = None,
     run_id: int | None = None,
+    budget_s: float | None = None,
 ) -> RunResult:
     """Run one full write + repair loop and log it. Never raises on candidate failures;
     an API failure ends the run with status "error" (attempts so far stay logged).
 
     `benchmark` defaults to the real sandboxed benchmark; tests pass a fake. Pass `run_id`
-    to continue a run row created earlier (the server does this to answer immediately)."""
+    to continue a run row created earlier (the server does this to answer immediately).
+    `budget_s` (R11) is the whole run's deadline: every step is cut to fit it, and no new
+    repair round starts once less than MIN_ROUND_S is left."""
+    start = time.monotonic()
+    with time_budget(budget_s):
+        result = _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt,
+                               benchmark, run_id)
+    return result.model_copy(update={"elapsed_s": round(time.monotonic() - start, 1)})
+
+
+# A repair round needs an Agnes reply, a sandbox run and maybe a benchmark: below this many
+# seconds it cannot finish inside the budget, so it is better not to start it.
+MIN_ROUND_S = 20.0
+
+
+def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt, benchmark, run_id):
     dtypes = dtypes or list(spec.dtypes)
     seed = new_seed() if seed is None else seed
     benchmark = benchmark or default_benchmark()
@@ -166,6 +185,13 @@ def run_pipeline(
 
     role, messages = "writer", write_messages(spec, dtypes)
     for rnd in range(max_repairs + 1):
+        left = remaining()
+        if rnd > 0 and left is not None and left < MIN_ROUND_S:  # R11: stop instead of overrunning
+            status = "rejected_slower" if ev.failure_type == "slower" else "rejected"
+            msg = (f"Stopped by the time budget after {rnd} round(s): {max(left, 0):.0f} s were left, "
+                   f"too little for another repair round. Nothing was accepted.")
+            store.finish_run(run_id, status, final_attempt_id=attempt_id, error=msg)
+            return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts, error=msg)
         try:
             reply = client.chat(role, messages)
         except Exception as e:  # network/auth/rate-limit exhausted: stop, keep the log

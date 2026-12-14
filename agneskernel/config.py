@@ -50,6 +50,8 @@ class Settings:
     # API retry policy (free tier ~30 req/min): bounded exponential backoff with jitter.
     max_retries: int = 5
     backoff_cap_s: float = 30.0
+    # R11: a full run must finish within this many seconds (0 = no limit).
+    run_budget_s: float = 300.0
 
 
 def get_settings() -> Settings:
@@ -68,4 +70,5 @@ def get_settings() -> Settings:
         bench_threads=_int("AGNES_BENCH_THREADS", 0) or (os.cpu_count() or 1),
         max_output_tokens=_int("AGNES_MAX_OUTPUT_TOKENS", 16384),
         db_path=os.environ.get("AGNES_DB_PATH", str(PACKAGE_DIR.parent / "agneskernel.db")),
+        run_budget_s=_float("AGNES_RUN_BUDGET_S", 300.0),
     )

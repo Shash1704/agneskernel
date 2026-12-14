@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import status_pill, result_pill, ms, icon, state %}
+{% from "_macros.html" import status_pill, result_pill, ms, icon, state, took %}
 {% block title %}Run #{{ run.id }} · AgnesKernel{% endblock %}
 
 {# Five tabs, in the order a reviewer needs them: the verdict, the code, how it got there,
@@ -103,7 +103,8 @@
 <div style="min-width:0">
   <h1>Run #{{ run.id }} · {{ run.operator }} {{ status_pill(run.status) }}</h1>
   <div class="sub">Started <time data-ago datetime="{{ run.created_at }}">{{ run.created_at.replace("T", " ")[:16] }} UTC</time>
-    · {{ run.dtypes|join(" + ") }} · {{ run.attempts|length }} round(s)</div>
+    · {{ run.dtypes|join(" + ") }} · {{ run.attempts|length }} round(s)
+    {%- if run.duration_s is not none %} · took {{ took(run.duration_s, run.budget_s) }}{% endif %}</div>
   {# One plain-language sentence: where the run stands and what to do next. #}
   <div class="next"><span class="dot" aria-hidden="true"></span>
     {% if run.status in ("queued", "running") %}Running now. This page refreshes every 3 seconds.

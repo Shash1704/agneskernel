@@ -30,7 +30,7 @@ from agneskernel.agnes_client import AgnesClient, AgnesConfigError
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.config import get_settings
 from agneskernel.fake_client import ReplayClient
-from agneskernel.gate import GateReport
+from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import generate_cases, new_seed
 from agneskernel.pipeline import (
     CandidateEval,
@@ -117,12 +117,15 @@ def _print_bench(b: BenchResult | None) -> None:
 def _case_table(report: GateReport) -> Table:
     """Pass counts per case kind and dtype, so you can see *which* edge cases break."""
     counts: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
+    ratio: dict[tuple[str, str], float] = {}
     for c in report.cases:
         dtype, _, kind = c.name.split("/")
         counts[(kind, dtype)][0] += c.passed
         counts[(kind, dtype)][1] += 1
+        if c.ulp_ratio is not None:
+            ratio[(kind, dtype)] = max(ratio.get((kind, dtype), 0.0), c.ulp_ratio)
     dtypes = sorted({d for _, d in counts})
-    t = Table(title="Accuracy gate per case kind (passed/total)")
+    t = Table(title="Accuracy gate per case kind (passed/total, worst ULP error / reference's)")
     t.add_column("case kind")
     for d in dtypes:
         t.add_column(d)
@@ -130,7 +133,8 @@ def _case_table(report: GateReport) -> Table:
         cells = []
         for d in dtypes:
             p, n = counts.get((kind, d), [0, 0])
-            cells.append(f"[{'green' if p == n else 'red'}]{p}/{n}[/]")
+            r = ratio.get((kind, d))
+            cells.append(f"[{'green' if p == n else 'red'}]{p}/{n}[/]" + (f" {r:.2f}x" if r is not None else ""))
         t.add_row(kind, *cells)
     return t
 
@@ -155,7 +159,7 @@ def cmd_run_local(args: argparse.Namespace) -> int:
     code = Path(args.code_file).read_text()
     if args.show_code:
         console.print(Syntax(code, "python", line_numbers=True))
-    ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), get_settings().sandbox_timeout_s)
+    ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), get_settings().sandbox_timeout_s, seed=seed)
     if ev.passed:
         console.print(f"Verified within tolerance; benchmarking against {spec.baseline}...")
         ev = apply_benchmark(ev, run_benchmark(code, spec, dtypes, seed, threads=_threads(args)))
@@ -167,6 +171,8 @@ def cmd_run_local(args: argparse.Namespace) -> int:
     if ev.gate:
         console.print(_case_table(ev.gate))
         console.print(gate_summary(ev.gate))
+        for line in coverage_lines(ev.gate):
+            console.print(f"[dim]{line}[/]")
     _print_bench(ev.bench)
     if not ev.passed and ev.failure_type != "accuracy":
         console.print(f"[red]{ev.failure_type} failure:[/]\n{_short_error(ev, 15)}")
@@ -213,6 +219,8 @@ def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int
     if last_gate:
         console.print(_case_table(last_gate[0]))
         console.print(gate_summary(last_gate[0]))
+        for line in coverage_lines(last_gate[0]):
+            console.print(f"[dim]{line}[/]")
     if last_bench and result.status == "awaiting_review":
         console.print(f"Benchmark: {last_bench[0].describe()}")
     return result

@@ -56,6 +56,6 @@ def run_bug(path: Path, seed: int | None = None, timeout_s: int = 60) -> BugResu
         raise ValueError(f"{path.name}: EXPECT must be one of {', '.join(STAGES)}, got '{expect}'")
     spec = get_operator(h["OPERATOR"]).spec
     seed = new_seed() if seed is None else seed
-    ev = evaluate_code(code, spec, generate_cases(spec, seed), timeout_s=timeout_s)
+    ev = evaluate_code(code, spec, generate_cases(spec, seed), timeout_s=timeout_s, seed=seed)
     stage = None if ev.passed else STAGE_OF.get(ev.failure_type or "")
     return BugResult(path.name, spec.name, h["BUG"], expect, stage, ev.failure_type, seed)

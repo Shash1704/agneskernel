@@ -142,11 +142,13 @@
 <div class="checks">
   {# ---- 1. accuracy #}
   <div class="card check {{ 'ok' if accurate else ('bad' if gate_attempt or run.status not in ('queued', 'running') else '') }}">
-    <div class="step"><b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b>Accuracy: same answers as {{ baseline }}?</div>
+    <div class="step"><b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b>Accuracy: as accurate as {{ baseline }}?</div>
     {% if gate_attempt %}
       <div class="big">{{ n_cases - n_failed }}<small>of {{ n_cases }} hidden tests passed</small></div>
-      <div class="say">{% if accurate %}Verified within tolerance on fresh random inputs, including extreme values, NaN and Inf.
-        {% else %}{{ n_failed }} test(s) gave answers outside the allowed tolerance.{% endif %}</div>
+      <div class="say">{% if accurate %}Verified within tolerance on fresh random inputs, including extreme values, NaN and Inf{% if gate_attempt.gate.cases|selectattr("check", "equalto", "ulp")|list %}:
+        no less accurate than {{ baseline }}, measured against a higher-precision answer{% endif %}{% if gate_attempt.gate.metamorphic %}, and every property held{% endif %}.
+        {% elif n_failed %}{{ n_failed }} test(s) were less accurate than {{ baseline }} or outside the allowed tolerance.
+        {% else %}Every test matched, but a property that must hold was broken ({{ gate_attempt.gate.metamorphic|dictsort|selectattr(1, "false")|map(attribute=0)|join(", ") }}).{% endif %}</div>
     {% else %}
       <div class="big">—</div>
       <div class="say">{{ "Waiting for the first kernel." if run.status in ("queued", "running") else "No round got far enough to be tested." }}</div>
@@ -237,6 +239,7 @@
     <div id="cc-state">{{ state("ok", "Passed") if c.passed else state("bad", "Failed: " ~ c.reason) }}</div>
     <div class="bar"><div class="top"><span>Allowed error used</span><b id="cc-used">{{ c.used }}</b></div>
       <div class="track"><i id="cc-usedbar" style="width:{{ (c.t * 100)|round(1) }}%"></i></div></div>
+    <div class="row"><span>error vs exact (kernel vs {{ baseline }})</span><span id="cc-ulp">{{ c.ulp_text }}</span></div>
     <div class="row"><span>largest error</span><span id="cc-maxabs">{{ "%.2e"|format(c.max_abs) if c.max_abs is not none else "—" }}</span></div>
     <div class="row"><span>overall error (rel-L2)</span><span id="cc-rell2">{{ "%.2e"|format(c.rel_l2) if c.rel_l2 is not none else "—" }}</span></div>
     <div class="row"><span>allowed ({{ c.dtype }})</span><span id="cc-tol">rtol {{ c.rtol }} · atol {{ c.atol }}</span></div>
@@ -380,17 +383,28 @@
   <div class="view-head" id="accuracy"><h2>Accuracy · round {{ gate_attempt.round }}</h2>
     {% if gate_attempt.gate.passed %}<span class="chip ok">verified within tolerance on all {{ n_cases }} tests</span>
     {% else %}<span class="chip bad">{{ n_failed }} of {{ n_cases }} tests failed</span>{% endif %}</div>
-  <p class="view-say">Fresh random inputs every run, never shown to the model. A test passes when every element is within
-    <span class="mono">atol + rtol·|ref|</span> and NaN / ±Inf positions match. “Allowed error used” is the worst element's
-    error divided by that limit: 100% is the pass/fail line. This is a test suite, not a proof of equivalence.</p>
+  <p class="view-say">Fresh random inputs every run, never shown to the model. NaN / ±Inf must land in the same places.
+    Where a higher-precision answer exists, a test passes when the kernel's worst error, in ULPs (steps of the number line),
+    is at most {{ ulp_k }}× {{ baseline }}'s own worst error: as accurate as {{ baseline }}, measured. Elsewhere every element must be within
+    <span class="mono">atol + rtol·|ref|</span>. “Allowed error used” is 100% at the pass/fail line.
+    This is a test suite, not a proof of equivalence.</p>
+  {% if coverage %}<ul class="view-say" style="margin-top:-4px">{% for line in coverage %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if gate_attempt.gate.metamorphic %}
+  <div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">Properties that must hold</h2>
+    <table><tbody>{% for name, ok in gate_attempt.gate.metamorphic.items() %}
+      <tr><td class="mono">{{ name }}</td><td>{% if ok %}<span class="chip ok sm">held</span>{% else %}<span class="chip bad sm">broken</span>{% endif %}</td>
+        <td class="muted">{{ gate_attempt.gate.metamorphic_notes.get(name, "") }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% endif %}
   <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>test</th><th>result</th><th class="num">allowed error used</th><th class="num">max-abs</th><th class="num">rel-L2</th>
+    <thead><tr><th>test</th><th>result</th><th class="num">allowed error used</th><th class="num">ULP: kernel vs {{ baseline }}</th><th class="num">max-abs</th><th class="num">rel-L2</th>
       <th class="num">wrong elements</th><th>reason</th></tr></thead>
     <tbody>
     {% for c in gate_attempt.gate.cases %}{% set h = heat.cells[c.name] %}
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:{{ h.color }}"></span>{{ c.name }}</td>
         <td>{% if c.passed %}<span class="chip ok sm">pass</span>{% else %}<span class="chip bad sm">fail</span>{% endif %}</td>
         <td class="num">{{ h.used }}</td>
+        <td class="num">{{ h.ulp_text }}</td>
         <td class="num">{{ "%.2e"|format(c.max_abs) if c.max_abs is not none else "—" }}</td>
         <td class="num">{{ "%.2e"|format(c.rel_l2) if c.rel_l2 is not none else "—" }}</td>
         <td class="num">{{ "%.1f%%"|format(c.bad_fraction * 100) }}</td>
@@ -560,6 +574,7 @@ function selectCell(name) {
   document.getElementById("cc-state").innerHTML = c.passed ? okIcon : badIcon(c.reason || "");
   set("cc-used", c.used);
   document.getElementById("cc-usedbar").style.width = (c.t * 100).toFixed(1) + "%";
+  set("cc-ulp", c.ulp_text);
   set("cc-maxabs", sci(c.max_abs)); set("cc-rell2", sci(c.rel_l2));
   set("cc-tol", `rtol ${c.rtol} · atol ${c.atol}`);
   const box = document.querySelector(".selbox"), pad = 4;

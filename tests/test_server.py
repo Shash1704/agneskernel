@@ -186,7 +186,7 @@ def test_summary_puts_the_three_checks_and_the_decision_up_front(monkeypatch):
     run_id = start_and_finish()
     html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
     summary = html.split('data-view="overview"')[1].split('data-view="code"')[0]
-    for expected in ("Accuracy: same answers as NumPy?", "Speed: faster than NumPy?", "Human review: accept it?",
+    for expected in ("Accuracy: as accurate as NumPy?", "Speed: faster than NumPy?", "Human review: accept it?",
                      'data-decision="approve"', 'data-decision="reject"', 'class="cell"'):
         assert expected in summary, expected                       # no tab-hopping to approve
     nav = html.split('aria-label="Sections"')[1].split("</nav>")[0]

@@ -19,8 +19,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
 from pydantic import BaseModel
 
+from agneskernel import metamorphic
 from agneskernel.agnes_client import AgnesReply, ChatClient, explain_api_error
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.budget import bounded, remaining, time_budget
@@ -28,8 +30,10 @@ from agneskernel.extract import ExtractError, extract_code
 from agneskernel.failures import FailureType
 from agneskernel.gate import GateReport, check_case, evaluate
 from agneskernel.inputs import Case, generate_cases, new_seed
+from agneskernel.oracle import compute_oracle, error_scale
 from agneskernel.prompts import repair_messages, write_messages
 from agneskernel.redact import redact
+from agneskernel.registry import get_operator
 from agneskernel.safety import scan
 from agneskernel.sandbox import run_in_sandbox
 from agneskernel.spec import OperatorSpec
@@ -64,30 +68,68 @@ def gate_summary(report: GateReport) -> str:
     kinds = sorted({f"{c.name.split('/')[-1]}[{c.name.split('/')[0]}]" for c in report.failed})
     if kinds:
         detail += f". Failing case kinds: {', '.join(kinds)}"
+    broken = [f"{n}: {report.metamorphic_notes.get(n, '')}" for n in report.broken_relations]
+    if broken:
+        head = f"{head}; property check(s) failed" if n_fail else "every case matched, but a property check failed"
+        detail += ". Broken properties: " + " | ".join(broken)
     return f"{head}. {detail}"
 
 
-def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: int = 60) -> CandidateEval:
+def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: int = 60,
+                  seed: int = 0) -> CandidateEval:
+    """Safety scan, then ONE sandbox run over the hidden cases plus the extra inputs the
+    metamorphic relations need, then the gate (ULP vs an oracle where one exists)."""
     safety = scan(code, spec)
     if not safety.ok:
         return CandidateEval(passed=False, failure_type=safety.failure_type, error="\n".join(safety.reasons))
 
-    ref_fn = spec.reference_fn()
+    op = get_operator(spec.name)
+    ref_fn = op.module.reference
+    extra, rel_runs = metamorphic.plan(op.relations, cases, seed)
     with tempfile.TemporaryDirectory(prefix="agneskernel_") as tmp:
-        run = run_in_sandbox(code, cases, Path(tmp), timeout_s=int(bounded(timeout_s)))
+        run = run_in_sandbox(code, cases + extra, Path(tmp), timeout_s=int(bounded(timeout_s)))
         if not run.ok:
             where = f" on case {run.case}" if run.case else ""
             return CandidateEval(passed=False, failure_type=run.failure_type, error=f"Failed{where}:\n{run.error}")
         # Load outputs one at a time so we never hold every array in memory at once.
-        results = [
-            check_case(c.name, run.output(i), ref_fn(*c.args), spec.tolerance_for(c.dtype))
-            for i, c in enumerate(cases)
-        ]
+        results = []
+        for i, c in enumerate(cases):
+            ref = ref_fn(*c.args)
+            results.append(check_case(c.name, run.output(i), ref, spec.tolerance_for(c.dtype),
+                                      oracle=compute_oracle(op.module, c.args, ref), k=spec.ulp_k,
+                                      scale=error_scale(op.module, c.args), floor=spec.ulp_floor))
+        held, notes = _judge_relations(op, spec, cases, extra, rel_runs, run, results)
 
-    report = evaluate(results)
+    report = evaluate(results, held, notes)
     if report.passed:
         return CandidateEval(passed=True, gate=report)
     return CandidateEval(passed=False, failure_type="accuracy", error=gate_summary(report), gate=report)
+
+
+def _judge_relations(op, spec, cases, extra, rel_runs, run, results) -> tuple[dict[str, bool], dict[str, str]]:
+    """Every relation's verdict over all cases it ran on; the first failure is explained."""
+    held = {r.name: True for r in op.relations}
+    notes = {r.name: r.description for r in op.relations}
+    every = cases + extra
+    for rr in rel_runs:
+        name = rr.relation.name
+        if not held[name]:
+            continue  # already failed: one explanation is enough
+        base = cases[rr.case_index]
+        try:
+            kernel_outs = [run.output(rr.case_index)] + [run.output(i) for i in rr.extra_index]
+            ref_outs = [op.module.reference(*base.args)] + [op.module.reference(*every[i].args) for i in rr.extra_index]
+            scales = [error_scale(op.module, a) for a in [base.args] + [every[i].args for i in rr.extra_index]]
+            scale = None if scales[0] is None else np.sum(scales, axis=0)
+            ok, why = metamorphic.judge(rr, kernel_outs, ref_outs, args=base.args, k=spec.ulp_k,
+                                        e_ref=results[rr.case_index].max_ulp_base,
+                                        tol=spec.tolerance_for(base.dtype), scale=scale, floor=spec.ulp_floor)
+        except Exception as e:  # e.g. the kernel returned a wrong shape on the extra input
+            ok, why = False, f"could not be checked: {type(e).__name__}: {e}"
+        if not ok:
+            held[name] = False
+            notes[name] = f"{rr.relation.description}. Broken on {base.name}: {why}"
+    return held, notes
 
 
 def _no_code_reason(reply: AgnesReply, err: ExtractError) -> str:
@@ -204,7 +246,7 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
 
         try:
             code: str | None = extract_code(reply.text)
-            ev = evaluate_code(code, spec, cases, timeout_s=timeout_s)
+            ev = evaluate_code(code, spec, cases, timeout_s=timeout_s, seed=seed + rnd)
         except ExtractError as e:
             code, ev = None, CandidateEval(passed=False, failure_type="syntax", error=_no_code_reason(reply, e))
 
@@ -276,7 +318,7 @@ def check_human_edit(
     previous = store.attempts(run_id)
     based_on = next((a for a in previous if a["id"] == run["final_attempt_id"]), None)
 
-    ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), timeout_s=timeout_s)
+    ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), timeout_s=timeout_s, seed=seed)
     if ev.passed:  # only gate-verified kernels are ever timed
         ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
     ev = ev.model_copy(update={"error": redact(ev.error)})

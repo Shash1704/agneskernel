@@ -43,6 +43,17 @@ def operator_notes(spec: OperatorSpec) -> str:
     return f"\nOperator notes:\n{spec.notes.rstrip()}\n" if spec.notes.strip() else ""
 
 
+def relation_list(spec: OperatorSpec) -> str:
+    """The operator's metamorphic relations, in words, for the prompt."""
+    from agneskernel.registry import get_operator
+
+    try:
+        rels = get_operator(spec.name).relations
+    except Exception:  # a spec without a module: nothing to list
+        rels = []
+    return "; ".join(r.description for r in rels) or "none declared"
+
+
 def write_messages(spec: OperatorSpec, dtypes: list[str]) -> list[dict[str, str]]:
     """First attempt: ask the writer model for a fast Numba kernel matching the reference."""
     tol_lines = "\n".join(
@@ -57,10 +68,16 @@ Description: {spec.description}
 Target backend: Numba (@njit)
 Input dtypes: {", ".join(dtypes)}
 Shapes it will be tested on ({", ".join(spec.shape_names)}) include: {spec.shapes}
-Your output is compared to the reference element-wise with np.allclose at these tolerances:
+How accuracy is judged, on hidden randomized and edge-case inputs (very large/small values,
++/-inf, nan, constant rows, non-contiguous arrays):
+  - Both your output and the reference's are compared with a higher-precision answer. Your worst
+    error, in ULPs, must be at most {spec.ulp_k:g} x the reference's own worst error (counted as at
+    least {spec.ulp_floor:g} ULP). NumPy sums with pairwise summation, so a long sum accumulated one
+    term at a time usually FAILS. float32: accumulate in float64 and round once at the end.
+    float64: use compensated (Kahan) summation, which Numba keeps without fastmath.
+  - Properties must hold, e.g. {relation_list(spec)}.
+  - Where no higher-precision answer exists, np.allclose against the reference at:
 {tol_lines}
-It is tested on hidden randomized and edge-case inputs (very large/small values, +/-inf, nan,
-constant rows, non-contiguous arrays).
 {operator_notes(spec)}
 Reference implementation:
 ```python
@@ -80,8 +97,9 @@ REPAIR_HINTS: dict[str, str] = {
     "timeout": "The kernel (including Numba compilation) took too long. Remove infinite loops and "
                "keep the code simple enough to compile quickly.",
     "safety": "The code broke a safety rule. Remove the forbidden imports/names listed below.",
-    "accuracy": "The kernel ran but its output does not match the reference within tolerance on "
-                "some hidden inputs. Check numerical stability, NaN/Inf propagation and dtype.",
+    "accuracy": "The kernel ran but is less accurate than the reference on some hidden inputs, or "
+                "breaks a property that must hold. Check numerical stability, NaN/Inf propagation, "
+                "dtype, and accumulate long float32 sums in float64.",
     "slower": "The kernel is verified within tolerance but is not faster than the reference. "
               "Make it faster without changing its results.",
 }

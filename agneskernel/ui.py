@@ -229,6 +229,13 @@ def _pct(ratio: float) -> str:
     return "<0.01%" if ratio < 1e-4 else f"{ratio * 100:.2g}%"
 
 
+def ulp_text(c: dict) -> str:
+    """'1.4 vs 0.9 ULP' for oracle-checked cases, 'tolerance only' otherwise."""
+    if c.get("max_ulp_cand") is None:
+        return "tolerance only"
+    return f"{c['max_ulp_cand']:.3g} vs {c['max_ulp_base']:.3g} ULP"
+
+
 def accuracy_heatmap(gate: dict, tolerance: Callable[[str], Any]) -> dict:
     """Gate report -> {cols, rows, cells (by name), selected} for the heat-map grid.
     Columns are dtype x shape, rows are input kinds, in the order the cases were generated."""
@@ -242,9 +249,12 @@ def accuracy_heatmap(gate: dict, tolerance: Callable[[str], Any]) -> dict:
         if kind not in kinds:
             kinds.append(kind)
         tol = tolerance(dtype)
-        ratio = tolerance_used(c, tol.rtol, tol.atol)
+        # M12: the gate stores the share of the allowed error used (ULP ratio / k, or the
+        # tolerance share for tolerance-only cases). Older runs fall back to recomputing it.
+        ratio = c["used"] if c.get("used") is not None and c["passed"] else tolerance_used(c, tol.rtol, tol.atol)
         t = _heat_t(ratio)
-        cells[c["name"]] = {**c, "kind": kind, "dtype": dtype, "shape": shape.replace("x", "×"),
+        cells[c["name"]] = {**c, "ulp_text": ulp_text(c), "kind": kind, "dtype": dtype,
+                            "shape": shape.replace("x", "×"),
                             "rtol": tol.rtol, "atol": tol.atol, "used": _pct(ratio), "t": round(t, 3),
                             "color": heat_color(t)}
     worst = max(cells.values(), key=lambda x: (not x["passed"], x["t"]))

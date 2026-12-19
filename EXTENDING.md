@@ -43,6 +43,15 @@ The module must export exactly (copy `operators/softmax.py`):
 | `bytes_moved(*args)` | Minimum bytes read plus written (used for roofline and sanity checks). |
 | `flops(*args)` | Floating-point operations (used for the roofline). |
 | `RELATIONS` (optional) | Metamorphic relations (section 3). |
+| `exact(*args)` (optional) | The same operator in `mpmath` (object array of `mpf`). Used as the higher-precision answer for small float64 cases on machines without a wider long double (Apple Silicon, Windows). Without it, those cases get a tolerance check only, and the report says so. |
+| `error_scale(*args)` (optional) | For operators built from sums that can cancel (SpMM, matmul): the size of the terms each output is made of, e.g. `abs(A) @ abs(B)`. ULPs are then measured at that size, since no summation order can promise a few ULPs of a tiny cancelled result. |
+
+How accuracy is judged (M12): the kernel's worst error in ULPs, measured against a
+higher-precision answer, must be at most `ulp_k` x max(the reference's own worst error,
+`ulp_floor`). Defaults are 2 and 1; set them in the spec only with a reason written next
+to them (see `softmax.yaml`). The float64 reference run in `np.longdouble` is used as that
+answer when the machine has a wider long double; if your reference library silently
+computes in float64 (`scipy.sparse` does), it returns float64 and the gate notices.
 
 Run `python -c "from agneskernel.registry import discover; print(discover())"`. Your
 operator must be in the first list, with no entry in the problems dict.
@@ -76,7 +85,10 @@ A property that must hold without any reference, for example
 - `exact=True` means bit-for-bit equality. Use it only when it is truly exact: scaling by
   2, a permutation that keeps the memory layout. Mind summation order.
 
-The reference must satisfy every relation (this is tested). The gate uses relations from M12.
+The reference must satisfy every relation (this is tested). The gate runs every relation on
+the hidden cases (all small shapes, plus the first case of the largest shape) and fails a kernel
+that breaks one, naming it. Non-exact relations are judged with the same accuracy rule as the
+gate (see `agneskernel/metamorphic.py`).
 
 ## 4. Extra tests: `tests/extra/test_*.py`
 

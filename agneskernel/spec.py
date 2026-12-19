@@ -14,7 +14,7 @@ from typing import Literal
 
 import numpy as np
 import yaml
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from agneskernel.config import SPECS_DIR
 
@@ -42,6 +42,12 @@ class OperatorSpec(BaseModel):
     shape_names: list[str] = ["rows", "cols"]   # what each number in a shape means
     notes: str = ""                              # operator-specific guidance for the model prompt
     baseline: str = "NumPy"                      # what the reference is, as shown to people
+    # Accuracy rule (M12): worst ULP error <= ulp_k x max(the reference's own worst ULP error, 1).
+    ulp_k: float = Field(default=2.0, ge=1.0)
+    # ...where the reference's error is counted as at least ulp_floor ULP. 1 per CLAUDE.md; an
+    # operator whose every output passes through several roundings (softmax: exp, sum,
+    # divide) may set more, so that rounding luck on tiny inputs does not decide the verdict.
+    ulp_floor: float = Field(default=1.0, gt=0.0)
 
     @field_validator("reference")
     @classmethod

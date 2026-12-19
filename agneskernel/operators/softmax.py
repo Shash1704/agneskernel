@@ -31,6 +31,24 @@ def reference(x: np.ndarray) -> np.ndarray:
         return e / np.sum(e, axis=-1, keepdims=True)
 
 
+def exact(x: np.ndarray) -> np.ndarray:
+    """Softmax in mpmath at the caller's precision (the oracle for small float64 cases).
+    Same special-value rules as the reference: a row with NaN or +inf gives all NaN."""
+    import mpmath
+
+    out = np.empty(x.shape, dtype=object)
+    for i, row in enumerate(np.asarray(x, dtype=np.float64)):
+        vals = [mpmath.mpf(float(v)) for v in row]
+        m = max(vals) if not np.isnan(row).any() else mpmath.nan
+        if mpmath.isnan(m) or m == mpmath.inf or m == -mpmath.inf:
+            out[i] = [mpmath.nan] * len(vals)
+            continue
+        e = [mpmath.exp(v - m) for v in vals]
+        s = mpmath.fsum(e)
+        out[i] = [v / s for v in e]
+    return out
+
+
 # Order matters: the random stream is drawn in this order, so a seed reproduces a run.
 CASE_KINDS = (
     "normal",

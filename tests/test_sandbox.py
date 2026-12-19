@@ -25,13 +25,17 @@ def kernel(x):
         for j in range(1, d):
             if x[i, j] > m:
                 m = x[i, j]
+        row = np.empty(d, dtype=np.float64)  # stay in float64 until the final divide
         s = 0.0
+        c = 0.0                              # Kahan compensation: as accurate as NumPy's pairwise sum
         for j in range(d):
-            e = math.exp(x[i, j] - m)
-            out[i, j] = e
-            s += e
+            row[j] = math.exp(x[i, j] - m)
+            y = row[j] - c
+            t = s + y
+            c = (t - s) - y
+            s = t
         for j in range(d):
-            out[i, j] = out[i, j] / s
+            out[i, j] = row[j] / s
     return out
 """
 

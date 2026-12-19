@@ -8,6 +8,13 @@ tolerances:
   float32: {rtol: 1.0e-5, atol: 1.0e-6}
   float64: {rtol: 1.0e-10, atol: 1.0e-12}
 allowed_backends: [numba]
+# Accuracy rule: kernel's worst ULP error <= ulp_k x max(NumPy's worst ULP error, ulp_floor).
+# Every output passes through exp, a sum and a divide, so a correct softmax can be ~1.5 ULP
+# off from rounding alone; on 7-element rows NumPy is sometimes luckier (0.5 ULP). A floor
+# of 2 stops rounding luck from deciding the verdict. On long rows NumPy's own error
+# (4-9 ULP) is above the floor, so the real rule there is unchanged.
+ulp_k: 2
+ulp_floor: 2
 notes: |
   Numerical stability: subtract each row's maximum before exp(), exactly as the reference does,
   or large inputs overflow. A row containing +inf yields NaN (inf - inf), as in the reference.

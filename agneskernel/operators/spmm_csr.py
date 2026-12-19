@@ -37,6 +37,33 @@ def reference(indptr: np.ndarray, indices: np.ndarray, data: np.ndarray,
         return np.asarray(A @ B, dtype=B.dtype)
 
 
+def error_scale(indptr: np.ndarray, indices: np.ndarray, data: np.ndarray,
+                n_rows: int, n_cols: int, B: np.ndarray) -> np.ndarray:
+    """|A| @ |B| in float64: the size of the terms each output element is summed from.
+    The gate measures ULPs at this size, because when terms cancel no summation order can
+    promise a few ULPs of the (tiny) result. See oracle.py."""
+    return reference(indptr, indices, np.abs(data.astype(np.float64)), n_rows, n_cols, np.abs(B.astype(np.float64)))
+
+
+def exact(indptr: np.ndarray, indices: np.ndarray, data: np.ndarray,
+          n_rows: int, n_cols: int, B: np.ndarray) -> np.ndarray:
+    """A @ B in mpmath at the caller's precision (the oracle for small float64 cases).
+    Like the reference, only stored nonzeros are multiplied, so NaN/inf propagate the same."""
+    import mpmath
+
+    k = B.shape[1]
+    Bm = [[mpmath.mpf(float(v)) for v in row] for row in np.asarray(B, dtype=np.float64)]
+    out = np.empty((n_rows, k), dtype=object)
+    for i in range(n_rows):
+        terms = [[] for _ in range(k)]
+        for p in range(int(indptr[i]), int(indptr[i + 1])):
+            a, r = mpmath.mpf(float(data[p])), int(indices[p])
+            for j in range(k):
+                terms[j].append(a * Bm[r][j])
+        out[i] = [mpmath.fsum(t) if t else mpmath.mpf(0) for t in terms]
+    return out
+
+
 # Order matters: the random stream is drawn in this order, so a seed reproduces a run.
 # The first case is also the benchmark input.
 CASE_KINDS = (

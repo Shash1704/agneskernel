@@ -41,6 +41,7 @@ from pydantic import BaseModel, Field
 
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
 from agneskernel.config import get_settings
+from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import new_seed
 from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
@@ -360,6 +361,8 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "selected_id": selected["id"] if selected else None,
         "ref_html": highlight(spec.reference_source()),
         "baseline": spec.baseline,
+        "ulp_k": f"{spec.ulp_k:g}",
+        "coverage": coverage_lines(GateReport.model_validate(gate_attempt["gate"])) if gate_attempt else [],
         "code_html": {a["id"]: highlight(a["code"]) for a in d["attempts"] if a.get("code")},
         "run": d,
         "shown": shown,

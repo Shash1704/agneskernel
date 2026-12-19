@@ -20,10 +20,10 @@
   .check .step { display: flex; align-items: center; gap: 10px; font-size: 13px; }
   .check .step b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
                    font-size: 12px; border: 1px solid var(--line-2); color: var(--muted); }
-  .check.ok .step b { background: var(--ok-bg); border-color: rgba(134, 239, 172, .4); color: var(--ok); }
-  .check.bad .step b { background: var(--bad-bg); border-color: rgba(248, 113, 113, .4); color: var(--bad); }
-  .check.todo { border-color: rgba(249, 115, 22, .45); box-shadow: 0 0 0 1px rgba(249, 115, 22, .12), 0 10px 40px rgba(249, 115, 22, .08); }
-  .check.todo .step b { background: rgba(249, 115, 22, .15); border-color: var(--hot); color: #fdba74; }
+  .check.ok .step b { background: var(--ok-bg); border-color: rgba(29, 122, 76, .5); color: var(--ok); }
+  .check.bad .step b { background: var(--bad-bg); border-color: rgba(216, 54, 27, .5); color: var(--bad); }
+  .check.todo { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255, 122, 47, .2), 0 10px 40px rgba(255, 122, 47, .12); }
+  .check.todo .step b { background: rgba(255, 122, 47, .2); border-color: var(--hot); color: #b54a12; }
   .check .big { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
   .check .big small { font-size: 13px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
   .check .say { color: var(--muted); font-size: 12.5px; }
@@ -48,14 +48,14 @@
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .heat-body { position: relative; }
   .heat-cells { grid-auto-rows: 34px; position: relative; z-index: 1; }
-  .cell { width: 58px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .07);
-          cursor: pointer; display: grid; place-items: center; color: #09090b; font-weight: 700; font-size: 13px; }
-  .cell:hover { border-color: rgba(255, 255, 255, .7); }
-  .selbox { position: absolute; border: 1.5px dashed rgba(255, 255, 255, .85); border-radius: 6px; pointer-events: none;
+  .cell { width: 58px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid rgba(16, 24, 52, .25);
+          cursor: pointer; display: grid; place-items: center; color: var(--paper); font-weight: 700; font-size: 13px; }
+  .cell:hover { border-color: var(--ink); }
+  .selbox { position: absolute; border: 1.5px dashed var(--ink); border-radius: 6px; pointer-events: none;
             z-index: 2; transition: all .18s ease; }
   .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 120px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
   .legend .scale { width: 150px; height: 6px; border-radius: 3px;
-                   background: linear-gradient(90deg, #12142a, #3e2280, #b02048, #ea580c, #fabe28, #fff8e6); }
+                   background: linear-gradient(90deg, #101834, #5b3df5, #e7a6f2, #ff7a2f, #d8361b); }
   .inspector { border-left: 1px solid var(--line); padding-left: 20px; }
   .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 0;
                     border-bottom: 1px solid var(--line); }
@@ -64,8 +64,8 @@
   .bar { margin: 12px 0 6px; }
   .bar .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
   .bar .top b { color: var(--ink); font-weight: 400; font-family: var(--mono); }
-  .bar .track { height: 4px; background: rgba(255, 255, 255, .08); border-radius: 2px; margin-top: 6px; overflow: hidden; }
-  .bar .track i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b02048, var(--hot), var(--amber)); }
+  .bar .track { height: 4px; background: rgba(16, 24, 52, .1); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar .track i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); }
 
   /* ---- how the kernel got here: one line of rounds ---- */
   .rounds { margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; }
@@ -80,14 +80,14 @@
   .view-say { color: var(--muted); font-size: 12.5px; max-width: 900px; margin: 0 0 14px; }
   .attempt-detail { margin-top: 12px; }
   .usage { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .roundpick { display: flex; gap: 2px; background: rgba(255, 255, 255, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+  .roundpick { display: flex; gap: 2px; background: rgba(16, 24, 52, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
   .roundpick button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px; }
-  .roundpick button.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
+  .roundpick button.on { background: var(--ink); color: var(--paper); }
   .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   .details-charts .card .minichart { max-width: 420px; margin: 10px auto 0; }
   .code-edit { display: block; width: 100%; min-height: 460px; margin: 0; border-radius: 0 0 10px 10px; resize: vertical;
                font-family: var(--mono); font-size: 12.5px; line-height: 1.65; tab-size: 4; white-space: pre;
-               background: rgba(0, 0, 0, .35); color: #e4e4e7; padding: 12px 14px; }
+               background: rgba(246, 238, 228, .85); color: var(--ink); padding: 12px 14px; }
 
   @media (max-width: 1100px) {
     .checks { grid-template-columns: minmax(0, 1fr); }
@@ -208,7 +208,7 @@
 <div class="card heatcard">
   <div style="min-width:0">
     <h2>Hidden tests · round {{ gate_attempt.round }}</h2>
-    <div class="say">Each square is one test. Dark = the answer was far inside the allowed error; white with “!” = failed.
+    <div class="say">Each square is one test. Navy = the answer was far inside the allowed error; orange = close to the limit; red with “!” = failed.
       Click a square to see its numbers.</div>
     <div class="heat" style="--cols: {{ heat.cols|length }}">
       <div class="heat-cols">{% for d, s in heat.cols %}<div>{{ d }}<span>{{ s }}</span></div>{% endfor %}</div>
@@ -430,10 +430,10 @@
 
   <div class="details-charts">
     {% if bench %}<div class="card"><div class="card-title"><span>Timing spread</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(255,255,255,.3)"></i>NumPy</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.3)"></i>NumPy</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>kernel</span> · median, p10–p90</span></div>{{ charts.bench }}</div>{% endif %}
     <div class="card"><div class="card-title"><span>Tokens by round</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(255,255,255,.25)"></i>prompt</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.22)"></i>prompt</span>
       &nbsp;<span class="key"><i style="background:var(--ink)"></i>output</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>reasoning</span></span></div>{{ charts.tokens }}</div>
   </div>

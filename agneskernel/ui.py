@@ -184,21 +184,22 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 # --- accuracy heat map ---------------------------------------------------------------
 # Each hidden test case is one cell. Its "heat" is how much of the tolerance budget the
 # kernel used at its worst element: |out - ref| / (atol + rtol * |ref|). 1.0 is the
-# pass/fail line, so cool cells are far inside tolerance and white-hot cells failed.
+# pass/fail line, so navy cells are far inside tolerance and red cells failed.
 
-HEAT_STOPS = [(0.0, (18, 20, 42)), (0.3, (62, 34, 128)), (0.55, (176, 32, 72)),
-              (0.72, (234, 88, 12)), (0.86, (250, 190, 40)), (1.0, (255, 248, 230))]
+# Spot colours of the print palette: navy ink -> violet -> pink -> orange -> red (failed).
+HEAT_STOPS = [(0.0, (16, 24, 52)), (0.35, (91, 61, 245)), (0.62, (231, 166, 242)),
+              (0.85, (255, 122, 47)), (1.0, (216, 54, 27))]
 
 
 def heat_color(t: float) -> str:
-    """t in [0, 1] -> hex colour on a dark-blue -> red -> orange -> white scale."""
+    """t in [0, 1] -> hex colour on a navy -> violet -> pink -> orange -> red scale."""
     t = min(max(t, 0.0), 1.0)
     for (t0, c0), (t1, c1) in itertools.pairwise(HEAT_STOPS):
         if t <= t1:
             f = (t - t0) / (t1 - t0)
             r, g, b = (round(a + (z - a) * f) for a, z in zip(c0, c1, strict=True))
             return f"#{r:02x}{g:02x}{b:02x}"
-    return "#fff8e6"
+    return "#d8361b"
 
 
 def tolerance_used(case: dict, rtol: float, atol: float) -> float:
@@ -212,7 +213,7 @@ def tolerance_used(case: dict, rtol: float, atol: float) -> float:
 
 
 def _heat_t(ratio: float) -> float:
-    # Log scale: 1e-7 of the budget -> almost black, 100% -> 0.9, failed -> 1.0 (white).
+    # Log scale: 1e-7 of the budget -> navy, 100% -> 0.9 (orange), failed -> 1.0 (red).
     if ratio == float("inf"):
         return 1.0
     if ratio <= 0:

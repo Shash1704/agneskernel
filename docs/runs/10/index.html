@@ -6,26 +6,39 @@
 
 <title>Run #10 · AgnesKernel</title>
 <style>
-  /* Dark, low-chrome dashboard: near-black background, thin type, glass cards, heat accents. */
+  /* Risograph print on paper: cream stock, navy ink, violet / orange / pink spot colours,
+     a faint drafting grid, film grain, halftone dots and dashed rules. */
   :root {
-    color-scheme: dark;
-    --bg: #050506; --card: rgba(16, 16, 18, 0.78); --card-2: rgba(255, 255, 255, 0.04);
-    --line: rgba(255, 255, 255, 0.075); --line-2: rgba(255, 255, 255, 0.14);
-    --ink: #f4f4f5; --muted: #8e8e97; --faint: #5a5a62;
-    --hot: #f97316; --red: #ef4444; --amber: #fbbf24;
-    --ok: #86efac; --ok-bg: rgba(134, 239, 172, 0.09); --bad: #f87171; --bad-bg: rgba(248, 113, 113, 0.1);
-    --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, 0.09);
+    color-scheme: light;
+    --bg: #efe4d6; --paper: #efe4d6; --card: #f6eee4; --card-2: rgba(16, 24, 52, 0.04);
+    --line: rgba(16, 24, 52, 0.16); --line-2: rgba(16, 24, 52, 0.34);
+    --ink: #101834; --muted: #4a4e63; --faint: #85867f;
+    --violet: #5b3df5; --orange: #ff7a2f; --pink: #e7a6f2;
+    --hot: #ff7a2f; --red: #d8361b; --amber: #e0a21a;
+    --ok: #1d7a4c; --ok-bg: rgba(29, 122, 76, 0.1); --bad: #c9311a; --bad-bg: rgba(216, 54, 27, 0.1);
+    --warn: #9a5b00; --warn-bg: rgba(224, 162, 26, 0.16);
     --sans: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --r: 12px;
+    --r: 3px;
+    /* textures */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.09 0 0 0 0 0.2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    --halftone: radial-gradient(circle, currentColor 1.1px, transparent 1.3px) 0 0 / 5px 5px;
+    --hatch: repeating-linear-gradient(135deg, currentColor 0 1.2px, transparent 1.2px 5px);
   }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 13.5px/1.5 var(--sans); }
-  /* soft heat glow behind everything */
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(38% 34% at 22% 28%, rgba(67, 56, 202, .16), transparent 70%),
-                radial-gradient(34% 30% at 52% 36%, rgba(220, 38, 38, .12), transparent 70%),
-                radial-gradient(30% 32% at 82% 72%, rgba(37, 99, 235, .09), transparent 70%); }
+  body { background-color: var(--paper);
+         background-image: linear-gradient(to right, rgba(16, 24, 52, .07) 1px, transparent 1px),
+                           linear-gradient(to bottom, rgba(16, 24, 52, .07) 1px, transparent 1px);
+         background-size: 48px 48px; background-position: -1px -1px; }
+  /* film grain over everything (multiplied, so it darkens like ink on paper) */
+  body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none;
+                background: var(--grain); opacity: .2; mix-blend-mode: multiply; }
+  /* printed colour strip: navy | violet | orange fading to pink | hatched | halftone */
+  body::before { content: ""; display: block; height: 10px;
+    background: linear-gradient(90deg, var(--ink) 0 14%, var(--violet) 14% 30%, var(--orange) 30% 40%,
+                var(--pink) 52% 58%, transparent 58% 64%, var(--violet) 64% 74%, transparent 74% 80%,
+                var(--ink) 80% 88%, var(--orange) 88% 100%); }
   a { color: var(--ink); text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
   [hidden] { display: none !important; }  /* class display rules must not override hidden */
@@ -35,11 +48,11 @@
   .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 300; color: var(--ink); }
   .brand svg { width: 30px; height: 30px; }
   .brand:hover { text-decoration: none; }
-  .navtabs { display: flex; gap: 2px; padding: 4px; border-radius: 11px; background: rgba(255, 255, 255, .035);
+  .navtabs { display: flex; gap: 2px; padding: 4px; border-radius: 11px; background: rgba(16, 24, 52, .035);
              border: 1px solid var(--line); overflow-x: auto; }
   .navtabs a { padding: 7px 16px; border-radius: 8px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
   .navtabs a:hover { color: var(--ink); text-decoration: none; }
-  .navtabs a.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
+  .navtabs a.on { background: var(--ink); color: var(--paper); }
   .shortcuts { justify-self: end; display: flex; gap: 6px; }
   .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
   .btn.ghost:hover { color: var(--ink); }
@@ -73,17 +86,17 @@
   .mono { font-family: var(--mono); font-size: 12.5px; }
   .banner { padding: 10px 14px; border-radius: 10px; font-size: 13px; border: 1px solid; margin-bottom: 12px; }
   .banner a { text-decoration: underline; }
-  .banner.bad { background: var(--bad-bg); color: var(--bad); border-color: rgba(248, 113, 113, .3); }
-  .banner.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(251, 191, 36, .3); }
-  .banner.info { background: rgba(255, 255, 255, .04); color: var(--ink); border-color: var(--line-2); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); border-color: rgba(216, 54, 27, .4); }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(224, 162, 26, .5); }
+  .banner.info { background: rgba(16, 24, 52, .045); color: var(--ink); border-color: var(--line-2); }
 
   /* chips */
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 11.5px;
-          color: var(--ink); background: rgba(255, 255, 255, .06); border: 1px solid var(--line-2); white-space: nowrap;
+          color: var(--ink); background: rgba(16, 24, 52, .05); border: 1px solid var(--line-2); white-space: nowrap;
           font-weight: 400; letter-spacing: 0; }
-  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(134, 239, 172, .3); }
-  .chip.bad { color: var(--bad); background: var(--bad-bg); border-color: rgba(248, 113, 113, .3); }
-  .chip.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(251, 191, 36, .3); }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(29, 122, 76, .4); }
+  .chip.bad { color: var(--bad); background: var(--bad-bg); border-color: rgba(216, 54, 27, .4); }
+  .chip.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(224, 162, 26, .5); }
   .chip.muted { color: var(--muted); }
   .chip.sm { font-size: 10.5px; padding: 0 8px; }
 
@@ -93,94 +106,138 @@
   th { font-size: 11px; color: var(--faint); font-weight: 400; letter-spacing: .06em; }
   td.num, th.num { text-align: right; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
   tr:last-child td { border-bottom: none; }
-  tr.link { cursor: pointer; } tr.link:hover td { background: rgba(255, 255, 255, .025); }
+  tr.link { cursor: pointer; } tr.link:hover td { background: rgba(16, 24, 52, .04); }
 
   /* controls */
   button, .btn { font: inherit; font-size: 12.5px; padding: 8px 16px; border-radius: 9px; border: 1px solid var(--line-2);
-                 background: rgba(255, 255, 255, .05); color: var(--ink); cursor: pointer; display: inline-flex;
+                 background: rgba(246, 238, 228, .9); color: var(--ink); cursor: pointer; display: inline-flex;
                  align-items: center; gap: 6px; }
-  button:hover, .btn:hover { border-color: rgba(255, 255, 255, .3); text-decoration: none; }
-  button.primary, .btn.primary { background: var(--ink); color: #09090b; border-color: var(--ink); }
-  button.approve { background: var(--ink); color: #09090b; border-color: var(--ink); }
-  button.reject { background: transparent; color: var(--bad); border-color: rgba(248, 113, 113, .45); }
+  button:hover, .btn:hover { border-color: rgba(16, 24, 52, .55); text-decoration: none; }
+  button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  button.approve { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  button.reject { background: transparent; color: var(--bad); border-color: var(--red); }
   button:disabled { opacity: .45; cursor: default; }
   select, textarea, input { font: inherit; font-size: 12.5px; padding: 8px 10px; border-radius: 9px; color: var(--ink);
-                            background: rgba(255, 255, 255, .05); border: 1px solid var(--line-2); }
+                            background: rgba(246, 238, 228, .9); border: 1px solid var(--line-2); }
   select:focus, textarea:focus, button:focus-visible, a:focus-visible, .cell:focus-visible {
     outline: 2px solid var(--hot); outline-offset: 2px; }
   textarea { width: 100%; resize: vertical; }
   .field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
-  pre { background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0;
-        overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: #d4d4d8; white-space: pre-wrap; }
+  pre { background: rgba(246, 238, 228, .85); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0;
+        overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
   pre.err { max-height: 260px; overflow-y: auto; }
   details > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin: 8px 0 4px; }
   details > summary:hover { color: var(--ink); }
 
   /* mini charts */
-  .spark rect { fill: rgba(255, 255, 255, .55); } .spark rect.hot { fill: var(--hot); }
-  .ring .track { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 3; }
+  .spark rect { fill: rgba(16, 24, 52, .55); } .spark rect.hot { fill: var(--hot); }
+  .ring .track { fill: none; stroke: rgba(16, 24, 52, .1); stroke-width: 3; }
   .ring .fill { fill: none; stroke-width: 3; stroke-linecap: round; }
   .ring.pass .fill { stroke: var(--ink); } .ring.fail .fill { stroke: var(--red); }
   .minichart { width: 100%; height: auto; display: block; font-family: var(--sans); }
-  .minichart .grid { stroke: rgba(255, 255, 255, .06); }
-  .minichart .line { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 1.4; }
-  .minichart circle.ok { fill: var(--ink); } .minichart circle.bad { fill: #050506; stroke: var(--red); stroke-width: 1.6; }
+  .minichart .grid { stroke: rgba(16, 24, 52, .05); }
+  .minichart .line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+  .minichart circle.ok { fill: var(--ink); } .minichart circle.bad { fill: var(--paper); stroke: var(--red); stroke-width: 1.6; }
   .minichart .lbl { fill: var(--muted); font-size: 9.5px; } .minichart .ax { fill: var(--faint); font-size: 9.5px; }
-  .minichart .base { fill: rgba(255, 255, 255, .25); } .minichart .cand { fill: var(--hot); }
+  .minichart .base { fill: rgba(16, 24, 52, .3); } .minichart .cand { fill: var(--hot); }
   .minichart .whisker { stroke: var(--ink); stroke-width: 1.2; opacity: .8; }
-  .minichart .prompt { fill: rgba(255, 255, 255, .2); } .minichart .out { fill: var(--ink); } .minichart .reason { fill: var(--hot); }
+  .minichart .prompt { fill: rgba(16, 24, 52, .22); } .minichart .out { fill: var(--ink); } .minichart .reason { fill: var(--hot); }
   .key { display: inline-flex; align-items: center; gap: 5px; } .key i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
   /* ---------- code editor ---------- */
   .editor-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .tabs { display: flex; gap: 2px; background: rgba(255, 255, 255, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+  .tabs { display: flex; gap: 2px; background: rgba(16, 24, 52, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
   .tabs button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px; }
-  .tabs button.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
+  .tabs button.on { background: var(--ink); color: var(--paper); }
   .editor-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 10px;
-                 overflow: hidden; background: rgba(0, 0, 0, .35); }
+                 overflow: hidden; background: rgba(246, 238, 228, .85); }
   .editor-grid > div { min-width: 0; overflow-x: auto; }
   .editor-grid > div + div { border-left: 1px solid var(--line); }
   .pane-title { font-size: 11px; color: var(--faint); padding: 9px 12px; border-bottom: 1px solid var(--line);
                 display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .code { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; padding: 8px 0; }
   .code .ln { display: flex; white-space: pre; }
-  .code .no { width: 40px; flex: none; text-align: right; padding-right: 14px; color: #3f3f46; user-select: none; }
-  .code .src { color: #e4e4e7; padding-right: 16px; }
-  .tk-keyword { color: #fb923c; } .tk-call { color: #fde68a; } .tk-string { color: #a5b4fc; }
-  .tk-number { color: #fca5a5; } .tk-comment { color: #5c5c66; font-style: italic; }
-  .tk-decorator { color: #f87171; } .tk-module { color: #93c5fd; }
+  .code .no { width: 40px; flex: none; text-align: right; padding-right: 14px; color: var(--faint); user-select: none; }
+  .code .src { color: var(--ink); padding-right: 16px; }
+  .tk-keyword { color: #c2410c; font-weight: 600; } .tk-call { color: var(--ink); font-weight: 600; }
+  .tk-string { color: var(--violet); } .tk-number { color: #b0306e; } .tk-comment { color: #8a8478; font-style: italic; }
+  .tk-decorator { color: #c2410c; } .tk-module { color: #2a50b8; }
 
   /* difflib table */
   table.diff { font-family: var(--mono); font-size: 12px; }
-  table.diff td, table.diff th { border: none; padding: 1px 8px; white-space: pre-wrap; color: #d4d4d8; }
-  table.diff th { color: var(--muted); background: rgba(255, 255, 255, .03); padding: 8px; letter-spacing: 0; }
-  table.diff td.diff_header { color: #3f3f46; text-align: right; }
+  table.diff td, table.diff th { border: none; padding: 1px 8px; white-space: pre-wrap; color: var(--ink); }
+  table.diff th { color: var(--muted); background: rgba(16, 24, 52, .04); padding: 8px; letter-spacing: 0; }
+  table.diff td.diff_header { color: var(--faint); text-align: right; }
   table.diff td.diff_next { display: none; }
-  .diff_add { background: rgba(134, 239, 172, .13); } .diff_chg { background: rgba(251, 191, 36, .12); }
-  .diff_sub { background: rgba(248, 113, 113, .14); }
+  .diff_add { background: rgba(29, 122, 76, .14); } .diff_chg { background: rgba(224, 162, 26, .18); }
+  .diff_sub { background: rgba(216, 54, 27, .14); }
 
   /* ---------- pipeline graph (SVG from ui.pipeline_graph) ---------- */
   .graph { display: block; font-family: var(--sans); width: 100%; height: auto; }
-  .graph .node rect { fill: rgba(255, 255, 255, .035); stroke: var(--line-2); stroke-width: 1; }
+  .graph .node rect { fill: rgba(16, 24, 52, .035); stroke: var(--line-2); stroke-width: 1; }
   .graph .node .t1 { fill: var(--ink); font-size: 14.5px; }
   .graph .node .t2 { fill: var(--muted); font-size: 13px; font-family: var(--mono); }
   .graph .node .mark { font-size: 13px; font-weight: 700; }
   .graph .attempt { cursor: pointer; }
-  .graph .attempt:hover rect { stroke: rgba(255, 255, 255, .45); }
-  .graph .attempt.selected rect { fill: rgba(249, 115, 22, .14); stroke: var(--hot); stroke-width: 1.5;
-                                  filter: drop-shadow(0 6px 18px rgba(249, 115, 22, .3)); }
+  .graph .attempt:hover rect { stroke: var(--ink); }
+  .graph .attempt.selected rect { fill: rgba(255, 122, 47, .16); stroke: var(--hot); stroke-width: 1.5;
+                                  filter: drop-shadow(0 6px 18px rgba(255, 122, 47, .35)); }
   .graph .stage.pass .mark { fill: var(--ok); }
-  .graph .stage.fail rect { stroke: var(--red); fill: rgba(239, 68, 68, .1); }
+  .graph .stage.fail rect { stroke: var(--red); fill: rgba(216, 54, 27, .1); }
   .graph .stage.fail .mark, .graph .stage.fail .t2 { fill: var(--bad); }
   .graph .stage.skip { opacity: .35; } .graph .stage.skip .mark { fill: var(--faint); }
-  .graph .stage.review.pending rect { stroke: rgba(255, 255, 255, .6); stroke-dasharray: 4 3; }
+  .graph .stage.review.pending rect { stroke: rgba(16, 24, 52, .7); stroke-dasharray: 4 3; }
   .graph .stage.review.pass rect { stroke: var(--ok); } .graph .stage.review.fail rect { stroke: var(--bad); }
-  .graph .edge { stroke: rgba(255, 255, 255, .35); stroke-width: 1.3; fill: none; }
-  .graph .edge.dim { stroke: rgba(255, 255, 255, .14); stroke-dasharray: 3 4; }
+  .graph .edge { stroke: rgba(16, 24, 52, .5); stroke-width: 1.3; fill: none; }
+  .graph .edge.dim { stroke: rgba(16, 24, 52, .2); stroke-dasharray: 3 4; }
   .graph .edge.repair { stroke: var(--hot); stroke-width: 1.6; }
-  .graph .arrowhead { fill: rgba(255, 255, 255, .6); }
-  .graph .edge.repair + .chip rect, .graph .chip rect { fill: #1c1008; stroke: var(--hot); }
-  .graph .chip text { fill: #fdba74; font-size: 12px; }
+  .graph .arrowhead { fill: rgba(16, 24, 52, .7); }
+  .graph .edge.repair + .chip rect, .graph .chip rect { fill: var(--card); stroke: var(--hot); }
+  .graph .chip text { fill: #b54a12; font-size: 12px; }
+
+  /* ---------- print details (risograph look) ---------- */
+  .card { backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--line-2);
+          box-shadow: 3px 3px 0 rgba(16, 24, 52, .13); }
+  .brand { font-weight: 600; letter-spacing: -.02em; }
+  .brand svg { color: var(--violet); }
+  .pagehead { border-bottom: 1px dashed var(--line-2); padding-bottom: 18px; }
+  .pagehead h1 { font-weight: 600; letter-spacing: -.035em; }
+  .section-title, .label, th { font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+  .section-title { color: var(--ink); border-bottom: 1px dashed var(--line-2); padding-bottom: 6px; }
+  th { border-bottom: 1px dashed var(--line-2); color: var(--muted); }
+  td { border-bottom-style: dashed; }
+  .navtabs, .tabs, .roundpick { background: var(--card); border-color: var(--line-2); border-radius: 3px; }
+  .navtabs a, .tabs button, .roundpick button { border-radius: 2px; }
+  .navtabs a.on, .tabs button.on, .roundpick button.on { background: var(--ink); color: var(--paper); }
+  button, .btn { border-radius: 3px; border-color: var(--line-2); }
+  button:hover, .btn:hover { border-color: var(--ink); }
+  button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink);
+                                 box-shadow: 3px 3px 0 var(--violet); }
+  button.primary:hover, .btn.primary:hover { box-shadow: 3px 3px 0 var(--orange); }
+  button.approve { background: var(--violet); color: #fff; border-color: var(--violet); box-shadow: 3px 3px 0 var(--ink); }
+  button.approve:hover { box-shadow: 3px 3px 0 var(--orange); }
+  button.reject { background: transparent; color: var(--red); border: 1px dashed var(--red); }
+  select, textarea, input { border-radius: 3px; background: var(--card); }
+  .chip { border-radius: 3px; background: var(--card); }
+  .banner { border-radius: 3px; }
+  .banner.info { background: var(--card); border-style: dashed; }
+  .next .dot { box-shadow: none; border-radius: 0; }
+  pre, .editor-grid { border-radius: 3px; }
+  /* spot-colour accents: halftone dots and hatching, as on a printed sheet */
+  .halftone { background: var(--halftone); }
+  .hatch { background: var(--hatch); }
+  .card.check, .card.heatcard { position: relative; overflow: hidden; }
+  .card.check::after { content: ""; position: absolute; right: 0; top: 0; width: 130px; height: 74px; pointer-events: none;
+    color: var(--violet); background: var(--halftone);
+    -webkit-mask-image: linear-gradient(225deg, #000 10%, transparent 70%); mask-image: linear-gradient(225deg, #000 10%, transparent 70%); }
+  .card.check.bad::after { color: var(--red); }
+  .card.check.todo::after { color: var(--orange); width: 170px; height: 96px; }
+  .card.check { border-top: 6px solid var(--ink); }
+  .card.check.ok { border-top-color: var(--violet); }
+  .card.check.bad { border-top-color: var(--red); }
+  .card.check.todo { border-top-color: var(--orange); }
+  .card.heatcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; color: var(--ink);
+    background: var(--hatch); opacity: .55; }
 
   @media (max-width: 900px) {
     .topbar { grid-template-columns: 1fr auto; }
@@ -188,6 +245,19 @@
     .editor-grid { grid-template-columns: 1fr; }
     .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
   }
+</style>
+<style>/* static/theme.css (add-on) */
+/* UI add-on (extension point). Inlined after the built-in styles, so rules here win.
+   Built-in colours are CSS variables in templates/base.html (e.g. --ink, --muted, --line):
+   override them in :root { ... }. Must not contain the two characters "<" then "/".
+   Example below: styles the footnote from templates/partials/footnote.html. */
+.site-footnote {
+  max-width: 1200px;
+  margin: 24px auto 32px;
+  padding: 0 24px;
+  color: var(--muted, #8a8f98);
+  font-size: 12px;
+}
 </style>
 
 <style>
@@ -197,10 +267,10 @@
   .check .step { display: flex; align-items: center; gap: 10px; font-size: 13px; }
   .check .step b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
                    font-size: 12px; border: 1px solid var(--line-2); color: var(--muted); }
-  .check.ok .step b { background: var(--ok-bg); border-color: rgba(134, 239, 172, .4); color: var(--ok); }
-  .check.bad .step b { background: var(--bad-bg); border-color: rgba(248, 113, 113, .4); color: var(--bad); }
-  .check.todo { border-color: rgba(249, 115, 22, .45); box-shadow: 0 0 0 1px rgba(249, 115, 22, .12), 0 10px 40px rgba(249, 115, 22, .08); }
-  .check.todo .step b { background: rgba(249, 115, 22, .15); border-color: var(--hot); color: #fdba74; }
+  .check.ok .step b { background: var(--ok-bg); border-color: rgba(29, 122, 76, .5); color: var(--ok); }
+  .check.bad .step b { background: var(--bad-bg); border-color: rgba(216, 54, 27, .5); color: var(--bad); }
+  .check.todo { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255, 122, 47, .2), 0 10px 40px rgba(255, 122, 47, .12); }
+  .check.todo .step b { background: rgba(255, 122, 47, .2); border-color: var(--hot); color: #b54a12; }
   .check .big { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
   .check .big small { font-size: 13px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
   .check .say { color: var(--muted); font-size: 12.5px; }
@@ -225,14 +295,14 @@
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .heat-body { position: relative; }
   .heat-cells { grid-auto-rows: 34px; position: relative; z-index: 1; }
-  .cell { width: 58px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .07);
-          cursor: pointer; display: grid; place-items: center; color: #09090b; font-weight: 700; font-size: 13px; }
-  .cell:hover { border-color: rgba(255, 255, 255, .7); }
-  .selbox { position: absolute; border: 1.5px dashed rgba(255, 255, 255, .85); border-radius: 6px; pointer-events: none;
+  .cell { width: 58px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid rgba(16, 24, 52, .25);
+          cursor: pointer; display: grid; place-items: center; color: var(--paper); font-weight: 700; font-size: 13px; }
+  .cell:hover { border-color: var(--ink); }
+  .selbox { position: absolute; border: 1.5px dashed var(--ink); border-radius: 6px; pointer-events: none;
             z-index: 2; transition: all .18s ease; }
   .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 120px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
   .legend .scale { width: 150px; height: 6px; border-radius: 3px;
-                   background: linear-gradient(90deg, #12142a, #3e2280, #b02048, #ea580c, #fabe28, #fff8e6); }
+                   background: linear-gradient(90deg, #101834, #5b3df5, #e7a6f2, #ff7a2f, #d8361b); }
   .inspector { border-left: 1px solid var(--line); padding-left: 20px; }
   .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 0;
                     border-bottom: 1px solid var(--line); }
@@ -241,8 +311,8 @@
   .bar { margin: 12px 0 6px; }
   .bar .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
   .bar .top b { color: var(--ink); font-weight: 400; font-family: var(--mono); }
-  .bar .track { height: 4px; background: rgba(255, 255, 255, .08); border-radius: 2px; margin-top: 6px; overflow: hidden; }
-  .bar .track i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b02048, var(--hot), var(--amber)); }
+  .bar .track { height: 4px; background: rgba(16, 24, 52, .1); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar .track i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); }
 
   /* ---- how the kernel got here: one line of rounds ---- */
   .rounds { margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; }
@@ -257,14 +327,14 @@
   .view-say { color: var(--muted); font-size: 12.5px; max-width: 900px; margin: 0 0 14px; }
   .attempt-detail { margin-top: 12px; }
   .usage { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .roundpick { display: flex; gap: 2px; background: rgba(255, 255, 255, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+  .roundpick { display: flex; gap: 2px; background: rgba(16, 24, 52, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
   .roundpick button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px; }
-  .roundpick button.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
+  .roundpick button.on { background: var(--ink); color: var(--paper); }
   .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   .details-charts .card .minichart { max-width: 420px; margin: 10px auto 0; }
   .code-edit { display: block; width: 100%; min-height: 460px; margin: 0; border-radius: 0 0 10px 10px; resize: vertical;
                font-family: var(--mono); font-size: 12.5px; line-height: 1.65; tab-size: 4; white-space: pre;
-               background: rgba(0, 0, 0, .35); color: #e4e4e7; padding: 12px 14px; }
+               background: rgba(246, 238, 228, .85); color: var(--ink); padding: 12px 14px; }
 
   @media (max-width: 1100px) {
     .checks { grid-template-columns: minmax(0, 1fr); }
@@ -277,7 +347,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../../index.html?v=3b88e340e6" aria-label="AgnesKernel home">
+  <a class="brand" href="../../index.html?v=b1aedeaf9e" aria-label="AgnesKernel home">
     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
       <path d="M16 2.5l11.7 6.75v13.5L16 29.5 4.3 22.75V9.25z"/><path d="M12.5 12.5l-3 3.5 3 3.5M19.5 12.5l3 3.5-3 3.5"/>
     </svg>AgnesKernel</a>
@@ -315,7 +385,7 @@
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../10/index.html?v=3b88e340e6" selected>
+      <option value="../10/index.html?v=b1aedeaf9e" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -371,7 +441,7 @@
 <div class="card heatcard">
   <div style="min-width:0">
     <h2>Hidden tests · round 2</h2>
-    <div class="say">Each square is one test. Dark = the answer was far inside the allowed error; white with “!” = failed.
+    <div class="say">Each square is one test. Navy = the answer was far inside the allowed error; orange = close to the limit; red with “!” = failed.
       Click a square to see its numbers.</div>
     <div class="heat" style="--cols: 6">
       <div class="heat-cols"><div>f32<span>1×7</span></div><div>f32<span>64×1023</span></div><div>f32<span>512×4096</span></div><div>f64<span>1×7</span></div><div>f64<span>64×1023</span></div><div>f64<span>512×4096</span></div></div>
@@ -380,272 +450,272 @@
         <div class="heat-body">
           <div class="heat-cells" role="grid" aria-label="Share of the allowed error used per test">
             
-              <button class="cell" data-name="float32/1x7/normal" style="background:#bc2b3c"
+              <button class="cell" data-name="float32/1x7/normal" style="background:#d498f2"
                 title="float32/1x7/normal · 0.35% of tolerance used"
                 aria-label="float32/1x7/normal: 0.35% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/normal" style="background:#b72741"
+              <button class="cell" data-name="float32/64x1023/normal" style="background:#cd93f3"
                 title="float32/64x1023/normal · 0.27% of tolerance used"
                 aria-label="float32/64x1023/normal: 0.27% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/normal" style="background:#aa204b"
+              <button class="cell" data-name="float32/512x4096/normal" style="background:#bc86f3"
                 title="float32/512x4096/normal · 0.15% of tolerance used"
                 aria-label="float32/512x4096/normal: 0.15% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/normal" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/normal" style="background:#101834"
                 title="float64/1x7/normal · 0% of tolerance used"
                 aria-label="float64/1x7/normal: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/normal" style="background:#372072"
+              <button class="cell" data-name="float64/64x1023/normal" style="background:#4633be"
                 title="float64/64x1023/normal · &lt;0.01% of tolerance used"
                 aria-label="float64/64x1023/normal: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/normal" style="background:#3d227e"
+              <button class="cell" data-name="float64/512x4096/normal" style="background:#4f37d5"
                 title="float64/512x4096/normal · &lt;0.01% of tolerance used"
                 aria-label="float64/512x4096/normal: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/large_pos" style="background:#151530"
+              <button class="cell" data-name="float32/1x7/large_pos" style="background:#141a3f"
                 title="float32/1x7/large_pos · &lt;0.01% of tolerance used"
                 aria-label="float32/1x7/large_pos: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/large_pos" style="background:#dd4b1a"
+              <button class="cell" data-name="float32/64x1023/large_pos" style="background:#ed9abe"
                 title="float32/64x1023/large_pos · 2% of tolerance used"
                 aria-label="float32/64x1023/large_pos: 2% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/large_pos" style="background:#df4d18"
+              <button class="cell" data-name="float32/512x4096/large_pos" style="background:#ee99b9"
                 title="float32/512x4096/large_pos · 2.2% of tolerance used"
                 aria-label="float32/512x4096/large_pos: 2.2% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/large_pos" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/large_pos" style="background:#101834"
                 title="float64/1x7/large_pos · 0% of tolerance used"
                 aria-label="float64/1x7/large_pos: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/large_pos" style="background:#512277"
+              <button class="cell" data-name="float64/64x1023/large_pos" style="background:#593cf1"
                 title="float64/64x1023/large_pos · &lt;0.01% of tolerance used"
                 aria-label="float64/64x1023/large_pos: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/large_pos" style="background:#6d2169"
+              <button class="cell" data-name="float64/512x4096/large_pos" style="background:#7752f4"
                 title="float64/512x4096/large_pos · 0.014% of tolerance used"
                 aria-label="float64/512x4096/large_pos: 0.014% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/large_neg" style="background:#bb2b3d"
+              <button class="cell" data-name="float32/1x7/large_neg" style="background:#d397f2"
                 title="float32/1x7/large_neg · 0.34% of tolerance used"
                 aria-label="float32/1x7/large_neg: 0.34% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/large_neg" style="background:#da491c"
+              <button class="cell" data-name="float32/64x1023/large_neg" style="background:#ed9cc4"
                 title="float32/64x1023/large_neg · 1.8% of tolerance used"
                 aria-label="float32/64x1023/large_neg: 1.8% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/large_neg" style="background:#da481d"
+              <button class="cell" data-name="float32/512x4096/large_neg" style="background:#ec9cc6"
                 title="float32/512x4096/large_neg · 1.7% of tolerance used"
                 aria-label="float32/512x4096/large_neg: 1.7% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/large_neg" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/large_neg" style="background:#101834"
                 title="float64/1x7/large_neg · 0% of tolerance used"
                 aria-label="float64/1x7/large_neg: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/large_neg" style="background:#5a2272"
+              <button class="cell" data-name="float64/64x1023/large_neg" style="background:#6041f5"
                 title="float64/64x1023/large_neg · &lt;0.01% of tolerance used"
                 aria-label="float64/64x1023/large_neg: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/large_neg" style="background:#732166"
+              <button class="cell" data-name="float64/512x4096/large_neg" style="background:#7d57f4"
                 title="float64/512x4096/large_neg · 0.017% of tolerance used"
                 aria-label="float64/512x4096/large_neg: 0.017% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/all_equal_rows" style="background:#12142a"
+              <button class="cell" data-name="float32/1x7/all_equal_rows" style="background:#101834"
                 title="float32/1x7/all_equal_rows · 0% of tolerance used"
                 aria-label="float32/1x7/all_equal_rows: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/all_equal_rows" style="background:#12142a"
+              <button class="cell" data-name="float32/64x1023/all_equal_rows" style="background:#101834"
                 title="float32/64x1023/all_equal_rows · 0% of tolerance used"
                 aria-label="float32/64x1023/all_equal_rows: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/all_equal_rows" style="background:#12142a"
+              <button class="cell" data-name="float32/512x4096/all_equal_rows" style="background:#101834"
                 title="float32/512x4096/all_equal_rows · 0% of tolerance used"
                 aria-label="float32/512x4096/all_equal_rows: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/all_equal_rows" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/all_equal_rows" style="background:#101834"
                 title="float64/1x7/all_equal_rows · 0% of tolerance used"
                 aria-label="float64/1x7/all_equal_rows: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/all_equal_rows" style="background:#12142a"
+              <button class="cell" data-name="float64/64x1023/all_equal_rows" style="background:#101834"
                 title="float64/64x1023/all_equal_rows · 0% of tolerance used"
                 aria-label="float64/64x1023/all_equal_rows: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/all_equal_rows" style="background:#12142a"
+              <button class="cell" data-name="float64/512x4096/all_equal_rows" style="background:#101834"
                 title="float64/512x4096/all_equal_rows · 0% of tolerance used"
                 aria-label="float64/512x4096/all_equal_rows: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/tiny" style="background:#12142a"
+              <button class="cell" data-name="float32/1x7/tiny" style="background:#101834"
                 title="float32/1x7/tiny · 0% of tolerance used"
                 aria-label="float32/1x7/tiny: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/tiny" style="background:#12142a"
+              <button class="cell" data-name="float32/64x1023/tiny" style="background:#101834"
                 title="float32/64x1023/tiny · 0% of tolerance used"
                 aria-label="float32/64x1023/tiny: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/tiny" style="background:#12142a"
+              <button class="cell" data-name="float32/512x4096/tiny" style="background:#101834"
                 title="float32/512x4096/tiny · 0% of tolerance used"
                 aria-label="float32/512x4096/tiny: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/tiny" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/tiny" style="background:#101834"
                 title="float64/1x7/tiny · 0% of tolerance used"
                 aria-label="float64/1x7/tiny: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/tiny" style="background:#12142a"
+              <button class="cell" data-name="float64/64x1023/tiny" style="background:#101834"
                 title="float64/64x1023/tiny · 0% of tolerance used"
                 aria-label="float64/64x1023/tiny: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/tiny" style="background:#12142a"
+              <button class="cell" data-name="float64/512x4096/tiny" style="background:#101834"
                 title="float64/512x4096/tiny · 0% of tolerance used"
                 aria-label="float64/512x4096/tiny: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/mixed_sign" style="background:#cb3a2c"
+              <button class="cell" data-name="float32/1x7/mixed_sign" style="background:#e8a4e9"
                 title="float32/1x7/mixed_sign · 0.8% of tolerance used"
                 aria-label="float32/1x7/mixed_sign: 0.8% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/mixed_sign" style="background:#c9382e"
+              <button class="cell" data-name="float32/64x1023/mixed_sign" style="background:#e7a5ef"
                 title="float32/64x1023/mixed_sign · 0.7% of tolerance used"
                 aria-label="float32/64x1023/mixed_sign: 0.7% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/mixed_sign" style="background:#b72741"
+              <button class="cell" data-name="float32/512x4096/mixed_sign" style="background:#ce93f3"
                 title="float32/512x4096/mixed_sign · 0.28% of tolerance used"
                 aria-label="float32/512x4096/mixed_sign: 0.28% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/mixed_sign" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/mixed_sign" style="background:#101834"
                 title="float64/1x7/mixed_sign · 0% of tolerance used"
                 aria-label="float64/1x7/mixed_sign: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/mixed_sign" style="background:#3b217b"
+              <button class="cell" data-name="float64/64x1023/mixed_sign" style="background:#4d36d0"
                 title="float64/64x1023/mixed_sign · &lt;0.01% of tolerance used"
                 aria-label="float64/64x1023/mixed_sign: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/mixed_sign" style="background:#46227c"
+              <button class="cell" data-name="float64/512x4096/mixed_sign" style="background:#543ae3"
                 title="float64/512x4096/mixed_sign · &lt;0.01% of tolerance used"
                 aria-label="float64/512x4096/mixed_sign: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/non_contiguous" style="background:#12142a"
+              <button class="cell" data-name="float32/1x7/non_contiguous" style="background:#101834"
                 title="float32/1x7/non_contiguous · 0% of tolerance used"
                 aria-label="float32/1x7/non_contiguous: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/non_contiguous" style="background:#dd4b1a"
+              <button class="cell" data-name="float32/64x1023/non_contiguous" style="background:#ed9abe"
                 title="float32/64x1023/non_contiguous · 2% of tolerance used"
                 aria-label="float32/64x1023/non_contiguous: 2% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/non_contiguous" style="background:#ea5a0d"
+              <button class="cell" data-name="float32/512x4096/non_contiguous" style="background:#f2929b"
                 title="float32/512x4096/non_contiguous · 4.2% of tolerance used"
                 aria-label="float32/512x4096/non_contiguous: 4.2% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/non_contiguous" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/non_contiguous" style="background:#101834"
                 title="float64/1x7/non_contiguous · 0% of tolerance used"
                 aria-label="float64/1x7/non_contiguous: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/non_contiguous" style="background:#12142a"
+              <button class="cell" data-name="float64/64x1023/non_contiguous" style="background:#101834"
                 title="float64/64x1023/non_contiguous · 0% of tolerance used"
                 aria-label="float64/64x1023/non_contiguous: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/non_contiguous" style="background:#12142a"
+              <button class="cell" data-name="float64/512x4096/non_contiguous" style="background:#101834"
                 title="float64/512x4096/non_contiguous · 0% of tolerance used"
                 aria-label="float64/512x4096/non_contiguous: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/with_inf" style="background:#12142a"
+              <button class="cell" data-name="float32/1x7/with_inf" style="background:#101834"
                 title="float32/1x7/with_inf · 0% of tolerance used"
                 aria-label="float32/1x7/with_inf: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/with_inf" style="background:#bd2c3b"
+              <button class="cell" data-name="float32/64x1023/with_inf" style="background:#d699f2"
                 title="float32/64x1023/with_inf · 0.37% of tolerance used"
                 aria-label="float32/64x1023/with_inf: 0.37% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/with_inf" style="background:#b9283f"
+              <button class="cell" data-name="float32/512x4096/with_inf" style="background:#d095f2"
                 title="float32/512x4096/with_inf · 0.3% of tolerance used"
                 aria-label="float32/512x4096/with_inf: 0.3% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/with_inf" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/with_inf" style="background:#101834"
                 title="float64/1x7/with_inf · 0% of tolerance used"
                 aria-label="float64/1x7/with_inf: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/with_inf" style="background:#3c217c"
+              <button class="cell" data-name="float64/64x1023/with_inf" style="background:#4d36d2"
                 title="float64/64x1023/with_inf · &lt;0.01% of tolerance used"
                 aria-label="float64/64x1023/with_inf: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/with_inf" style="background:#502277"
+              <button class="cell" data-name="float64/512x4096/with_inf" style="background:#593cef"
                 title="float64/512x4096/with_inf · &lt;0.01% of tolerance used"
                 aria-label="float64/512x4096/with_inf: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/1x7/with_nan" style="background:#12142a"
+              <button class="cell" data-name="float32/1x7/with_nan" style="background:#101834"
                 title="float32/1x7/with_nan · 0% of tolerance used"
                 aria-label="float32/1x7/with_nan: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/64x1023/with_nan" style="background:#b82740"
+              <button class="cell" data-name="float32/64x1023/with_nan" style="background:#ce93f3"
                 title="float32/64x1023/with_nan · 0.28% of tolerance used"
                 aria-label="float32/64x1023/with_nan: 0.28% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float32/512x4096/with_nan" style="background:#9b2052"
+              <button class="cell" data-name="float32/512x4096/with_nan" style="background:#ab79f3"
                 title="float32/512x4096/with_nan · 0.083% of tolerance used"
                 aria-label="float32/512x4096/with_nan: 0.083% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/1x7/with_nan" style="background:#12142a"
+              <button class="cell" data-name="float64/1x7/with_nan" style="background:#101834"
                 title="float64/1x7/with_nan · 0% of tolerance used"
                 aria-label="float64/1x7/with_nan: 0% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/64x1023/with_nan" style="background:#3b217a"
+              <button class="cell" data-name="float64/64x1023/with_nan" style="background:#4c36ce"
                 title="float64/64x1023/with_nan · &lt;0.01% of tolerance used"
                 aria-label="float64/64x1023/with_nan: &lt;0.01% of tolerance used"></button>
               
             
-              <button class="cell" data-name="float64/512x4096/with_nan" style="background:#3a2179"
+              <button class="cell" data-name="float64/512x4096/with_nan" style="background:#4b35cc"
                 title="float64/512x4096/with_nan · &lt;0.01% of tolerance used"
                 aria-label="float64/512x4096/with_nan: &lt;0.01% of tolerance used"></button>
               
@@ -714,7 +784,7 @@
       <button id="copy" title="Copy the kernel's code">Copy kernel</button>
     </div>
     <div data-pane="side" class="editor-grid">
-      <div><div class="pane-title"><span>Original · NumPy softmax</span><span>what we started from</span></div><div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">softmax_ref</span>(x: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">2</span><span class="src">    <span class="tk-string">&quot;&quot;&quot;Numerically stable softmax over the last axis; output dtype equals input dtype.</span></span></div><div class="ln"><span class="no">3</span><span class="src"> </span></div><div class="ln"><span class="no">4</span><span class="src"><span class="tk-string">    Subtracting the row max keeps exp() from overflowing for large inputs. A row that</span></span></div><div class="ln"><span class="no">5</span><span class="src"><span class="tk-string">    contains +inf yields NaNs (inf - inf); candidates must reproduce that exactly.</span></span></div><div class="ln"><span class="no">6</span><span class="src"><span class="tk-string">    &quot;&quot;&quot;</span></span></div><div class="ln"><span class="no">7</span><span class="src">    <span class="tk-comment"># errstate: inf/nan test cases legitimately produce invalid ops; silence the warnings.</span></span></div><div class="ln"><span class="no">8</span><span class="src">    <span class="tk-keyword">with</span> <span class="tk-module">np</span>.<span class="tk-call">errstate</span>(invalid=<span class="tk-string">&quot;ignore&quot;</span>, over=<span class="tk-string">&quot;ignore&quot;</span>):</span></div><div class="ln"><span class="no">9</span><span class="src">        m = <span class="tk-module">np</span>.<span class="tk-call">max</span>(x, axis=-<span class="tk-number">1</span>, keepdims=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">10</span><span class="src">        e = <span class="tk-module">np</span>.<span class="tk-call">exp</span>(x - m)</span></div><div class="ln"><span class="no">11</span><span class="src">        <span class="tk-keyword">return</span> e / <span class="tk-module">np</span>.<span class="tk-call">sum</span>(e, axis=-<span class="tk-number">1</span>, keepdims=<span class="tk-keyword">True</span>)</span></div></div></div>
+      <div><div class="pane-title"><span>Original · NumPy softmax</span><span>what we started from</span></div><div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">reference</span>(x: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">2</span><span class="src">    <span class="tk-string">&quot;&quot;&quot;Numerically stable softmax over the last axis; output dtype equals input dtype.</span></span></div><div class="ln"><span class="no">3</span><span class="src"> </span></div><div class="ln"><span class="no">4</span><span class="src"><span class="tk-string">    Subtracting the row max keeps exp() from overflowing for large inputs. A row that</span></span></div><div class="ln"><span class="no">5</span><span class="src"><span class="tk-string">    contains +inf yields NaNs (inf - inf); candidates must reproduce that exactly.</span></span></div><div class="ln"><span class="no">6</span><span class="src"><span class="tk-string">    &quot;&quot;&quot;</span></span></div><div class="ln"><span class="no">7</span><span class="src">    <span class="tk-comment"># errstate: inf/nan test cases legitimately produce invalid ops; silence the warnings.</span></span></div><div class="ln"><span class="no">8</span><span class="src">    <span class="tk-keyword">with</span> <span class="tk-module">np</span>.<span class="tk-call">errstate</span>(invalid=<span class="tk-string">&quot;ignore&quot;</span>, over=<span class="tk-string">&quot;ignore&quot;</span>):</span></div><div class="ln"><span class="no">9</span><span class="src">        m = <span class="tk-module">np</span>.<span class="tk-call">max</span>(x, axis=-<span class="tk-number">1</span>, keepdims=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">10</span><span class="src">        e = <span class="tk-module">np</span>.<span class="tk-call">exp</span>(x - m)</span></div><div class="ln"><span class="no">11</span><span class="src">        <span class="tk-keyword">return</span> e / <span class="tk-module">np</span>.<span class="tk-call">sum</span>(e, axis=-<span class="tk-number">1</span>, keepdims=<span class="tk-keyword">True</span>)</span></div></div></div>
       <div>
         
         <div class="cand" data-attempt="18" hidden>
@@ -932,7 +1002,7 @@ def kernel(x: np.ndarray) -&gt; np.ndarray:
         <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
         <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">reference (NumPy)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">attempt 0</th></tr></thead>
         <tbody>
-            <tr><td class="diff_next" id="difflib_chg_to4__1"><a href="#difflib_chg_to4__1">n</a></td><td class="diff_header" id="from4_1">1</td><td nowrap="nowrap"><span class="diff_sub">def&nbsp;softmax_ref(x:&nbsp;np.ndarray)&nbsp;-&gt;&nbsp;np.ndarray:</span></td><td class="diff_next"><a href="#difflib_chg_to4__1">n</a></td><td class="diff_header" id="to4_1">1</td><td nowrap="nowrap"><span class="diff_add">import&nbsp;numpy&nbsp;as&nbsp;np</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to4__1"><a href="#difflib_chg_to4__1">n</a></td><td class="diff_header" id="from4_1">1</td><td nowrap="nowrap"><span class="diff_sub">def&nbsp;reference(x:&nbsp;np.ndarray)&nbsp;-&gt;&nbsp;np.ndarray:</span></td><td class="diff_next"><a href="#difflib_chg_to4__1">n</a></td><td class="diff_header" id="to4_1">1</td><td nowrap="nowrap"><span class="diff_add">import&nbsp;numpy&nbsp;as&nbsp;np</span></td></tr>
             <tr><td class="diff_next"></td><td class="diff_header" id="from4_2">2</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;"""Numerically&nbsp;stable&nbsp;softmax&nbsp;over&nbsp;the&nbsp;last&nbsp;axis;&nbsp;output&nbsp;dtype&nbsp;equ</span></td><td class="diff_next"></td><td class="diff_header" id="to4_2">2</td><td nowrap="nowrap"><span class="diff_add">import&nbsp;numba</span></td></tr>
             <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">als&nbsp;input&nbsp;dtype.</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
             <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_3">3</td><td nowrap="nowrap"><span class="diff_add">from&nbsp;numba&nbsp;import&nbsp;njit,&nbsp;prange</span></td></tr>
@@ -1843,7 +1913,7 @@ Rules (a violation means the kernel is rejected):
       <th class="num">wrong elements</th><th>reason</th></tr></thead>
     <tbody>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#bc2b3c"></span>float32/1x7/normal</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d498f2"></span>float32/1x7/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.35%</td>
         <td class="num">7.45e-09</td>
@@ -1851,7 +1921,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#151530"></span>float32/1x7/large_pos</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#141a3f"></span>float32/1x7/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">2.22e-16</td>
@@ -1859,7 +1929,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#bb2b3d"></span>float32/1x7/large_neg</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d397f2"></span>float32/1x7/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.34%</td>
         <td class="num">7.45e-09</td>
@@ -1867,7 +1937,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/1x7/all_equal_rows</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1875,7 +1945,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/1x7/tiny</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1883,7 +1953,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#cb3a2c"></span>float32/1x7/mixed_sign</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#e8a4e9"></span>float32/1x7/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.8%</td>
         <td class="num">2.98e-08</td>
@@ -1891,7 +1961,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/1x7/non_contiguous</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1899,7 +1969,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/1x7/with_inf</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1907,7 +1977,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/1x7/with_nan</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1915,7 +1985,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#b72741"></span>float32/64x1023/normal</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#cd93f3"></span>float32/64x1023/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.27%</td>
         <td class="num">3.73e-09</td>
@@ -1923,7 +1993,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#dd4b1a"></span>float32/64x1023/large_pos</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ed9abe"></span>float32/64x1023/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">2%</td>
         <td class="num">1.79e-07</td>
@@ -1931,7 +2001,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#da491c"></span>float32/64x1023/large_neg</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ed9cc4"></span>float32/64x1023/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">1.8%</td>
         <td class="num">1.79e-07</td>
@@ -1939,7 +2009,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/64x1023/all_equal_rows</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/64x1023/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1947,7 +2017,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/64x1023/tiny</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/64x1023/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -1955,7 +2025,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#c9382e"></span>float32/64x1023/mixed_sign</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#e7a5ef"></span>float32/64x1023/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.7%</td>
         <td class="num">1.49e-08</td>
@@ -1963,7 +2033,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#dd4b1a"></span>float32/64x1023/non_contiguous</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ed9abe"></span>float32/64x1023/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">2%</td>
         <td class="num">2.42e-08</td>
@@ -1971,7 +2041,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#bd2c3b"></span>float32/64x1023/with_inf</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d699f2"></span>float32/64x1023/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.37%</td>
         <td class="num">7.45e-09</td>
@@ -1979,7 +2049,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#b82740"></span>float32/64x1023/with_nan</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ce93f3"></span>float32/64x1023/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.28%</td>
         <td class="num">3.73e-09</td>
@@ -1987,7 +2057,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#aa204b"></span>float32/512x4096/normal</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#bc86f3"></span>float32/512x4096/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.15%</td>
         <td class="num">1.86e-09</td>
@@ -1995,7 +2065,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#df4d18"></span>float32/512x4096/large_pos</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ee99b9"></span>float32/512x4096/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">2.2%</td>
         <td class="num">2.38e-07</td>
@@ -2003,7 +2073,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#da481d"></span>float32/512x4096/large_neg</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ec9cc6"></span>float32/512x4096/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">1.7%</td>
         <td class="num">1.79e-07</td>
@@ -2011,7 +2081,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/512x4096/all_equal_rows</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/512x4096/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2019,7 +2089,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float32/512x4096/tiny</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/512x4096/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2027,7 +2097,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#b72741"></span>float32/512x4096/mixed_sign</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ce93f3"></span>float32/512x4096/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.28%</td>
         <td class="num">3.73e-09</td>
@@ -2035,7 +2105,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ea5a0d"></span>float32/512x4096/non_contiguous</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#f2929b"></span>float32/512x4096/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">4.2%</td>
         <td class="num">4.75e-08</td>
@@ -2043,7 +2113,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#b9283f"></span>float32/512x4096/with_inf</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d095f2"></span>float32/512x4096/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.3%</td>
         <td class="num">3.73e-09</td>
@@ -2051,7 +2121,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#9b2052"></span>float32/512x4096/with_nan</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ab79f3"></span>float32/512x4096/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.083%</td>
         <td class="num">9.31e-10</td>
@@ -2059,7 +2129,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/normal</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2067,7 +2137,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/large_pos</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2075,7 +2145,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/large_neg</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2083,7 +2153,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/all_equal_rows</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2091,7 +2161,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/tiny</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2099,7 +2169,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/mixed_sign</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2107,7 +2177,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/non_contiguous</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2115,7 +2185,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/with_inf</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2123,7 +2193,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/1x7/with_nan</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2131,7 +2201,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#372072"></span>float64/64x1023/normal</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4633be"></span>float64/64x1023/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">3.47e-17</td>
@@ -2139,7 +2209,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#512277"></span>float64/64x1023/large_pos</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#593cf1"></span>float64/64x1023/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">4.22e-15</td>
@@ -2147,7 +2217,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#5a2272"></span>float64/64x1023/large_neg</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#6041f5"></span>float64/64x1023/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">6.33e-15</td>
@@ -2155,7 +2225,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/64x1023/all_equal_rows</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/64x1023/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2163,7 +2233,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/64x1023/tiny</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/64x1023/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2171,7 +2241,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#3b217b"></span>float64/64x1023/mixed_sign</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4d36d0"></span>float64/64x1023/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">1.53e-16</td>
@@ -2179,7 +2249,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/64x1023/non_contiguous</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/64x1023/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2187,7 +2257,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#3c217c"></span>float64/64x1023/with_inf</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4d36d2"></span>float64/64x1023/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">5.55e-17</td>
@@ -2195,7 +2265,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#3b217a"></span>float64/64x1023/with_nan</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4c36ce"></span>float64/64x1023/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">5.20e-17</td>
@@ -2203,7 +2273,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#3d227e"></span>float64/512x4096/normal</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4f37d5"></span>float64/512x4096/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">4.86e-17</td>
@@ -2211,7 +2281,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#6d2169"></span>float64/512x4096/large_pos</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#7752f4"></span>float64/512x4096/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.014%</td>
         <td class="num">1.39e-14</td>
@@ -2219,7 +2289,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#732166"></span>float64/512x4096/large_neg</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#7d57f4"></span>float64/512x4096/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.017%</td>
         <td class="num">1.70e-14</td>
@@ -2227,7 +2297,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/512x4096/all_equal_rows</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/512x4096/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2235,7 +2305,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/512x4096/tiny</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/512x4096/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2243,7 +2313,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#46227c"></span>float64/512x4096/mixed_sign</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#543ae3"></span>float64/512x4096/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">1.04e-16</td>
@@ -2251,7 +2321,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#12142a"></span>float64/512x4096/non_contiguous</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/512x4096/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
         <td class="num">0.00e+00</td>
@@ -2259,7 +2329,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#502277"></span>float64/512x4096/with_inf</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#593cef"></span>float64/512x4096/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">1.60e-16</td>
@@ -2267,7 +2337,7 @@ Rules (a violation means the kernel is rejected):
         <td class="num">0.0%</td>
         <td class="muted"></td></tr>
     
-      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#3a2179"></span>float64/512x4096/with_nan</td>
+      <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4b35cc"></span>float64/512x4096/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
         <td class="num">4.51e-17</td>
@@ -2316,10 +2386,10 @@ Rules (a violation means the kernel is rejected):
 
   <div class="details-charts">
     <div class="card"><div class="card-title"><span>Timing spread</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(255,255,255,.3)"></i>NumPy</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.3)"></i>NumPy</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>kernel</span> · median, p10–p90</span></div><svg class="minichart" viewBox="0 0 250 90" role="img" aria-label="Median time per dtype, NumPy vs kernel"><text class="ax" x="0" y="21">f32</text><rect class="base" x="30" y="6" width="95.0" height="9" rx="2"/><line class="whisker" x1="121.3" x2="128.1" y1="10.5" y2="10.5"/><text class="lbl" x="204" y="14">3.05 ms</text><rect class="cand" x="30" y="22" width="56.3" height="9" rx="2"/><line class="whisker" x1="84.9" x2="92.1" y1="26.5" y2="26.5"/><text class="lbl" x="204" y="30">1.81 ms</text><text class="ax" x="0" y="63">f64</text><rect class="base" x="30" y="48" width="165.8" height="9" rx="2"/><line class="whisker" x1="179.1" x2="198.0" y1="52.5" y2="52.5"/><text class="lbl" x="204" y="56">5.32 ms</text><rect class="cand" x="30" y="64" width="66.8" height="9" rx="2"/><line class="whisker" x1="95.2" x2="113.3" y1="68.5" y2="68.5"/><text class="lbl" x="204" y="72">2.14 ms</text></svg></div>
     <div class="card"><div class="card-title"><span>Tokens by round</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(255,255,255,.25)"></i>prompt</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.22)"></i>prompt</span>
       &nbsp;<span class="key"><i style="background:var(--ink)"></i>output</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>reasoning</span></span></div><svg class="minichart" viewBox="0 0 250 104" role="img" aria-label="Tokens per round"><rect class="prompt" x="28.7" y="78.2" width="26.0" height="7.8" rx="2"/><rect class="out" x="28.7" y="66.1" width="26.0" height="12.1" rx="2"/><text class="ax" x="41.7" y="100" text-anchor="middle">R0</text><rect class="prompt" x="112.0" y="58.9" width="26.0" height="27.1" rx="2"/><rect class="out" x="112.0" y="54.3" width="26.0" height="4.6" rx="2"/><rect class="reason" x="112.0" y="8.0" width="26.0" height="46.3" rx="2"/><text class="ax" x="125.0" y="100" text-anchor="middle">R1</text><rect class="prompt" x="195.3" y="67.4" width="26.0" height="18.6" rx="2"/><rect class="out" x="195.3" y="63.6" width="26.0" height="3.9" rx="2"/><rect class="reason" x="195.3" y="33.0" width="26.0" height="30.6" rx="2"/><text class="ax" x="208.3" y="100" text-anchor="middle">R2</text></svg></div>
   </div>
@@ -2361,7 +2431,7 @@ Rules (a violation means the kernel is rejected):
   <h2 class="section-title">Waiting for a decision · accurate and faster than NumPy</h2>
   <div class="review-cards">
     
-    <a class="card review-card" href="../10/index.html?v=3b88e340e6#review">
+    <a class="card review-card" href="../10/index.html?v=b1aedeaf9e#review">
       <div class="card-title"><span>Run #10 · softmax</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg></div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">1.69×</span>
@@ -2383,8 +2453,8 @@ Rules (a violation means the kernel is rejected):
       <th class="num">time</th><th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     
-      <tr class="link current" data-href="../10/index.html?v=3b88e340e6">
-        <td><a href="../10/index.html?v=3b88e340e6">Run #10 · softmax</a></td>
+      <tr class="link current" data-href="../10/index.html?v=b1aedeaf9e">
+        <td><a href="../10/index.html?v=b1aedeaf9e">Run #10 · softmax</a></td>
         <td><span class="chip ">awaiting review</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip bad sm">compile</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2533,6 +2603,13 @@ document.querySelectorAll("time[data-ago]").forEach((t) => {
 });
 </script>
 
+<footer class="site-footnote">
+  AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
+  suite, faster under a fair benchmark, and approved by a person. Passing tests is evidence,
+  not a formal proof.
+</footer>
+
+
 <script>
 // ---- one selected round, shared by the Rounds graph and the Code tab's round buttons
 function selectAttempt(id) {
@@ -2613,7 +2690,7 @@ document.getElementById("edit-copy").addEventListener("click", async (e) => {
 
 
 // ---- heat map: clicking a square moves the dashed outline and fills the "Selected test" panel
-const CELLS = {"float32/1x7/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#bb2b3d", "dtype": "float32", "kind": "large_neg", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 1.539648924753026e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.582, "used": "0.34%", "worst_index": [0, 1], "worst_out": 0.12116839736700058, "worst_ref": 0.12116840481758118}, "float32/1x7/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#151530", "dtype": "float32", "kind": "large_pos", "max_abs": 2.220446049250313e-16, "name": "float32/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 2.2790974600107744e-16, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.02, "used": "\u003c0.01%", "worst_index": [0, 1], "worst_out": 2.8258277939841037e-09, "worst_ref": 2.8258280160287086e-09}, "float32/1x7/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#cb3a2c", "dtype": "float32", "kind": "mixed_sign", "max_abs": 2.9802322387695312e-08, "name": "float32/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 4.060966859201291e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.63, "used": "0.8%", "worst_index": [0, 6], "worst_out": 0.2729639410972595, "worst_ref": 0.2729639708995819}, "float32/1x7/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "non_contiguous", "max_abs": 0.0, "name": "float32/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.02154470980167389, "worst_ref": 0.02154470980167389}, "float32/1x7/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#bc2b3c", "dtype": "float32", "kind": "normal", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/normal", "passed": true, "reason": "", "rel_l2": 1.6830237956259777e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.584, "used": "0.35%", "worst_index": [0, 5], "worst_out": 0.11360771209001541, "worst_ref": 0.11360770463943481}, "float32/1x7/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "with_inf", "max_abs": 0.0, "name": "float32/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/1x7/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "with_nan", "max_abs": 0.0, "name": "float32/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/512x4096/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#da481d", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 8.234025100122497e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.672, "used": "1.7%", "worst_index": [8, 3613], "worst_out": 0.9620882868766785, "worst_ref": 0.9620881080627441}, "float32/512x4096/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#df4d18", "dtype": "float32", "kind": "large_pos", "max_abs": 2.384185791015625e-07, "name": "float32/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 8.118479247098957e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.687, "used": "2.2%", "worst_index": [198, 3212], "worst_out": 0.9834330081939697, "worst_ref": 0.9834327697753906}, "float32/512x4096/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#b72741", "dtype": "float32", "kind": "mixed_sign", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3236710231932175e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.571, "used": "0.28%", "worst_index": [13, 1411], "worst_out": 0.03519253432750702, "worst_ref": 0.03519253060221672}, "float32/512x4096/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ea5a0d", "dtype": "float32", "kind": "non_contiguous", "max_abs": 4.7497451305389404e-08, "name": "float32/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 1.013856228191763e-06, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.723, "used": "4.2%", "worst_index": [206, 920], "worst_out": 0.013651690445840359, "worst_ref": 0.013651737943291664}, "float32/512x4096/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#aa204b", "dtype": "float32", "kind": "normal", "max_abs": 1.862645149230957e-09, "name": "float32/512x4096/normal", "passed": true, "reason": "", "rel_l2": 5.438853024770011e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.537, "used": "0.15%", "worst_index": [75, 23], "worst_out": 0.02451198734343052, "worst_ref": 0.02451198548078537}, "float32/512x4096/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#b9283f", "dtype": "float32", "kind": "with_inf", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 5.300219479303187e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.576, "used": "0.3%", "worst_index": [197, 3733], "worst_out": 0.02419654093682766, "worst_ref": 0.024196544662117958}, "float32/512x4096/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#9b2052", "dtype": "float32", "kind": "with_nan", "max_abs": 9.313225746154785e-10, "name": "float32/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 5.18781142909658e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.504, "used": "0.083%", "worst_index": [5, 1911], "worst_out": 0.011882968246936798, "worst_ref": 0.011882969178259373}, "float32/64x1023/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#da491c", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 7.998299465233898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.674, "used": "1.8%", "worst_index": [51, 179], "worst_out": 0.9178241491317749, "worst_ref": 0.9178243279457092}, "float32/64x1023/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#dd4b1a", "dtype": "float32", "kind": "large_pos", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 7.085400947204711e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "used": "2%", "worst_index": [51, 220], "worst_out": 0.7924942374229431, "worst_ref": 0.7924940586090088}, "float32/64x1023/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#c9382e", "dtype": "float32", "kind": "mixed_sign", "max_abs": 1.4901161193847656e-08, "name": "float32/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3919898366753404e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.623, "used": "0.7%", "worst_index": [19, 966], "worst_out": 0.11183394491672516, "worst_ref": 0.11183395981788635}, "float32/64x1023/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#dd4b1a", "dtype": "float32", "kind": "non_contiguous", "max_abs": 2.421438694000244e-08, "name": "float32/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 4.867167681437391e-07, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "used": "2%", "worst_index": [63, 518], "worst_out": 0.020665301010012627, "worst_ref": 0.020665325224399567}, "float32/64x1023/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#b72741", "dtype": "float32", "kind": "normal", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/normal", "passed": true, "reason": "", "rel_l2": 5.589328150212153e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.57, "used": "0.27%", "worst_index": [40, 998], "worst_out": 0.03614327311515808, "worst_ref": 0.03614327684044838}, "float32/64x1023/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#bd2c3b", "dtype": "float32", "kind": "with_inf", "max_abs": 7.450580596923828e-09, "name": "float32/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 5.524642636704469e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.588, "used": "0.37%", "worst_index": [33, 677], "worst_out": 0.10036291182041168, "worst_ref": 0.10036290436983109}, "float32/64x1023/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#b82740", "dtype": "float32", "kind": "with_nan", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 5.449406171648898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.572, "used": "0.28%", "worst_index": [17, 692], "worst_out": 0.032388072460889816, "worst_ref": 0.03238806873559952}, "float64/1x7/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "large_neg", "max_abs": 0.0, "name": "float64/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 8.801865815991553e-07, "worst_ref": 8.801865815991553e-07}, "float64/1x7/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "large_pos", "max_abs": 0.0, "name": "float64/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 1.216089137548059e-07, "worst_ref": 1.216089137548059e-07}, "float64/1x7/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "mixed_sign", "max_abs": 0.0, "name": "float64/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.9872696857071964, "worst_ref": 0.9872696857071964}, "float64/1x7/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.09651103916313117, "worst_ref": 0.09651103916313117}, "float64/1x7/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "normal", "max_abs": 0.0, "name": "float64/1x7/normal", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.045213554546830535, "worst_ref": 0.045213554546830535}, "float64/1x7/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "with_inf", "max_abs": 0.0, "name": "float64/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/1x7/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "with_nan", "max_abs": 0.0, "name": "float64/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/512x4096/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#732166", "dtype": "float64", "kind": "large_neg", "max_abs": 1.6986412276764895e-14, "name": "float64/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 6.468106886622439e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.416, "used": "0.017%", "worst_index": [56, 45], "worst_out": 0.9779519520397875, "worst_ref": 0.9779519520397705}, "float64/512x4096/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#6d2169", "dtype": "float64", "kind": "large_pos", "max_abs": 1.3877787807814457e-14, "name": "float64/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 6.174659953117518e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.404, "used": "0.014%", "worst_index": [492, 329], "worst_out": 0.9980952609803406, "worst_ref": 0.9980952609803267}, "float64/512x4096/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#46227c", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.0408340855860843e-16, "name": "float64/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 1.6331412102337802e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.317, "used": "\u003c0.01%", "worst_index": [137, 3265], "worst_out": 0.02549615106780123, "worst_ref": 0.025496151067801127}, "float64/512x4096/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0005443334528055779, "worst_ref": 0.0005443334528055779}, "float64/512x4096/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#3d227e", "dtype": "float64", "kind": "normal", "max_abs": 4.85722573273506e-17, "name": "float64/512x4096/normal", "passed": true, "reason": "", "rel_l2": 1.7587170483151298e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.292, "used": "\u003c0.01%", "worst_index": [509, 1655], "worst_out": 0.016155518879912494, "worst_ref": 0.016155518879912446}, "float64/512x4096/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#502277", "dtype": "float64", "kind": "with_inf", "max_abs": 1.5959455978986625e-16, "name": "float64/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 1.6750281336953371e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.339, "used": "\u003c0.01%", "worst_index": [277, 486], "worst_out": 0.027010506892433044, "worst_ref": 0.027010506892432885}, "float64/512x4096/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#3a2179", "dtype": "float64", "kind": "with_nan", "max_abs": 4.5102810375396984e-17, "name": "float64/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 1.7123126772215697e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.275, "used": "\u003c0.01%", "worst_index": [351, 1193], "worst_out": 0.022673591039809652, "worst_ref": 0.022673591039809607}, "float64/64x1023/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#5a2272", "dtype": "float64", "kind": "large_neg", "max_abs": 6.328271240363392e-15, "name": "float64/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 1.8565931640784798e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.36, "used": "\u003c0.01%", "worst_index": [32, 162], "worst_out": 0.9866094733377324, "worst_ref": 0.9866094733377261}, "float64/64x1023/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#512277", "dtype": "float64", "kind": "large_pos", "max_abs": 4.218847493575595e-15, "name": "float64/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 1.6471942253427663e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.342, "used": "\u003c0.01%", "worst_index": [21, 48], "worst_out": 0.9097975893249814, "worst_ref": 0.9097975893249772}, "float64/64x1023/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#3b217b", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.5265566588595902e-16, "name": "float64/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 6.875557584203531e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.283, "used": "\u003c0.01%", "worst_index": [16, 140], "worst_out": 0.08660093214487373, "worst_ref": 0.08660093214487358}, "float64/64x1023/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0003262956311860812, "worst_ref": 0.0003262956311860812}, "float64/64x1023/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#372072", "dtype": "float64", "kind": "normal", "max_abs": 3.469446951953614e-17, "name": "float64/64x1023/normal", "passed": true, "reason": "", "rel_l2": 7.143649107782705e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.251, "used": "\u003c0.01%", "worst_index": [59, 938], "worst_out": 0.02872403511728294, "worst_ref": 0.028724035117282904}, "float64/64x1023/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#12142a", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#3c217c", "dtype": "float64", "kind": "with_inf", "max_abs": 5.551115123125783e-17, "name": "float64/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 8.914634735261979e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.287, "used": "\u003c0.01%", "worst_index": [18, 465], "worst_out": 0.022580835923123554, "worst_ref": 0.0225808359231235}, "float64/64x1023/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#3b217a", "dtype": "float64", "kind": "with_nan", "max_abs": 5.204170427930421e-17, "name": "float64/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 8.621171439634326e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.28, "used": "\u003c0.01%", "worst_index": [10, 175], "worst_out": 0.024732625843192836, "worst_ref": 0.024732625843192784}};
+const CELLS = {"float32/1x7/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d397f2", "dtype": "float32", "kind": "large_neg", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 1.539648924753026e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.582, "used": "0.34%", "worst_index": [0, 1], "worst_out": 0.12116839736700058, "worst_ref": 0.12116840481758118}, "float32/1x7/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#141a3f", "dtype": "float32", "kind": "large_pos", "max_abs": 2.220446049250313e-16, "name": "float32/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 2.2790974600107744e-16, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.02, "used": "\u003c0.01%", "worst_index": [0, 1], "worst_out": 2.8258277939841037e-09, "worst_ref": 2.8258280160287086e-09}, "float32/1x7/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#e8a4e9", "dtype": "float32", "kind": "mixed_sign", "max_abs": 2.9802322387695312e-08, "name": "float32/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 4.060966859201291e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.63, "used": "0.8%", "worst_index": [0, 6], "worst_out": 0.2729639410972595, "worst_ref": 0.2729639708995819}, "float32/1x7/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "non_contiguous", "max_abs": 0.0, "name": "float32/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.02154470980167389, "worst_ref": 0.02154470980167389}, "float32/1x7/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d498f2", "dtype": "float32", "kind": "normal", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/normal", "passed": true, "reason": "", "rel_l2": 1.6830237956259777e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.584, "used": "0.35%", "worst_index": [0, 5], "worst_out": 0.11360771209001541, "worst_ref": 0.11360770463943481}, "float32/1x7/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "with_inf", "max_abs": 0.0, "name": "float32/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/1x7/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "with_nan", "max_abs": 0.0, "name": "float32/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/512x4096/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ec9cc6", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 8.234025100122497e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.672, "used": "1.7%", "worst_index": [8, 3613], "worst_out": 0.9620882868766785, "worst_ref": 0.9620881080627441}, "float32/512x4096/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ee99b9", "dtype": "float32", "kind": "large_pos", "max_abs": 2.384185791015625e-07, "name": "float32/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 8.118479247098957e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.687, "used": "2.2%", "worst_index": [198, 3212], "worst_out": 0.9834330081939697, "worst_ref": 0.9834327697753906}, "float32/512x4096/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ce93f3", "dtype": "float32", "kind": "mixed_sign", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3236710231932175e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.571, "used": "0.28%", "worst_index": [13, 1411], "worst_out": 0.03519253432750702, "worst_ref": 0.03519253060221672}, "float32/512x4096/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#f2929b", "dtype": "float32", "kind": "non_contiguous", "max_abs": 4.7497451305389404e-08, "name": "float32/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 1.013856228191763e-06, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.723, "used": "4.2%", "worst_index": [206, 920], "worst_out": 0.013651690445840359, "worst_ref": 0.013651737943291664}, "float32/512x4096/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#bc86f3", "dtype": "float32", "kind": "normal", "max_abs": 1.862645149230957e-09, "name": "float32/512x4096/normal", "passed": true, "reason": "", "rel_l2": 5.438853024770011e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.537, "used": "0.15%", "worst_index": [75, 23], "worst_out": 0.02451198734343052, "worst_ref": 0.02451198548078537}, "float32/512x4096/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d095f2", "dtype": "float32", "kind": "with_inf", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 5.300219479303187e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.576, "used": "0.3%", "worst_index": [197, 3733], "worst_out": 0.02419654093682766, "worst_ref": 0.024196544662117958}, "float32/512x4096/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ab79f3", "dtype": "float32", "kind": "with_nan", "max_abs": 9.313225746154785e-10, "name": "float32/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 5.18781142909658e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.504, "used": "0.083%", "worst_index": [5, 1911], "worst_out": 0.011882968246936798, "worst_ref": 0.011882969178259373}, "float32/64x1023/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9cc4", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 7.998299465233898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.674, "used": "1.8%", "worst_index": [51, 179], "worst_out": 0.9178241491317749, "worst_ref": 0.9178243279457092}, "float32/64x1023/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9abe", "dtype": "float32", "kind": "large_pos", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 7.085400947204711e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "used": "2%", "worst_index": [51, 220], "worst_out": 0.7924942374229431, "worst_ref": 0.7924940586090088}, "float32/64x1023/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#e7a5ef", "dtype": "float32", "kind": "mixed_sign", "max_abs": 1.4901161193847656e-08, "name": "float32/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3919898366753404e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.623, "used": "0.7%", "worst_index": [19, 966], "worst_out": 0.11183394491672516, "worst_ref": 0.11183395981788635}, "float32/64x1023/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9abe", "dtype": "float32", "kind": "non_contiguous", "max_abs": 2.421438694000244e-08, "name": "float32/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 4.867167681437391e-07, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "used": "2%", "worst_index": [63, 518], "worst_out": 0.020665301010012627, "worst_ref": 0.020665325224399567}, "float32/64x1023/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#cd93f3", "dtype": "float32", "kind": "normal", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/normal", "passed": true, "reason": "", "rel_l2": 5.589328150212153e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.57, "used": "0.27%", "worst_index": [40, 998], "worst_out": 0.03614327311515808, "worst_ref": 0.03614327684044838}, "float32/64x1023/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d699f2", "dtype": "float32", "kind": "with_inf", "max_abs": 7.450580596923828e-09, "name": "float32/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 5.524642636704469e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.588, "used": "0.37%", "worst_index": [33, 677], "worst_out": 0.10036291182041168, "worst_ref": 0.10036290436983109}, "float32/64x1023/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ce93f3", "dtype": "float32", "kind": "with_nan", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 5.449406171648898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.572, "used": "0.28%", "worst_index": [17, 692], "worst_out": 0.032388072460889816, "worst_ref": 0.03238806873559952}, "float64/1x7/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "large_neg", "max_abs": 0.0, "name": "float64/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 8.801865815991553e-07, "worst_ref": 8.801865815991553e-07}, "float64/1x7/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "large_pos", "max_abs": 0.0, "name": "float64/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 1.216089137548059e-07, "worst_ref": 1.216089137548059e-07}, "float64/1x7/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "mixed_sign", "max_abs": 0.0, "name": "float64/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.9872696857071964, "worst_ref": 0.9872696857071964}, "float64/1x7/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.09651103916313117, "worst_ref": 0.09651103916313117}, "float64/1x7/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "normal", "max_abs": 0.0, "name": "float64/1x7/normal", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.045213554546830535, "worst_ref": 0.045213554546830535}, "float64/1x7/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "with_inf", "max_abs": 0.0, "name": "float64/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/1x7/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "with_nan", "max_abs": 0.0, "name": "float64/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/512x4096/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#7d57f4", "dtype": "float64", "kind": "large_neg", "max_abs": 1.6986412276764895e-14, "name": "float64/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 6.468106886622439e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.416, "used": "0.017%", "worst_index": [56, 45], "worst_out": 0.9779519520397875, "worst_ref": 0.9779519520397705}, "float64/512x4096/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#7752f4", "dtype": "float64", "kind": "large_pos", "max_abs": 1.3877787807814457e-14, "name": "float64/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 6.174659953117518e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.404, "used": "0.014%", "worst_index": [492, 329], "worst_out": 0.9980952609803406, "worst_ref": 0.9980952609803267}, "float64/512x4096/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#543ae3", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.0408340855860843e-16, "name": "float64/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 1.6331412102337802e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.317, "used": "\u003c0.01%", "worst_index": [137, 3265], "worst_out": 0.02549615106780123, "worst_ref": 0.025496151067801127}, "float64/512x4096/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0005443334528055779, "worst_ref": 0.0005443334528055779}, "float64/512x4096/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4f37d5", "dtype": "float64", "kind": "normal", "max_abs": 4.85722573273506e-17, "name": "float64/512x4096/normal", "passed": true, "reason": "", "rel_l2": 1.7587170483151298e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.292, "used": "\u003c0.01%", "worst_index": [509, 1655], "worst_out": 0.016155518879912494, "worst_ref": 0.016155518879912446}, "float64/512x4096/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#593cef", "dtype": "float64", "kind": "with_inf", "max_abs": 1.5959455978986625e-16, "name": "float64/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 1.6750281336953371e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.339, "used": "\u003c0.01%", "worst_index": [277, 486], "worst_out": 0.027010506892433044, "worst_ref": 0.027010506892432885}, "float64/512x4096/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4b35cc", "dtype": "float64", "kind": "with_nan", "max_abs": 4.5102810375396984e-17, "name": "float64/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 1.7123126772215697e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.275, "used": "\u003c0.01%", "worst_index": [351, 1193], "worst_out": 0.022673591039809652, "worst_ref": 0.022673591039809607}, "float64/64x1023/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#6041f5", "dtype": "float64", "kind": "large_neg", "max_abs": 6.328271240363392e-15, "name": "float64/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 1.8565931640784798e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.36, "used": "\u003c0.01%", "worst_index": [32, 162], "worst_out": 0.9866094733377324, "worst_ref": 0.9866094733377261}, "float64/64x1023/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#593cf1", "dtype": "float64", "kind": "large_pos", "max_abs": 4.218847493575595e-15, "name": "float64/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 1.6471942253427663e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.342, "used": "\u003c0.01%", "worst_index": [21, 48], "worst_out": 0.9097975893249814, "worst_ref": 0.9097975893249772}, "float64/64x1023/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4d36d0", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.5265566588595902e-16, "name": "float64/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 6.875557584203531e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.283, "used": "\u003c0.01%", "worst_index": [16, 140], "worst_out": 0.08660093214487373, "worst_ref": 0.08660093214487358}, "float64/64x1023/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0003262956311860812, "worst_ref": 0.0003262956311860812}, "float64/64x1023/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4633be", "dtype": "float64", "kind": "normal", "max_abs": 3.469446951953614e-17, "name": "float64/64x1023/normal", "passed": true, "reason": "", "rel_l2": 7.143649107782705e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.251, "used": "\u003c0.01%", "worst_index": [59, 938], "worst_out": 0.02872403511728294, "worst_ref": 0.028724035117282904}, "float64/64x1023/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4d36d2", "dtype": "float64", "kind": "with_inf", "max_abs": 5.551115123125783e-17, "name": "float64/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 8.914634735261979e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.287, "used": "\u003c0.01%", "worst_index": [18, 465], "worst_out": 0.022580835923123554, "worst_ref": 0.0225808359231235}, "float64/64x1023/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4c36ce", "dtype": "float64", "kind": "with_nan", "max_abs": 5.204170427930421e-17, "name": "float64/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 8.621171439634326e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.28, "used": "\u003c0.01%", "worst_index": [10, 175], "worst_out": 0.024732625843192836, "worst_ref": 0.024732625843192784}};
 const okIcon = "\u003cdiv class=\"state ok\"\u003e\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"9\"/\u003e\u003cpath d=\"M8 12l3 3 5-6\"/\u003e\u003c/svg\u003ePassed\u003c/div\u003e";
 const badIcon = (reason) => "\u003cdiv class=\"state bad\"\u003e\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003cpath d=\"M12 3.5l9.5 16.5h-19z\"/\u003e\u003cpath d=\"M12 10v4.5M12 17.5v.01\"/\u003e\u003c/svg\u003eFailed: \u003c/div\u003e".replace("Failed: ", "Failed: " + reason.replace(/</g, "&lt;"));
 const sci = (v) => (v === null || v === undefined) ? "—" : Number(v).toExponential(2);

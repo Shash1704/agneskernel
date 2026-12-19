@@ -124,8 +124,8 @@ def test_unbenchmarked_run_cannot_be_approved_but_can_be_rejected(monkeypatch):
 
 def _pipeline_without_bench(spec, client, store, dtypes, **kw):
     """A pipeline whose benchmark step is skipped, like the pre-benchmark runs in the DB."""
-    from agneskernel.pipeline import run_pipeline
     import agneskernel.pipeline as p
+    from agneskernel.pipeline import run_pipeline
     real_apply = p.apply_benchmark
     p.apply_benchmark = lambda ev, bench: ev
     try:

@@ -158,7 +158,8 @@ def test_old_database_gets_new_columns(tmp_path):
     old.execute("CREATE TABLE attempts (id INTEGER PRIMARY KEY, run_id INTEGER, round INTEGER, model TEXT, "
                 "prompt TEXT, response TEXT, code TEXT, failure_type TEXT, error TEXT, gate_json TEXT, "
                 "bench_json TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, cost_usd REAL, created_at TEXT)")
-    old.commit(); old.close()
+    old.commit()
+    old.close()
     s = Store(path)
     cols = {r["name"] for r in s.conn.execute("PRAGMA table_info(attempts)")}
     assert {"finish_reason", "reasoning_tokens"} <= cols

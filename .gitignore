@@ -13,3 +13,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+
+# Context packs for teammates (regenerate with tools/make_context.py)
+context/
+
+# Private signing key (M14); keys/public.pem is committed
+.keys/
+
+# Exception: the demo database is committed after checking it contains no key
+!demo/demo.db

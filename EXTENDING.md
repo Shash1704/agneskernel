@@ -1,0 +1,134 @@
+# Extending AgnesKernel
+
+AgnesKernel is complete without any add-on. Add-ons go **on top**, as new files in the
+folders below. Do not edit core files (anything not listed here); if you think core needs
+a change, say so in your PR and Shashwat will make it.
+
+Every add-on arrives as a pull request. It is checked with `pytest -q` and `ruff check`,
+plus these rules:
+- Only the folders below are touched.
+- No `fastmath`, no new dependencies, no secrets, no hard-coded test values.
+- Kernels use only `numpy`, `numba` and `math`.
+- Say "verified within tolerance on the test suite", never "proven".
+
+An add-on that fails its own tests is left out. It is never "fixed" by weakening a check.
+
+## 1. A new operator: `agneskernel/specs/<name>.yaml` + `agneskernel/operators/<name>.py`
+
+Two files with the same name. `registry.py` finds them automatically, and then
+`python -m agneskernel.cli run <name>` works.
+
+The spec (copy `specs/softmax.yaml`):
+
+```yaml
+name: <name>
+reference: agneskernel.operators.<name>:reference
+signature: "def kernel(x: np.ndarray) -> np.ndarray"   # must equal SIGNATURE in the module
+description: "One sentence for the model."
+dtypes: [float32, float64]
+shapes: [[1, 7], [64, 1023], [512, 4096]]               # the operator decides what a shape means
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-6}
+  float64: {rtol: 1.0e-10, atol: 1.0e-12}
+allowed_backends: [numba]
+```
+
+The module must export exactly (copy `operators/softmax.py`):
+
+| Name | What it is |
+|---|---|
+| `SIGNATURE` | The kernel signature, the same string as in the spec. |
+| `reference(*args)` | Vectorized NumPy ground truth **and** benchmark baseline. Self-contained: only `numpy` and `math`, because its source is copied into the sandbox and shown to the model. |
+| `make_cases(dtype, shape, rng)` | A list of `Case(name, args)`: named edge cases built **only** from `rng`. The **first** case is also the benchmark input, so make it an ordinary input. Names must be unique. |
+| `bytes_moved(*args)` | Minimum bytes read plus written (used for roofline and sanity checks). |
+| `flops(*args)` | Floating-point operations (used for the roofline). |
+| `RELATIONS` (optional) | Metamorphic relations (section 3). |
+
+Run `python -c "from agneskernel.registry import discover; print(discover())"`. Your
+operator must be in the first list, with no entry in the problems dict.
+
+## 2. A planted bug: `agneskernel/redteam/bugs/<operator>_<what>.py`
+
+A broken kernel that the checks must catch. Start it with header lines:
+
+```python
+# OPERATOR: softmax
+# BUG: forgets to subtract the row max
+# EXPECT: gate        # safety | gate | sanity
+```
+
+The expected stage means:
+- `safety`: the static scan rejects it before it runs.
+- `gate`: it runs, but the sandbox or the accuracy gate fails it.
+- `sanity`: it passes the gate but is physically implausible (M13).
+
+`tests/test_extensions.py` runs every bug. A bug caught at the wrong stage fails the test:
+it tells us nothing about the stage it was meant for. Before you add a bug, check the
+existing headers in that folder so you don't repeat one.
+
+## 3. A metamorphic relation: `RELATIONS` in an operator module
+
+A property that must hold without any reference, for example
+`softmax(x + c) == softmax(x)`. Add a `Relation` (see `agneskernel/types.py`):
+- `inputs(args, rng)` returns a list of extra argument tuples to run the kernel on.
+- `check(args, outs)` returns `(got, expected)`. Here `outs[0]` is the kernel on the
+  original input and `outs[i]` is the kernel on the i-th extra input.
+- `exact=True` means bit-for-bit equality. Use it only when it is truly exact: scaling by
+  2, a permutation that keeps the memory layout. Mind summation order.
+
+The reference must satisfy every relation (this is tested). The gate uses relations from M12.
+
+## 4. Extra tests: `tests/extra/test_*.py`
+
+Collected by pytest automatically. Good candidates:
+- Property tests with `hypothesis`.
+- Differential tests: write an **independent** reference (from a different model or a
+  textbook) and compare it with ours. A disagreement is a bug to investigate, not noise.
+
+See `tests/extra/test_example_softmax_properties.py`.
+
+## 5. An external kernel: `kernels/external/<source>/<operator>.py`
+
+A kernel written outside Agnes (by hand, ChatGPT or Gemini). Start it with:
+
+```python
+# OPERATOR: softmax
+# SOURCE: chatgpt          # same as the folder name
+# AUTHOR: <your name>
+# MODEL: <model, or hand-written>
+```
+
+It must define `kernel` with the operator's signature and follow the kernel rules. It goes
+through exactly the same safety scan and hidden-input gate as Agnes kernels; the test
+suite checks every file here. `cli verify-external` (M14) adds the benchmark. See
+`kernels/external/example/softmax.py`.
+
+## 6. UI polish: `agneskernel/static/theme.css` and `agneskernel/templates/partials/*.html`
+
+- `theme.css` is inlined after the built-in styles on every page, including the GitHub
+  Pages snapshot. Override the colour variables in `:root { ... }`. It must not contain
+  `</`.
+- Every `partials/*.html` is included at the end of every page, in file-name order.
+
+See the footnote example: `partials/footnote.html`, styled by `.site-footnote` in `theme.css`.
+
+## 7. Team documents: `docs/team/`
+
+The deck, video script, Q&A, technical report and threats-to-validity note. **Do not touch
+the rest of `docs/`**: it is the generated GitHub Pages snapshot.
+
+## 8. Security handoffs: `handoff/security_<name>.md`
+
+Format and process: CLAUDE.md section 10. Handoffs are reviewed item by item. Nothing in
+them is applied automatically.
+
+## Context packs
+
+Teammates working in ChatGPT or Gemini can't see the repo. Shashwat generates a pack per
+person:
+
+```bash
+python tools/make_context.py saachi     # or yash, vanshika -> context/<role>.txt
+```
+
+Paste the pack into the chat before asking for an add-on.

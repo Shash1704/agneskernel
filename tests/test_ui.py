@@ -40,10 +40,13 @@ def test_graph_draws_repairs_selection_and_review():
 
 from types import SimpleNamespace  # noqa: E402
 
-from agneskernel.ui import (accuracy_heatmap, heat_color, token_bars,  # noqa: E402
-                            tolerance_used)
+from agneskernel.ui import accuracy_heatmap, heat_color, token_bars, tolerance_used  # noqa: E402
 
-TOL = lambda dtype: SimpleNamespace(rtol=1e-5, atol=1e-6) if dtype == "float32" else SimpleNamespace(rtol=1e-10, atol=1e-12)
+
+def TOL(dtype):  # upper-case: it stands in for a tolerance constant
+    if dtype == "float32":
+        return SimpleNamespace(rtol=1e-5, atol=1e-6)
+    return SimpleNamespace(rtol=1e-10, atol=1e-12)
 
 
 def case(name, passed=True, max_abs=1e-9, ref=0.5, bad=0.0):

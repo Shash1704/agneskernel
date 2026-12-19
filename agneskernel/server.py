@@ -27,11 +27,12 @@ from __future__ import annotations
 import difflib
 import json
 import threading
-from datetime import datetime
 from collections import defaultdict
+from collections.abc import Callable
 from contextlib import asynccontextmanager, closing
+from datetime import datetime
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Literal
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -48,12 +49,26 @@ from agneskernel.spec import load_spec
 from agneskernel.store import Store
 from agneskernel.ui import accuracy_heatmap, bench_ranges, highlight, pipeline_graph, token_bars
 
+
+def ui_extensions(pkg: Path = Path(__file__).parent) -> dict:
+    """Teammates' UI add-ons (extension points): static/theme.css is inlined after the
+    built-in styles, and every templates/partials/*.html is included at the end of the page.
+    Inlined (not linked) so the static GitHub Pages snapshot gets them too."""
+    css_file = pkg / "static" / "theme.css"
+    css = css_file.read_text() if css_file.exists() else ""
+    if "</" in css:  # would close the <style> tag and let HTML/JS in; CSS never needs it
+        css = "/* theme.css ignored: it contains '</' */"
+    partials = sorted(f"partials/{f.name}" for f in (pkg / "templates" / "partials").glob("*.html"))
+    return {"theme_css": css, "partials": partials}
+
+
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Tracebacks contain temp-dir and home paths; shorten them so the screen stays readable.
 # Every error shown in a page also passes through redact (R9), even rows stored before it existed.
 TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
 TEMPLATES.env.globals.update(home="/", run_url="/runs/{}/page", static=False)
+TEMPLATES.env.globals.update(ui_extensions())
 ACTIVE = {"queued", "running"}
 
 @asynccontextmanager
@@ -187,7 +202,7 @@ def start_run(req: StartRun, background: BackgroundTasks) -> dict:
     try:
         spec = load_spec(req.operator)
     except FileNotFoundError:
-        raise HTTPException(404, f"Unknown operator '{req.operator}'")
+        raise HTTPException(404, f"Unknown operator '{req.operator}'") from None
     dtypes = list(spec.dtypes) if req.dtype == "both" else [req.dtype]
     seed = new_seed()
     with closing(open_store()) as store:

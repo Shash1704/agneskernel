@@ -1,5 +1,5 @@
 name: softmax
-reference: agneskernel.operators.softmax:softmax_ref
+reference: agneskernel.operators.softmax:reference
 signature: "def kernel(x: np.ndarray) -> np.ndarray"
 description: "Row-wise softmax over the last axis of a 2D array."
 dtypes: [float32, float64]

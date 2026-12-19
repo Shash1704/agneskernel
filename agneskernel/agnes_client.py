@@ -5,7 +5,9 @@ Responsibilities:
   * retry HTTP 429/503 with bounded exponential backoff + jitter (free tier ~30 req/min);
     also 502/504 and dropped connections, which are just as temporary. A server's Retry-After
     is honoured (never beyond the cap). Worst case per call: max_retries x cap = 5 x 30 s,
-  * record prompt/completion tokens from every reply and turn them into a USD cost.
+  * record prompt/completion tokens from every reply and turn them into a USD cost,
+  * pace requests to at most `max_rpm` per minute across the whole process (--max-rpm), so a
+    batch of runs stays under the free-tier limit instead of relying on 429s to slow it down.
 
 The network call is injectable (`transport`), so tests and the offline demo can use a
 fake without touching the internet. The API key is read from Settings, never hardcoded.
@@ -14,8 +16,10 @@ fake without touching the internet. The API key is read from Settings, never har
 from __future__ import annotations
 
 import random
+import threading
 import time
-from typing import Any, Callable, Literal, Protocol
+from collections.abc import Callable
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
 
@@ -54,6 +58,35 @@ class AgnesConfigError(RuntimeError):
     pass
 
 
+class AgnesThrottleError(RuntimeError):
+    """Waiting for the next request slot (--max-rpm) would overrun the run's time budget."""
+
+
+class RateLimiter:
+    """Spaces request STARTS at least 60 / max_rpm seconds apart, process-wide.
+
+    One shared instance (RATE_LIMITER) covers every client in the process, so parallel
+    server runs and retries all count toward the same per-minute limit. `reserve` books
+    the next slot and returns how long the caller must wait for it."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._next = 0.0
+        self._lock = threading.Lock()
+
+    def reserve(self, max_rpm: float) -> float:
+        if max_rpm <= 0:  # 0 = no throttle
+            return 0.0
+        with self._lock:
+            now = self._clock()
+            start = max(now, self._next)
+            self._next = start + 60.0 / max_rpm
+            return start - now
+
+
+RATE_LIMITER = RateLimiter()
+
+
 def explain_api_error(exc: Exception, settings: Settings | None = None) -> str:
     """Turn an API exception into one sentence someone can act on during a live demo.
     The API's own error text can echo the key (or part of it), so the result is redacted."""
@@ -77,6 +110,8 @@ def _explain(exc: Exception, s: Settings) -> str:
     if status is not None:
         return f"Agnes refused the request (HTTP {status}): {str(exc)[:300]}"
     name = type(exc).__name__
+    if isinstance(exc, AgnesThrottleError):
+        return f"{exc} Raise --max-rpm (or AGNES_MAX_RPM) or start fewer runs at once."
     if "Timeout" in name:
         return f"Agnes did not answer in time. {offline_tip}"
     if "Connection" in name:
@@ -119,7 +154,8 @@ def _openai_transport(settings: Settings) -> Transport:
     if not settings.api_key:
         raise AgnesConfigError("AGNES_API_KEY is not set. Copy .env.example to .env and add your key.")
     # max_retries=0: we do our own retry policy below so it is visible and testable.
-    client = OpenAI(api_key=settings.api_key, base_url=settings.base_url, max_retries=0, timeout=300)  # long reasoning can take minutes
+    # timeout=300: long reasoning can take minutes.
+    client = OpenAI(api_key=settings.api_key, base_url=settings.base_url, max_retries=0, timeout=300)
 
     def call(model: str, messages: list[dict[str, str]]) -> Any:
         # Never wait longer than the run has left (R11); 300 s alone is the per-call ceiling.
@@ -136,10 +172,24 @@ class AgnesClient:
         settings: Settings | None = None,
         transport: Transport | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        limiter: RateLimiter | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self._transport = transport or _openai_transport(self.settings)
         self._sleep = sleep
+        self._limiter = limiter or RATE_LIMITER
+
+    def _wait_for_slot(self) -> None:
+        """Block until this process may send another request (--max-rpm)."""
+        wait = self._limiter.reserve(self.settings.max_rpm)
+        if wait <= 0:
+            return
+        left = remaining()
+        if left is not None and wait >= left:
+            raise AgnesThrottleError(
+                f"The --max-rpm limit ({self.settings.max_rpm:g} requests/min) means the next request "
+                f"could only start in {wait:.0f} s, after the run's time budget ends.")
+        self._sleep(wait)
 
     def _model_and_prices(self, role: Role) -> tuple[str, float, float]:
         s = self.settings
@@ -151,6 +201,7 @@ class AgnesClient:
         model, price_in, price_out = self._model_and_prices(role)
         retries, waited = 0, 0.0
         while True:
+            self._wait_for_slot()  # every try, retries included, counts toward --max-rpm
             try:
                 resp = self._transport(model, messages)
                 break

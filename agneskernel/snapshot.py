@@ -38,7 +38,8 @@ def build_version(exports: list[Path]) -> str:
     """Short hash of everything that shapes the pages: exports, templates and view code."""
     pkg = Path(__file__).parent
     h = hashlib.sha1()
-    for f in [*map(Path, exports), *sorted((pkg / "templates").glob("*.html")),
+    for f in [*map(Path, exports), *sorted((pkg / "templates").rglob("*.html")),
+              *sorted((pkg / "static").glob("*.css")),
               pkg / "ui.py", pkg / "server.py", pkg / "snapshot.py"]:
         h.update(f.read_bytes())
     return h.hexdigest()[:10]

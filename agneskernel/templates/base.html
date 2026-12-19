@@ -189,6 +189,8 @@
     .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
   }
 </style>
+{% if theme_css %}<style>/* static/theme.css (add-on) */
+{{ theme_css|safe }}</style>{% endif %}
 {% block style %}{% endblock %}
 </head>
 <body>
@@ -243,6 +245,8 @@ document.querySelectorAll("time[data-ago]").forEach((t) => {
   t.textContent = `${n} ${u} ago`;
 });
 </script>
+{% for p in partials %}{% include p %}
+{% endfor %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

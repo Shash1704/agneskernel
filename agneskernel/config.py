@@ -52,6 +52,8 @@ class Settings:
     backoff_cap_s: float = 30.0
     # R11: a full run must finish within this many seconds (0 = no limit).
     run_budget_s: float = 300.0
+    # Requests per minute to Agnes, process-wide (0 = no throttle). Free tier is ~30.
+    max_rpm: float = 30.0
 
 
 def get_settings() -> Settings:
@@ -71,4 +73,5 @@ def get_settings() -> Settings:
         max_output_tokens=_int("AGNES_MAX_OUTPUT_TOKENS", 16384),
         db_path=os.environ.get("AGNES_DB_PATH", str(PACKAGE_DIR.parent / "agneskernel.db")),
         run_budget_s=_float("AGNES_RUN_BUDGET_S", 300.0),
+        max_rpm=_float("AGNES_MAX_RPM", 30.0),
     )

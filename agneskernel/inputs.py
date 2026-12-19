@@ -1,41 +1,23 @@
-"""Hidden test-input generator.
+"""Hidden test-input generator, for any registered operator.
 
 Each run draws a FRESH seed (logged by the caller) so a model cannot memorise inputs,
-yet any run can be reproduced exactly from its seed. For every dtype x shape we build
-named edge cases aimed at classic kernel bugs (overflow, NaN/Inf handling, strides).
-
-Milestone 1 covers dense 2D-input operators (softmax). CSR / stencil cases come later.
+yet any run can be reproduced exactly from its seed. For every dtype x shape in the spec
+we ask the operator module for its named edge cases (`make_cases`), then label each one
+"dtype/shape/kind", e.g. "float32/64x1023/large_pos".
 """
 
 from __future__ import annotations
 
 import secrets
-from dataclasses import dataclass
+from dataclasses import replace
 
 import numpy as np
 
+from agneskernel.registry import get_operator
 from agneskernel.spec import OperatorSpec
+from agneskernel.types import Case
 
-CASE_KINDS = (
-    "normal",
-    "large_pos",       # ~1e4: exp() overflows unless the row max is subtracted
-    "large_neg",       # ~-1e4: exp() underflows to 0 -> 0/0 if unstable
-    "all_equal_rows",  # every element in a row equal -> uniform output
-    "tiny",            # ~1e-30
-    "mixed_sign",
-    "non_contiguous",  # a transposed view: catches kernels that assume C-contiguity
-    "with_inf",
-    "with_nan",
-)
-
-
-@dataclass(frozen=True)
-class Case:
-    name: str          # unique, e.g. "float32/64x1023/large_pos"
-    kind: str          # one of CASE_KINDS
-    dtype: str
-    shape: tuple[int, ...]
-    x: np.ndarray
+__all__ = ["Case", "new_seed", "generate_cases", "benchmark_args"]
 
 
 def new_seed() -> int:
@@ -43,47 +25,29 @@ def new_seed() -> int:
     return secrets.randbits(32)
 
 
-def _make(kind: str, shape: tuple[int, int], dtype: np.dtype, rng: np.random.Generator) -> np.ndarray:
-    rows, cols = shape
-    if kind == "normal":
-        x = rng.standard_normal(shape)
-    elif kind == "large_pos":
-        x = 1e4 + 10.0 * rng.standard_normal(shape)
-    elif kind == "large_neg":
-        x = -1e4 + 10.0 * rng.standard_normal(shape)
-    elif kind == "all_equal_rows":
-        x = np.repeat(rng.standard_normal((rows, 1)) * 5.0, cols, axis=1)
-    elif kind == "tiny":
-        x = 1e-30 * rng.standard_normal(shape)
-    elif kind == "mixed_sign":
-        x = rng.choice([-1.0, 1.0], size=shape) * rng.uniform(0.0, 50.0, size=shape)
-    elif kind == "non_contiguous":
-        # Build (cols, rows) contiguous, then transpose -> (rows, cols) with Fortran strides.
-        return rng.standard_normal((cols, rows)).astype(dtype).T
-    elif kind == "with_inf":
-        x = rng.standard_normal(shape)
-        x[rng.integers(rows), rng.integers(cols)] = -np.inf
-        x[rng.integers(rows), rng.integers(cols)] = np.inf  # may land on the same row; fine
-    elif kind == "with_nan":
-        x = rng.standard_normal(shape)
-        x[rng.integers(rows), rng.integers(cols)] = np.nan
-    else:
-        raise ValueError(f"unknown case kind: {kind}")
-    return np.ascontiguousarray(x, dtype=dtype)
+def _label(case: Case, dtype_name: str, shape: tuple[int, ...]) -> Case:
+    tag = "x".join(map(str, shape))
+    return replace(case, name=f"{dtype_name}/{tag}/{case.name}", kind=case.name,
+                   dtype=dtype_name, shape=shape)
 
 
 def generate_cases(spec: OperatorSpec, seed: int, dtypes: list[str] | None = None) -> list[Case]:
     """All hidden cases for one run. Same (spec, seed) always gives identical arrays."""
+    module = get_operator(spec.name).module
     rng = np.random.default_rng(seed)
     cases: list[Case] = []
     for dtype_name in dtypes or spec.dtypes:
-        dtype = np.dtype(dtype_name)
         for shape_list in spec.shapes:
             shape = tuple(shape_list)
-            if len(shape) != 2:
-                raise NotImplementedError("Milestone 1 supports 2D dense inputs only")
-            for kind in CASE_KINDS:
-                x = _make(kind, shape, dtype, rng)  # type: ignore[arg-type]
-                tag = "x".join(map(str, shape))
-                cases.append(Case(f"{dtype_name}/{tag}/{kind}", kind, dtype_name, shape, x))
+            made = module.make_cases(np.dtype(dtype_name), shape, rng)
+            names = [c.name for c in made]
+            if len(set(names)) != len(names):
+                raise ValueError(f"{spec.name}.make_cases returned duplicate case names: {names}")
+            cases.extend(_label(c, dtype_name, shape) for c in made)
     return cases
+
+
+def benchmark_args(spec: OperatorSpec, dtype_name: str, shape: list[int], rng: np.random.Generator) -> tuple:
+    """Benchmark input: the operator's FIRST case (by contract an ordinary input)."""
+    module = get_operator(spec.name).module
+    return module.make_cases(np.dtype(dtype_name), tuple(shape), rng)[0].args

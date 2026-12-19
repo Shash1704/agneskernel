@@ -8,7 +8,8 @@ import numpy as np
 import pytest
 
 from agneskernel.gate import CaseResult, GateReport, check_case, evaluate
-from agneskernel.inputs import CASE_KINDS, generate_cases
+from agneskernel.inputs import generate_cases
+from agneskernel.operators.softmax import CASE_KINDS
 from agneskernel.spec import Tolerance, load_spec
 
 SEED = 12345
@@ -76,7 +77,7 @@ def test_spec_loads(spec):
     assert spec.name == "softmax"
     assert spec.tolerance_for("float32").rtol == 1e-5
     assert spec.largest_shape == [512, 4096]
-    assert "def softmax_ref" in spec.reference_source()
+    assert "def reference" in spec.reference_source()
 
 
 def test_inputs_cover_every_kind_dtype_shape(spec, cases):
@@ -89,8 +90,8 @@ def test_inputs_cover_every_kind_dtype_shape(spec, cases):
 def test_inputs_reproducible_from_seed(spec):
     a, b = generate_cases(spec, 7), generate_cases(spec, 7)
     c = generate_cases(spec, 8)
-    assert all(np.array_equal(x.x, y.x, equal_nan=True) for x, y in zip(a, b))
-    assert not all(np.array_equal(x.x, y.x, equal_nan=True) for x, y in zip(a, c))
+    assert all(np.array_equal(x.x, y.x, equal_nan=True) for x, y in zip(a, b, strict=True))
+    assert not all(np.array_equal(x.x, y.x, equal_nan=True) for x, y in zip(a, c, strict=True))
 
 
 def test_special_cases_are_special(cases):

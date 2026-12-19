@@ -1,0 +1,25 @@
+# Tool configuration only (the project is run from the repo, not installed as a package).
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["docs", "context"]
+
+[tool.ruff.lint]
+# E/W: style errors, F: real bugs (undefined names, unused imports), I: import order,
+# B: likely bugs (mutable defaults, etc.), UP: modern syntax for Python 3.11.
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = [
+    "E731",  # lambda assignments: used deliberately for short Relation checks
+    "B008",  # function calls in defaults: FastAPI's dependency style
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Planted bugs are broken on purpose (e.g. an unused import is part of the bug).
+"agneskernel/redteam/bugs/*" = ["F401", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "security: acceptance tests from the security handoffs (run alone with `pytest -m security`)",
+]

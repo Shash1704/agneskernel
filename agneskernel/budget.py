@@ -9,9 +9,9 @@ each server worker thread gets its own deadline.
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Iterator
 
 _deadline: ContextVar[float | None] = ContextVar("run_deadline", default=None)
 

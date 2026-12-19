@@ -10,3 +10,8 @@ pytest
 rich
 jinja2
 pyyaml
+hypothesis
+ruff
+cryptography
+matplotlib
+mpmath

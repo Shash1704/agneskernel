@@ -27,7 +27,7 @@ from agneskernel.inputs import Case
 STDERR_LIMIT = 2000
 
 RUNNER = r'''
-"""Sandbox runner: load candidate.py, call kernel() on every input, save outputs."""
+"""Sandbox runner: load candidate.py, call kernel(*args) on every case, save outputs."""
 import importlib.util, json, sys, traceback
 from pathlib import Path
 
@@ -51,11 +51,17 @@ try:
 except Exception:
     NumbaError = ()
 
+def load_args(prefix, kinds):
+    # Arrays come back as arrays; scalars (e.g. n_rows) come back as plain Python numbers.
+    vals = [np.load(work / f"{prefix}_{j}.npy") for j in range(len(kinds))]
+    return tuple(v.item() if k == "scalar" else v for v, k in zip(vals, kinds))
+
 manifest = json.loads((work / "manifest.json").read_text())
-for i, name in enumerate(manifest):
-    x = np.load(work / f"in_{i:04d}.npy")
+for i, entry in enumerate(manifest):
+    name = entry["name"]
+    args = load_args(f"in_{i:04d}", entry["kinds"])
     try:
-        out = kernel(x)
+        out = kernel(*args)
     except NumbaError:  # typing/lowering errors surface on first call with new types
         finish({"ok": False, "failure_type": "compile", "case": name, "error": traceback.format_exc()})
     except Exception:
@@ -134,6 +140,16 @@ def minimal_env(workdir: Path, threads: int | None = None) -> dict[str, str]:
     return env
 
 
+def save_args(workdir: Path, prefix: str, args: tuple) -> list[str]:
+    """Write each argument as <prefix>_<j>.npy and return its kind ("array" or "scalar").
+    .npy keeps memory order, so a non-contiguous (Fortran-order) case survives the trip."""
+    kinds = []
+    for j, a in enumerate(args):
+        kinds.append("array" if isinstance(a, np.ndarray) else "scalar")
+        np.save(workdir / f"{prefix}_{j}.npy", np.asarray(a))
+    return kinds
+
+
 def run_in_sandbox(
     code: str,
     cases: list[Case],
@@ -147,9 +163,9 @@ def run_in_sandbox(
     workdir.mkdir(parents=True, exist_ok=True)
     (workdir / "candidate.py").write_text(code)
     (workdir / "runner.py").write_text(RUNNER)
-    (workdir / "manifest.json").write_text(json.dumps([c.name for c in cases]))
-    for i, c in enumerate(cases):
-        np.save(workdir / f"in_{i:04d}.npy", c.x)  # .npy keeps Fortran order -> non_contiguous survives
+    manifest = [{"name": c.name, "kinds": save_args(workdir, f"in_{i:04d}", c.args)}
+                for i, c in enumerate(cases)]
+    (workdir / "manifest.json").write_text(json.dumps(manifest))
 
     preexec = _limits(mem_bytes, cpu_s) if sys.platform.startswith("linux") else None
     try:

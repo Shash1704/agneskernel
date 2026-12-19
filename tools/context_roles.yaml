@@ -1,0 +1,38 @@
+# One entry per teammate: what they may add, and which files show a complete example.
+# Read by tools/make_context.py. Paths are relative to the repo root.
+
+saachi:
+  model: ChatGPT
+  menu:
+    - "Planted bugs in agneskernel/redteam/bugs/ (EXTENDING.md section 2). Aim for bugs the gate might MISS."
+    - "Metamorphic relations for existing operators (EXTENDING.md section 3)."
+    - "Security handoff handoff/security_saachi.md, IDs S-SEC-*: gate and benchmark integrity, repair-loop prompt injection, certificate crypto, CI supply chain (CLAUDE.md section 10)."
+  examples:
+    - agneskernel/redteam/bugs/softmax_unstable.py
+    - agneskernel/redteam/bugs/softmax_import_os.py
+    - agneskernel/operators/softmax.py
+  list_bug_headers: true
+
+yash:
+  model: ChatGPT
+  menu:
+    - "New operators: specs/<name>.yaml + operators/<name>.py (EXTENDING.md section 1)."
+    - "Differential and property tests in tests/extra/ (EXTENDING.md section 4)."
+    - "External kernels in kernels/external/<source>/ (EXTENDING.md section 5)."
+    - "Security handoff handoff/security_yash.md, IDs Y-SEC-*: sandbox and code execution (CLAUDE.md section 10)."
+  examples:
+    - agneskernel/specs/softmax.yaml
+    - agneskernel/operators/softmax.py
+    - tests/extra/test_example_softmax_properties.py
+    - kernels/external/example/softmax.py
+
+vanshika:
+  model: Gemini
+  menu:
+    - "UI polish: agneskernel/static/theme.css and agneskernel/templates/partials/*.html (EXTENDING.md section 6)."
+    - "Deck, video script, Q&A and report in docs/team/ (EXTENDING.md section 7)."
+    - "Security handoff handoff/security_vanshika.md, IDs V-SEC-*: web UI, fleet network, secrets, logs, audit log, security page (CLAUDE.md section 10)."
+  examples:
+    - agneskernel/static/theme.css
+    - agneskernel/templates/partials/footnote.html
+    - docs/team/README.md

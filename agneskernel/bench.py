@@ -20,7 +20,6 @@ Only kernels that already passed the accuracy gate in the same run are benchmark
 
 from __future__ import annotations
 
-import inspect
 import json
 import os
 import platform
@@ -33,10 +32,12 @@ import numpy as np
 from pydantic import BaseModel
 
 from agneskernel.budget import bounded, remaining
-from agneskernel.sandbox import _limits, _truncate, describe_exit, minimal_env
+from agneskernel.inputs import benchmark_args
+from agneskernel.sandbox import _limits, _truncate, describe_exit, minimal_env, save_args
 from agneskernel.spec import OperatorSpec
 
 SUSPICIOUS_SPEEDUP = 50.0
+REFERENCE_HEADER = "import math\nimport numpy as np\n\n\n"
 
 BENCH_RUNNER = r'''
 """Benchmark runner: time reference vs candidate on the same inputs, interleaved."""
@@ -67,20 +68,21 @@ try:
     ref = getattr(load("reference"), cfg["ref_fn"])
     results = []
     for item in cfg["inputs"]:
-        x = np.load(work / item["file"])
+        vals = [np.load(work / f"{item['prefix']}_{j}.npy") for j in range(len(item["kinds"]))]
+        args = tuple(v.item() if k == "scalar" else v for v, k in zip(vals, item["kinds"]))
         for _ in range(cfg["warmup"]):  # includes Numba JIT compile for this dtype
-            ref(x)
-            cand(x)
+            ref(*args)
+            cand(*args)
         base_ns, cand_ns = [], []
         gc.disable()
         for _ in range(cfg["repeats"]):
-            t0 = time.perf_counter_ns(); ref(x)
-            t1 = time.perf_counter_ns(); cand(x)
+            t0 = time.perf_counter_ns(); ref(*args)
+            t1 = time.perf_counter_ns(); cand(*args)
             t2 = time.perf_counter_ns()
             base_ns.append(t1 - t0)
             cand_ns.append(t2 - t1)
         gc.enable()
-        results.append({"dtype": item["dtype"], "shape": list(x.shape),
+        results.append({"dtype": item["dtype"], "shape": item["shape"],
                         "baseline_ns": base_ns, "candidate_ns": cand_ns})
 except Exception:
     finish({"ok": False, "error": traceback.format_exc()})
@@ -100,7 +102,7 @@ class Timing(BaseModel):
     p90_ns: float
 
     @classmethod
-    def from_samples(cls, ns: list[int]) -> "Timing":
+    def from_samples(cls, ns: list[int]) -> Timing:
         a = np.asarray(ns, dtype=np.float64)
         return cls(median_ns=float(np.median(a)), p10_ns=float(np.percentile(a, 10)),
                    p90_ns=float(np.percentile(a, 90)))
@@ -125,7 +127,7 @@ class BenchResult(BaseModel):
     warmup: int = 5
     repeats: int = 30
     platform: str = ""
-    single_thread: "BenchResult | None" = None   # same benchmark with 1 thread, for context
+    single_thread: BenchResult | None = None   # same benchmark with 1 thread, for context
 
     def per_dtype_single(self) -> dict[str, float]:
         """dtype -> 1-thread speedup (empty if not measured)."""
@@ -203,21 +205,21 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
               warmup: int, repeats: int, timeout_s: int, shape: list[int] | None) -> BenchResult:
     """One benchmark subprocess at a fixed thread count."""
     shape = shape or spec.largest_shape
-    ref_module = inspect.getmodule(spec.reference_fn())
     rng = np.random.default_rng(seed)
 
     with tempfile.TemporaryDirectory(prefix="agneskernel_bench_") as tmp:
         work = Path(tmp)
         (work / "candidate.py").write_text(code)
-        # The reference module's own source, so the baseline runs exactly as in the gate
-        # but without importing our package into the sandbox.
-        (work / "reference.py").write_text(inspect.getsource(ref_module))
+        # Only the reference FUNCTION's source (the operator contract requires it to need
+        # nothing but numpy/math), so the baseline runs exactly as in the gate without
+        # importing our package into the sandbox.
+        (work / "reference.py").write_text(REFERENCE_HEADER + spec.reference_source())
         (work / "bench_runner.py").write_text(BENCH_RUNNER)
         inputs = []
         for d in dtypes:
-            f = f"bench_{d}.npy"
-            np.save(work / f, rng.standard_normal(shape).astype(d))
-            inputs.append({"dtype": d, "file": f})
+            prefix = f"bench_{d}"
+            kinds = save_args(work, prefix, benchmark_args(spec, d, shape, rng))
+            inputs.append({"dtype": d, "prefix": prefix, "kinds": kinds, "shape": list(shape)})
         (work / "bench_config.json").write_text(json.dumps({
             "inputs": inputs, "warmup": warmup, "repeats": repeats,
             "ref_fn": spec.reference.split(":")[1], "cores": _cores(threads),

@@ -3,7 +3,6 @@
 These run real subprocesses and real Numba compiles, on small shapes to stay fast.
 """
 
-import numpy as np
 import pytest
 
 from agneskernel import pipeline

@@ -1,0 +1,11 @@
+/* UI add-on (extension point). Inlined after the built-in styles, so rules here win.
+   Built-in colours are CSS variables in templates/base.html (e.g. --ink, --muted, --line):
+   override them in :root { ... }. Must not contain the two characters "<" then "/".
+   Example below: styles the footnote from templates/partials/footnote.html. */
+.site-footnote {
+  max-width: 1200px;
+  margin: 24px auto 32px;
+  padding: 0 24px;
+  color: var(--muted, #8a8f98);
+  font-size: 12px;
+}

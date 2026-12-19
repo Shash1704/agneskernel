@@ -40,7 +40,7 @@ def test_clean_kernel_passes(spec):
         ("from socket import socket", "import from 'socket'"),
         ("import scipy", "import of 'scipy'"),
         ("from . import x", "import from '.'"),
-        ("from agneskernel.operators.softmax import softmax_ref", "import from 'agneskernel"),
+        ("from agneskernel.operators.softmax import reference", "import from 'agneskernel"),
         ("y = open('f')", "'open'"),
         ("y = eval('1')", "'eval'"),
         ("y = __import__('os')", "'__import__'"),
@@ -48,7 +48,7 @@ def test_clean_kernel_passes(spec):
         ("y = np.__class__", "dunder"),
         ("y = ().__class__.__bases__", "dunder"),
         ("y = np.os", "'.os'"),
-        ("y = softmax_ref", "'softmax_ref'"),
+        ("y = reference", "'reference'"),
         ("from numba import njit\n@njit(fastmath=True)\ndef f(x): return x", "fastmath"),
     ],
 )

@@ -6,9 +6,11 @@ the server with no CDN or chart library, so the demo works offline and as static
 from __future__ import annotations
 
 import html
+import itertools
 import math
 import re
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from markupsafe import Markup
 
@@ -48,8 +50,8 @@ def highlight(code: str) -> Markup:
                 lines[-1].append(f'<span class="tk-{cls}">{esc}</span>' if cls else esc)
     if lines and not lines[-1]:
         lines.pop()
-    rows = "".join(f'<div class="ln"><span class="no">{i}</span><span class="src">{"".join(l) or " "}</span></div>'
-                   for i, l in enumerate(lines, 1))
+    rows = "".join(f'<div class="ln"><span class="no">{i}</span><span class="src">{"".join(ln) or " "}</span></div>'
+                   for i, ln in enumerate(lines, 1))
     return Markup(f'<div class="code">{rows}</div>')
 
 
@@ -124,7 +126,7 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 
         # connectors along the row
         x_prev_right = PAD + A_W
-        for j, (key, state, _cap) in enumerate(states):
+        for j, (_key, state, _cap) in enumerate(states):
             sx = S_X0 + j * (S_W + GAP)
             cls = "edge dim" if state == "skip" else "edge"
             parts.append(f'<line class="{cls}" x1="{x_prev_right}" y1="{cy}" x2="{sx}" y2="{cy}"/>')
@@ -191,10 +193,10 @@ HEAT_STOPS = [(0.0, (18, 20, 42)), (0.3, (62, 34, 128)), (0.55, (176, 32, 72)),
 def heat_color(t: float) -> str:
     """t in [0, 1] -> hex colour on a dark-blue -> red -> orange -> white scale."""
     t = min(max(t, 0.0), 1.0)
-    for (t0, c0), (t1, c1) in zip(HEAT_STOPS, HEAT_STOPS[1:]):
+    for (t0, c0), (t1, c1) in itertools.pairwise(HEAT_STOPS):
         if t <= t1:
             f = (t - t0) / (t1 - t0)
-            r, g, b = (round(a + (z - a) * f) for a, z in zip(c0, c1))
+            r, g, b = (round(a + (z - a) * f) for a, z in zip(c0, c1, strict=True))
             return f"#{r:02x}{g:02x}{b:02x}"
     return "#fff8e6"
 
@@ -269,8 +271,10 @@ def bench_ranges(bench: dict, width: int = 250) -> Markup:
         parts.append(f'<text class="ax" x="0" y="{y + row - 1}">{_esc(c["dtype"].replace("float", "f"))}</text>')
         for key, cls in (("baseline", "base"), ("candidate", "cand")):
             t = c[key]
-            parts.append(f'<rect class="{cls}" x="{left}" y="{y}" width="{max(x(t["median_ns"]) - left, 2):.1f}" height="9" rx="2"/>'
-                         f'<line class="whisker" x1="{x(t["p10_ns"]):.1f}" x2="{x(t["p90_ns"]):.1f}" y1="{y + 4.5}" y2="{y + 4.5}"/>'
+            w = max(x(t["median_ns"]) - left, 2)
+            x10, x90 = x(t["p10_ns"]), x(t["p90_ns"])
+            parts.append(f'<rect class="{cls}" x="{left}" y="{y}" width="{w:.1f}" height="9" rx="2"/>'
+                         f'<line class="whisker" x1="{x10:.1f}" x2="{x90:.1f}" y1="{y + 4.5}" y2="{y + 4.5}"/>'
                          f'<text class="lbl" x="{right + 6}" y="{y + 8}">{t["median_ns"] / 1e6:.2f} ms</text>')
             y += row
         y += 10
@@ -297,6 +301,7 @@ def token_bars(attempts: list[dict], width: int = 250, height: int = 104) -> Mar
             if h > 0:
                 y -= h
                 parts.append(f'<rect class="{cls}" x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2"/>')
-        parts.append(f'<text class="ax" x="{x + bw / 2:.1f}" y="{height - 4}" text-anchor="middle">R{a["round"]}</text>')
+        cx = x + bw / 2
+        parts.append(f'<text class="ax" x="{cx:.1f}" y="{height - 4}" text-anchor="middle">R{a["round"]}</text>')
     return Markup(f'<svg class="minichart" viewBox="0 0 {width} {height}" role="img" '
                   f'aria-label="Tokens per round">{"".join(parts)}</svg>')

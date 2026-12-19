@@ -16,8 +16,8 @@ from __future__ import annotations
 import json
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from pydantic import BaseModel
 
@@ -80,7 +80,7 @@ def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: i
             return CandidateEval(passed=False, failure_type=run.failure_type, error=f"Failed{where}:\n{run.error}")
         # Load outputs one at a time so we never hold every array in memory at once.
         results = [
-            check_case(c.name, run.output(i), ref_fn(c.x), spec.tolerance_for(c.dtype))
+            check_case(c.name, run.output(i), ref_fn(*c.args), spec.tolerance_for(c.dtype))
             for i, c in enumerate(cases)
         ]
 
@@ -114,11 +114,11 @@ def default_benchmark(threads: int | None = None) -> Benchmark:
 def apply_benchmark(ev: CandidateEval, bench: BenchResult) -> CandidateEval:
     """Gate passed; decide on speed. Never reports a speedup for a kernel that failed the gate."""
     if not bench.ok:
-        return ev.model_copy(update={"passed": False, "failure_type": "runtime", "bench": bench,
-                                     "error": f"Verified within tolerance, but the benchmark run failed:\n{bench.error}"})
+        msg = f"Verified within tolerance, but the benchmark run failed:\n{bench.error}"
+        return ev.model_copy(update={"passed": False, "failure_type": "runtime", "bench": bench, "error": msg})
     if bench.speedup is None or bench.speedup <= 1.0:
-        return ev.model_copy(update={"passed": False, "failure_type": "slower", "bench": bench,
-                                     "error": f"Verified within tolerance but not faster than NumPy. {bench.describe()}"})
+        msg = f"Verified within tolerance but not faster than NumPy. {bench.describe()}"
+        return ev.model_copy(update={"passed": False, "failure_type": "slower", "bench": bench, "error": msg})
     return ev.model_copy(update={"bench": bench})
 
 
@@ -182,12 +182,15 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
     else:
         store.set_status(run_id, "running")
     attempts: list[AttemptRecord] = []
+    # Set by every round; the budget check below only reads them from round 1 on.
+    ev: CandidateEval | None = None
+    attempt_id: int | None = None
 
     role, messages = "writer", write_messages(spec, dtypes)
     for rnd in range(max_repairs + 1):
         left = remaining()
         if rnd > 0 and left is not None and left < MIN_ROUND_S:  # R11: stop instead of overrunning
-            status = "rejected_slower" if ev.failure_type == "slower" else "rejected"
+            status = "rejected_slower" if ev and ev.failure_type == "slower" else "rejected"
             msg = (f"Stopped by the time budget after {rnd} round(s): {max(left, 0):.0f} s were left, "
                    f"too little for another repair round. Nothing was accepted.")
             store.finish_run(run_id, status, final_attempt_id=attempt_id, error=msg)

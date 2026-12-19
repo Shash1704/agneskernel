@@ -18,7 +18,6 @@ from tests.test_pipeline_offline import reply, run, spec, store  # noqa: F401 (f
 from tests.test_sandbox import GOOD_NUMBA
 from tests.test_server import SECRET, isolated, page, start_and_finish, use_fake  # noqa: F401 (autouse)
 
-
 # --- redaction --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text", [
@@ -60,7 +59,8 @@ def test_safety_blocks_numpy_file_access(line):
     assert not res.ok and res.failure_type == "safety", line
 
 
-@pytest.mark.parametrize("imp", ["from numpy import loadtxt", "import numpy.lib.npyio", "from numpy.lib.npyio import loadtxt"])
+@pytest.mark.parametrize(
+    "imp", ["from numpy import loadtxt", "import numpy.lib.npyio", "from numpy.lib.npyio import loadtxt"])
 def test_safety_blocks_file_access_imports(imp):
     assert not scan(f"import numpy as np\n{imp}\n\ndef kernel(x):\n    return x\n").ok
 

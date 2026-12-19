@@ -94,7 +94,8 @@ def test_old_databases_gain_the_retry_columns(tmp_path):
     con.execute("CREATE TABLE attempts (id INTEGER PRIMARY KEY, run_id INTEGER, round INTEGER, model TEXT, "
                 "prompt TEXT, response TEXT, code TEXT, failure_type TEXT, error TEXT, gate_json TEXT, "
                 "bench_json TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, cost_usd REAL, created_at TEXT)")
-    con.commit(); con.close()
+    con.commit()
+    con.close()
     s = Store(path)
     cols = {r["name"] for r in s.conn.execute("PRAGMA table_info(attempts)")}
     s.close()
@@ -103,7 +104,8 @@ def test_old_databases_gain_the_retry_columns(tmp_path):
 
 def test_rounds_tab_shows_when_agnes_was_busy(monkeypatch, tmp_path):
     from agneskernel import server
-    from tests.test_server import isolated as _iso, page, start_and_finish, use_fake  # noqa: F401
+    from tests.test_server import isolated as _iso  # noqa: F401
+    from tests.test_server import page, start_and_finish, use_fake
     monkeypatch.setenv("AGNES_DB_PATH", str(tmp_path / "ui.db"))
     monkeypatch.setattr(server, "default_benchmark", lambda threads=None: __import__(
         "tests.test_pipeline_offline", fromlist=["fake_bench"]).fake_bench(3.0))

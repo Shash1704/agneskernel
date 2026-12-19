@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import importlib
 import inspect
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Literal
 
 import numpy as np
 import yaml
@@ -46,7 +47,7 @@ class OperatorSpec(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def _every_dtype_has_tolerance(self) -> "OperatorSpec":
+    def _every_dtype_has_tolerance(self) -> OperatorSpec:
         missing = [d for d in self.dtypes if d not in self.tolerances]
         if missing:
             raise ValueError(f"no tolerance given for dtypes: {missing}")

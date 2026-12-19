@@ -13,12 +13,13 @@ rounds, logging every attempt to SQLite. Speedup is shown only for gate-verified
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import platform
 import sys
-from contextlib import closing
 from collections import defaultdict
+from contextlib import closing
 from pathlib import Path
 
 from rich.console import Console
@@ -28,12 +29,18 @@ from rich.table import Table
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.config import get_settings
+from agneskernel.fake_client import ReplayClient
 from agneskernel.gate import GateReport
 from agneskernel.inputs import generate_cases, new_seed
-from agneskernel.pipeline import (CandidateEval, apply_benchmark, default_benchmark, evaluate_code,
-                                  gate_summary, run_pipeline)
+from agneskernel.pipeline import (
+    CandidateEval,
+    apply_benchmark,
+    default_benchmark,
+    evaluate_code,
+    gate_summary,
+    run_pipeline,
+)
 from agneskernel.spec import load_spec
-from agneskernel.fake_client import ReplayClient
 from agneskernel.store import AttemptRecord, Store, load_export
 
 console = Console()
@@ -53,7 +60,9 @@ def _row(a: AttemptRecord, ev: CandidateEval) -> list[str]:
     result = "[green]verified[/]" if ev.passed else f"[red]{ev.failure_type}[/]"
     return [
         # "+2 retries": Agnes answered 429/503 and we backed off before this reply (R10).
-        str(a.round), a.model + (f" [yellow]+{a.retries} retr{'y' if a.retries == 1 else 'ies'}[/]" if a.retries else ""), result,
+        str(a.round),
+        a.model + (f" [yellow]+{a.retries} retr{'y' if a.retries == 1 else 'ies'}[/]" if a.retries else ""),
+        result,
         f"{w.max_abs:.2e}" if w and w.max_abs is not None else "-",
         f"{w.rel_l2:.2e}" if w and w.rel_l2 is not None else "-",
         _speedup_cell(ev.bench),
@@ -223,6 +232,11 @@ def cmd_run(args: argparse.Namespace) -> int:
         return cmd_run_local(args)
 
     settings = get_settings()
+    if args.max_rpm is not None:
+        if args.max_rpm < 0:
+            console.print("[red]--max-rpm must be 0 (no limit) or a positive number.[/]")
+            return 2
+        settings = dataclasses.replace(settings, max_rpm=args.max_rpm)
     spec = load_spec(args.operator)
     dtypes = args.dtype or list(spec.dtypes)
     rounds = settings.max_repair_rounds if args.rounds is None else args.rounds
@@ -259,7 +273,8 @@ def _load_recorded(source: str) -> dict:
             data = store.export_run(int(source))
         if data is None:
             raise LookupError(f"Run #{source} is not in {get_settings().db_path}. "
-                              "Use `python -m agneskernel.cli runs` to list saved runs, or pass an exported .json file.")
+                              "Use `python -m agneskernel.cli runs` to list saved runs, "
+                              "or pass an exported .json file.")
         return data
     if not Path(source).exists():
         raise LookupError(f"'{source}' is neither a run id nor an existing file.")
@@ -343,6 +358,8 @@ def main(argv: list[str] | None = None) -> int:
                      help="restrict to a dtype (repeatable); default: all in the spec")
     run.add_argument("--rounds", type=int, help="max repair rounds (default from config: 3)")
     run.add_argument("--show-code", action="store_true", help="print each candidate's code")
+    run.add_argument("--max-rpm", type=float, metavar="N",
+                     help="at most N Agnes requests per minute, retries included (default AGNES_MAX_RPM: 30; 0 = off)")
     run.add_argument("--code-file", help="check a local kernel file instead of calling the API")
     run.add_argument("--threads", type=int, help="benchmark threads for baseline AND kernel "
                      "(default AGNES_BENCH_THREADS, else all cores)")

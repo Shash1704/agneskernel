@@ -40,11 +40,12 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
-from agneskernel.config import SPECS_DIR, get_settings
+from agneskernel.config import get_settings
 from agneskernel.inputs import new_seed
 from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
 from agneskernel.redact import redact
+from agneskernel.registry import discover
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
 from agneskernel.ui import accuracy_heatmap, bench_ranges, highlight, pipeline_graph, token_bars
@@ -312,7 +313,7 @@ def featured_run_id(runs: list[dict]) -> int | None:
 
 def index_context(store: Store, run_url: str = "/runs/{}/page") -> dict:
     runs = run_summaries(store)
-    operators = sorted(p.stem for p in SPECS_DIR.glob("*.yaml"))
+    operators = discover()[0]  # only operators whose spec AND module pass the contract
     by_status: dict[str, int] = defaultdict(int)
     for r in runs:
         by_status[r["status"]] += 1
@@ -342,7 +343,7 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
     # Each attempt is diffed against the previous attempt that had code (or the reference
     # for the first one), so a repair round shows exactly what the repair model changed.
     diffs: dict[int, tuple[str, str]] = {}
-    prev_code, prev_label = spec.reference_source(), "reference (NumPy)"
+    prev_code, prev_label = spec.reference_source(), f"reference ({spec.baseline})"
     for a in d["attempts"]:
         if a.get("code"):
             diffs[a["id"]] = (prev_label, _diff_table(prev_code, a["code"], prev_label, f"attempt {a['round']}"))
@@ -358,6 +359,7 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "graph": pipeline_graph(d["attempts"], d["status"], selected["id"] if selected else None),
         "selected_id": selected["id"] if selected else None,
         "ref_html": highlight(spec.reference_source()),
+        "baseline": spec.baseline,
         "code_html": {a["id"]: highlight(a["code"]) for a in d["attempts"] if a.get("code")},
         "run": d,
         "shown": shown,

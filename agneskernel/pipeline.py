@@ -2,7 +2,7 @@
 
     spec -> write (writer model) -> extract -> safety -> sandbox on hidden inputs -> gate
        fail and repairs left: repair (repair model) -> extract -> safety -> ...
-       gate passes          : benchmark vs NumPy on the largest shape
+       gate passes          : benchmark vs the reference on the largest shape
             faster (> 1.0x)  : status "awaiting_review" (a human approves or rejects)
             not faster       : failure "slower" -> repair, like any other failure
        no repairs left      : status "rejected" ("rejected_slower" if the last one was only slow)
@@ -117,7 +117,7 @@ def apply_benchmark(ev: CandidateEval, bench: BenchResult) -> CandidateEval:
         msg = f"Verified within tolerance, but the benchmark run failed:\n{bench.error}"
         return ev.model_copy(update={"passed": False, "failure_type": "runtime", "bench": bench, "error": msg})
     if bench.speedup is None or bench.speedup <= 1.0:
-        msg = f"Verified within tolerance but not faster than NumPy. {bench.describe()}"
+        msg = f"Verified within tolerance but not faster than {bench.baseline_name}. {bench.describe()}"
         return ev.model_copy(update={"passed": False, "failure_type": "slower", "bench": bench, "error": msg})
     return ev.model_copy(update={"bench": bench})
 

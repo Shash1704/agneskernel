@@ -32,18 +32,18 @@
 
   {# One line of totals instead of four cards: the numbers matter less than the runs below. #}
   {% if runs %}<p class="totals">{{ runs|length }} runs · {{ verified|length }} accurate and benchmarked
-    {%- if best %} · best {{ "%.2f"|format(best) }}× faster than NumPy{% endif %}
+    {%- if best %} · best {{ "%.2f"|format(best) }}× faster than its baseline{% endif %}
     · ${{ "%.4f"|format(runs|sum(attribute="cost")) }} spent on Agnes</p>{% endif %}
 
   {% if waiting %}
-  <h2 class="section-title">Waiting for a decision · accurate and faster than NumPy</h2>
+  <h2 class="section-title">Waiting for a decision · accurate and faster than the baseline</h2>
   <div class="review-cards">
     {% for r in waiting %}
     <a class="card review-card" href="{{ run_url.format(r.id) }}#review">
       <div class="card-title"><span>Run #{{ r.id }} · {{ r.operator }}</span>{{ icon("out") }}</div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">{{ "%.2f"|format(r.speedup) }}×</span>
-        <span class="muted" style="font-size:12px">faster than NumPy{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
+        <span class="muted" style="font-size:12px">faster than its baseline{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
       </div>
       <div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}</div>
       <span class="btn primary" style="justify-content:center">Open and decide</span>
@@ -92,9 +92,9 @@
   <div class="card">
     <svg class="graph flow" viewBox="0 0 1000 250" role="img" aria-label="Pipeline overview">
       <defs><marker id="arr-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
-      {% set nodes = [(12, 110, "Spec", "softmax.yaml"), (148, 150, "Writer", writer_model),
+      {% set nodes = [(12, 110, "Spec", "<operator>.yaml"), (148, 150, "Writer", writer_model),
                       (324, 100, "Safety", "AST scan"), (450, 100, "Sandbox", "hidden inputs"),
-                      (576, 120, "Accuracy gate", "54 cases"), (722, 120, "Benchmark", "vs NumPy"),
+                      (576, 120, "Accuracy gate", "hidden cases"), (722, 120, "Benchmark", "vs NumPy / SciPy"),
                       (868, 120, "Human review", "approve / reject")] %}
       {% for x, w, t, sub in nodes %}{% if not loop.last %}{% set nx = nodes[loop.index][0] %}
         <line class="edge" x1="{{ x + w }}" y1="60" x2="{{ nx }}" y2="60" marker-end="url(#arr-flow)"/>{% endif %}{% endfor %}
@@ -114,14 +114,14 @@
   </div>
   <div class="steps">
     <div class="card"><div class="num">01</div><div class="card-title" style="margin:4px 0">Write</div>
-      <div class="muted" style="font-size:12.5px">{{ writer_model }} rewrites the NumPy reference as a Numba kernel.</div></div>
+      <div class="muted" style="font-size:12.5px">{{ writer_model }} rewrites the reference (NumPy, or SciPy for sparse) as a Numba kernel.</div></div>
     <div class="card"><div class="num">02</div><div class="card-title" style="margin:4px 0">Check</div>
       <div class="muted" style="font-size:12.5px">A safety scan, then a sandbox runs it on 54 hidden inputs and compares
         every element with the reference.</div></div>
     <div class="card"><div class="num">03</div><div class="card-title" style="margin:4px 0">Repair</div>
       <div class="muted" style="font-size:12.5px">Any failure goes to {{ repair_model }} with the error, up to 3 rounds.</div></div>
     <div class="card"><div class="num">04</div><div class="card-title" style="margin:4px 0">Benchmark &amp; review</div>
-      <div class="muted" style="font-size:12.5px">A verified kernel is timed against NumPy; a person approves or rejects it.</div></div>
+      <div class="muted" style="font-size:12.5px">A verified kernel is timed against the reference; a person approves or rejects it.</div></div>
   </div>
 </section>
 

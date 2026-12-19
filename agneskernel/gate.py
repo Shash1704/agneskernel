@@ -43,15 +43,17 @@ def _metrics(out: np.ndarray, ref: np.ndarray) -> dict:
     finite = np.isfinite(out) & np.isfinite(ref)
     if not finite.any():
         return {"max_abs": 0.0, "rel_l2": 0.0}
-    o = out.astype(np.float64)
-    r = ref.astype(np.float64)
-    diff = np.where(finite, np.abs(o - r), 0.0)
+    o = np.where(finite, out.astype(np.float64), 0.0)   # zero out non-finite slots first,
+    r = np.where(finite, ref.astype(np.float64), 0.0)   # so inf - inf never produces warnings
+    diff = np.abs(o - r)
     idx = np.unravel_index(int(np.argmax(diff)), diff.shape)
     # tiny = smallest normal of the reference dtype, avoids divide-by-zero on all-zero refs
-    denom = max(float(np.linalg.norm(r[finite])), float(np.finfo(ref.dtype).tiny))
+    # Scale before the norm: squaring values near 1e200 (float64 extreme cases) overflows.
+    scale = max(float(np.max(np.abs(r))), float(np.max(diff)), float(np.finfo(ref.dtype).tiny))
+    denom = max(float(np.linalg.norm(r / scale)) * scale, float(np.finfo(ref.dtype).tiny))
     return {
         "max_abs": float(diff[idx]),
-        "rel_l2": float(np.linalg.norm(o[finite] - r[finite]) / denom),
+        "rel_l2": float(np.linalg.norm(diff / scale) * scale / denom),
         "worst_index": [int(i) for i in idx],
         "worst_out": float(o[idx]),
         "worst_ref": float(r[idx]),

@@ -82,10 +82,10 @@ def _speedup_cell(b: BenchResult | None) -> str:
 
 def _bench_table(b: BenchResult) -> Table:
     pin = "pinned" if b.pinned else "NOT pinned (Linux only)"
-    t = Table(title=f"Benchmark vs NumPy: {b.threads} threads, {pin}, "
+    t = Table(title=f"Benchmark vs {b.baseline_name}: {b.threads} threads, {pin}, "
                     f"{b.warmup} warm-up + {b.repeats} timed runs, interleaved")
     single = b.per_dtype_single()
-    cols = ["dtype", "shape", "NumPy median ms (p10-p90)", "kernel median ms (p10-p90)", "speedup"]
+    cols = ["dtype", "shape", f"{b.baseline_name} median ms (p10-p90)", "kernel median ms (p10-p90)", "speedup"]
     if single:
         cols.append("speedup, 1 thread")
     for col in cols:
@@ -109,7 +109,7 @@ def _print_bench(b: BenchResult | None) -> None:
     console.print(_bench_table(b))
     if b.per_dtype_single():
         console.print("[dim]Decision uses the configured threads; the 1-thread column shows how much "
-                      "of the speedup is better code rather than more cores (NumPy softmax uses one core).[/]")
+                      "of the speedup is better code rather than more cores (the reference uses one core).[/]")
     if b.suspicious:
         console.print("[yellow]Speedup above 50x is suspicious: inspect the kernel by hand before approving.[/]")
 
@@ -157,7 +157,7 @@ def cmd_run_local(args: argparse.Namespace) -> int:
         console.print(Syntax(code, "python", line_numbers=True))
     ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), get_settings().sandbox_timeout_s)
     if ev.passed:
-        console.print("Verified within tolerance; benchmarking against NumPy...")
+        console.print(f"Verified within tolerance; benchmarking against {spec.baseline}...")
         ev = apply_benchmark(ev, run_benchmark(code, spec, dtypes, seed, threads=_threads(args)))
     a = AttemptRecord(round=0, model="local file", prompt="", response="", code=code,
                       failure_type=ev.failure_type, error=ev.error)

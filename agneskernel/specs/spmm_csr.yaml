@@ -1,0 +1,28 @@
+name: spmm_csr
+reference: agneskernel.operators.spmm_csr:reference
+signature: "def kernel(indptr: np.ndarray, indices: np.ndarray, data: np.ndarray, n_rows: int, n_cols: int, B: np.ndarray) -> np.ndarray"
+description: "Sparse x dense matrix multiply: A @ B with A in CSR format, returned as a dense array. Baseline: scipy.sparse."
+dtypes: [float32, float64]
+# [n_rows, n_cols, k]: A is n_rows x n_cols, B is n_cols x k, out is n_rows x k
+shape_names: [n_rows, n_cols, k]
+shapes: [[5, 7, 3], [64, 1023, 16], [2048, 4096, 64]]
+# Each output adds up to n_cols products, and a kernel may add them in a different order
+# than the reference. The rounding difference scales with the SIZE OF THE TERMS, not of the answer:
+# a 4096-term float32 row whose terms add up to ~2600 in absolute value differs by ~1e-4
+# between two correct orders, even where the answer is near 0. allclose cannot see that, so
+# atol covers it. A dropped term (|term| ~ 0.6 on average) is still far outside. M12 replaces
+# this with an ULP bound against an exact oracle, relative to NumPy's own error.
+tolerances:
+  float32: {rtol: 1.0e-4, atol: 5.0e-4}
+  float64: {rtol: 1.0e-10, atol: 1.0e-10}
+allowed_backends: [numba]
+baseline: SciPy
+notes: |
+  CSR format: row i of A has its nonzero values in data[indptr[i]:indptr[i+1]] and their column
+  numbers in indices[indptr[i]:indptr[i+1]]. indptr has n_rows + 1 entries; indptr and indices are
+  int64; data has the same dtype as B. Rows can be EMPTY (indptr[i] == indptr[i+1]), the whole
+  matrix can have no nonzeros (data and indices of length 0), and column indices inside a row are
+  NOT guaranteed to be sorted. B may be column-major (Fortran order).
+  out[i, :] = sum over p in indptr[i]..indptr[i+1]-1 of data[p] * B[indices[p], :]
+  Allocate out with zeros so empty rows come out as 0. Rows are independent, so prange over rows.
+  NaN and inf must propagate exactly as in the reference (no skipping of zeros or NaNs).

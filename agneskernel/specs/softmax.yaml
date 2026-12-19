@@ -8,3 +8,6 @@ tolerances:
   float32: {rtol: 1.0e-5, atol: 1.0e-6}
   float64: {rtol: 1.0e-10, atol: 1.0e-12}
 allowed_backends: [numba]
+notes: |
+  Numerical stability: subtract each row's maximum before exp(), exactly as the reference does,
+  or large inputs overflow. A row containing +inf yields NaN (inf - inf), as in the reference.

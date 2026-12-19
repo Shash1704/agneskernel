@@ -1,4 +1,4 @@
-"""Fair benchmark: candidate kernel vs the vectorized NumPy reference, same process.
+"""Fair benchmark: candidate kernel vs the reference (NumPy, or SciPy for CSR), same process.
 
 Fairness rules (each one is something a judge may ask about):
   * Both run inside the SAME sandbox subprocess, on the SAME input array (largest shape).
@@ -12,7 +12,7 @@ Fairness rules (each one is something a judge may ask about):
   * The run's speedup is the MINIMUM over dtypes (the conservative choice).
   * A speedup above 50x is flagged `suspicious` and needs a human look.
   * The decision uses the configured thread count, but we ALSO time both sides with
-    1 thread (`single_thread`), because NumPy's softmax runs on one core anyway: this
+    1 thread (`single_thread`), because the reference runs on one core anyway: this
     separates "better code" from "more cores".
 
 Only kernels that already passed the accuracy gate in the same run are benchmarked.
@@ -111,7 +111,7 @@ class Timing(BaseModel):
 class BenchCase(BaseModel):
     dtype: str
     shape: list[int]
-    baseline: Timing      # NumPy reference
+    baseline: Timing      # the reference (spec.baseline)
     candidate: Timing
     speedup: float        # baseline median / candidate median
 
@@ -127,6 +127,7 @@ class BenchResult(BaseModel):
     warmup: int = 5
     repeats: int = 30
     platform: str = ""
+    baseline_name: str = "NumPy"     # spec.baseline: what the kernel was timed against
     single_thread: BenchResult | None = None   # same benchmark with 1 thread, for context
 
     def per_dtype_single(self) -> dict[str, float]:
@@ -139,7 +140,8 @@ class BenchResult(BaseModel):
         if not self.ok:
             return f"benchmark failed: {self.error.strip().splitlines()[-1] if self.error else '?'}"
         parts = [
-            f"{c.dtype} {'x'.join(map(str, c.shape))}: NumPy median {c.baseline.median_ns / 1e6:.3f} ms, "
+            f"{c.dtype} {'x'.join(map(str, c.shape))}: "
+            f"{self.baseline_name} median {c.baseline.median_ns / 1e6:.3f} ms, "
             f"candidate median {c.candidate.median_ns / 1e6:.3f} ms -> {c.speedup:.2f}x"
             for c in self.cases
         ]
@@ -153,7 +155,8 @@ class BenchResult(BaseModel):
 BenchResult.model_rebuild()  # resolve the self-reference in `single_thread`
 
 
-def summarize(raw: dict, warmup: int, repeats: int, threads: int | None) -> BenchResult:
+def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
+              baseline_name: str = "NumPy") -> BenchResult:
     """Turn raw nanosecond samples from the runner into a BenchResult. Pure; unit-tested."""
     if not raw.get("ok"):
         return BenchResult(ok=False, error=_truncate(raw.get("error", "unknown error")), threads=threads)
@@ -167,7 +170,7 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None) -> Benc
         ok=True, cases=cases, speedup=speedup,
         suspicious=any(c.speedup > SUSPICIOUS_SPEEDUP for c in cases),
         threads=raw.get("numba_threads") or threads, pinned=bool(raw.get("pinned")),
-        warmup=warmup, repeats=repeats, platform=platform.platform(),
+        warmup=warmup, repeats=repeats, platform=platform.platform(), baseline_name=baseline_name,
     )
 
 
@@ -240,4 +243,4 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
         if not out.exists():
             return BenchResult(ok=False, threads=threads,
                                error=_truncate(f"{proc.stderr.strip()}\n{describe_exit(proc.returncode)}"))
-        return summarize(json.loads(out.read_text()), warmup, repeats, threads)
+        return summarize(json.loads(out.read_text()), warmup, repeats, threads, spec.baseline)

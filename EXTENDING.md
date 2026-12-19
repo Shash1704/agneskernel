@@ -38,7 +38,7 @@ The module must export exactly (copy `operators/softmax.py`):
 | Name | What it is |
 |---|---|
 | `SIGNATURE` | The kernel signature, the same string as in the spec. |
-| `reference(*args)` | Vectorized NumPy ground truth **and** benchmark baseline. Self-contained: only `numpy` and `math`, because its source is copied into the sandbox and shown to the model. |
+| `reference(*args)` | Ground truth **and** benchmark baseline: the fastest standard way to compute it (vectorized NumPy, or `scipy` where that is what people really use, e.g. `scipy.sparse` for CSR). Never a Python loop, never a deliberately slow version. Self-contained: `numpy` and `math` at module level; import anything else (`scipy`) inside the function, because its source is copied into the sandbox and shown to the model. |
 | `make_cases(dtype, shape, rng)` | A list of `Case(name, args)`: named edge cases built **only** from `rng`. The **first** case is also the benchmark input, so make it an ordinary input. Names must be unique. |
 | `bytes_moved(*args)` | Minimum bytes read plus written (used for roofline and sanity checks). |
 | `flops(*args)` | Floating-point operations (used for the roofline). |

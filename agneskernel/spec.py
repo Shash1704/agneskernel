@@ -28,7 +28,8 @@ class Tolerance(BaseModel):
 
 
 class OperatorSpec(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    # extra="forbid": a misspelt key in a YAML file is an error, not silently ignored.
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str
     reference: str  # "package.module:function"
@@ -38,6 +39,9 @@ class OperatorSpec(BaseModel):
     shapes: list[list[int]]
     tolerances: dict[DType, Tolerance]
     allowed_backends: list[Literal["numba"]]
+    shape_names: list[str] = ["rows", "cols"]   # what each number in a shape means
+    notes: str = ""                              # operator-specific guidance for the model prompt
+    baseline: str = "NumPy"                      # what the reference is, as shown to people
 
     @field_validator("reference")
     @classmethod
@@ -51,6 +55,14 @@ class OperatorSpec(BaseModel):
         missing = [d for d in self.dtypes if d not in self.tolerances]
         if missing:
             raise ValueError(f"no tolerance given for dtypes: {missing}")
+        return self
+
+    @model_validator(mode="after")
+    def _shapes_match_names(self) -> OperatorSpec:
+        bad = [s for s in self.shapes if len(s) != len(self.shape_names)]
+        if bad:
+            raise ValueError(f"every shape needs {len(self.shape_names)} numbers "
+                             f"({', '.join(self.shape_names)}); these do not: {bad}")
         return self
 
     def tolerance_for(self, dtype: np.dtype | str) -> Tolerance:

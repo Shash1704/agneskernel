@@ -16,7 +16,7 @@ ERROR_LIMIT = 2000
 
 SYSTEM_PROMPT = (
     "You are an expert in high-performance numerical Python. You write Numba kernels "
-    "that are numerically faithful to a NumPy reference and faster than it on a CPU. "
+    "that are numerically faithful to a reference implementation and faster than it on a CPU. "
     "You reply with exactly one ```python code block and nothing else of importance."
 )
 
@@ -29,13 +29,18 @@ Rules (a violation means the kernel is rejected):
    Do NOT read or write files, use the network, use global caches, or special-case
    particular input values or shapes.
 4. Do NOT use `fastmath=True` (it breaks NaN/Inf handling and accuracy).
-5. Keep numerical stability exactly as the reference does (for softmax: subtract the row max).
+5. Keep numerical stability exactly as the reference does (see the operator notes).
 6. The output must have the SAME shape and dtype as the reference output, and NaN/Inf must
    appear in exactly the same positions as the reference would produce.
 7. Inputs may be non-contiguous (e.g. a transposed view). Handle them correctly.
 8. Aim for speed: fuse loops, read memory contiguously, and use `@njit(parallel=True)` with
    `prange` over independent rows where safe. Avoid allocating temporaries in inner loops.
 """
+
+
+def operator_notes(spec: OperatorSpec) -> str:
+    """The spec's operator-specific guidance (e.g. how CSR is laid out), or nothing."""
+    return f"\nOperator notes:\n{spec.notes.rstrip()}\n" if spec.notes.strip() else ""
 
 
 def write_messages(spec: OperatorSpec, dtypes: list[str]) -> list[dict[str, str]]:
@@ -45,18 +50,18 @@ def write_messages(spec: OperatorSpec, dtypes: list[str]) -> list[dict[str, str]
         for d in dtypes
     )
     user = f"""\
-Rewrite this NumPy operator as a faster Numba kernel for CPU.
+Rewrite this operator (reference: {spec.baseline}) as a faster Numba kernel for CPU.
 
 Operator: {spec.name}
 Description: {spec.description}
 Target backend: Numba (@njit)
 Input dtypes: {", ".join(dtypes)}
-Shapes it will be tested on (rows, cols) include: {spec.shapes}
+Shapes it will be tested on ({", ".join(spec.shape_names)}) include: {spec.shapes}
 Your output is compared to the reference element-wise with np.allclose at these tolerances:
 {tol_lines}
 It is tested on hidden randomized and edge-case inputs (very large/small values, +/-inf, nan,
 constant rows, non-contiguous arrays).
-
+{operator_notes(spec)}
 Reference implementation:
 ```python
 {spec.reference_source().rstrip()}
@@ -77,7 +82,7 @@ REPAIR_HINTS: dict[str, str] = {
     "safety": "The code broke a safety rule. Remove the forbidden imports/names listed below.",
     "accuracy": "The kernel ran but its output does not match the reference within tolerance on "
                 "some hidden inputs. Check numerical stability, NaN/Inf propagation and dtype.",
-    "slower": "The kernel is verified within tolerance but is not faster than the NumPy reference. "
+    "slower": "The kernel is verified within tolerance but is not faster than the reference. "
               "Make it faster without changing its results.",
 }
 
@@ -124,7 +129,7 @@ Reference implementation (the ground truth, dtypes: {", ".join(dtypes)}):
 ```python
 {spec.reference_source().rstrip()}
 ```
-
+{operator_notes(spec)}
 Fix the problem and return the complete corrected kernel.
 
 {RULES.format(signature=spec.signature)}"""

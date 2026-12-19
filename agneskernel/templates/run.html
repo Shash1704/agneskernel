@@ -113,7 +113,7 @@
     {% elif run.status == "awaiting_review" %}Verified, but recorded before benchmarking existed, so it can only be rejected.
     {% elif run.status == "approved" %}Approved by a person: this kernel is accepted.
     {% elif run.status == "rejected_by_reviewer" %}Rejected by a reviewer.
-    {% elif run.status == "rejected_slower" %}Accurate, but not faster than NumPy, so it was not accepted.
+    {% elif run.status == "rejected_slower" %}Accurate, but not faster than {{ baseline }}, so it was not accepted.
     {% elif run.status == "rejected" %}No round passed every check, so nothing was accepted.
     {% else %}The run stopped before finishing.{% endif %}
   </div>
@@ -142,7 +142,7 @@
 <div class="checks">
   {# ---- 1. accuracy #}
   <div class="card check {{ 'ok' if accurate else ('bad' if gate_attempt or run.status not in ('queued', 'running') else '') }}">
-    <div class="step"><b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b>Accuracy: same answers as NumPy?</div>
+    <div class="step"><b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b>Accuracy: same answers as {{ baseline }}?</div>
     {% if gate_attempt %}
       <div class="big">{{ n_cases - n_failed }}<small>of {{ n_cases }} hidden tests passed</small></div>
       <div class="say">{% if accurate %}Verified within tolerance on fresh random inputs, including extreme values, NaN and Inf.
@@ -157,10 +157,10 @@
   {# ---- 2. speed #}
   {% set faster = bench and bench.speedup > 1 %}
   <div class="card check {{ 'ok' if faster else ('bad' if bench else '') }}">
-    <div class="step"><b>{{ "✓" if faster else ("✕" if bench else "2") }}</b>Speed: faster than NumPy?</div>
+    <div class="step"><b>{{ "✓" if faster else ("✕" if bench else "2") }}</b>Speed: faster than {{ baseline }}?</div>
     {% if bench %}
       <div class="big">{{ "%.2f"|format(bench.speedup) }}×<small>{{ "faster" if faster else "slower" }}</small></div>
-      <div class="say">{% if headline %}{{ ms(headline.candidate.median_ns) }} ms vs {{ ms(headline.baseline.median_ns) }} ms for NumPy
+      <div class="say">{% if headline %}{{ ms(headline.candidate.median_ns) }} ms vs {{ ms(headline.baseline.median_ns) }} ms for {{ baseline }}
         on a {{ headline.shape|join("×") }} input, {{ bench.threads }} threads.{% endif %}
         {% if single %}{% set st = bench.single_thread.speedup %}On 1 thread: <span class="{{ 'good' if st > 1 else 'badtxt' }}">{{ "%.2f"|format(st) }}×</span>.{% endif %}</div>
       <div class="foot"><a href="#benchmark">See the timings</a></div>
@@ -286,7 +286,7 @@
       <button id="copy" title="Copy the kernel's code">Copy kernel</button>
     </div>
     <div data-pane="side" class="editor-grid">
-      <div><div class="pane-title"><span>Original · NumPy {{ run.operator }}</span><span>what we started from</span></div>{{ ref_html }}</div>
+      <div><div class="pane-title"><span>Original · {{ baseline }} {{ run.operator }}</span><span>what we started from</span></div>{{ ref_html }}</div>
       <div>
         {% for a in run.attempts if a.id in code_html %}
         <div class="cand" data-attempt="{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
@@ -356,7 +356,7 @@
       <pre class="err">{{ a.error|scrub }}</pre>
     {% else %}
       <p style="margin:10px 0">Verified within tolerance on all {{ a.gate.cases|length if a.gate else 0 }} hidden tests
-        {%- if a.bench and a.bench.ok %}, {{ "%.2f"|format(a.bench.speedup) }}× vs NumPy{% endif %}.</p>
+        {%- if a.bench and a.bench.ok %}, {{ "%.2f"|format(a.bench.speedup) }}× vs {{ baseline }}{% endif %}.</p>
     {% endif %}
     <div class="usage">
       {% if a.model != human_edit %}<span class="chip">{{ a.prompt_tokens }} tokens in</span><span class="chip">{{ a.completion_tokens }} out</span>{% endif %}
@@ -404,7 +404,7 @@
   <div class="view-head" id="benchmark" style="margin-top:28px"><h2>Benchmark</h2>
     <span class="chip {{ 'ok' if bench.speedup > 1 else 'bad' }}">{{ "%.2f"|format(bench.speedup) }}× (slowest dtype)</span></div>
   <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>dtype</th><th>shape</th><th class="num">NumPy ms, median (p10–p90)</th>
+    <thead><tr><th>dtype</th><th>shape</th><th class="num">{{ baseline }} ms, median (p10–p90)</th>
       <th class="num">kernel ms, median (p10–p90)</th><th class="num">speedup, {{ bench.threads }} thr</th>
       {% if single %}<th class="num">speedup, 1 thr</th>{% endif %}</tr></thead>
     <tbody>
@@ -419,18 +419,18 @@
     </tbody>
   </table></div>
   <p class="view-say" style="margin-top:12px; max-width:1000px">Same process and same input for both ·
-    {{ bench.threads }} threads for NumPy and the kernel ·
+    {{ bench.threads }} threads for {{ baseline }} and the kernel ·
     {{ "pinned to fixed cores" if bench.pinned else "not pinned (core pinning is Linux-only)" }} ·
     {{ bench.warmup }} warm-up calls (excludes Numba compile) then {{ bench.repeats }} timed calls, interleaved ·
     headline speedup = slowest dtype.
-    {% if single %}The 1-thread column repeats the benchmark with one thread for both sides: NumPy's softmax uses a
+    {% if single %}The 1-thread column repeats the benchmark with one thread for both sides: the {{ baseline }} reference uses a
     single core, so this shows how much of the speedup comes from better code rather than from more cores.
     Approval is decided on the {{ bench.threads }}-thread number.{% endif %}</p>
   {% endif %}
 
   <div class="details-charts">
     {% if bench %}<div class="card"><div class="card-title"><span>Timing spread</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.3)"></i>NumPy</span>
+      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.3)"></i>{{ baseline }}</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>kernel</span> · median, p10–p90</span></div>{{ charts.bench }}</div>{% endif %}
     <div class="card"><div class="card-title"><span>Tokens by round</span>
       <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.22)"></i>prompt</span>

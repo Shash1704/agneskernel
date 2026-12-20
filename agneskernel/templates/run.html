@@ -10,6 +10,7 @@
 <a href="#attempts">Rounds <span class="faint">{{ run.attempts|length }}</span></a>
 {% if gate_attempt or bench %}<a href="#details">Details</a>{% endif %}
 <a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
+{% if not static %}<a href="/redteam">Red team</a>{% endif %}
 {% endblock %}
 
 {% block style %}
@@ -160,7 +161,8 @@
   </div>
 
   {# ---- 2. speed #}
-  {% set legacy = bench and bench.significant is none %}
+  {# Runs benchmarked before M13 have no "significant" key at all (undefined, not none). #}
+  {% set legacy = bench and (bench.significant is not defined or bench.significant is none) %}
   {% set faster = bench and bench.speedup > 1 and not bench.suspicious and (legacy or bench.significant) %}
   <div class="card check {{ 'ok' if faster else ('bad' if bench else '') }}">
     <div class="step"><b>{{ "✓" if faster else ("✕" if bench else "2") }}</b>Speed: faster than {{ baseline }}?</div>

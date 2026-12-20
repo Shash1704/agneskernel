@@ -5,8 +5,9 @@
 
 A pack holds the person's add-on menu (tools/context_roles.yaml), EXTENDING.md,
 agneskernel/types.py, complete example files, and CLAUDE.md sections 2, 5, 6 and 10.
-The saachi pack also lists the headers of every existing planted bug so her additions
-don't repeat ours (surviving mutants are added once M10 produces them).
+The saachi pack also lists every existing planted bug (from its headers) and the latest
+surviving mutants with their triage, so her additions don't repeat ours and can aim at
+the gaps.
 
 Safety: secrets and data files are never included (.env, *.db, *.npy, context/), and a
 pack over 60 KB is refused rather than silently truncated.
@@ -22,6 +23,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:  # run as `python tools/make_context.py`: make the package importable
+    sys.path.insert(0, str(ROOT))
 MAX_BYTES = 60_000
 FORBIDDEN = re.compile(r"(^|/)(\.env[^/]*|context/.*)$|\.(db|npy|npz|sqlite3|pem)$")
 PACK_SECTIONS = (2, 5, 6, 10)
@@ -46,11 +49,29 @@ def _file_block(rel: str) -> str:
 
 
 def bug_headers() -> str:
+    from agneskernel.headers import parse_headers
+
     lines = []
     for p in sorted((ROOT / "agneskernel" / "redteam" / "bugs").glob("*.py")):
-        head = [ln for ln in p.read_text().splitlines()[:6] if ln.startswith("# ") and ":" in ln]
-        lines.append(f"{p.name}: " + " | ".join(h[2:] for h in head))
+        h = parse_headers(p.read_text())  # joins multi-line BUG descriptions
+        lines.append(f"{p.name}: " + " | ".join(f"{k}: {v}" for k, v in h.items()))
     return "\n".join(lines) or "(none yet)"
+
+
+def surviving_mutants() -> str:
+    """From the last `cli redteam` run (agneskernel/redteam/latest.json), with each verdict."""
+    import json
+
+    path = ROOT / "agneskernel" / "redteam" / "latest.json"
+    if not path.exists():
+        return "(no red-team results yet: run `python -m agneskernel.cli redteam`)"
+    mutation = json.loads(path.read_text()).get("mutation") or {}
+    lines = [f"{op}: {m['killed']}/{m['total']} mutants killed" for op, m in sorted(mutation.items())]
+    for _op, m in sorted(mutation.items()):
+        for sv in m["survivors"]:
+            lines.append(f"- {sv['id']} [{sv['verdict'] or 'untriaged'}] {sv['description']}: "
+                         f"{(sv['reason'] or '').strip()}")
+    return "\n".join(lines) or "(none)"
 
 
 def build_pack(role: str) -> str:
@@ -67,7 +88,8 @@ def build_pack(role: str) -> str:
     ]
     if r.get("list_bug_headers"):
         out.append("\n## Planted bugs that already exist (do not repeat)\n" + bug_headers())
-        out.append("\n## Surviving mutants\n(none yet: mutation testing arrives in M10)")
+        out.append("\n## Surviving mutants (automatic one-place changes the gate did not reject)\n"
+                   + surviving_mutants())
     out.append("\n## Project brief (from CLAUDE.md)\n" + "\n".join(sections[n] for n in PACK_SECTIONS if n in sections))
     out.append(_file_block("EXTENDING.md"))
     out.append(_file_block("agneskernel/types.py"))

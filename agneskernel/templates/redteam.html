@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{# The red team: deliberately broken kernels, and how the checks did against them.
+   Reads the results saved by `python -m agneskernel.cli redteam` (it takes minutes, so the
+   page never reruns it). #}
+
+{% block title %}Red team · AgnesKernel{% endblock %}
+
+{% block tabs %}
+<a href="/">Runs</a>
+<a href="#redteam" class="on">Red team</a>
+{% endblock %}
+
+{% block style %}
+<style>
+  .rt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .rt-tiles .metric { font-size: 34px; }
+  .rt-sec { margin: 22px 0 8px; font-size: 15px; font-weight: 400; }
+  .rt-bug td:nth-child(3) { max-width: 560px; }
+  .verdict-equivalent { color: var(--ok); } .verdict-within_tolerance { color: var(--warn); }
+  .verdict-weakness, .verdict-untriaged { color: var(--bad); }
+</style>
+{% endblock %}
+
+{% block head %}
+<div style="min-width:0">
+  <h1>Red team</h1>
+  <div class="sub">Kernels we broke on purpose. A check is only worth something if it catches these, at the stage meant to.</div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if not results %}
+<div class="card">No red-team results yet. Run <span class="mono">python -m agneskernel.cli redteam</span>
+  (a few minutes, no API calls), then reload.</div>
+{% else %}
+<div class="rt-tiles">
+  {% if bugs %}<div class="card"><div class="card-title">Planted bugs caught at their stage</div>
+    <div class="metric">{{ bugs.caught }} / {{ bugs.total }}</div>
+    <div class="say">{% for stage, n in bug_stages.items() %}{{ n }} {{ stage }}{{ ", " if not loop.last }}{% endfor %}</div></div>{% endif %}
+  {% if totals.total %}<div class="card"><div class="card-title">Mutation score (gate)</div>
+    <div class="metric">{{ "%.0f"|format(totals.score * 100) }}%</div>
+    <div class="say">{{ totals.killed }} of {{ totals.total }} automatic mutants rejected</div></div>
+  <div class="card"><div class="card-title">Surviving mutants</div>
+    <div class="metric">{{ totals.total - totals.killed }}</div>
+    <div class="say">{% for v, n in totals.verdicts.items() %}<span class="verdict-{{ v }}">{{ n }} {{ v.replace("_", " ") }}</span>{{ ", " if not loop.last }}{% endfor %}</div></div>{% endif %}
+</div>
+<div class="say faint">Generated {{ results.generated_at.replace("T", " ").replace("Z", " UTC") }} on {{ results.machine }}.
+  Every bug and mutant gets fresh hidden inputs (seed recorded).</div>
+
+{% if bugs %}
+<h2 class="rt-sec">Hand-written bugs</h2>
+<div class="card" style="padding:4px 6px"><table class="rt-bug">
+  <tr><th>RESULT</th><th>KERNEL</th><th>WHAT IS WRONG</th><th>MEANT FOR</th><th>CAUGHT AT</th></tr>
+  {% for b in bugs.bugs %}<tr>
+    <td>{% if b.caught %}<span class="chip ok sm">caught</span>{% else %}<span class="chip bad sm">{{ "slipped through" if not b.caught_at else "wrong stage" }}</span>{% endif %}</td>
+    <td class="mono">{{ b.file }}</td>
+    <td>{{ b.bug }}</td>
+    <td>{{ b.expect }}</td>
+    <td>{{ b.caught_at or "—" }}{% if b.failure_type %} <span class="faint">({{ b.failure_type }})</span>{% endif %}</td>
+  </tr>{% endfor %}
+</table></div>
+<div class="say faint" style="margin-top:6px">safety = rejected by the static scan before running · gate = the sandbox, accuracy
+  gate or a property check · sanity = passed the gate, but the benchmark showed it faster than this machine's memory allows.</div>
+{% endif %}
+
+{% if mutation %}
+<h2 class="rt-sec">Automatic mutants</h2>
+<div class="say" style="margin-bottom:8px">Each correct example kernel is changed in one place at a time (swap + and −, &lt; and ≤,
+  range bounds ±1, constants, drop a term, += to =) and run through the gate. Survivors are re-checked on two more seeds,
+  then triaged by a person: <span class="verdict-equivalent">equivalent</span> (same output),
+  <span class="verdict-within_tolerance">within tolerance</span> (output changes, but inside the accuracy contract), or
+  <span class="verdict-weakness">weakness</span> (the gate should have caught it).</div>
+<div class="card" style="padding:4px 6px"><table>
+  <tr><th>OPERATOR</th><th>MUTANTS</th><th>KILLED</th><th>SCORE</th><th>KILLED BY</th></tr>
+  {% for op, m in mutation.items() %}<tr><td class="mono">{{ op }}</td><td>{{ m.total }}</td><td>{{ m.killed }}</td>
+    <td>{{ "%.0f"|format(m.score * 100) }}%</td>
+    <td class="faint">{% for k, n in m.killed_by.items() %}{{ n }} {{ k }}{{ ", " if not loop.last }}{% endfor %}</td></tr>{% endfor %}
+</table></div>
+{% if survivors %}
+<h2 class="rt-sec">Survivors, and why</h2>
+<div class="card" style="padding:4px 6px"><table>
+  <tr><th>VERDICT</th><th>MUTANT</th><th>REASON</th></tr>
+  {% for s in survivors %}<tr>
+    <td class="verdict-{{ s.verdict or 'untriaged' }}" style="white-space:nowrap">{{ (s.verdict or "untriaged").replace("_", " ") }}</td>
+    <td><span class="mono">{{ s.id }}</span><br><span class="faint">{{ s.description }}</span></td>
+    <td>{{ s.reason or "Not triaged yet: add it to agneskernel/redteam/survivors.yaml." }}</td>
+  </tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

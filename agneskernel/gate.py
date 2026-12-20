@@ -93,15 +93,24 @@ def _metrics(out: np.ndarray, ref: np.ndarray) -> dict:
         return {"max_abs": 0.0, "rel_l2": 0.0}
     o = np.where(finite, out.astype(np.float64), 0.0)   # zero out non-finite slots first,
     r = np.where(finite, ref.astype(np.float64), 0.0)   # so inf - inf never produces warnings
-    diff = np.abs(o - r)
+    with np.errstate(over="ignore"):  # two finite values far apart (e.g. +-1e300) can differ by inf
+        diff = np.abs(o - r)
     idx = np.unravel_index(int(np.argmax(diff)), diff.shape)
+    if not np.isfinite(diff[idx]):
+        return {"max_abs": float("inf"), "rel_l2": float("inf"), "worst_index": [int(i) for i in idx],
+                "worst_out": float(o[idx]), "worst_ref": float(r[idx])}
     # tiny = smallest normal of the reference dtype, avoids divide-by-zero on all-zero refs
     # Scale before the norm: squaring values near 1e200 (float64 extreme cases) overflows.
     scale = max(float(np.max(np.abs(r))), float(np.max(diff)), float(np.finfo(ref.dtype).tiny))
-    denom = max(float(np.linalg.norm(r / scale)) * scale, float(np.finfo(ref.dtype).tiny))
+    # ||diff|| / ||ref||: the scale cancels, so divide the scaled norms directly. Multiplying
+    # back by a scale near 1e308 first would overflow (float64 extreme-value cases).
+    tiny = float(np.finfo(ref.dtype).tiny)
+    n_ref, n_diff = float(np.linalg.norm(r / scale)), float(np.linalg.norm(diff / scale))
+    with np.errstate(over="ignore"):
+        rel_l2 = n_diff / n_ref if n_ref * scale >= tiny else n_diff * scale / tiny
     return {
         "max_abs": float(diff[idx]),
-        "rel_l2": float(np.linalg.norm(diff / scale) * scale / denom),
+        "rel_l2": float(rel_l2),
         "worst_index": [int(i) for i in idx],
         "worst_out": float(o[idx]),
         "worst_ref": float(r[idx]),

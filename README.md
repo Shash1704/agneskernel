@@ -31,7 +31,7 @@ spec (YAML) ──► write prompt ──► agnes-3.0-flash ──► extract c
           ┌──────────────────────────────────────────────┘
           ▼
    safety scan (ast)  ──►  sandbox subprocess  ──►  accuracy gate  ──►  benchmark vs NumPy
-   blocked imports/names    python -I, no API key,    54 hidden cases     same process, interleaved,
+   blocked imports/names    python -I, no API key,    60 hidden cases     same process, interleaved,
    fastmath, no `kernel`    timeout, rlimits (Linux)  NaN/Inf positions   warm-up excluded, + 1-thread run
           │                        │                       │                    │
           └──── any failure ───────┴───────────────────────┴──── not faster ────┘
@@ -209,9 +209,10 @@ For each hidden case: same shape and dtype; NaN positions identical; +Inf and �
 identical; then `np.allclose(out, ref, rtol, atol, equal_nan=True)`. Tolerances are
 `float32: rtol 1e-5, atol 1e-6` and `float64: rtol 1e-10, atol 1e-12`.
 
-The 9 case kinds × 3 shapes × 2 dtypes = 54 cases are: `normal`, `large_pos` (~1e4, catches
+For softmax, the 10 case kinds × 3 shapes × 2 dtypes = 60 cases are: `normal`, `large_pos` (~1e4, catches
 softmax without max-subtraction), `large_neg`, `all_equal_rows`, `tiny` (~1e-30),
-`mixed_sign`, `non_contiguous` (transposed view), `with_inf`, `with_nan`. They use a **fresh
+`mixed_sign`, `non_contiguous` (transposed view), `with_inf`, `with_nan`, `spike` (one value
+800 above its row, often in the last column; added after mutation testing). They use a **fresh
 seed every run** (logged, so any run can be reproduced). The repair model gets error
 metrics (max-abs, rel-L2, worst case and element), never the hidden arrays.
 

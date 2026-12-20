@@ -62,18 +62,22 @@ A broken kernel that the checks must catch. Start it with header lines:
 
 ```python
 # OPERATOR: softmax
-# BUG: forgets to subtract the row max
-# EXPECT: gate        # safety | gate | sanity
+# BUG: forgets to subtract the row max, so exp() overflows to inf on large inputs
+#      (a longer description continues on lines whose text lines up with the first)
+# EXPECT: gate
 ```
 
-The expected stage means:
+`EXPECT` is one of:
 - `safety`: the static scan rejects it before it runs.
-- `gate`: it runs, but the sandbox or the accuracy gate fails it.
-- `sanity`: it passes the gate but is physically implausible (M13).
+- `gate`: it runs, but the sandbox, the accuracy gate or a property check fails it.
+- `sanity`: it passes the gate, but the benchmark shows it faster than this machine's
+  memory allows (M13): it is not doing all of its work.
 
-`tests/test_extensions.py` runs every bug. A bug caught at the wrong stage fails the test:
-it tells us nothing about the stage it was meant for. Before you add a bug, check the
-existing headers in that folder so you don't repeat one.
+Name the file `<operator>_<what>.py`. `tests/test_redteam.py` runs every bug, and
+`python -m agneskernel.cli redteam` shows the result (also on `/redteam`). A bug caught at
+the wrong stage fails: it tells us nothing about the stage it was meant for. Before you
+add one, read the existing bugs and the surviving mutants (both are in your context pack):
+a bug aimed at a surviving mutant's gap is worth more than another variant of a caught one.
 
 ## 3. A metamorphic relation: `RELATIONS` in an operator module
 

@@ -1,0 +1,63 @@
+# Triage of mutants that survive the gate (see mutate.py). Keyed by mutant id, which is
+# stable while kernels/external/example/<operator>.py is unchanged.
+#
+#   equivalent        the mutant computes the same output as the original on every valid input
+#   within_tolerance  the output changes, but stays inside the accuracy contract
+#                     (worst ULP error <= ulp_k x NumPy's); the gate is right to accept it
+#   weakness          the gate should have caught it: a gap in the cases or relations
+#
+# A `weakness` is a to-do for the core, not a permanent excuse.
+#
+# Fixed weaknesses (kept here for the record, no longer survivors):
+#   softmax:1863afe4a4  line 18: range bound 1 -1 in the max loop (`for j in range(n - 1)`).
+#     The max skipped the last column, and softmax is shift-invariant, so no case could tell
+#     unless the last column exceeds the rest of its row by >709 (exp overflow). Fixed in M10
+#     by adding the softmax `spike` case kind (one value 800 above its row, in the last column
+#     on even rows). Now killed.
+
+softmax:9b2da2485e:
+  description: "line 19: `>` -> `>=` in `if x[i, j] > m or math.isnan(x[i, j]):`"
+  verdict: equivalent
+  reason: >-
+    Finding a maximum with >= instead of > only changes WHICH of several equal values is
+    kept; the value m is the same, so every output is bit-for-bit identical.
+
+softmax:d456408e9a:
+  description: "line 33: `-` -> `+` in `y = e[j] - c` (Kahan compensation)"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction, so rounding errors are added back instead of
+    removed: roughly a plain float64 running sum. Over 10 seeds its worst ULP error was
+    1.0-1.7x NumPy's, inside the k = 2 contract (and over it on some draws, where it is
+    killed). Tightening k to catch it would also reject honest kernels that sum in a
+    different order, so the gate is right to accept it.
+
+stencil5:3ad6083a4a:
+  description: "line 20: range bound 2 +1 in `for j in range(1, cols - 1):`"
+  verdict: equivalent
+  reason: >-
+    The interior loop also writes out[i, cols-1], but the next statement overwrites that
+    column with the boundary copy, so the output is identical. It does read u[i, cols],
+    one element past the row (Numba has no bounds check): a memory-safety smell the gate
+    cannot observe because the value is discarded. A reviewer reading the code would.
+
+stencil5:4e6c5a5ca6:
+  description: "line 22: `>` -> `>=` in `if cols > 1:`"
+  verdict: equivalent
+  reason: >-
+    _step is only called when cols >= 3 (kernel() copies smaller grids), so `cols > 1`
+    and `cols >= 1` are both always true there.
+
+stencil5:f78b21fd3b:
+  description: "line 22: constant 1 -> 2 in `if cols > 1:`"
+  verdict: equivalent
+  reason: >-
+    Same as above: with cols >= 3, `cols > 2` is always true inside _step.
+
+stencil5:5b73553fd4:
+  description: "line 28: constant 0 -> 1 in `if u.shape[0] < 3 or u.shape[1] < 3:`"
+  verdict: equivalent
+  reason: >-
+    The guard becomes `u.shape[1] < 3` twice, so grids with fewer than 3 rows (but >= 3
+    columns) now go to _step. _step treats rows 0 and rows-1 as boundary rows and copies
+    them, so a 1- or 2-row grid is still copied exactly: same output.

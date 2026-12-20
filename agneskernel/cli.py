@@ -23,6 +23,7 @@ from contextlib import closing
 from pathlib import Path
 
 from rich.console import Console
+from rich.markup import escape
 from rich.syntax import Syntax
 from rich.table import Table
 
@@ -454,6 +455,64 @@ def cmd_verify_external(args: argparse.Namespace) -> int:
     return 1 if any(not v.ok for v in verdicts) else 0
 
 
+def cmd_redteam(args: argparse.Namespace) -> int:
+    """Planted bugs (each must be caught at its EXPECT stage) and mutation testing of the gate."""
+    from agneskernel.redteam import mutate
+    from agneskernel.redteam.runner import (
+        bug_files,
+        bug_summary,
+        mutation_summary,
+        mutation_totals,
+        run_bug,
+        save_results,
+    )
+
+    ops = [args.operator] if args.operator else [p.stem for p in sorted(mutate.EXAMPLES_DIR.glob("*.py"))]
+    data: dict = {"bugs": None, "mutation": {}}
+    missed = 0
+    if not args.no_bugs:
+        files = [f for f in bug_files() if not args.operator or f.name.startswith(args.operator + "_")]
+        console.print(f"Running {len(files)} planted bugs through the real checks (fresh hidden inputs each)...")
+        t = Table(title="Planted bugs")
+        for col in ("result", "bug file", "meant for", "caught at"):
+            t.add_column(col, overflow="fold")
+        results = []
+        for f in files:
+            r = run_bug(f)
+            results.append(r)
+            t.add_row("[green]caught[/]" if r.caught else "[red]MISSED[/]", escape(r.file), r.expect,
+                      f"{r.caught_at or 'slipped through'} ({r.failure_type or 'passed'})")
+        console.print(t)
+        data["bugs"] = bug_summary(results)
+        missed = len(results) - data["bugs"]["caught"]
+        caught = data["bugs"]["caught"]
+        console.print(f"[bold]caught {caught} / {len(results)}[/] planted bugs at their expected stage.")
+    untriaged = 0
+    if not args.no_mutants:
+        triage = mutate.load_triage()
+        for op in ops:
+            mutants = mutate.generate_mutants(op)
+            console.print(f"Mutation testing {op}: {len(mutants)} mutants, {args.workers} at a time...")
+            report = mutate.run_mutants(op, mutants, workers=args.workers)
+            data["mutation"][op] = summary = mutation_summary(report, triage)
+            console.print(f"  {op}: killed {summary['killed']} / {summary['total']} ({summary['score']:.0%}), "
+                          f"seed {summary['seed']}")
+            for sv in summary["survivors"]:
+                verdict = escape(f"[{sv['verdict']}]") if sv["verdict"] else "[red]\\[UNTRIAGED][/]"
+                untriaged += sv["verdict"] is None
+                console.print(f"    survived {verdict} {sv['id']}  {escape(sv['description'])}")
+        tot = mutation_totals(data["mutation"])
+        if tot["total"]:
+            console.print(f"[bold]mutation score {tot['score']:.0%}[/] ({tot['killed']} / {tot['total']} killed); "
+                          f"survivors: {tot['verdicts'] or 'none'}")
+    path = save_results(data)
+    console.print(f"Saved to {path.name}; see /redteam in the app.")
+    if untriaged:
+        console.print(f"[yellow]{untriaged} surviving mutant(s) are not triaged: add a verdict and reason to "
+                      "agneskernel/redteam/survivors.yaml.[/]")
+    return 1 if missed or untriaged else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="agneskernel")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -493,8 +552,13 @@ def main(argv: list[str] | None = None) -> int:
     ver.add_argument("--margin", type=float, default=0.15, help="allowed speed drop vs the certificate (default 0.15)")
     ve = sub.add_parser("verify-external", help="run kernels/external/ through the same gate and benchmark")
     ve.add_argument("--no-bench", action="store_true", help="skip timing")
+    rt = sub.add_parser("redteam", help="planted bugs + mutation testing of the gate (no API calls)")
+    rt.add_argument("--operator", help="only this operator's bugs and mutants")
+    rt.add_argument("--no-bugs", action="store_true", help="skip the hand-written bugs")
+    rt.add_argument("--no-mutants", action="store_true", help="skip mutation testing")
+    rt.add_argument("--workers", type=int, default=4, help="mutants checked at once (each in its own sandbox)")
     args = parser.parse_args(argv)
-    commands = {"run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
+    commands = {"redteam": cmd_redteam, "run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
                 "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external}
     try:

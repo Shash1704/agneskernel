@@ -190,5 +190,21 @@ def test_summary_puts_the_three_checks_and_the_decision_up_front(monkeypatch):
                      'data-decision="approve"', 'data-decision="reject"', 'class="cell"'):
         assert expected in summary, expected                       # no tab-hopping to approve
     nav = html.split('aria-label="Sections"')[1].split("</nav>")[0]
-    assert nav.count("<a ") == 5                                   # Summary, Code, Rounds, Details, All runs
+    assert nav.count("<a ") == 6               # Summary, Code, Rounds, Details, All runs, Red team (M10)
     assert 'href="#start"' in html and "New run" in html           # labelled actions, not bare icons
+
+
+def test_a_run_benchmarked_before_m13_still_shows_as_faster(monkeypatch):
+    """Old bench_json rows have no "significant" key at all; the page must treat that as a
+    legacy run (no CI yet), not as "not significant"."""
+    use_fake(monkeypatch, [reply(GOOD_NUMBA)])
+    run_id = start_and_finish()
+    with server.closing(server.open_store()) as store:
+        final = store.get_run(run_id)["final_attempt_id"]
+        bench = json.loads(store.conn.execute("SELECT bench_json FROM attempts WHERE id = ?", (final,)).fetchone()[0])
+        for key in ("significant", "speedup_ci95", "mann_whitney_p", "large_speedup", "suspicious"):
+            bench.pop(key, None)
+        store.conn.execute("UPDATE attempts SET bench_json = ? WHERE id = ?", (json.dumps(bench), final))
+        store.conn.commit()
+    html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
+    assert "not significant" not in html and "Benchmarked before confidence intervals were added" in html

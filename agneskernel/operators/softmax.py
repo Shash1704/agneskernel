@@ -60,6 +60,9 @@ CASE_KINDS = (
     "non_contiguous",  # a transposed view: catches kernels that assume C-contiguity
     "with_inf",
     "with_nan",
+    "spike",           # one value 800 above the rest of its row, in the LAST column on even rows:
+                       # exp() overflows unless the max really covers every column (M10 found a
+                       # mutant whose max loop stopped one column early, and no case caught it)
 )
 
 
@@ -87,13 +90,17 @@ def _make(kind: str, shape: tuple[int, int], dtype: np.dtype, rng: np.random.Gen
     elif kind == "with_nan":
         x = rng.standard_normal(shape)
         x[rng.integers(rows), rng.integers(cols)] = np.nan
+    elif kind == "spike":
+        x = rng.standard_normal(shape)
+        where = np.where(np.arange(rows) % 2 == 0, cols - 1, rng.integers(cols, size=rows))
+        x[np.arange(rows), where] = x.max(axis=1) + 800.0
     else:
         raise ValueError(f"unknown case kind: {kind}")
     return np.ascontiguousarray(x, dtype=dtype)
 
 
 def make_cases(dtype: np.dtype, shape: tuple, rng: np.random.Generator) -> list[Case]:
-    """The 9 hidden cases for one dtype and shape. The first ("normal") is also the
+    """The 10 hidden cases for one dtype and shape. The first ("normal") is also the
     benchmark input, so it must be an ordinary, representative input."""
     if len(shape) != 2:
         raise ValueError(f"softmax expects a 2D shape [rows, cols], got {list(shape)}")

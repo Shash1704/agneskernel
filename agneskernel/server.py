@@ -345,6 +345,31 @@ def index_context(store: Store, run_url: str = "/runs/{}/page") -> dict:
     }
 
 
+def redteam_context() -> dict:
+    """What /redteam shows: the results `cli redteam` saved (it is never rerun from the page)."""
+    from agneskernel.redteam.runner import load_results, mutation_totals
+
+    results = load_results()
+    if not results:
+        return {"results": None}
+    bugs = results.get("bugs")
+    mutation = results.get("mutation") or {}
+    stages: dict[str, int] = defaultdict(int)
+    for b in (bugs or {}).get("bugs", []):
+        if b["caught"]:
+            stages[b["caught_at"]] += 1
+    order = {"untriaged": 0, "weakness": 1, "within_tolerance": 2, "equivalent": 3}
+    survivors = sorted((s for m in mutation.values() for s in m["survivors"]),
+                       key=lambda s: (order[s["verdict"] or "untriaged"], s["id"]))
+    return {"results": results, "bugs": bugs, "bug_stages": dict(stages), "mutation": mutation,
+            "totals": mutation_totals(mutation), "survivors": survivors}
+
+
+@app.get("/redteam", response_class=HTMLResponse)
+def redteam_page(request: Request):
+    return TEMPLATES.TemplateResponse(request, "redteam.html", redteam_context())
+
+
 @app.get("/runs/{run_id}/page", response_class=HTMLResponse)
 def run_page(request: Request, run_id: int):
     with closing(open_store()) as store:

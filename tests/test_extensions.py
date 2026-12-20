@@ -12,7 +12,6 @@ import pytest
 from agneskernel.headers import parse_headers, read_kernel_file
 from agneskernel.inputs import generate_cases, new_seed
 from agneskernel.pipeline import evaluate_code
-from agneskernel.redteam.runner import bug_files, run_bug
 from agneskernel.registry import contract_problems, discover, get_operator
 from agneskernel.sandbox import run_in_sandbox
 from agneskernel.types import Case
@@ -100,10 +99,13 @@ def test_header_parsing_stops_at_code():
     assert parse_headers(text) == {"OPERATOR": "softmax", "BUG": "x"}
 
 
-@pytest.mark.parametrize("path", bug_files(), ids=lambda p: p.name)
-def test_every_planted_bug_is_caught_at_its_expected_stage(path):
-    r = run_bug(path)
-    assert r.caught, f"{r.file} expected at {r.expect}, caught at {r.caught_at} (seed {r.seed})"
+def test_multi_line_header_values_join_only_when_aligned():
+    text = ("# OPERATOR: softmax\n# BUG: first part,\n#      second part\n"
+            "# EXPECT: gate\n#   a comment, not a continuation\nimport numpy\n")
+    assert parse_headers(text) == {"OPERATOR": "softmax", "BUG": "first part, second part", "EXPECT": "gate"}
+
+
+# Every planted bug is run in tests/test_redteam.py (M10), once.
 
 
 @pytest.mark.parametrize("path", EXTERNAL, ids=lambda p: f"{p.parent.name}/{p.name}")

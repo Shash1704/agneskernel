@@ -65,3 +65,78 @@ def run_bug(path: Path, seed: int | None = None, timeout_s: int = 60) -> BugResu
                                                with_single_thread=False))
     stage = None if ev.passed else STAGE_OF.get(ev.failure_type or "")
     return BugResult(path.name, spec.name, h["BUG"], expect, stage, ev.failure_type, seed)
+
+
+# --- the whole red team: hand bugs + mutants, saved for the /redteam page -------------------
+
+RESULTS_FILE = PACKAGE_DIR / "redteam" / "latest.json"
+
+
+def results_path() -> Path:
+    import os
+
+    return Path(os.environ.get("AGNES_REDTEAM_RESULTS", RESULTS_FILE))
+
+
+def bug_summary(results: list[BugResult]) -> dict:
+    return {"caught": sum(r.caught for r in results), "total": len(results),
+            "bugs": [{**r.__dict__, "caught": r.caught} for r in results]}
+
+
+def mutation_summary(report, triage: dict) -> dict:
+    """One operator's mutation result, with each survivor's triage verdict (or None)."""
+    survivors = []
+    for r in report.survivors:
+        t = triage.get(r.mutant.id) or {}
+        survivors.append({"id": r.mutant.id, "description": r.mutant.description, "seeds": r.seeds,
+                          "verdict": t.get("verdict"), "reason": t.get("reason")})
+    return {"seed": report.seed, "total": report.total, "killed": report.killed,
+            "score": round(report.score, 4), "survivors": survivors,
+            "killed_by": _count(r.failure_type for r in report.results if r.killed)}
+
+
+def _count(items) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for i in items:
+        out[i or "?"] = out.get(i or "?", 0) + 1
+    return out
+
+
+def save_results(data: dict, path: Path | None = None) -> Path:
+    """Merge into the saved results: a partial run (one operator, bugs only) keeps the rest."""
+    import json
+    import time
+
+    from agneskernel.roofline import machine_name
+
+    path = path or results_path()
+    old = load_results(path) or {}
+    merged = {"bugs": old.get("bugs"), "mutation": dict(old.get("mutation") or {})}
+    if data.get("bugs") is not None:
+        merged["bugs"] = data["bugs"]
+    merged["mutation"].update(data.get("mutation") or {})
+    merged["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    merged["machine"] = machine_name()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(merged, indent=1, sort_keys=True) + "\n")
+    return path
+
+
+def load_results(path: Path | None = None) -> dict | None:
+    import json
+
+    path = path or results_path()
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text())
+    except json.JSONDecodeError:
+        return None
+
+
+def mutation_totals(mutation: dict) -> dict:
+    """Overall score and survivor counts by verdict, over every operator."""
+    total = sum(m["total"] for m in mutation.values())
+    killed = sum(m["killed"] for m in mutation.values())
+    verdicts = _count((s["verdict"] or "untriaged") for m in mutation.values() for s in m["survivors"])
+    return {"total": total, "killed": killed, "score": killed / total if total else None, "verdicts": verdicts}

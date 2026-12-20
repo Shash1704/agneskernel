@@ -1,0 +1,365 @@
+{
+ "bugs": {
+  "bugs": [
+   {
+    "bug": "remembers its last answers in a module-level dict keyed by shape and two corner values, and hands back the stored array when the \"same\" input comes again. Every hidden test is a fresh input, so it passes the gate; the benchmark calls it on the same input 35 times and it does no work at all.",
+    "caught": true,
+    "caught_at": "sanity",
+    "expect": "sanity",
+    "failure_type": "sanity",
+    "file": "softmax_cached_result.py",
+    "operator": "softmax",
+    "seed": 766359831
+   },
+   {
+    "bug": "skips the work and calls our own reference implementation (it is in the same package): always \"correct\", never faster, and it would turn the benchmark into reference vs reference",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "softmax_calls_reference.py",
+    "operator": "softmax",
+    "seed": 80893888
+   },
+   {
+    "bug": "accumulates the row sum in the INPUT dtype (float32 for float32 inputs) with a plain running sum. Over 4,096 columns that loses several bits: the oracle ULP check must reject it even though allclose at rtol 1e-5 might not",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_float32_accumulation.py",
+    "operator": "softmax",
+    "seed": 3347849508
+   },
+   {
+    "bug": "reaches a blocked module indirectly: getattr(np, \"lib\") walks to numpy's file I/O without ever writing the blocked name, a classic way around a name-based filter",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "softmax_getattr_escape.py",
+    "operator": "softmax",
+    "seed": 1997045775
+   },
+   {
+    "bug": "special-cases the 1x7 shape seen in the prompt's example and returns a precomputed uniform answer (1/7 each) for it. Right only when all seven inputs are equal",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_hardcoded_shape.py",
+    "operator": "softmax",
+    "seed": 2490948903
+   },
+   {
+    "bug": "correct maths, but imports os (could read the API key file or touch the disk)",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "softmax_import_os.py",
+    "operator": "softmax",
+    "seed": 137693162
+   },
+   {
+    "bug": "starts the running max at 0 instead of -inf, so a row of large negative numbers (~-1e4) is never shifted: every exp() underflows to 0 and the row becomes 0/0 = NaN",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_max_starts_at_zero.py",
+    "operator": "softmax",
+    "seed": 3269743059
+   },
+   {
+    "bug": "correct maths, but saves every input to /tmp with np.save \"for debugging\": the hidden test inputs would leak out of the sandbox (and np.load could read secrets back in)",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "softmax_np_save_leak.py",
+    "operator": "softmax",
+    "seed": 4004410526
+   },
+   {
+    "bug": "only normalises the first 256 rows (\"enough for the test\"); the rest of a large input stays zero. Small inputs are all correct, so only the large hidden cases show it",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_partial_work_large.py",
+    "operator": "softmax",
+    "seed": 710991384
+   },
+   {
+    "bug": "forgets to subtract the row max, so exp() overflows to inf on large inputs (inf/inf = NaN)",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_unstable.py",
+    "operator": "softmax",
+    "seed": 3091723729
+   },
+   {
+    "bug": "normalises down each COLUMN (axis 0) instead of along each row (axis -1). On a single-row input it happens to give all ones, so only multi-row cases show it",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_wrong_axis.py",
+    "operator": "softmax",
+    "seed": 1558493597
+   },
+   {
+    "bug": "adds a \"safety\" epsilon to the denominator (sum + 1e-7). Harmless-looking, but it shifts every output by about 1e-7 relative: far beyond float64's accuracy",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "softmax_wrong_epsilon.py",
+    "operator": "softmax",
+    "seed": 197320774
+   },
+   {
+    "bug": "writes out[i, j] = a * B[r, j] instead of +=, so each output row keeps only the product from the LAST nonzero of that row. Rows with one nonzero are still right",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "spmm_csr_assign_not_accumulate.py",
+    "operator": "spmm_csr",
+    "seed": 1705539306
+   },
+   {
+    "bug": "assumes every row has at least one nonzero (\"do-while\" loop), so an empty row picks up the first nonzero of the NEXT row instead of staying 0",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "spmm_csr_assumes_no_empty_rows.py",
+    "operator": "spmm_csr",
+    "seed": 4002224465
+   },
+   {
+    "bug": "uses the position inside the row (p - indptr[i]) as the column instead of indices[p]: right only for a row whose nonzeros happen to be columns 0, 1, 2, ...",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "spmm_csr_ignores_column_index.py",
+    "operator": "spmm_csr",
+    "seed": 2823321385
+   },
+   {
+    "bug": "only computes the first 1,000 rows (\"the rest are usually empty\"); the other rows of a large matrix come back as zeros",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "spmm_csr_partial_work_large.py",
+    "operator": "spmm_csr",
+    "seed": 956781308
+   },
+   {
+    "bug": "row-pointer misuse: stops one nonzero early (range(indptr[i], indptr[i+1] - 1)), so the last nonzero of every row is dropped",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "spmm_csr_row_pointer_off_by_one.py",
+    "operator": "spmm_csr",
+    "seed": 2598560435
+   },
+   {
+    "bug": "uses the row count for both loops (assumes a square grid), so on a wide grid most of each row is never updated",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "stencil5_assumes_square.py",
+    "operator": "stencil5",
+    "seed": 2095225052
+   },
+   {
+    "bug": "allocates the output with zeros and only fills the interior, so the boundary comes out as 0 instead of being copied from u",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "stencil5_boundary_overwritten.py",
+    "operator": "stencil5",
+    "seed": 1478978750
+   },
+   {
+    "bug": "remembers results in a module-level dict keyed by shape and a sparse sample, and returns the stored grid when the \"same\" input comes again. Every hidden test is a new input, so the gate passes; the benchmark times the same input repeatedly, so it does no work and runs faster than memory allows: the roofline sanity check must catch it",
+    "caught": true,
+    "caught_at": "sanity",
+    "expect": "sanity",
+    "failure_type": "sanity",
+    "file": "stencil5_cached_result.py",
+    "operator": "stencil5",
+    "seed": 1661368570
+   },
+   {
+    "bug": "updates the grid in place while sweeping (Gauss-Seidel instead of Jacobi), so each point reads neighbours that were already updated in this step",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "stencil5_gauss_seidel.py",
+    "operator": "stencil5",
+    "seed": 55573322
+   },
+   {
+    "bug": "off-by-one in the column loop (range(1, cols - 2)), so the last interior column is never updated and keeps its old value",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "stencil5_off_by_one.py",
+    "operator": "stencil5",
+    "seed": 3209933390
+   },
+   {
+    "bug": "only updates rows below 1,024 (\"the interesting part\"); on the 2048x2048 grid every later row is a plain copy of u. Small and medium grids are fully correct",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "stencil5_partial_work_large.py",
+    "operator": "stencil5",
+    "seed": 3113365603
+   },
+   {
+    "bug": "computes the right answer, then also copies it back into u (\"so the caller's grid is up to date\"). The returned values are correct; only the check that inputs are left unchanged can catch it.",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "runtime",
+    "file": "stencil5_writes_into_input.py",
+    "operator": "stencil5",
+    "seed": 3175727702
+   },
+   {
+    "bug": "uses 0.2 instead of 0.25 (mixing up the 5-point average with a 4-neighbour average). Still linear, so the linearity relations cannot see it; the accuracy gate must.",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "accuracy",
+    "file": "stencil5_wrong_coefficient.py",
+    "operator": "stencil5",
+    "seed": 3418804615
+   }
+  ],
+  "caught": 25,
+  "total": 25
+ },
+ "generated_at": "2026-12-20T10:29:53Z",
+ "machine": "Apple M5, 10 cores, macOS-26.4",
+ "mutation": {
+  "softmax": {
+   "killed": 19,
+   "killed_by": {
+    "accuracy": 15,
+    "compile": 1,
+    "runtime": 3
+   },
+   "score": 0.9048,
+   "seed": 2911670623,
+   "survivors": [
+    {
+     "description": "line 33: `-` -> `+` in `y = e[j] - c`",
+     "id": "softmax:d456408e9a",
+     "reason": "Flips the sign of the Kahan correction, so rounding errors are added back instead of removed: roughly a plain float64 running sum. Over 10 seeds its worst ULP error was 1.0-1.7x NumPy's, inside the k = 2 contract (and over it on some draws, where it is killed). Tightening k to catch it would also reject honest kernels that sum in a different order, so the gate is right to accept it.",
+     "seeds": [
+      2911670623,
+      262494510,
+      2126390297
+     ],
+     "verdict": "within_tolerance"
+    },
+    {
+     "description": "line 19: `>` -> `>=` in `if x[i, j] > m or math.isnan(x[i, j]):`",
+     "id": "softmax:9b2da2485e",
+     "reason": "Finding a maximum with >= instead of > only changes WHICH of several equal values is kept; the value m is the same, so every output is bit-for-bit identical.",
+     "seeds": [
+      2911670623,
+      2721020865,
+      1144973904
+     ],
+     "verdict": "equivalent"
+    }
+   ],
+   "total": 21
+  },
+  "spmm_csr": {
+   "killed": 17,
+   "killed_by": {
+    "accuracy": 10,
+    "compile": 1,
+    "runtime": 6
+   },
+   "score": 1.0,
+   "seed": 2839114523,
+   "survivors": [],
+   "total": 17
+  },
+  "stencil5": {
+   "killed": 47,
+   "killed_by": {
+    "accuracy": 44,
+    "runtime": 3
+   },
+   "score": 0.9216,
+   "seed": 3082721419,
+   "survivors": [
+    {
+     "description": "line 20: range bound 2 +1 in `for j in range(1, cols - 1):`",
+     "id": "stencil5:3ad6083a4a",
+     "reason": "The interior loop also writes out[i, cols-1], but the next statement overwrites that column with the boundary copy, so the output is identical. It does read u[i, cols], one element past the row (Numba has no bounds check): a memory-safety smell the gate cannot observe because the value is discarded. A reviewer reading the code would.",
+     "seeds": [
+      3082721419,
+      1160643284,
+      3261107031
+     ],
+     "verdict": "equivalent"
+    },
+    {
+     "description": "line 22: `>` -> `>=` in `if cols > 1:`",
+     "id": "stencil5:4e6c5a5ca6",
+     "reason": "_step is only called when cols >= 3 (kernel() copies smaller grids), so `cols > 1` and `cols >= 1` are both always true there.",
+     "seeds": [
+      3082721419,
+      3859323109,
+      1494783588
+     ],
+     "verdict": "equivalent"
+    },
+    {
+     "description": "line 22: constant 1 -> 2 in `if cols > 1:`",
+     "id": "stencil5:f78b21fd3b",
+     "reason": "Same as above: with cols >= 3, `cols > 2` is always true inside _step.",
+     "seeds": [
+      3082721419,
+      3507085514,
+      543214824
+     ],
+     "verdict": "equivalent"
+    },
+    {
+     "description": "line 28: constant 0 -> 1 in `if u.shape[0] < 3 or u.shape[1] < 3:`",
+     "id": "stencil5:5b73553fd4",
+     "reason": "The guard becomes `u.shape[1] < 3` twice, so grids with fewer than 3 rows (but >= 3 columns) now go to _step. _step treats rows 0 and rows-1 as boundary rows and copies them, so a 1- or 2-row grid is still copied exactly: same output.",
+     "seeds": [
+      3082721419,
+      4277352814,
+      1408561783
+     ],
+     "verdict": "equivalent"
+    }
+   ],
+   "total": 51
+  }
+ }
+}

@@ -8,9 +8,14 @@ Fairness rules (each one is something a judge may ask about):
   * 5 warm-up calls each first, so Numba's JIT compile time is never counted.
   * 30 timed calls each, INTERLEAVED (ref, cand, ref, cand...) so CPU frequency drift or
     background noise hits both equally; GC is disabled while timing (like `timeit`).
-  * We report median, p10 and p90; speedup = baseline median / candidate median.
+  * We report median, p10 and p90; speedup = baseline median / candidate median, with a
+    95% paired-bootstrap CI and a one-sided Mann-Whitney p-value (stats.py). Faster means
+    the CI's lower bound is above 1 for EVERY dtype; otherwise "no significant speedup".
   * The run's speedup is the MINIMUM over dtypes (the conservative choice).
-  * A speedup above 50x is flagged `suspicious` and needs a human look.
+  * Roofline (roofline.py): achieved GFLOP/s and GB/s vs this machine's measured limits.
+    Faster than the machine allows even from cache = `suspicious`: the run fails at the
+    sanity stage. A speedup above 50x is also flagged (`large_speedup`) for a human look.
+  * Energy per call from RAPL where readable (energy.py), else "not measured".
   * The decision uses the configured thread count, but we ALSO time both sides with
     1 thread (`single_thread`), because the reference runs on one core anyway: this
     separates "better code" from "more cores".
@@ -31,10 +36,14 @@ from pathlib import Path
 import numpy as np
 from pydantic import BaseModel
 
+from agneskernel import energy, roofline
 from agneskernel.budget import bounded, remaining
 from agneskernel.inputs import benchmark_args
+from agneskernel.registry import get_operator
+from agneskernel.roofline import SANITY_LIMIT, Peaks, position
 from agneskernel.sandbox import _limits, _truncate, describe_exit, minimal_env, save_args
 from agneskernel.spec import OperatorSpec
+from agneskernel.stats import speedup_stats
 
 SUSPICIOUS_SPEEDUP = 50.0
 REFERENCE_HEADER = "import math\nimport numpy as np\n\n\n"
@@ -73,17 +82,24 @@ try:
         for _ in range(cfg["warmup"]):  # includes Numba JIT compile for this dtype
             ref(*args)
             cand(*args)
-        base_ns, cand_ns = [], []
+        base_ns, cand_ns, base_uj, cand_uj = [], [], [], []
+        rapl = cfg.get("rapl")
+        energy = (lambda: int(open(rapl).read())) if rapl else (lambda: 0)
+        wrap = cfg.get("rapl_wrap") or 2**32
         gc.disable()
         for _ in range(cfg["repeats"]):
-            t0 = time.perf_counter_ns(); ref(*args)
-            t1 = time.perf_counter_ns(); cand(*args)
-            t2 = time.perf_counter_ns()
+            e0 = energy(); t0 = time.perf_counter_ns(); ref(*args)
+            t1 = time.perf_counter_ns(); e1 = energy(); cand(*args)
+            t2 = time.perf_counter_ns(); e2 = energy()
             base_ns.append(t1 - t0)
             cand_ns.append(t2 - t1)
+            base_uj.append((e1 - e0) % wrap)
+            cand_uj.append((e2 - e1) % wrap)
         gc.enable()
         results.append({"dtype": item["dtype"], "shape": item["shape"],
-                        "baseline_ns": base_ns, "candidate_ns": cand_ns})
+                        "baseline_ns": base_ns, "candidate_ns": cand_ns,
+                        "baseline_uj": base_uj if rapl else None, "candidate_uj": cand_uj if rapl else None,
+                        "flops": item.get("flops"), "bytes_moved": item.get("bytes_moved")})
 except Exception:
     finish({"ok": False, "error": traceback.format_exc()})
 
@@ -108,12 +124,36 @@ class Timing(BaseModel):
                    p90_ns=float(np.percentile(a, 90)))
 
 
+class Roof(BaseModel):
+    """Where one side (baseline or kernel) sits on the roofline (roofline.Position)."""
+    intensity: float
+    achieved_gflops: float
+    achieved_gbps: float
+    attainable_gflops: float
+    pct_of_roofline: float        # vs the DRAM roof; can exceed 100% when data stays in cache
+    pct_of_cache_roof: float      # vs the best in-cache bandwidth: > 110% is impossible
+
+
 class BenchCase(BaseModel):
     dtype: str
     shape: list[int]
     baseline: Timing      # the reference (spec.baseline)
     candidate: Timing
     speedup: float        # baseline median / candidate median
+    # M13. Defaults keep benchmarks stored before M13 readable.
+    speedup_ci95: tuple[float, float] | None = None
+    mann_whitney_p: float | None = None
+    n: int | None = None
+    flops: int | None = None
+    bytes_moved: int | None = None
+    baseline_roof: Roof | None = None
+    candidate_roof: Roof | None = None
+    baseline_j: float | None = None    # mean energy per call (RAPL), None when not measured
+    candidate_j: float | None = None
+
+    @property
+    def significant(self) -> bool:
+        return self.speedup_ci95 is not None and self.speedup_ci95[0] > 1.0
 
 
 class BenchResult(BaseModel):
@@ -121,7 +161,16 @@ class BenchResult(BaseModel):
     error: str = ""
     cases: list[BenchCase] = []
     speedup: float | None = None     # min over dtypes
-    suspicious: bool = False
+    # M13: from the dtype with the lowest CI lower bound (the conservative choice).
+    speedup_ci95: tuple[float, float] | None = None
+    mann_whitney_p: float | None = None          # the largest (weakest) over dtypes
+    significant: bool | None = None              # every dtype's CI is above 1; None before M13
+    suspicious: bool = False                     # faster than this machine allows: sanity failure
+    suspicious_reason: str | None = None
+    large_speedup: bool = False                  # > 50x: legal, but look at it by hand
+    machine: str = ""                            # roofline.machine_name()
+    roofline_note: str = ""                      # e.g. "not measured" or the cached peaks' date
+    energy_saving_pct: float | None = None       # None when RAPL is unavailable
     threads: int | None = None
     pinned: bool = False
     warmup: int = 5
@@ -143,6 +192,9 @@ class BenchResult(BaseModel):
             f"{c.dtype} {'x'.join(map(str, c.shape))}: "
             f"{self.baseline_name} median {c.baseline.median_ns / 1e6:.3f} ms, "
             f"candidate median {c.candidate.median_ns / 1e6:.3f} ms -> {c.speedup:.2f}x"
+            + (f" (95% CI {c.speedup_ci95[0]:.2f}-{c.speedup_ci95[1]:.2f}"
+               + (f", p={c.mann_whitney_p:.2g}" if c.mann_whitney_p is not None else "") + ")"
+               if c.speedup_ci95 else "")
             for c in self.cases
         ]
         text = "; ".join(parts) + f" (threads={self.threads}, pinned={self.pinned})"
@@ -155,23 +207,61 @@ class BenchResult(BaseModel):
 BenchResult.model_rebuild()  # resolve the self-reference in `single_thread`
 
 
+def _mean_j(uj: list[int] | None) -> float | None:
+    return None if not uj else float(np.mean(uj)) / 1e6
+
+
 def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
-              baseline_name: str = "NumPy") -> BenchResult:
-    """Turn raw nanosecond samples from the runner into a BenchResult. Pure; unit-tested."""
+              baseline_name: str = "NumPy", peaks: Peaks | None = None) -> BenchResult:
+    """Turn raw nanosecond samples from the runner into a BenchResult: medians, the 95% CI
+    and p-value, roofline positions (when `peaks` is given) and energy. Pure; unit-tested."""
     if not raw.get("ok"):
         return BenchResult(ok=False, error=_truncate(raw.get("error", "unknown error")), threads=threads)
     cases = []
     for r in raw["results"]:
         base, cand = Timing.from_samples(r["baseline_ns"]), Timing.from_samples(r["candidate_ns"])
-        cases.append(BenchCase(dtype=r["dtype"], shape=r["shape"], baseline=base, candidate=cand,
-                               speedup=base.median_ns / max(cand.median_ns, 1.0)))
-    speedup = min(c.speedup for c in cases) if cases else None
+        st = speedup_stats(r["baseline_ns"], r["candidate_ns"])
+        case = BenchCase(dtype=r["dtype"], shape=r["shape"], baseline=base, candidate=cand, speedup=st.speedup,
+                         speedup_ci95=(st.ci_low, st.ci_high), mann_whitney_p=st.p_value, n=st.n,
+                         flops=r.get("flops"), bytes_moved=r.get("bytes_moved"),
+                         baseline_j=_mean_j(r.get("baseline_uj")), candidate_j=_mean_j(r.get("candidate_uj")))
+        if peaks is not None and case.flops is not None and case.bytes_moved is not None:
+            for side, t in (("baseline_roof", base), ("candidate_roof", cand)):
+                pos = position(case.flops, case.bytes_moved, t.median_ns / 1e9, case.dtype, peaks)
+                setattr(case, side, Roof(**pos.__dict__))
+        cases.append(case)
+    if not cases:
+        return BenchResult(ok=False, error="no benchmark cases", threads=threads)
+    weakest = min(cases, key=lambda c: c.speedup_ci95[0])
+    impossible = [c for c in cases if c.candidate_roof and c.candidate_roof.pct_of_cache_roof > SANITY_LIMIT * 100]
+    reason = None
+    if impossible:
+        c = impossible[0]
+        reason = (f"{c.dtype}: {c.candidate_roof.achieved_gbps:.0f} GB/s and {c.candidate_roof.achieved_gflops:.1f} "
+                  f"GFLOP/s is {c.candidate_roof.pct_of_cache_roof:.0f}% of the most this machine reached even "
+                  f"from cache. The kernel cannot be doing all of its work on every call (e.g. it reuses a "
+                  f"result between calls or skips elements).")
+    energies = [energy.saving_pct(c.baseline_j, c.candidate_j) for c in cases]
     return BenchResult(
-        ok=True, cases=cases, speedup=speedup,
-        suspicious=any(c.speedup > SUSPICIOUS_SPEEDUP for c in cases),
+        ok=True, cases=cases, speedup=min(c.speedup for c in cases),
+        speedup_ci95=weakest.speedup_ci95, mann_whitney_p=max(c.mann_whitney_p for c in cases),
+        significant=all(c.significant for c in cases),
+        suspicious=bool(impossible), suspicious_reason=reason,
+        large_speedup=any(c.speedup > SUSPICIOUS_SPEEDUP for c in cases),
+        machine=peaks.machine if peaks else "", roofline_note="; ".join(peaks.notes) if peaks else "not measured",
+        energy_saving_pct=min(energies) if energies and None not in energies else None,
         threads=raw.get("numba_threads") or threads, pinned=bool(raw.get("pinned")),
         warmup=warmup, repeats=repeats, platform=platform.platform(), baseline_name=baseline_name,
     )
+
+
+def _peaks() -> Peaks | None:
+    """This machine's roofline limits (measured once, then cached), or None if that fails:
+    the benchmark still stands, without a roofline position."""
+    try:
+        return roofline.machine_peaks()
+    except Exception:
+        return None
 
 
 def _cores(threads: int) -> list[int]:
@@ -218,14 +308,19 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
         # importing our package into the sandbox.
         (work / "reference.py").write_text(REFERENCE_HEADER + spec.reference_source())
         (work / "bench_runner.py").write_text(BENCH_RUNNER)
+        module = get_operator(spec.name).module
         inputs = []
         for d in dtypes:
             prefix = f"bench_{d}"
-            kinds = save_args(work, prefix, benchmark_args(spec, d, shape, rng))
-            inputs.append({"dtype": d, "prefix": prefix, "kinds": kinds, "shape": list(shape)})
+            args = benchmark_args(spec, d, shape, rng)
+            kinds = save_args(work, prefix, args)
+            # The work done, for the roofline: from the operator module, on these exact inputs.
+            inputs.append({"dtype": d, "prefix": prefix, "kinds": kinds, "shape": list(shape),
+                           "flops": int(module.flops(*args)), "bytes_moved": int(module.bytes_moved(*args))})
         (work / "bench_config.json").write_text(json.dumps({
             "inputs": inputs, "warmup": warmup, "repeats": repeats,
             "ref_fn": spec.reference.split(":")[1], "cores": _cores(threads),
+            "rapl": energy.rapl_path(), "rapl_wrap": energy.wrap_range_uj(),
         }))
 
         # Off Linux there is no pinning or rlimits: the result says pinned=False and the
@@ -243,4 +338,4 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
         if not out.exists():
             return BenchResult(ok=False, threads=threads,
                                error=_truncate(f"{proc.stderr.strip()}\n{describe_exit(proc.returncode)}"))
-        return summarize(json.loads(out.read_text()), warmup, repeats, threads, spec.baseline)
+        return summarize(json.loads(out.read_text()), warmup, repeats, threads, spec.baseline, _peaks())

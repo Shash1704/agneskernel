@@ -37,10 +37,13 @@ from typing import Literal
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from pydantic import BaseModel, Field
 
+from agneskernel import roofline
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
 from agneskernel.config import get_settings
+from agneskernel.energy import NOT_MEASURED
 from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import new_seed
 from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
@@ -191,10 +194,16 @@ def run_duration_s(run: dict, attempts: list[dict]) -> float | None:
 
 
 def is_benchmarked_faster(detail: dict) -> bool:
-    """Approval needs proof of speed from the same run, not just accuracy."""
+    """Approval needs proof of speed from the same run, not just accuracy: since M13 a 95% CI
+    above 1x and no sanity failure. Runs benchmarked before M13 (no CI) keep the old rule."""
     final = detail.get("final_attempt") or {}
     b = final.get("bench") or {}
-    return bool(b.get("ok")) and (b.get("speedup") or 0) > 1.0
+    if not b.get("ok"):
+        return False
+    if b.get("significant") is not None and b.get("suspicious"):  # before M13 "suspicious" meant > 50x
+        return False
+    significant = b.get("significant")
+    return bool(significant) if significant is not None else (b.get("speedup") or 0) > 1.0
 
 
 # --- JSON API -----------------------------------------------------------------------
@@ -332,6 +341,23 @@ def run_page(request: Request, run_id: int):
         return TEMPLATES.TemplateResponse(request, "run.html", run_page_context(store, run_id))
 
 
+def run_roofline_svg(bench: dict, operator: str) -> Markup | None:
+    """This run's baseline and kernel on this machine's roofline, or None without data."""
+    points = []
+    for c in bench.get("cases") or []:
+        for side, key in (("baseline", "baseline_roof"), ("kernel", "candidate_roof")):
+            r = c.get(key)
+            if r and r["intensity"] > 0:
+                points.append({"label": f"{operator} {c['dtype']}", "side": side,
+                               "intensity": r["intensity"], "gflops": r["achieved_gflops"]})
+    if not points:
+        return None
+    try:
+        return Markup(roofline.plot_svg(points, roofline.machine_peaks()))
+    except Exception:  # a missing plot must never break the page
+        return None
+
+
 def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") -> dict:
     d = run_detail(store, run_id)
     spec = load_spec(d["operator"])
@@ -361,6 +387,8 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "selected_id": selected["id"] if selected else None,
         "ref_html": highlight(spec.reference_source()),
         "baseline": spec.baseline,
+        "roofline_svg": run_roofline_svg(bench, d["operator"]) if bench else None,
+        "energy_note": NOT_MEASURED,
         "ulp_k": f"{spec.ulp_k:g}",
         "coverage": coverage_lines(GateReport.model_validate(gate_attempt["gate"])) if gate_attempt else [],
         "code_html": {a["id"]: highlight(a["code"]) for a in d["attempts"] if a.get("code")},

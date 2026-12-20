@@ -1,6 +1,6 @@
 {% macro status_pill(s) -%}
   {%- set cls = {"awaiting_review": "", "approved": "ok", "running": "warn", "queued": "warn",
-                 "rejected_slower": "warn"}.get(s, "bad") -%}
+                 "rejected_slower": "warn", "no_significant_speedup": "warn"}.get(s, "bad") -%}
   <span class="chip {{ cls }}">{{ s.replace("_", " ") }}</span>
 {%- endmacro %}
 

@@ -1,5 +1,5 @@
 """Tests for the benchmark harness: real timings on a mid-size shape, plus the pure
-summarize() logic (speedup, min over dtypes, suspicious flag)."""
+summarize() logic (speedup, min over dtypes, large-speedup flag)."""
 
 import pytest
 
@@ -67,9 +67,10 @@ def test_summarize_takes_min_over_dtypes_and_medians():
     assert r2.cases[0].baseline.median_ns == 10  # one outlier does not move the median
 
 
-def test_summarize_flags_suspicious_speedup():
+def test_summarize_flags_a_very_large_speedup_for_a_human_look():
     r = summarize({"ok": True, "results": [raw([1000 * SUSPICIOUS_SPEEDUP * 2] * 3, [1000] * 3)]}, 5, 3, 1)
-    assert r.suspicious
+    assert r.large_speedup
+    assert not r.suspicious  # "physically impossible" needs a roofline (peaks), see test_stats_roofline
 
 
 def test_summarize_failure():

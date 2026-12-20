@@ -33,7 +33,7 @@ def fake_bench(*speedups: float):
         t = Timing(median_ns=1e6, p10_ns=1e6, p90_ns=1e6)
         c = Timing(median_ns=1e6 / s, p10_ns=1e6 / s, p90_ns=1e6 / s)
         case = BenchCase(dtype="float32", shape=[16, 33], baseline=t, candidate=c, speedup=s)
-        return BenchResult(ok=True, cases=[case], speedup=s, suspicious=s > 50, threads=1)
+        return BenchResult(ok=True, cases=[case], speedup=s, large_speedup=s > 50, threads=1)
     bench.seen = seen
     return bench
 

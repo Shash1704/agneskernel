@@ -101,7 +101,11 @@ REPAIR_HINTS: dict[str, str] = {
     "accuracy": "The kernel ran but is less accurate than the reference on some hidden inputs, or "
                 "breaks a property that must hold. Check numerical stability, NaN/Inf propagation, "
                 "dtype, and accumulate long float32 sums in float64.",
-    "slower": "The kernel is verified within tolerance but is not faster than the reference. "
+    "sanity": "The kernel is faster than this machine physically allows on the benchmark input, so it "
+              "cannot be computing the full result on every call (e.g. it reuses a result from a previous "
+              "call, or skips elements). Compute everything on every call; keep no state between calls.",
+    "slower": "The kernel is verified within tolerance but is not faster than the reference "
+              "(or the speedup is within timing noise). "
               "Make it faster without changing its results.",
 }
 

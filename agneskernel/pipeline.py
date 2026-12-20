@@ -157,16 +157,32 @@ def apply_benchmark(ev: CandidateEval, bench: BenchResult) -> CandidateEval:
     if not bench.ok:
         msg = f"Verified within tolerance, but the benchmark run failed:\n{bench.error}"
         return ev.model_copy(update={"passed": False, "failure_type": "runtime", "bench": bench, "error": msg})
+    if bench.suspicious:
+        msg = f"Verified within tolerance, but faster than this machine physically allows: {bench.suspicious_reason}"
+        return ev.model_copy(update={"passed": False, "failure_type": "sanity", "bench": bench, "error": msg})
     if bench.speedup is None or bench.speedup <= 1.0:
         msg = f"Verified within tolerance but not faster than {bench.baseline_name}. {bench.describe()}"
         return ev.model_copy(update={"passed": False, "failure_type": "slower", "bench": bench, "error": msg})
+    if bench.significant is False:
+        lo, hi = bench.speedup_ci95
+        msg = (f"Verified within tolerance, but the speedup is not statistically significant: the 95% "
+               f"confidence interval {lo:.2f}x-{hi:.2f}x includes 1. {bench.describe()}")
+        return ev.model_copy(update={"passed": False, "failure_type": "slower", "bench": bench, "error": msg})
     return ev.model_copy(update={"bench": bench})
+
+
+def final_status(ev: CandidateEval | None) -> str:
+    """Status of a run that ended without an accepted kernel."""
+    if ev is None or ev.failure_type != "slower":
+        return "rejected"
+    b = ev.bench
+    return "no_significant_speedup" if b and b.ok and (b.speedup or 0) > 1.0 else "rejected_slower"
 
 
 class RunResult(BaseModel):
     run_id: int
     seed: int
-    status: str                       # awaiting_review | rejected | rejected_slower | error
+    status: str                       # awaiting_review | rejected | rejected_slower | no_significant_speedup | error
     attempts: list[AttemptRecord]
     final_code: str | None = None
     error: str | None = None          # set when status == "error"
@@ -231,7 +247,7 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
     for rnd in range(max_repairs + 1):
         left = remaining()
         if rnd > 0 and left is not None and left < MIN_ROUND_S:  # R11: stop instead of overrunning
-            status = "rejected_slower" if ev and ev.failure_type == "slower" else "rejected"
+            status = final_status(ev)
             msg = (f"Stopped by the time budget after {rnd} round(s): {max(left, 0):.0f} s were left, "
                    f"too little for another repair round. Nothing was accepted.")
             store.finish_run(run_id, status, final_attempt_id=attempt_id, error=msg)
@@ -278,7 +294,7 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
         role = "repair"
         messages = repair_messages(spec, dtypes, code or reply.text, ev.failure_type, ev.error)
 
-    status = "rejected_slower" if ev.failure_type == "slower" else "rejected"
+    status = final_status(ev)
     store.finish_run(run_id, status, final_attempt_id=attempt_id)
     return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts)
 

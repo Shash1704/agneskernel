@@ -29,6 +29,7 @@ from rich.table import Table
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.config import get_settings
+from agneskernel.energy import NOT_MEASURED
 from agneskernel.fake_client import ReplayClient
 from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import generate_cases, new_seed
@@ -75,8 +76,10 @@ def _speedup_cell(b: BenchResult | None) -> str:
     # No benchmark => no speedup. Benchmarks only run on gate-verified kernels.
     if b is None or not b.ok or b.speedup is None:
         return "-"
-    colour = "green" if b.speedup > 1.0 else "red"
-    flag = " [yellow]![/]" if b.suspicious else ""
+    colour = "green" if b.speedup > 1.0 and b.significant is not False and not b.suspicious else "red"
+    flag = " [red]impossible[/]" if b.suspicious else (" [yellow]![/]" if b.large_speedup else "")
+    if b.significant is False and not b.suspicious:
+        flag += " [yellow](CI includes 1)[/]"
     return f"[{colour}]{b.speedup:.2f}x[/]{flag}"
 
 
@@ -88,6 +91,9 @@ def _bench_table(b: BenchResult) -> Table:
     cols = ["dtype", "shape", f"{b.baseline_name} median ms (p10-p90)", "kernel median ms (p10-p90)", "speedup"]
     if single:
         cols.append("speedup, 1 thread")
+    stats = any(c.speedup_ci95 for c in b.cases)
+    if stats:
+        cols += ["95% CI", "p", "% roofline (ref)"]
     for col in cols:
         t.add_column(col, no_wrap=True)
     ms = lambda ns: f"{ns / 1e6:.3f}"
@@ -99,6 +105,12 @@ def _bench_table(b: BenchResult) -> Table:
         if single:
             s = single.get(c.dtype)
             row.append("-" if s is None else f"[{'green' if s > 1 else 'red'}]{s:.2f}x[/]")
+        if stats:
+            ci = c.speedup_ci95
+            row.append(f"[{'green' if c.significant else 'red'}]{ci[0]:.2f}-{ci[1]:.2f}x[/]" if ci else "-")
+            row.append(f"{c.mann_whitney_p:.1e}" if c.mann_whitney_p is not None else "-")
+            k, r = c.candidate_roof, c.baseline_roof
+            row.append(f"{k.pct_of_roofline:.0f}% ({r.pct_of_roofline:.0f}%)" if k and r else "-")
         t.add_row(*row)
     return t
 
@@ -110,8 +122,14 @@ def _print_bench(b: BenchResult | None) -> None:
     if b.per_dtype_single():
         console.print("[dim]Decision uses the configured threads; the 1-thread column shows how much "
                       "of the speedup is better code rather than more cores (the reference uses one core).[/]")
+    if b.speedup_ci95:
+        saved = f"{b.energy_saving_pct:.0f}% saved" if b.energy_saving_pct is not None else NOT_MEASURED
+        console.print(f"[dim]95% CI: paired bootstrap over {b.repeats} interleaved pairs; accepted only if above 1x "
+                      f"for every dtype. Roofline measured on {b.machine or 'this machine'}; energy: {saved}.[/]")
     if b.suspicious:
-        console.print("[yellow]Speedup above 50x is suspicious: inspect the kernel by hand before approving.[/]")
+        console.print(f"[red]Faster than this machine allows (sanity check failed):[/] {b.suspicious_reason}")
+    elif b.large_speedup:
+        console.print("[yellow]Speedup above 50x: inspect the kernel by hand before approving.[/]")
 
 
 def _case_table(report: GateReport) -> Table:

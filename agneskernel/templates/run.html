@@ -114,6 +114,7 @@
     {% elif run.status == "approved" %}Approved by a person: this kernel is accepted.
     {% elif run.status == "rejected_by_reviewer" %}Rejected by a reviewer.
     {% elif run.status == "rejected_slower" %}Accurate, but not faster than {{ baseline }}, so it was not accepted.
+    {% elif run.status == "no_significant_speedup" %}Accurate, but the speedup over {{ baseline }} was within timing noise (its 95% confidence interval includes 1×), so it was not accepted.
     {% elif run.status == "rejected" %}No round passed every check, so nothing was accepted.
     {% else %}The run stopped before finishing.{% endif %}
   </div>
@@ -130,7 +131,9 @@
 {% block content %}
 {% if run.error %}<div class="banner bad"><strong>Run stopped:</strong> {{ run.error|scrub }}</div>{% endif %}
 {% if bench and bench.suspicious %}
-<div class="banner warn"><strong>Suspicious speedup (&gt; 50×).</strong> Inspect the kernel by hand before approving:
+<div class="banner bad"><strong>Faster than this machine allows.</strong> {{ bench.suspicious_reason }}</div>
+{% elif bench and bench.large_speedup %}
+<div class="banner warn"><strong>Very large speedup (&gt; 50×).</strong> Inspect the kernel by hand before approving:
   it may be skipping work the reference does.</div>
 {% endif %}
 {% set n_cases = gate_attempt.gate.cases|length if gate_attempt else 0 %}
@@ -157,11 +160,15 @@
   </div>
 
   {# ---- 2. speed #}
-  {% set faster = bench and bench.speedup > 1 %}
+  {% set legacy = bench and bench.significant is none %}
+  {% set faster = bench and bench.speedup > 1 and not bench.suspicious and (legacy or bench.significant) %}
   <div class="card check {{ 'ok' if faster else ('bad' if bench else '') }}">
     <div class="step"><b>{{ "✓" if faster else ("✕" if bench else "2") }}</b>Speed: faster than {{ baseline }}?</div>
     {% if bench %}
-      <div class="big">{{ "%.2f"|format(bench.speedup) }}×<small>{{ "faster" if faster else "slower" }}</small></div>
+      <div class="big">{{ "%.2f"|format(bench.speedup) }}×<small>{{ "faster" if faster else ("not significant" if bench.speedup > 1 and not bench.suspicious else ("impossible" if bench.suspicious else "slower")) }}</small></div>
+      {% if bench.speedup_ci95 %}<div class="say"><b>95% confidence: {{ "%.2f"|format(bench.speedup_ci95[0]) }}×–{{ "%.2f"|format(bench.speedup_ci95[1]) }}×</b>
+        {{ "(above 1×: a real speedup, not timing noise)" if bench.significant else "(includes 1×: could be timing noise)" }}.</div>
+      {% elif legacy %}<div class="say faint">Benchmarked before confidence intervals were added.</div>{% endif %}
       <div class="say">{% if headline %}{{ ms(headline.candidate.median_ns) }} ms vs {{ ms(headline.baseline.median_ns) }} ms for {{ baseline }}
         on a {{ headline.shape|join("×") }} input, {{ bench.threads }} threads.{% endif %}
         {% if single %}{% set st = bench.single_thread.speedup %}On 1 thread: <span class="{{ 'good' if st > 1 else 'badtxt' }}">{{ "%.2f"|format(st) }}×</span>.{% endif %}</div>
@@ -420,7 +427,9 @@
   <div class="card" style="overflow-x:auto"><table>
     <thead><tr><th>dtype</th><th>shape</th><th class="num">{{ baseline }} ms, median (p10–p90)</th>
       <th class="num">kernel ms, median (p10–p90)</th><th class="num">speedup, {{ bench.threads }} thr</th>
-      {% if single %}<th class="num">speedup, 1 thr</th>{% endif %}</tr></thead>
+      {% if single %}<th class="num">speedup, 1 thr</th>{% endif %}
+      {% if bench.speedup_ci95 %}<th class="num">95% CI</th><th class="num">p (Mann–Whitney)</th>
+      <th class="num">kernel GB/s · GFLOP/s</th><th class="num">% of roofline</th>{% endif %}</tr></thead>
     <tbody>
     {% for c in bench.cases %}
       <tr><td>{{ c.dtype }}</td><td class="mono">{{ c.shape|join("×") }}</td>
@@ -428,7 +437,14 @@
         <td class="num">{{ ms(c.candidate.median_ns) }} <span class="faint">({{ ms(c.candidate.p10_ns) }}–{{ ms(c.candidate.p90_ns) }})</span></td>
         <td class="num {{ 'good' if c.speedup > 1 else 'badtxt' }}">{{ "%.2f"|format(c.speedup) }}×</td>
         {% if single %}{% set s = single.get(c.dtype) %}
-        <td class="num {{ 'good' if s and s > 1 else 'badtxt' }}">{{ "%.2f×"|format(s) if s is not none else "—" }}</td>{% endif %}</tr>
+        <td class="num {{ 'good' if s and s > 1 else 'badtxt' }}">{{ "%.2f×"|format(s) if s is not none else "—" }}</td>{% endif %}
+        {% if bench.speedup_ci95 %}
+        <td class="num">{% if c.speedup_ci95 %}{{ "%.2f"|format(c.speedup_ci95[0]) }}–{{ "%.2f"|format(c.speedup_ci95[1]) }}×{% else %}—{% endif %}</td>
+        <td class="num">{{ "%.1e"|format(c.mann_whitney_p) if c.mann_whitney_p is not none else "—" }}</td>
+        <td class="num">{% if c.candidate_roof %}{{ "%.0f"|format(c.candidate_roof.achieved_gbps) }} · {{ "%.1f"|format(c.candidate_roof.achieved_gflops) }}{% else %}—{% endif %}</td>
+        <td class="num">{% if c.candidate_roof %}{{ "%.0f"|format(c.candidate_roof.pct_of_roofline) }}%
+          <span class="faint">({{ baseline }} {{ "%.0f"|format(c.baseline_roof.pct_of_roofline) }}%)</span>{% else %}—{% endif %}</td>
+        {% endif %}</tr>
     {% endfor %}
     </tbody>
   </table></div>
@@ -437,11 +453,19 @@
     {{ "pinned to fixed cores" if bench.pinned else "not pinned (core pinning is Linux-only)" }} ·
     {{ bench.warmup }} warm-up calls (excludes Numba compile) then {{ bench.repeats }} timed calls, interleaved ·
     headline speedup = slowest dtype.
+    {% if bench.speedup_ci95 %}The 95% interval comes from a paired bootstrap over the {{ bench.repeats }} interleaved pairs
+    (10,000 resamples); a kernel is accepted only if the interval is above 1× for every dtype. The p-value is a one-sided
+    Mann–Whitney U test. % of roofline = achieved GFLOP/s ÷ min(practical BLAS peak, intensity × DRAM bandwidth), both
+    measured on {{ bench.machine or "this machine" }}; it can pass 100% when the input stays in cache between calls.
+    Energy: {{ "%.0f%% saved per call (RAPL)"|format(bench.energy_saving_pct) if bench.energy_saving_pct is not none else energy_note }}.{% endif %}
     {% if single %}The 1-thread column repeats the benchmark with one thread for both sides: the {{ baseline }} reference uses a
     single core, so this shows how much of the speedup comes from better code rather than from more cores.
     Approval is decided on the {{ bench.threads }}-thread number.{% endif %}</p>
   {% endif %}
 
+  {% if roofline_svg %}<div class="card roofline-card" style="margin-bottom:14px"><div class="card-title"><span>Roofline</span>
+    <span class="muted" style="font-size:11.5px">orange = {{ baseline }}, violet = this kernel · log-log</span></div>
+    <div class="roofline">{{ roofline_svg }}</div></div>{% endif %}
   <div class="details-charts">
     {% if bench %}<div class="card"><div class="card-title"><span>Timing spread</span>
       <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.3)"></i>{{ baseline }}</span>

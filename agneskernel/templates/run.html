@@ -193,6 +193,8 @@
         <a href="#edit" style="text-decoration:underline">edit it</a> (your edit is re-checked before you can approve).</div>
       {% else %}<div class="banner warn" style="font-size:12px; margin:4px 0 0">This run has no benchmark result, so it
         cannot be approved. It can still be rejected.</div>{% endif %}
+      <input id="reviewer-name" maxlength="80" placeholder="Your name (signs the certificate and any edit)"
+        style="width:100%; margin:8px 0 6px" autocomplete="name">
       <textarea id="note" rows="2" placeholder="Note for the team (optional)"></textarea>
       <div class="decide">
         {% if can_approve %}<button class="approve" data-decision="approve">Approve</button>{% endif %}
@@ -204,6 +206,14 @@
       <div class="big" style="font-size:22px">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
       <div class="say">{{ r.created_at.replace("T", " ")[:16] }} UTC{% if r.reviewer %} · {{ r.reviewer }}{% endif %}</div>
       {% if r.note %}<div style="margin-top:4px">“{{ r.note }}”</div>{% endif %}
+      {% if run.status == "approved" %}
+        {% for c in certificates %}<div class="say" style="margin-top:6px">
+          {% if c.ok %}<span class="chip ok sm">signed</span>{% else %}<span class="chip bad sm">certificate invalid</span>{% endif %}
+          <span class="mono">{{ c.path }}</span> · approved by {{ c.approver }} · written by {{ c.author }}
+          {% if not c.ok %}<br><span class="badtxt">{{ c.problems|join("; ") }}</span>{% endif %}</div>
+        {% else %}<div class="say faint" style="margin-top:6px">No signed certificate yet
+          (<span class="mono">python -m agneskernel.cli certify {{ run.id }}</span>).</div>{% endfor %}
+      {% endif %}
     {% else %}
       <div class="big">—</div>
       <div class="say">{{ "Opens when the run finishes with an accurate, faster kernel." if run.status in ("queued", "running")
@@ -557,7 +567,7 @@ editBtn.addEventListener("click", async () => {
   editMsg.textContent = "Checking on fresh hidden inputs, then benchmarking. This takes about a minute…";
   try {
     const res = await fetch("/runs/{{ run.id }}/edit", {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code: editBox.value}),
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code: editBox.value, editor: reviewerName()}),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The edit could not be checked.");
@@ -612,14 +622,27 @@ window.addEventListener("hashchange", () => selectCell(document.getElementById("
 {% endif %}
 
 {% if not static %}// ---- review
+function reviewerName() {
+  const box = document.getElementById("reviewer-name");
+  const name = box ? box.value.trim() : "";
+  if (name) localStorage.setItem("agnes-reviewer", name);
+  return name || null;
+}
+(() => { const box = document.getElementById("reviewer-name");
+         if (box && !box.value) box.value = localStorage.getItem("agnes-reviewer") || ""; })();
 document.querySelectorAll("button[data-decision]").forEach((btn) => btn.addEventListener("click", async () => {
   document.querySelectorAll("button[data-decision]").forEach((b) => (b.disabled = true));
   const msg = document.getElementById("review-msg");
   const res = await fetch("/runs/{{ run.id }}/review", {
     method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({decision: btn.dataset.decision, note: document.getElementById("note").value}),
+    body: JSON.stringify({decision: btn.dataset.decision, note: document.getElementById("note").value,
+                          reviewer: reviewerName()}),
   });
-  if (res.ok) { window.location.reload(); }
+  if (res.ok) {
+    const data = await res.json();
+    if (data.not_certified) { msg.textContent = "Approved, but not signed: " + data.not_certified; setTimeout(() => window.location.reload(), 4000); }
+    else { window.location.reload(); }
+  }
   else { msg.textContent = (await res.json()).detail || "Review failed.";
          document.querySelectorAll("button[data-decision]").forEach((b) => (b.disabled = false)); }
 }));{% endif %}

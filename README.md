@@ -215,6 +215,33 @@ softmax without max-subtraction), `large_neg`, `all_equal_rows`, `tiny` (~1e-30)
 seed every run** (logged, so any run can be reproduced). The repair model gets error
 metrics (max-abs, rel-L2, worst case and element), never the hidden arrays.
 
+## Certificates and the kernel gate (M14)
+
+Approving a run signs it. For each dtype, `kernels/approved/<operator>/<dtype>/` gets
+`kernel.py` (the exact approved code), `result.json` (accuracy and speed, readable) and
+`certificate.json`. The certificate holds the SHA-256 of the kernel, hashes of the spec,
+the ULP rule, per-case ULP errors, metamorphic results, the seed, the speedup with its
+95% CI and p-value, the roofline position, the machine, the Agnes models, who wrote the
+kernel (a model, or a named person's edit) and who approved it. It is serialised as
+canonical JSON and signed with Ed25519. It says "verified within tolerance on the test
+suite", never "proven".
+
+```bash
+python -m agneskernel.cli keygen            # once: .keys/private.pem (gitignored), keys/public.pem (committed)
+python -m agneskernel.cli certify 10        # sign an approved run (approval in the UI does this itself)
+python -m agneskernel.cli verify-cert       # signature + hash of every approved kernel; runs no code
+python -m agneskernel.cli verify            # + accuracy gate on fresh inputs + benchmark (no API calls)
+python -m agneskernel.cli verify-external   # kernels/external/: same gate and benchmark, no certificate
+```
+
+`verify` fails on a bad or missing signature, a hash mismatch, a failed gate on fresh
+inputs, or (on the machine the certificate names) a speed drop of more than 15%. A kernel
+whose certificate does not check out is never executed. CI (`kernel-gate.yml`) runs
+`verify-cert` and `verify --no-bench`, because shared runners are too noisy to time. A
+one-character change to an approved kernel turns that check red with "hash mismatch".
+Older runs are re-checked on fresh inputs when certified, and refused if they no longer
+pass.
+
 ## Safety model, and its limits
 
 - **Before running:** an `ast` scan allows only `numpy`, `numba` and `math`. It blocks

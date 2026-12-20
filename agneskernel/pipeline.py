@@ -319,6 +319,7 @@ def check_human_edit(
     benchmark: Benchmark | None = None,
     timeout_s: int = 60,
     seed: int | None = None,
+    author: str | None = None,
 ) -> EditResult:
     """A reviewer's edited kernel goes through exactly the same checks as model code:
     safety scan -> sandbox -> accuracy gate -> benchmark. It uses a FRESH seed, so the edit is
@@ -338,11 +339,11 @@ def check_human_edit(
         ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
     ev = ev.model_copy(update={"error": redact(ev.error)})
 
-    note = (f"Edited by a reviewer from round {based_on['round'] if based_on else '?'}. "
+    note = (f"Edited by {author or 'a reviewer'} from round {based_on['round'] if based_on else '?'}. "
             f"Checked on fresh hidden inputs (seed {seed}) with the same safety scan, sandbox, "
             "accuracy gate and benchmark as model-written code.")
     record = AttemptRecord(
-        round=(max(a["round"] for a in previous) + 1) if previous else 0, model=HUMAN_EDIT,
+        round=(max(a["round"] for a in previous) + 1) if previous else 0, model=HUMAN_EDIT, author=author or "",
         prompt=json.dumps([{"role": "user", "content": note}]), response="", code=code,
         failure_type=ev.failure_type, error=ev.error,
         gate_json=ev.gate.model_dump_json() if ev.gate else None,

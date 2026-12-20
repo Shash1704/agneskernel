@@ -8,3 +8,10 @@ itself is tested with its own settings in test_max_rpm.py.
 import os
 
 os.environ["AGNES_MAX_RPM"] = "0"
+
+# M14: no test may sign with, or write next to, the real keys and approved kernels.
+# Tests that need a key create one in their own tmp folder (see test_certify.py).
+_scratch = __import__("tempfile").mkdtemp(prefix="agnes-test-certs-")
+os.environ["AGNES_SIGNING_KEY"] = os.path.join(_scratch, "no-key", "private.pem")
+os.environ["AGNES_PUBLIC_KEY"] = os.path.join(_scratch, "no-key", "public.pem")
+os.environ["AGNES_APPROVED_DIR"] = os.path.join(_scratch, "approved")

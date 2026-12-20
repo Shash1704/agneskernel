@@ -137,5 +137,10 @@ def test_cli_checks_a_local_csr_kernel(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "load_spec", lambda n: real(n).model_copy(update={"shapes": SMALL}))
     code_file = tmp_path / "k.py"
     code_file.write_text(GOOD)
-    assert cli.main(["run", "spmm_csr", "--code-file", str(code_file), "--threads", "1"]) == 0
-    assert "Benchmark vs SciPy" in capsys.readouterr().out
+    code = cli.main(["run", "spmm_csr", "--code-file", str(code_file), "--threads", "1"])
+    out = capsys.readouterr().out
+    # The kernel must pass the gate and be benchmarked. Whether one thread on these tiny shapes
+    # is *significantly* faster than SciPy is timing luck (about 1x), so the exit code may be 1
+    # for "slower / CI includes 1", never for an accuracy, safety or runtime failure.
+    assert "Verified within tolerance" in out and "Benchmark vs SciPy" in out
+    assert code == 0 or "slower failure" in out or "includes 1" in out, out[-1500:]

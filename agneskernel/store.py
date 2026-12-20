@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS attempts (
     finish_reason TEXT,
     reasoning_tokens INTEGER NOT NULL DEFAULT 0,
     retries INTEGER NOT NULL DEFAULT 0,
-    retry_wait_s REAL NOT NULL DEFAULT 0
+    retry_wait_s REAL NOT NULL DEFAULT 0,
+    author TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS reviews (
     run_id INTEGER NOT NULL REFERENCES runs(id),
@@ -94,6 +95,7 @@ class AttemptRecord(BaseModel):
     reasoning_tokens: int = 0
     retries: int = 0              # API calls retried after 429/503/... before this reply (R10)
     retry_wait_s: float = 0.0     # total seconds spent backing off
+    author: str = ""              # for a human edit: the reviewer's name, as typed (M14 certificates)
 
 
 def _now() -> str:
@@ -129,7 +131,8 @@ class Store:
         """Add columns introduced after a DB file was first created (keeps old runs)."""
         have = {r["name"] for r in self.conn.execute("PRAGMA table_info(attempts)")}
         for col, ddl in (("finish_reason", "TEXT"), ("reasoning_tokens", "INTEGER NOT NULL DEFAULT 0"),
-                         ("retries", "INTEGER NOT NULL DEFAULT 0"), ("retry_wait_s", "REAL NOT NULL DEFAULT 0")):
+                         ("retries", "INTEGER NOT NULL DEFAULT 0"), ("retry_wait_s", "REAL NOT NULL DEFAULT 0"),
+                         ("author", "TEXT NOT NULL DEFAULT ''")):
             if col not in have:
                 self.conn.execute(f"ALTER TABLE attempts ADD COLUMN {col} {ddl}")
         runs = {r["name"] for r in self.conn.execute("PRAGMA table_info(runs)")}

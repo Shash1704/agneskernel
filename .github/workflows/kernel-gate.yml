@@ -1,0 +1,30 @@
+# The kernel gate: every approved kernel must still carry a valid signature, hash to what was
+# approved, and pass the accuracy gate and metamorphic relations on fresh hidden inputs.
+# A one-character change to kernels/approved/**/kernel.py turns this red ("hash mismatch").
+# Timing is skipped (--no-bench): shared runners are too noisy for benchmarks.
+# Only the PUBLIC key is needed here (keys/public.pem); the signing key never leaves the laptop.
+name: kernel-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check certificates (signature and kernel hash; runs no kernel code)
+        run: python -m agneskernel.cli verify-cert
+      - name: Re-verify approved kernels on fresh hidden inputs
+        run: python -m agneskernel.cli verify --no-bench

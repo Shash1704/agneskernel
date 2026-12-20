@@ -375,6 +375,85 @@ def cmd_runs(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_keygen(args: argparse.Namespace) -> int:
+    from agneskernel.certify import CertifyError, _load_public, key_id, keygen
+
+    try:
+        priv, pub = keygen(force=args.force)
+    except CertifyError as e:
+        console.print(f"[red]{e}[/]")
+        return 1
+    console.print(f"Signing key: {priv} (private: never commit or share it; it is gitignored).\n"
+                  f"Public key:  {pub} (commit this one: CI uses it to check certificates).\n"
+                  f"Key id: {key_id(_load_public(pub))}")
+    return 0
+
+
+def cmd_certify(args: argparse.Namespace) -> int:
+    from agneskernel.certify import CertifyError, certify_run
+
+    with closing(Store(get_settings().db_path)) as store:
+        try:
+            folders = certify_run(store, args.run_id, approver=args.approver, reverify=args.reverify)
+        except CertifyError as e:
+            console.print(f"[red]Not certified:[/] {e}")
+            return 1
+    for f in folders:
+        console.print(f"[green]Signed[/] {f}")
+    return 0
+
+
+def cmd_verify_cert(args: argparse.Namespace) -> int:
+    from agneskernel.certify import approved_folders, verify_dir
+
+    folders = [Path(p) for p in args.paths] or approved_folders()
+    if not folders:
+        console.print("No approved kernels to check.")
+        return 0
+    bad = 0
+    for folder in folders:
+        c = verify_dir(folder)
+        bad += not c.ok
+        console.print(f"[{'green' if c.ok else 'red'}]{'valid' if c.ok else 'INVALID'}[/] {folder}"
+                      + ("" if c.ok else ": " + "; ".join(c.problems)))
+    return 1 if bad else 0
+
+
+def _verdict_table(title: str, verdicts) -> Table:
+    t = Table(title=title)
+    for col in ("kernel", "result", "speed", "problem"):
+        t.add_column(col, overflow="fold")
+    for v in verdicts:
+        t.add_row(v.name, "[green]pass[/]" if v.ok else f"[red]FAIL ({v.stage})[/]", v.speed, "; ".join(v.problems))
+    return t
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    from agneskernel.verify import verify_approved
+
+    verdicts = verify_approved(bench=not args.no_bench, margin=args.margin)
+    if not verdicts:
+        console.print("No approved kernels in kernels/approved/: nothing to verify.")
+        return 0
+    console.print(_verdict_table("Approved kernels: certificate, accuracy gate on fresh inputs"
+                                 + ("" if args.no_bench else ", benchmark"), verdicts))
+    failed = [v for v in verdicts if not v.ok]
+    console.print(f"{len(verdicts) - len(failed)}/{len(verdicts)} approved kernels verified within tolerance"
+                  + ("" if args.no_bench else " and still faster") + ".")
+    return 1 if failed else 0
+
+
+def cmd_verify_external(args: argparse.Namespace) -> int:
+    from agneskernel.verify import verify_external
+
+    verdicts = verify_external(bench=not args.no_bench)
+    if not verdicts:
+        console.print("No kernels in kernels/external/.")
+        return 0
+    console.print(_verdict_table("External kernels (written outside Agnes): same gate and benchmark", verdicts))
+    return 1 if any(not v.ok for v in verdicts) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="agneskernel")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -400,9 +479,24 @@ def main(argv: list[str] | None = None) -> int:
     snap = sub.add_parser("snapshot", help="render exported runs as a static, read-only website")
     snap.add_argument("exports", nargs="+", help="exported run .json files (see `export`)")
     snap.add_argument("-o", "--output", default="docs", help="output folder (default docs/, for GitHub Pages)")
+    kg = sub.add_parser("keygen", help="create the Ed25519 key pair that signs certificates")
+    kg.add_argument("--force", action="store_true", help="replace an existing key (invalidates old certificates)")
+    cert = sub.add_parser("certify", help="sign an approved run into kernels/approved/ (done on approval too)")
+    cert.add_argument("run_id", type=int)
+    cert.add_argument("--approver", help="name on the certificate (default: the reviewer recorded at approval)")
+    cert.add_argument("--reverify", action="store_true",
+                      help="re-check on fresh inputs even if the run has full evidence")
+    vc = sub.add_parser("verify-cert", help="check certificate signatures and kernel hashes (runs nothing)")
+    vc.add_argument("paths", nargs="*", help="kernels/approved/<op>/<dtype> folders (default: all)")
+    ver = sub.add_parser("verify", help="re-check every approved kernel: certificate, gate, benchmark (no API)")
+    ver.add_argument("--no-bench", action="store_true", help="skip timing (shared CI runners are too noisy)")
+    ver.add_argument("--margin", type=float, default=0.15, help="allowed speed drop vs the certificate (default 0.15)")
+    ve = sub.add_parser("verify-external", help="run kernels/external/ through the same gate and benchmark")
+    ve.add_argument("--no-bench", action="store_true", help="skip timing")
     args = parser.parse_args(argv)
     commands = {"run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
-                "snapshot": cmd_snapshot}
+                "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
+                "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file

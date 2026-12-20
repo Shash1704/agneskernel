@@ -42,6 +42,7 @@ from pydantic import BaseModel, Field
 
 from agneskernel import roofline
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
+from agneskernel.certify import CertifyError, approved_dir, certify_run, shown, verify_dir
 from agneskernel.config import get_settings
 from agneskernel.energy import NOT_MEASURED
 from agneskernel.gate import GateReport, coverage_lines
@@ -102,12 +103,13 @@ class StartRun(BaseModel):
 
 class EditIn(BaseModel):
     code: str = Field(min_length=1, max_length=20_000)
+    editor: str | None = Field(default=None, max_length=80)   # named on the certificate (M14)
 
 
 class ReviewIn(BaseModel):
     decision: Literal["approve", "reject"]
     note: str = ""
-    reviewer: str | None = None
+    reviewer: str | None = Field(default=None, max_length=80)   # the approver named on the certificate
 
 
 # --- background work ----------------------------------------------------------------
@@ -246,10 +248,18 @@ def review_run(run_id: int, body: ReviewIn) -> dict:
         if body.decision == "approve" and not is_benchmarked_faster(run_detail(store, run_id)):
             raise HTTPException(409, f"Run {run_id} has no successful benchmark showing a speedup "
                                      "(it may predate the benchmark). It can be rejected, not approved.")
-        store.add_review(run_id, body.decision, body.reviewer, body.note)
+        reviewer = (body.reviewer or "").strip() or None
+        store.add_review(run_id, body.decision, reviewer, body.note)
         status = "approved" if body.decision == "approve" else "rejected_by_reviewer"
         store.set_status(run_id, status)
-        return {"run_id": run_id, "status": status}
+        out: dict = {"run_id": run_id, "status": status}
+        if status == "approved":  # M14: sign it. Approval stands even if signing is not possible here.
+            try:
+                folders = certify_run(store, run_id, approver=reviewer, note=body.note)
+                out["certificates"] = [shown(f) for f in folders]
+            except CertifyError as e:
+                out["not_certified"] = str(e)
+        return out
 
 
 @app.post("/runs/{run_id}/edit")
@@ -270,7 +280,7 @@ def edit_kernel(run_id: int, body: EditIn) -> dict:
             settings = get_settings()
             res = check_human_edit(load_spec(run["operator"]), store, run_id, body.code,
                                    benchmark=default_benchmark(settings.bench_threads),
-                                   timeout_s=settings.sandbox_timeout_s)
+                                   timeout_s=settings.sandbox_timeout_s, author=(body.editor or "").strip() or None)
         finally:
             _run_lock.release()
         ev = res.eval
@@ -341,6 +351,26 @@ def run_page(request: Request, run_id: int):
         return TEMPLATES.TemplateResponse(request, "run.html", run_page_context(store, run_id))
 
 
+def run_certificates(run_id: int) -> list[dict]:
+    """Approved-kernel folders whose certificate names this run, each with its check result."""
+    out = []
+    for folder in approved_dir().glob("*/*"):
+        cert = folder / "certificate.json"
+        if not cert.exists():
+            continue
+        try:
+            payload = json.loads(cert.read_text()).get("certificate") or {}
+        except json.JSONDecodeError:
+            continue
+        if (payload.get("provenance") or {}).get("run_id") == run_id:
+            check = verify_dir(folder)
+            out.append({"path": shown(folder),
+                        "dtype": payload.get("dtype"), "ok": check.ok, "problems": check.problems,
+                        "approver": (payload.get("approval") or {}).get("approver"),
+                        "author": (payload.get("provenance") or {}).get("kernel_author")})
+    return sorted(out, key=lambda c: c["dtype"] or "")
+
+
 def run_roofline_svg(bench: dict, operator: str) -> Markup | None:
     """This run's baseline and kernel on this machine's roofline, or None without data."""
     points = []
@@ -389,6 +419,7 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "baseline": spec.baseline,
         "roofline_svg": run_roofline_svg(bench, d["operator"]) if bench else None,
         "energy_note": NOT_MEASURED,
+        "certificates": run_certificates(run_id) if d["status"] == "approved" else [],
         "ulp_k": f"{spec.ulp_k:g}",
         "coverage": coverage_lines(GateReport.model_validate(gate_attempt["gate"])) if gate_attempt else [],
         "code_html": {a["id"]: highlight(a["code"]) for a in d["attempts"] if a.get("code")},

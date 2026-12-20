@@ -158,7 +158,7 @@ def _run_relation(module, name: str, f, args: tuple, e_ref: float = 1.0):
     r_outs = [module.reference(*args)] + [module.reference(*a) for a in extra]
     scale = None
     if hasattr(module, "error_scale"):
-        scale = np.sum([module.error_scale(*a) for a in [args, *extra]], axis=0)
+        scale = metamorphic.relation_scale(rel, args, [module.error_scale(*a) for a in [args, *extra]])
     return metamorphic.judge(run, k_outs, r_outs, args=args, k=2.0, e_ref=e_ref, tol=TOL32, scale=scale)
 
 

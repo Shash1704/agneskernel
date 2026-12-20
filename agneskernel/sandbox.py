@@ -60,6 +60,9 @@ manifest = json.loads((work / "manifest.json").read_text())
 for i, entry in enumerate(manifest):
     name = entry["name"]
     args = load_args(f"in_{i:04d}", entry["kinds"])
+    # Byte copies of every input, to prove afterwards that the kernel left them alone: a kernel
+    # that writes its answer into its input can still return the right array.
+    before = [a.tobytes() if isinstance(a, np.ndarray) else None for a in args]
     try:
         out = kernel(*args)
     except NumbaError:  # typing/lowering errors surface on first call with new types
@@ -69,6 +72,16 @@ for i, entry in enumerate(manifest):
     if not isinstance(out, np.ndarray):
         finish({"ok": False, "failure_type": "runtime", "case": name,
                 "error": f"kernel returned {type(out).__name__}, expected numpy.ndarray"})
+    shared = [j for j, a in enumerate(args) if isinstance(a, np.ndarray) and np.shares_memory(out, a)]
+    if shared:
+        finish({"ok": False, "failure_type": "runtime", "case": name,
+                "error": f"kernel returned its input argument(s) {shared} (or a view of them); "
+                         "return a new array"})
+    changed = [j for j, (a, b) in enumerate(zip(args, before)) if b is not None and a.tobytes() != b]
+    if changed:
+        finish({"ok": False, "failure_type": "runtime", "case": name,
+                "error": f"kernel modified its input argument(s) {changed} in place; inputs must be left unchanged "
+                         "(write the result into a new array)"})
     np.save(work / f"out_{i:04d}.npy", out)
 finish({"ok": True})
 '''

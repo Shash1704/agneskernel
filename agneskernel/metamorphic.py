@@ -19,8 +19,8 @@ How strict:
     e is the reference's worst ULP error on that case, measured by the gate against the
     oracle. Without an oracle (large float64 cases on this Mac) the slack is the spec
     tolerance instead: kernel gap <= reference gap + 2 (atol + rtol |expected|).
-  * ULPs use the operator's error_scale when it has one (see oracle.py), summed over the
-    inputs involved, so cancelling sums are judged fairly.
+  * ULPs use the operator's error_scale when it has one (see oracle.py), passed through the
+    relation's own check (relation_scale), so cancelling sums are judged fairly.
 NaN/Inf must sit in the same places in "got" and "expected".
 
 To keep sandbox time and disk use small, relations run on every case of the smaller
@@ -74,6 +74,14 @@ def plan(relations: list[Relation], cases: list[Case], seed: int) -> tuple[list[
                 extra.append(replace(case, name=f"{case.name}~{rel.name}~{j}", args=tuple(args)))
             runs.append(RelationRun(rel, i, idx))
     return extra, runs
+
+
+def relation_scale(relation: Relation, args: tuple, scales: list[np.ndarray]) -> np.ndarray:
+    """Error scale for a relation's (got, expected): push each input's error_scale through the
+    relation's own check, so it lands in the same shape and position as got and expected
+    (a transpose stays a transpose), then add the two sides."""
+    s_got, s_exp = relation.check(args, [np.abs(s) for s in scales])
+    return np.abs(np.asarray(s_got, dtype=np.float64)) + np.abs(np.asarray(s_exp, dtype=np.float64))
 
 
 def _positions_match(got: np.ndarray, expected: np.ndarray) -> bool:

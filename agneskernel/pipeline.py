@@ -19,7 +19,6 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-import numpy as np
 from pydantic import BaseModel
 
 from agneskernel import metamorphic
@@ -120,7 +119,7 @@ def _judge_relations(op, spec, cases, extra, rel_runs, run, results) -> tuple[di
             kernel_outs = [run.output(rr.case_index)] + [run.output(i) for i in rr.extra_index]
             ref_outs = [op.module.reference(*base.args)] + [op.module.reference(*every[i].args) for i in rr.extra_index]
             scales = [error_scale(op.module, a) for a in [base.args] + [every[i].args for i in rr.extra_index]]
-            scale = None if scales[0] is None else np.sum(scales, axis=0)
+            scale = None if scales[0] is None else metamorphic.relation_scale(rr.relation, base.args, scales)
             ok, why = metamorphic.judge(rr, kernel_outs, ref_outs, args=base.args, k=spec.ulp_k,
                                         e_ref=results[rr.case_index].max_ulp_base,
                                         tol=spec.tolerance_for(base.dtype), scale=scale, floor=spec.ulp_floor)

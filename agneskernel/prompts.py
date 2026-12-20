@@ -31,7 +31,8 @@ Rules (a violation means the kernel is rejected):
 4. Do NOT use `fastmath=True` (it breaks NaN/Inf handling and accuracy).
 5. Keep numerical stability exactly as the reference does (see the operator notes).
 6. The output must have the SAME shape and dtype as the reference output, and NaN/Inf must
-   appear in exactly the same positions as the reference would produce.
+   appear in exactly the same positions as the reference would produce. Return a NEW array:
+   never modify an input in place and never return an input (or a view of one).
 7. Inputs may be non-contiguous (e.g. a transposed view). Handle them correctly.
 8. Aim for speed: fuse loops, read memory contiguously, and use `@njit(parallel=True)` with
    `prange` over independent rows where safe. Avoid allocating temporaries in inner loops.

@@ -1,0 +1,27 @@
+name: stencil5
+reference: agneskernel.operators.stencil5:reference
+signature: "def kernel(u: np.ndarray) -> np.ndarray"
+description: "One Jacobi step of the 2D 5-point stencil: each interior point becomes the average of its 4 neighbours; boundary copied; input unchanged."
+dtypes: [float32, float64]
+shape_names: [rows, cols]
+# 3x3: a single interior point. 67x129: odd and non-square. 2048x2048: the benchmark size
+# (16 MB float32, 32 MB float64: well beyond the cache, so the kernel is memory-bound).
+shapes: [[3, 3], [67, 129], [2048, 2048]]
+# Used where no higher-precision answer exists (large float64 cases on this Mac), and as a
+# secondary metric everywhere. Values are O(1) except in the extreme and mixed-sign cases,
+# where rtol carries the check.
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-6}
+  float64: {rtol: 1.0e-12, atol: 1.0e-12}
+allowed_backends: [numba]
+notes: |
+  out[i, j] = 0.25 * (u[i-1, j] + u[i+1, j] + u[i, j-1] + u[i, j+1]) for every INTERIOR point
+  (1 <= i <= rows-2, 1 <= j <= cols-2). Boundary rows and columns (i = 0, i = rows-1, j = 0,
+  j = cols-1) are copied from u unchanged. Return a NEW array: never write into u (the checker
+  verifies u is unchanged after the call). Read only from u, never from out, so every point
+  uses the old values (Jacobi, not Gauss-Seidel).
+  Grids can be as small as 2 x N or 3 x 3; with fewer than 3 rows or columns there is no
+  interior and the output equals the input. Rows and columns can differ (non-square).
+  u may be column-major (Fortran order). Add the four neighbours in the order up, down, left,
+  right, then multiply by 0.25, to round exactly like the reference. NaN and inf must spread to
+  exactly the neighbours they touch. Rows are independent: prange over rows.

@@ -12,7 +12,8 @@
 Shared CI runners are too noisy for timing, so CI runs `cli verify --no-bench`.
 
 `verify_external` runs every kernels/external/<source>/<operator>.py through the same
-gate and benchmark (no certificates: those kernels were never approved).
+gate and benchmark (no certificates: those kernels were never approved). Its results are
+saved (results.save_external) so the results board can show them next to Agnes's kernels.
 """
 
 from __future__ import annotations
@@ -41,6 +42,11 @@ class Verdict:
     stage: str = ""              # where it failed: certificate | gate | benchmark
     problems: list[str] = field(default_factory=list)
     speed: str = "not benchmarked"
+    # verify-external only: what the results board needs (M11)
+    operator: str = ""
+    status: str = ""
+    gate: dict | None = None
+    bench: dict | None = None
 
     def fail(self, stage: str, problem: str) -> Verdict:
         self.ok, self.stage = False, self.stage or stage
@@ -93,6 +99,8 @@ def verify_approved(bench: bool = True, margin: float = DEFAULT_MARGIN, root: Pa
 
 
 def verify_external(bench: bool = True, root: Path | None = None) -> list[Verdict]:
+    from agneskernel.pipeline import final_status
+
     out = []
     for path in sorted((root or EXTERNAL_DIR).glob("*/*.py")):
         v = Verdict(f"{path.parent.name}/{path.name}")
@@ -103,17 +111,25 @@ def verify_external(bench: bool = True, root: Path | None = None) -> list[Verdic
         except Exception as e:  # bad header or unknown operator: report, keep going
             out.append(v.fail("header", str(e)))
             continue
+        v.operator = operator
         seed = new_seed()
         _, ev = _gate(code, operator, list(spec.dtypes), seed)
+        v.gate = ev.gate.model_dump(mode="json") if ev.gate else None
         if not ev.passed:
+            v.status = "rejected"
             out.append(v.fail("gate", f"seed {seed}: {(ev.error or ev.failure_type or '').splitlines()[0][:300]}"))
             continue
+        v.status = "not_benchmarked"
         if bench:
             ev = apply_benchmark(ev, run_benchmark(code, spec, list(spec.dtypes), seed, with_single_thread=False))
             b = ev.bench
+            v.bench = b.model_dump(mode="json") if b else None
             if b and b.ok and b.speedup_ci95:
                 v.speed = f"{b.speedup:.2f}x (95% CI {b.speedup_ci95[0]:.2f}-{b.speedup_ci95[1]:.2f})"
-            if not ev.passed:
+            if ev.passed:
+                v.status = "verified"
+            else:
+                v.status = {"sanity": "rejected_sanity", "slower": final_status(ev)}.get(ev.failure_type, "rejected")
                 v.fail("benchmark", (ev.error or "").splitlines()[0][:300])
         out.append(v)
     return out

@@ -22,6 +22,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from agneskernel.redact import redact
+from agneskernel.types import ResultRow
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -244,3 +245,42 @@ class Store:
             "SELECT * FROM reviews WHERE run_id = ? ORDER BY created_at", (run_id,)
         ).fetchall()
         return [dict(r) for r in rows]
+
+    # --- results board (M11) --------------------------------------------------------
+
+    def latest_results(self) -> list[ResultRow]:
+        """The newest finished run per operator x dtype, as board rows (source "agnes").
+
+        Runs still going, and runs that ended in "error" (API down, budget, crash), say nothing
+        about a kernel and are skipped. Human-edit attempts do not count as repair rounds.
+        A run is a "first-try pass" if the writer's round-0 kernel was accepted as it was."""
+        from agneskernel.results import FINISHED_SKIP, make_row  # results builds on this layer's data
+
+        rows: dict[tuple[str, str], ResultRow] = {}
+        for run in self.conn.execute("SELECT * FROM runs ORDER BY id DESC").fetchall():
+            run = dict(run)
+            if run["status"] in FINISHED_SKIP:
+                continue
+            dtypes = [d for d in json.loads(run["dtypes"]) if (run["operator"], d) not in rows]
+            if not dtypes:
+                continue
+            attempts = self.attempts(run["id"])
+            final = next((a for a in attempts if a["id"] == run["final_attempt_id"]), None)
+            gated = final if final and final["gate_json"] else next(
+                (a for a in reversed(attempts) if a["gate_json"]), None)
+            gate = json.loads(gated["gate_json"]) if gated else None
+            bench = json.loads(final["bench_json"]) if final and final["bench_json"] else None
+            model_rounds = [a["round"] for a in attempts if a["model"] != "human edit"]
+            first = next((a for a in attempts if a["round"] == 0), None)
+            info = json.loads(run["machine_info_json"] or "{}")
+            for dtype in dtypes:
+                rows[(run["operator"], dtype)] = make_row(
+                    operator=run["operator"], dtype=dtype, source="agnes", status=run["status"],
+                    gate=gate, bench=bench,
+                    first_try_pass=bool(first and first["failure_type"] is None and first["code"]),
+                    repair_rounds=max(model_rounds, default=0),
+                    tokens=sum(a["prompt_tokens"] + a["completion_tokens"] for a in attempts),
+                    cost_usd=sum(a["cost_usd"] for a in attempts), run_id=run["id"],
+                    machine=(bench or {}).get("machine") or info.get("platform", ""),
+                    created_at=run["created_at"])
+        return sorted(rows.values(), key=lambda r: (r.operator, r.dtype))

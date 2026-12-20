@@ -10,6 +10,7 @@
 <a href="#attempts">Rounds <span class="faint">{{ run.attempts|length }}</span></a>
 {% if gate_attempt or bench %}<a href="#details">Details</a>{% endif %}
 <a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
+<a href="{{ board_url }}">Board</a>
 {% if not static %}<a href="/redteam">Red team</a>{% endif %}
 {% endblock %}
 

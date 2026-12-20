@@ -116,8 +116,9 @@ A kernel written outside Agnes (by hand, ChatGPT or Gemini). Start it with:
 
 It must define `kernel` with the operator's signature and follow the kernel rules. It goes
 through exactly the same safety scan and hidden-input gate as Agnes kernels; the test
-suite checks every file here. `cli verify-external` (M14) adds the benchmark. See
-`kernels/external/example/softmax.py`.
+suite checks every file here. `cli verify-external` (M14) adds the benchmark and saves the
+results to `results/external.json`, so the kernel appears on the results board (`/board`,
+M11) next to Agnes's, with source = your folder name. See `kernels/external/example/softmax.py`.
 
 ## 6. UI polish: `agneskernel/static/theme.css` and `agneskernel/templates/partials/*.html`
 

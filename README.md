@@ -135,6 +135,37 @@ at the top right. Each run page has tabs:
 
 The API key never reaches the browser.
 
+### Results board, savings, model comparison (M11)
+
+`/board` (also `python -m agneskernel.cli board`) shows the newest result for every operator ×
+dtype × source: Agnes runs and the kernels in `kernels/external/`. A speedup appears only if,
+in the same run, the kernel was verified within tolerance, passed the sanity check, and its 95%
+confidence interval lies above 1×; otherwise the row says why. Each speedup is shown with its CI,
+the kernel's worst ULP error next to NumPy's, its % of the roofline, repair rounds and cost.
+Click a column to sort. Below the table: one roofline plot with every verified kernel (points
+measured on another machine are left out), and a savings calculator.
+
+The calculator uses Amdahl's law: `saving = share × (1 − 1/speedup) × bill`, where `share` is
+the part of the compute bill spent in the operator. Share 0.2, speedup 1.5, bill 1,000,000 →
+about 66,667 a year. A speedup below 1 is shown as a loss. It assumes the bill scales with
+compute time; the energy figure is an estimate from the same fraction, not a measurement.
+
+```bash
+.venv/bin/python -m agneskernel.cli savings --bill 1000000 --share 0.2 --speedup 1.5
+```
+
+The model comparison asks whether the cheaper repair model is good enough. For each operator it
+does N real runs with `agnes-3.0-flash` writing and `agnes-2.5-flash` repairing, and N with
+3.0 doing both, alternating the two so a slow API hour hits both alike. It reports the
+first-try pass rate, the pass rate within the repair budget, average repair rounds and cost
+per run, with n always shown. These runs call the API (each up to 4 requests) and are logged
+to `compare_models.db`, so they don't crowd the main run list. The summary goes to
+`results/compare_models.json` and appears on `/board`.
+
+```bash
+.venv/bin/python -m agneskernel.cli compare-models -n 3 --max-rpm 20
+```
+
 Static, read-only snapshot of exported runs (this is what GitHub Pages serves from `docs/`):
 
 ```bash

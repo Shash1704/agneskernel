@@ -23,7 +23,8 @@ def test_import_run_keeps_original_ids():
 def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     monkeypatch.setenv("AGNES_API_KEY", SECRET)
     files = build_snapshot([DEMO], tmp_path)
-    assert {p.relative_to(tmp_path).as_posix() for p in files} == {"index.html", "runs/10/index.html"}
+    assert {p.relative_to(tmp_path).as_posix() for p in files} == {"index.html", "runs/10/index.html",
+                                                                   "board/index.html"}
     assert (tmp_path / ".nojekyll").exists()
 
     index = (tmp_path / "index.html").read_text()
@@ -43,6 +44,14 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
         assert "proven" not in html.lower()
     # The run page still shows the real content.
     assert "Verified within tolerance" in page and "1.69×" in page and 'class="diff"' in page
+
+    # M11: the board is in the snapshot too, with relative links and a read-only calculator.
+    board = (tmp_path / "board/index.html").read_text()
+    assert re.search(r'href="board/index\.html\?v=[0-9a-f]{10}', index)
+    assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}', board)
+    assert 'href="/' not in board and 'src="/' not in board and "fetch(" not in board
+    assert "Read-only snapshot" in board and "66,667 / year" in board and 'type="submit"' not in board
+    assert SECRET not in board and "/Users/" not in board and "proven" not in board.lower()
 
 
 def test_snapshot_keeps_unrelated_files(tmp_path):

@@ -5,6 +5,9 @@
     python -m agneskernel.cli runs                                     # list saved runs
     python -m agneskernel.cli replay 10            # or: replay demo/run_10.json (offline)
     python -m agneskernel.cli export 10            # -> demo/run_10.json
+    python -m agneskernel.cli board                # results board (also at /board)
+    python -m agneskernel.cli savings --bill 1000000 --share 0.2 --speedup 1.5
+    python -m agneskernel.cli compare-models -n 3  # 3.0+2.5 vs 3.0+3.0 (real API calls)
 
 `run` does write -> safety -> sandbox -> gate -> benchmark, then up to --rounds repair
 rounds, logging every attempt to SQLite. Speedup is shown only for gate-verified kernels.
@@ -452,7 +455,105 @@ def cmd_verify_external(args: argparse.Namespace) -> int:
         console.print("No kernels in kernels/external/.")
         return 0
     console.print(_verdict_table("External kernels (written outside Agnes): same gate and benchmark", verdicts))
+    from agneskernel.results import save_external
+    from agneskernel.roofline import machine_name
+
+    path = save_external(verdicts, machine_name())
+    console.print(f"Saved for the results board: {path.name} (shown at /board)")
     return 1 if any(not v.ok for v in verdicts) else 0
+
+
+def cmd_board(args: argparse.Namespace) -> int:
+    """The results board in the terminal: the same rows as /board."""
+    from agneskernel.results import load_external
+
+    with closing(Store(get_settings().db_path)) as store:
+        rows = store.latest_results() + load_external()
+    if not rows:
+        console.print("No finished runs yet.")
+        return 0
+    t = Table(title="Results board: newest result per operator x dtype x source")
+    for col in ("operator", "dtype", "source", "speedup", "95% CI", "ULP kernel/NumPy", "rounds", "cost $", "status"):
+        t.add_column(col, justify="right" if col in ("speedup", "95% CI", "rounds", "cost $") else "left",
+                     no_wrap=col in ("operator", "dtype", "speedup"))
+    notes: dict[str, int] = {}   # each distinct note gets a number, printed under the table
+    for r in sorted(rows, key=lambda r: (r.operator, r.dtype, r.source)):
+        ci = f"{r.speedup_ci95[0]:.2f}-{r.speedup_ci95[1]:.2f}" if r.speedup_ci95 else "-"
+        has_ulp = r.max_ulp_cand is not None and r.max_ulp_base is not None
+        ulp = f"{r.max_ulp_cand:.1f}/{r.max_ulp_base:.1f}" if has_ulp else "-"
+        mark = f" [{notes.setdefault(r.note, len(notes) + 1)}]" if r.note else ""
+        t.add_row(r.operator, r.dtype, r.source + (f" #{r.run_id}" if r.run_id else ""),
+                  f"[green]{r.speedup:.2f}x[/]" if r.speedup else "-", ci, ulp,
+                  str(r.repair_rounds) + ("*" if r.first_try_pass else ""),
+                  f"{r.cost_usd:.5f}" if r.source == "agnes" else "-",
+                  escape(r.status.replace("_", " ") + mark))
+    console.print(t)
+    console.print("[dim]rounds: repair rounds used; * = accepted on the first try.[/]")
+    for note, i in notes.items():
+        console.print(escape(f"[{i}] {note}"))
+    console.print("[dim]A speedup is shown only if the kernel passed the gate and the sanity check and its "
+                  "95% CI is above 1x, in the same run.[/]")
+    return 0
+
+
+def cmd_savings(args: argparse.Namespace) -> int:
+    from agneskernel.savings import yearly_savings
+
+    try:
+        s = yearly_savings(args.bill, args.share, args.speedup, price_per_kwh=args.kwh_price, bill_kwh=args.bill_kwh)
+    except ValueError as e:
+        console.print(f"[red]{e}[/]")
+        return 2
+    console.print(("[red]" if s.loss else "[green]") + escape(s.describe()) + "[/]")
+    console.print("[dim]saving = share x (1 - 1/speedup) x bill (Amdahl's law). Assumes the bill scales with "
+                  "compute time; energy is estimated, not measured.[/]")
+    return 0
+
+
+def cmd_compare_models(args: argparse.Namespace) -> int:
+    """N real runs per operator with each writer/repair pairing; saves results/compare_models.json."""
+    from agneskernel import compare_models
+    from agneskernel.registry import discover
+    from agneskernel.roofline import machine_name
+
+    settings = get_settings()
+    if args.max_rpm is not None:
+        if args.max_rpm < 0:
+            console.print("[red]--max-rpm must be 0 (no limit) or a positive number.[/]")
+            return 2
+        settings = dataclasses.replace(settings, max_rpm=args.max_rpm)
+    operators = args.operator or sorted(discover()[0])
+    try:
+        AgnesClient(settings)  # fail now, not after the first run, if the key is missing
+    except AgnesConfigError as e:
+        console.print(f"[red]{e}[/]")
+        return 2
+    db = args.db or str(Path(settings.db_path).with_name("compare_models.db"))
+    pairs = compare_models.pairings(settings)
+    total = len(operators) * args.n * len(pairs)
+    console.print(f"Comparing {' vs '.join(p.label for p in pairs)} on {', '.join(operators)}: "
+                  f"{args.n} run(s) each, {total} runs, real Agnes API. Runs are logged to {db}.")
+    done = [0]
+
+    def progress(op: str, p, run_id: int, status: str) -> None:
+        done[0] += 1
+        console.print(f"[{done[0]}/{total}] {op} with {p.label}: run #{run_id} {status}")
+
+    with closing(Store(db)) as store:
+        stats = compare_models.compare(operators, args.n, settings, store, lambda s: AgnesClient(s),
+                                       default_benchmark(_threads(args)), on_run=progress)
+    t = Table(title=f"Model comparison (n = {args.n} per pairing per operator)")
+    for col in ("operator", "models", "n", "first try", "pass within budget", "avg rounds", "cost/run $", "API errors"):
+        t.add_column(col)
+    pct = lambda a, b: f"{a}/{b} ({a / b:.0%})" if b else "-"
+    for s in stats:
+        t.add_row(s.operator, s.pairing, str(s.n), pct(s.first_try_pass, s.n), pct(s.passed, s.n),
+                  f"{s.mean_rounds:.2f}" if s.mean_rounds is not None else "-",
+                  f"{s.cost_per_run:.5f}" if s.cost_per_run is not None else "-", str(s.api_errors))
+    console.print(t)
+    path = compare_models.save(stats, machine_name(), db)
+    console.print(f"Saved {path.name} (shown at /board). Small n: read the counts, not only the percentages.")
+    return 0
 
 
 def cmd_redteam(args: argparse.Namespace) -> int:
@@ -557,10 +658,24 @@ def main(argv: list[str] | None = None) -> int:
     rt.add_argument("--no-bugs", action="store_true", help="skip the hand-written bugs")
     rt.add_argument("--no-mutants", action="store_true", help="skip mutation testing")
     rt.add_argument("--workers", type=int, default=4, help="mutants checked at once (each in its own sandbox)")
+    sub.add_parser("board", help="results board: newest result per operator x dtype x source")
+    sv = sub.add_parser("savings", help="yearly saving from a speedup on part of a compute bill")
+    sv.add_argument("--bill", type=float, required=True, help="yearly compute bill")
+    sv.add_argument("--share", type=float, required=True, help="share of the bill spent in the operator (0-1)")
+    sv.add_argument("--speedup", type=float, required=True, help="verified speedup of the operator")
+    sv.add_argument("--kwh-price", type=float, help="price per kWh, for an energy estimate")
+    sv.add_argument("--bill-kwh", type=float, help="yearly energy use in kWh, for an energy estimate")
+    cm = sub.add_parser("compare-models", help="writer+repair model pairings over N real runs per operator")
+    cm.add_argument("--operator", action="append", help="operator to compare (repeatable; default all)")
+    cm.add_argument("-n", type=int, default=3, help="runs per pairing per operator (default 3)")
+    cm.add_argument("--max-rpm", type=float, metavar="N", help="at most N Agnes requests per minute")
+    cm.add_argument("--threads", type=int, help="benchmark threads (default AGNES_BENCH_THREADS)")
+    cm.add_argument("--db", help="database for these runs (default compare_models.db next to the main one)")
     args = parser.parse_args(argv)
     commands = {"redteam": cmd_redteam, "run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
                 "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
-                "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external}
+                "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
+                "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file

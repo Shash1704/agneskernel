@@ -347,7 +347,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="index.html?v=b1aedeaf9e" aria-label="AgnesKernel home">
+  <a class="brand" href="index.html?v=192d59149a" aria-label="AgnesKernel home">
     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
       <path d="M16 2.5l11.7 6.75v13.5L16 29.5 4.3 22.75V9.25z"/><path d="M12.5 12.5l-3 3.5 3 3.5M19.5 12.5l3 3.5-3 3.5"/>
     </svg>AgnesKernel</a>
@@ -357,6 +357,8 @@
 <a href="#attempts">Rounds <span class="faint">3</span></a>
 <a href="#details">Details</a>
 <a href="#runs">All runs <span class="faint">1</span></a>
+<a href="board/index.html?v=192d59149a">Board</a>
+
 </nav>
   
   <div class="shortcuts">
@@ -385,7 +387,7 @@
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="runs/10/index.html?v=b1aedeaf9e" selected>
+      <option value="runs/10/index.html?v=192d59149a" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -402,7 +404,7 @@
 <div class="checks">
   
   <div class="card check ok">
-    <div class="step"><b>✓</b>Accuracy: same answers as NumPy?</div>
+    <div class="step"><b>✓</b>Accuracy: as accurate as NumPy?</div>
     
       <div class="big">54<small>of 54 hidden tests passed</small></div>
       <div class="say">Verified within tolerance on fresh random inputs, including extreme values, NaN and Inf.
@@ -413,10 +415,13 @@
 
   
   
+  
+  
   <div class="card check ok">
     <div class="step"><b>✓</b>Speed: faster than NumPy?</div>
     
       <div class="big">1.69×<small>faster</small></div>
+      <div class="say faint">Benchmarked before confidence intervals were added.</div>
       <div class="say">1.808 ms vs 3.048 ms for NumPy
         on a 512×4096 input, 10 threads.
         On 1 thread: <span class="badtxt">0.28×</span>.</div>
@@ -735,6 +740,7 @@
     <div id="cc-state"><div class="state ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Passed</div></div>
     <div class="bar"><div class="top"><span>Allowed error used</span><b id="cc-used">4.2%</b></div>
       <div class="track"><i id="cc-usedbar" style="width:72.3%"></i></div></div>
+    <div class="row"><span>error vs exact (kernel vs NumPy)</span><span id="cc-ulp">tolerance only</span></div>
     <div class="row"><span>largest error</span><span id="cc-maxabs">4.75e-08</span></div>
     <div class="row"><span>overall error (rel-L2)</span><span id="cc-rell2">1.01e-06</span></div>
     <div class="row"><span>allowed (float32)</span><span id="cc-tol">rtol 1e-05 · atol 1e-06</span></div>
@@ -1905,17 +1911,22 @@ Rules (a violation means the kernel is rejected):
   <div class="view-head" id="accuracy"><h2>Accuracy · round 2</h2>
     <span class="chip ok">verified within tolerance on all 54 tests</span>
     </div>
-  <p class="view-say">Fresh random inputs every run, never shown to the model. A test passes when every element is within
-    <span class="mono">atol + rtol·|ref|</span> and NaN / ±Inf positions match. “Allowed error used” is the worst element's
-    error divided by that limit: 100% is the pass/fail line. This is a test suite, not a proof of equivalence.</p>
+  <p class="view-say">Fresh random inputs every run, never shown to the model. NaN / ±Inf must land in the same places.
+    Where a higher-precision answer exists, a test passes when the kernel's worst error, in ULPs (steps of the number line),
+    is at most 2× NumPy's own worst error: as accurate as NumPy, measured. Elsewhere every element must be within
+    <span class="mono">atol + rtol·|ref|</span>. “Allowed error used” is 100% at the pass/fail line.
+    This is a test suite, not a proof of equivalence.</p>
+  <ul class="view-say" style="margin-top:-4px"><li>54 case(s) tolerance check only (float32/1x7, float32/512x4096, float32/64x1023, float64/1x7, float64/512x4096, float64/64x1023): no oracle.</li></ul>
+  
   <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>test</th><th>result</th><th class="num">allowed error used</th><th class="num">max-abs</th><th class="num">rel-L2</th>
+    <thead><tr><th>test</th><th>result</th><th class="num">allowed error used</th><th class="num">ULP: kernel vs NumPy</th><th class="num">max-abs</th><th class="num">rel-L2</th>
       <th class="num">wrong elements</th><th>reason</th></tr></thead>
     <tbody>
     
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d498f2"></span>float32/1x7/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.35%</td>
+        <td class="num">tolerance only</td>
         <td class="num">7.45e-09</td>
         <td class="num">1.68e-08</td>
         <td class="num">0.0%</td>
@@ -1924,6 +1935,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#141a3f"></span>float32/1x7/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">2.22e-16</td>
         <td class="num">2.28e-16</td>
         <td class="num">0.0%</td>
@@ -1932,6 +1944,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d397f2"></span>float32/1x7/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.34%</td>
+        <td class="num">tolerance only</td>
         <td class="num">7.45e-09</td>
         <td class="num">1.54e-08</td>
         <td class="num">0.0%</td>
@@ -1940,6 +1953,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -1948,6 +1962,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -1956,6 +1971,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#e8a4e9"></span>float32/1x7/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.8%</td>
+        <td class="num">tolerance only</td>
         <td class="num">2.98e-08</td>
         <td class="num">4.06e-08</td>
         <td class="num">0.0%</td>
@@ -1964,6 +1980,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -1972,6 +1989,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -1980,6 +1998,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/1x7/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -1988,6 +2007,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#cd93f3"></span>float32/64x1023/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.27%</td>
+        <td class="num">tolerance only</td>
         <td class="num">3.73e-09</td>
         <td class="num">5.59e-08</td>
         <td class="num">0.0%</td>
@@ -1996,6 +2016,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ed9abe"></span>float32/64x1023/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">2%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.79e-07</td>
         <td class="num">7.09e-08</td>
         <td class="num">0.0%</td>
@@ -2004,6 +2025,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ed9cc4"></span>float32/64x1023/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">1.8%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.79e-07</td>
         <td class="num">8.00e-08</td>
         <td class="num">0.0%</td>
@@ -2012,6 +2034,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/64x1023/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2020,6 +2043,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/64x1023/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2028,6 +2052,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#e7a5ef"></span>float32/64x1023/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.7%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.49e-08</td>
         <td class="num">5.39e-08</td>
         <td class="num">0.0%</td>
@@ -2036,6 +2061,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ed9abe"></span>float32/64x1023/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">2%</td>
+        <td class="num">tolerance only</td>
         <td class="num">2.42e-08</td>
         <td class="num">4.87e-07</td>
         <td class="num">0.0%</td>
@@ -2044,6 +2070,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d699f2"></span>float32/64x1023/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.37%</td>
+        <td class="num">tolerance only</td>
         <td class="num">7.45e-09</td>
         <td class="num">5.52e-08</td>
         <td class="num">0.0%</td>
@@ -2052,6 +2079,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ce93f3"></span>float32/64x1023/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.28%</td>
+        <td class="num">tolerance only</td>
         <td class="num">3.73e-09</td>
         <td class="num">5.45e-08</td>
         <td class="num">0.0%</td>
@@ -2060,6 +2088,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#bc86f3"></span>float32/512x4096/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.15%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.86e-09</td>
         <td class="num">5.44e-08</td>
         <td class="num">0.0%</td>
@@ -2068,6 +2097,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ee99b9"></span>float32/512x4096/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">2.2%</td>
+        <td class="num">tolerance only</td>
         <td class="num">2.38e-07</td>
         <td class="num">8.12e-08</td>
         <td class="num">0.0%</td>
@@ -2076,6 +2106,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ec9cc6"></span>float32/512x4096/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">1.7%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.79e-07</td>
         <td class="num">8.23e-08</td>
         <td class="num">0.0%</td>
@@ -2084,6 +2115,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/512x4096/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2092,6 +2124,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float32/512x4096/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2100,6 +2133,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ce93f3"></span>float32/512x4096/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.28%</td>
+        <td class="num">tolerance only</td>
         <td class="num">3.73e-09</td>
         <td class="num">5.32e-08</td>
         <td class="num">0.0%</td>
@@ -2108,6 +2142,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#f2929b"></span>float32/512x4096/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">4.2%</td>
+        <td class="num">tolerance only</td>
         <td class="num">4.75e-08</td>
         <td class="num">1.01e-06</td>
         <td class="num">0.0%</td>
@@ -2116,6 +2151,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#d095f2"></span>float32/512x4096/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.3%</td>
+        <td class="num">tolerance only</td>
         <td class="num">3.73e-09</td>
         <td class="num">5.30e-08</td>
         <td class="num">0.0%</td>
@@ -2124,6 +2160,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#ab79f3"></span>float32/512x4096/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.083%</td>
+        <td class="num">tolerance only</td>
         <td class="num">9.31e-10</td>
         <td class="num">5.19e-08</td>
         <td class="num">0.0%</td>
@@ -2132,6 +2169,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2140,6 +2178,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2148,6 +2187,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2156,6 +2196,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2164,6 +2205,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2172,6 +2214,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2180,6 +2223,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2188,6 +2232,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2196,6 +2241,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/1x7/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2204,6 +2250,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4633be"></span>float64/64x1023/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">3.47e-17</td>
         <td class="num">7.14e-16</td>
         <td class="num">0.0%</td>
@@ -2212,6 +2259,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#593cf1"></span>float64/64x1023/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">4.22e-15</td>
         <td class="num">1.65e-15</td>
         <td class="num">0.0%</td>
@@ -2220,6 +2268,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#6041f5"></span>float64/64x1023/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">6.33e-15</td>
         <td class="num">1.86e-15</td>
         <td class="num">0.0%</td>
@@ -2228,6 +2277,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/64x1023/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2236,6 +2286,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/64x1023/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2244,6 +2295,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4d36d0"></span>float64/64x1023/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.53e-16</td>
         <td class="num">6.88e-16</td>
         <td class="num">0.0%</td>
@@ -2252,6 +2304,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/64x1023/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2260,6 +2313,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4d36d2"></span>float64/64x1023/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">5.55e-17</td>
         <td class="num">8.91e-16</td>
         <td class="num">0.0%</td>
@@ -2268,6 +2322,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4c36ce"></span>float64/64x1023/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">5.20e-17</td>
         <td class="num">8.62e-16</td>
         <td class="num">0.0%</td>
@@ -2276,6 +2331,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4f37d5"></span>float64/512x4096/normal</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">4.86e-17</td>
         <td class="num">1.76e-15</td>
         <td class="num">0.0%</td>
@@ -2284,6 +2340,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#7752f4"></span>float64/512x4096/large_pos</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.014%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.39e-14</td>
         <td class="num">6.17e-15</td>
         <td class="num">0.0%</td>
@@ -2292,6 +2349,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#7d57f4"></span>float64/512x4096/large_neg</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0.017%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.70e-14</td>
         <td class="num">6.47e-15</td>
         <td class="num">0.0%</td>
@@ -2300,6 +2358,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/512x4096/all_equal_rows</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2308,6 +2367,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/512x4096/tiny</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2316,6 +2376,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#543ae3"></span>float64/512x4096/mixed_sign</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.04e-16</td>
         <td class="num">1.63e-15</td>
         <td class="num">0.0%</td>
@@ -2324,6 +2385,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#101834"></span>float64/512x4096/non_contiguous</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">0%</td>
+        <td class="num">tolerance only</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.00e+00</td>
         <td class="num">0.0%</td>
@@ -2332,6 +2394,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#593cef"></span>float64/512x4096/with_inf</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">1.60e-16</td>
         <td class="num">1.68e-15</td>
         <td class="num">0.0%</td>
@@ -2340,6 +2403,7 @@ Rules (a violation means the kernel is rejected):
       <tr><td class="mono"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; background:#4b35cc"></span>float64/512x4096/with_nan</td>
         <td><span class="chip ok sm">pass</span></td>
         <td class="num">&lt;0.01%</td>
+        <td class="num">tolerance only</td>
         <td class="num">4.51e-17</td>
         <td class="num">1.71e-15</td>
         <td class="num">0.0%</td>
@@ -2355,7 +2419,8 @@ Rules (a violation means the kernel is rejected):
   <div class="card" style="overflow-x:auto"><table>
     <thead><tr><th>dtype</th><th>shape</th><th class="num">NumPy ms, median (p10–p90)</th>
       <th class="num">kernel ms, median (p10–p90)</th><th class="num">speedup, 10 thr</th>
-      <th class="num">speedup, 1 thr</th></tr></thead>
+      <th class="num">speedup, 1 thr</th>
+      </tr></thead>
     <tbody>
     
       <tr><td>float32</td><td class="mono">512×4096</td>
@@ -2363,14 +2428,16 @@ Rules (a violation means the kernel is rejected):
         <td class="num">1.808 <span class="faint">(1.762–1.991)</span></td>
         <td class="num good">1.69×</td>
         
-        <td class="num badtxt">0.28×</td></tr>
+        <td class="num badtxt">0.28×</td>
+        </tr>
     
       <tr><td>float64</td><td class="mono">512×4096</td>
         <td class="num">5.319 <span class="faint">(4.783–5.390)</span></td>
         <td class="num">2.143 <span class="faint">(2.092–2.674)</span></td>
         <td class="num good">2.48×</td>
         
-        <td class="num badtxt">0.35×</td></tr>
+        <td class="num badtxt">0.35×</td>
+        </tr>
     
     </tbody>
   </table></div>
@@ -2379,11 +2446,13 @@ Rules (a violation means the kernel is rejected):
     not pinned (core pinning is Linux-only) ·
     5 warm-up calls (excludes Numba compile) then 30 timed calls, interleaved ·
     headline speedup = slowest dtype.
-    The 1-thread column repeats the benchmark with one thread for both sides: NumPy's softmax uses a
+    
+    The 1-thread column repeats the benchmark with one thread for both sides: the NumPy reference uses a
     single core, so this shows how much of the speedup comes from better code rather than from more cores.
     Approval is decided on the 10-thread number.</p>
   
 
+  
   <div class="details-charts">
     <div class="card"><div class="card-title"><span>Timing spread</span>
       <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(16,24,52,.3)"></i>NumPy</span>
@@ -2424,18 +2493,18 @@ Rules (a violation means the kernel is rejected):
   <div id="start-msg" class="banner info" hidden style="margin-top:10px"></div>
 
   
-  <p class="totals">1 runs · 1 accurate and benchmarked · best 1.69× faster than NumPy
+  <p class="totals">1 runs · 1 accurate and benchmarked · best 1.69× faster than its baseline
     · $0.0002 spent on Agnes</p>
 
   
-  <h2 class="section-title">Waiting for a decision · accurate and faster than NumPy</h2>
+  <h2 class="section-title">Waiting for a decision · accurate and faster than the baseline</h2>
   <div class="review-cards">
     
-    <a class="card review-card" href="runs/10/index.html?v=b1aedeaf9e#review">
+    <a class="card review-card" href="runs/10/index.html?v=192d59149a#review">
       <div class="card-title"><span>Run #10 · softmax</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg></div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">1.69×</span>
-        <span class="muted" style="font-size:12px">faster than NumPy · 1 thread 0.28×</span>
+        <span class="muted" style="font-size:12px">faster than its baseline · 1 thread 0.28×</span>
       </div>
       <div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip bad sm">compile</span><span class="arrow">→</span><span class="chip ok sm">verified</span></div>
       <span class="btn primary" style="justify-content:center">Open and decide</span>
@@ -2453,8 +2522,8 @@ Rules (a violation means the kernel is rejected):
       <th class="num">time</th><th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     
-      <tr class="link current" data-href="runs/10/index.html?v=b1aedeaf9e">
-        <td><a href="runs/10/index.html?v=b1aedeaf9e">Run #10 · softmax</a></td>
+      <tr class="link current" data-href="runs/10/index.html?v=192d59149a">
+        <td><a href="runs/10/index.html?v=192d59149a">Run #10 · softmax</a></td>
         <td><span class="chip ">awaiting review</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip bad sm">compile</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2486,7 +2555,7 @@ Rules (a violation means the kernel is rejected):
         <g class="node  ">
           <rect x="12" y="30" width="110" height="60" rx="12"/>
           <text class="t1" x="26" y="56">Spec</text>
-          <text class="t2" x="26" y="75">softmax.yaml</text>
+          <text class="t2" x="26" y="75">&lt;operator&gt;.yaml</text>
         </g>
       
         <g class="node hero ">
@@ -2510,13 +2579,13 @@ Rules (a violation means the kernel is rejected):
         <g class="node  ">
           <rect x="576" y="30" width="120" height="60" rx="12"/>
           <text class="t1" x="590" y="56">Accuracy gate</text>
-          <text class="t2" x="590" y="75">54 cases</text>
+          <text class="t2" x="590" y="75">hidden cases</text>
         </g>
       
         <g class="node  ">
           <rect x="722" y="30" width="120" height="60" rx="12"/>
           <text class="t1" x="736" y="56">Benchmark</text>
-          <text class="t2" x="736" y="75">vs NumPy</text>
+          <text class="t2" x="736" y="75">vs NumPy / SciPy</text>
         </g>
       
         <g class="node  stage review pending">
@@ -2534,14 +2603,14 @@ Rules (a violation means the kernel is rejected):
   </div>
   <div class="steps">
     <div class="card"><div class="num">01</div><div class="card-title" style="margin:4px 0">Write</div>
-      <div class="muted" style="font-size:12.5px">agnes-3.0-flash rewrites the NumPy reference as a Numba kernel.</div></div>
+      <div class="muted" style="font-size:12.5px">agnes-3.0-flash rewrites the reference (NumPy, or SciPy for sparse) as a Numba kernel.</div></div>
     <div class="card"><div class="num">02</div><div class="card-title" style="margin:4px 0">Check</div>
-      <div class="muted" style="font-size:12.5px">A safety scan, then a sandbox runs it on 54 hidden inputs and compares
+      <div class="muted" style="font-size:12.5px">A safety scan, then a sandbox runs it on dozens of hidden inputs (60 for softmax) and compares
         every element with the reference.</div></div>
     <div class="card"><div class="num">03</div><div class="card-title" style="margin:4px 0">Repair</div>
       <div class="muted" style="font-size:12.5px">Any failure goes to agnes-2.5-flash with the error, up to 3 rounds.</div></div>
     <div class="card"><div class="num">04</div><div class="card-title" style="margin:4px 0">Benchmark &amp; review</div>
-      <div class="muted" style="font-size:12.5px">A verified kernel is timed against NumPy; a person approves or rejects it.</div></div>
+      <div class="muted" style="font-size:12.5px">A verified kernel is timed against the reference; a person approves or rejects it.</div></div>
   </div>
 </section>
 
@@ -2690,7 +2759,7 @@ document.getElementById("edit-copy").addEventListener("click", async (e) => {
 
 
 // ---- heat map: clicking a square moves the dashed outline and fills the "Selected test" panel
-const CELLS = {"float32/1x7/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d397f2", "dtype": "float32", "kind": "large_neg", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 1.539648924753026e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.582, "used": "0.34%", "worst_index": [0, 1], "worst_out": 0.12116839736700058, "worst_ref": 0.12116840481758118}, "float32/1x7/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#141a3f", "dtype": "float32", "kind": "large_pos", "max_abs": 2.220446049250313e-16, "name": "float32/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 2.2790974600107744e-16, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.02, "used": "\u003c0.01%", "worst_index": [0, 1], "worst_out": 2.8258277939841037e-09, "worst_ref": 2.8258280160287086e-09}, "float32/1x7/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#e8a4e9", "dtype": "float32", "kind": "mixed_sign", "max_abs": 2.9802322387695312e-08, "name": "float32/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 4.060966859201291e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.63, "used": "0.8%", "worst_index": [0, 6], "worst_out": 0.2729639410972595, "worst_ref": 0.2729639708995819}, "float32/1x7/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "non_contiguous", "max_abs": 0.0, "name": "float32/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.02154470980167389, "worst_ref": 0.02154470980167389}, "float32/1x7/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d498f2", "dtype": "float32", "kind": "normal", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/normal", "passed": true, "reason": "", "rel_l2": 1.6830237956259777e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.584, "used": "0.35%", "worst_index": [0, 5], "worst_out": 0.11360771209001541, "worst_ref": 0.11360770463943481}, "float32/1x7/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "with_inf", "max_abs": 0.0, "name": "float32/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/1x7/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "with_nan", "max_abs": 0.0, "name": "float32/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/512x4096/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ec9cc6", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 8.234025100122497e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.672, "used": "1.7%", "worst_index": [8, 3613], "worst_out": 0.9620882868766785, "worst_ref": 0.9620881080627441}, "float32/512x4096/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ee99b9", "dtype": "float32", "kind": "large_pos", "max_abs": 2.384185791015625e-07, "name": "float32/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 8.118479247098957e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.687, "used": "2.2%", "worst_index": [198, 3212], "worst_out": 0.9834330081939697, "worst_ref": 0.9834327697753906}, "float32/512x4096/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ce93f3", "dtype": "float32", "kind": "mixed_sign", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3236710231932175e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.571, "used": "0.28%", "worst_index": [13, 1411], "worst_out": 0.03519253432750702, "worst_ref": 0.03519253060221672}, "float32/512x4096/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#f2929b", "dtype": "float32", "kind": "non_contiguous", "max_abs": 4.7497451305389404e-08, "name": "float32/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 1.013856228191763e-06, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.723, "used": "4.2%", "worst_index": [206, 920], "worst_out": 0.013651690445840359, "worst_ref": 0.013651737943291664}, "float32/512x4096/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#bc86f3", "dtype": "float32", "kind": "normal", "max_abs": 1.862645149230957e-09, "name": "float32/512x4096/normal", "passed": true, "reason": "", "rel_l2": 5.438853024770011e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.537, "used": "0.15%", "worst_index": [75, 23], "worst_out": 0.02451198734343052, "worst_ref": 0.02451198548078537}, "float32/512x4096/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d095f2", "dtype": "float32", "kind": "with_inf", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 5.300219479303187e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.576, "used": "0.3%", "worst_index": [197, 3733], "worst_out": 0.02419654093682766, "worst_ref": 0.024196544662117958}, "float32/512x4096/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ab79f3", "dtype": "float32", "kind": "with_nan", "max_abs": 9.313225746154785e-10, "name": "float32/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 5.18781142909658e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.504, "used": "0.083%", "worst_index": [5, 1911], "worst_out": 0.011882968246936798, "worst_ref": 0.011882969178259373}, "float32/64x1023/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9cc4", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 7.998299465233898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.674, "used": "1.8%", "worst_index": [51, 179], "worst_out": 0.9178241491317749, "worst_ref": 0.9178243279457092}, "float32/64x1023/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9abe", "dtype": "float32", "kind": "large_pos", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 7.085400947204711e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "used": "2%", "worst_index": [51, 220], "worst_out": 0.7924942374229431, "worst_ref": 0.7924940586090088}, "float32/64x1023/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#e7a5ef", "dtype": "float32", "kind": "mixed_sign", "max_abs": 1.4901161193847656e-08, "name": "float32/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3919898366753404e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.623, "used": "0.7%", "worst_index": [19, 966], "worst_out": 0.11183394491672516, "worst_ref": 0.11183395981788635}, "float32/64x1023/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9abe", "dtype": "float32", "kind": "non_contiguous", "max_abs": 2.421438694000244e-08, "name": "float32/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 4.867167681437391e-07, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "used": "2%", "worst_index": [63, 518], "worst_out": 0.020665301010012627, "worst_ref": 0.020665325224399567}, "float32/64x1023/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#cd93f3", "dtype": "float32", "kind": "normal", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/normal", "passed": true, "reason": "", "rel_l2": 5.589328150212153e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.57, "used": "0.27%", "worst_index": [40, 998], "worst_out": 0.03614327311515808, "worst_ref": 0.03614327684044838}, "float32/64x1023/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d699f2", "dtype": "float32", "kind": "with_inf", "max_abs": 7.450580596923828e-09, "name": "float32/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 5.524642636704469e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.588, "used": "0.37%", "worst_index": [33, 677], "worst_out": 0.10036291182041168, "worst_ref": 0.10036290436983109}, "float32/64x1023/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ce93f3", "dtype": "float32", "kind": "with_nan", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 5.449406171648898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.572, "used": "0.28%", "worst_index": [17, 692], "worst_out": 0.032388072460889816, "worst_ref": 0.03238806873559952}, "float64/1x7/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "large_neg", "max_abs": 0.0, "name": "float64/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 8.801865815991553e-07, "worst_ref": 8.801865815991553e-07}, "float64/1x7/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "large_pos", "max_abs": 0.0, "name": "float64/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 1.216089137548059e-07, "worst_ref": 1.216089137548059e-07}, "float64/1x7/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "mixed_sign", "max_abs": 0.0, "name": "float64/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.9872696857071964, "worst_ref": 0.9872696857071964}, "float64/1x7/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.09651103916313117, "worst_ref": 0.09651103916313117}, "float64/1x7/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "normal", "max_abs": 0.0, "name": "float64/1x7/normal", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.045213554546830535, "worst_ref": 0.045213554546830535}, "float64/1x7/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "with_inf", "max_abs": 0.0, "name": "float64/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/1x7/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "with_nan", "max_abs": 0.0, "name": "float64/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/512x4096/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#7d57f4", "dtype": "float64", "kind": "large_neg", "max_abs": 1.6986412276764895e-14, "name": "float64/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 6.468106886622439e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.416, "used": "0.017%", "worst_index": [56, 45], "worst_out": 0.9779519520397875, "worst_ref": 0.9779519520397705}, "float64/512x4096/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#7752f4", "dtype": "float64", "kind": "large_pos", "max_abs": 1.3877787807814457e-14, "name": "float64/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 6.174659953117518e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.404, "used": "0.014%", "worst_index": [492, 329], "worst_out": 0.9980952609803406, "worst_ref": 0.9980952609803267}, "float64/512x4096/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#543ae3", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.0408340855860843e-16, "name": "float64/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 1.6331412102337802e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.317, "used": "\u003c0.01%", "worst_index": [137, 3265], "worst_out": 0.02549615106780123, "worst_ref": 0.025496151067801127}, "float64/512x4096/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0005443334528055779, "worst_ref": 0.0005443334528055779}, "float64/512x4096/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4f37d5", "dtype": "float64", "kind": "normal", "max_abs": 4.85722573273506e-17, "name": "float64/512x4096/normal", "passed": true, "reason": "", "rel_l2": 1.7587170483151298e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.292, "used": "\u003c0.01%", "worst_index": [509, 1655], "worst_out": 0.016155518879912494, "worst_ref": 0.016155518879912446}, "float64/512x4096/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#593cef", "dtype": "float64", "kind": "with_inf", "max_abs": 1.5959455978986625e-16, "name": "float64/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 1.6750281336953371e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.339, "used": "\u003c0.01%", "worst_index": [277, 486], "worst_out": 0.027010506892433044, "worst_ref": 0.027010506892432885}, "float64/512x4096/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4b35cc", "dtype": "float64", "kind": "with_nan", "max_abs": 4.5102810375396984e-17, "name": "float64/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 1.7123126772215697e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.275, "used": "\u003c0.01%", "worst_index": [351, 1193], "worst_out": 0.022673591039809652, "worst_ref": 0.022673591039809607}, "float64/64x1023/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#6041f5", "dtype": "float64", "kind": "large_neg", "max_abs": 6.328271240363392e-15, "name": "float64/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 1.8565931640784798e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.36, "used": "\u003c0.01%", "worst_index": [32, 162], "worst_out": 0.9866094733377324, "worst_ref": 0.9866094733377261}, "float64/64x1023/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#593cf1", "dtype": "float64", "kind": "large_pos", "max_abs": 4.218847493575595e-15, "name": "float64/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 1.6471942253427663e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.342, "used": "\u003c0.01%", "worst_index": [21, 48], "worst_out": 0.9097975893249814, "worst_ref": 0.9097975893249772}, "float64/64x1023/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4d36d0", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.5265566588595902e-16, "name": "float64/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 6.875557584203531e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.283, "used": "\u003c0.01%", "worst_index": [16, 140], "worst_out": 0.08660093214487373, "worst_ref": 0.08660093214487358}, "float64/64x1023/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0003262956311860812, "worst_ref": 0.0003262956311860812}, "float64/64x1023/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4633be", "dtype": "float64", "kind": "normal", "max_abs": 3.469446951953614e-17, "name": "float64/64x1023/normal", "passed": true, "reason": "", "rel_l2": 7.143649107782705e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.251, "used": "\u003c0.01%", "worst_index": [59, 938], "worst_out": 0.02872403511728294, "worst_ref": 0.028724035117282904}, "float64/64x1023/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4d36d2", "dtype": "float64", "kind": "with_inf", "max_abs": 5.551115123125783e-17, "name": "float64/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 8.914634735261979e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.287, "used": "\u003c0.01%", "worst_index": [18, 465], "worst_out": 0.022580835923123554, "worst_ref": 0.0225808359231235}, "float64/64x1023/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4c36ce", "dtype": "float64", "kind": "with_nan", "max_abs": 5.204170427930421e-17, "name": "float64/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 8.621171439634326e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.28, "used": "\u003c0.01%", "worst_index": [10, 175], "worst_out": 0.024732625843192836, "worst_ref": 0.024732625843192784}};
+const CELLS = {"float32/1x7/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d397f2", "dtype": "float32", "kind": "large_neg", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 1.539648924753026e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.582, "ulp_text": "tolerance only", "used": "0.34%", "worst_index": [0, 1], "worst_out": 0.12116839736700058, "worst_ref": 0.12116840481758118}, "float32/1x7/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#141a3f", "dtype": "float32", "kind": "large_pos", "max_abs": 2.220446049250313e-16, "name": "float32/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 2.2790974600107744e-16, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.02, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [0, 1], "worst_out": 2.8258277939841037e-09, "worst_ref": 2.8258280160287086e-09}, "float32/1x7/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#e8a4e9", "dtype": "float32", "kind": "mixed_sign", "max_abs": 2.9802322387695312e-08, "name": "float32/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 4.060966859201291e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.63, "ulp_text": "tolerance only", "used": "0.8%", "worst_index": [0, 6], "worst_out": 0.2729639410972595, "worst_ref": 0.2729639708995819}, "float32/1x7/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "non_contiguous", "max_abs": 0.0, "name": "float32/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.02154470980167389, "worst_ref": 0.02154470980167389}, "float32/1x7/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d498f2", "dtype": "float32", "kind": "normal", "max_abs": 7.450580596923828e-09, "name": "float32/1x7/normal", "passed": true, "reason": "", "rel_l2": 1.6830237956259777e-08, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.584, "ulp_text": "tolerance only", "used": "0.35%", "worst_index": [0, 5], "worst_out": 0.11360771209001541, "worst_ref": 0.11360770463943481}, "float32/1x7/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.1428571492433548, "worst_ref": 0.1428571492433548}, "float32/1x7/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "with_inf", "max_abs": 0.0, "name": "float32/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/1x7/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "with_nan", "max_abs": 0.0, "name": "float32/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float32/512x4096/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ec9cc6", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 8.234025100122497e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.672, "ulp_text": "tolerance only", "used": "1.7%", "worst_index": [8, 3613], "worst_out": 0.9620882868766785, "worst_ref": 0.9620881080627441}, "float32/512x4096/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ee99b9", "dtype": "float32", "kind": "large_pos", "max_abs": 2.384185791015625e-07, "name": "float32/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 8.118479247098957e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.687, "ulp_text": "tolerance only", "used": "2.2%", "worst_index": [198, 3212], "worst_out": 0.9834330081939697, "worst_ref": 0.9834327697753906}, "float32/512x4096/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ce93f3", "dtype": "float32", "kind": "mixed_sign", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3236710231932175e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.571, "ulp_text": "tolerance only", "used": "0.28%", "worst_index": [13, 1411], "worst_out": 0.03519253432750702, "worst_ref": 0.03519253060221672}, "float32/512x4096/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#f2929b", "dtype": "float32", "kind": "non_contiguous", "max_abs": 4.7497451305389404e-08, "name": "float32/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 1.013856228191763e-06, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.723, "ulp_text": "tolerance only", "used": "4.2%", "worst_index": [206, 920], "worst_out": 0.013651690445840359, "worst_ref": 0.013651737943291664}, "float32/512x4096/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#bc86f3", "dtype": "float32", "kind": "normal", "max_abs": 1.862645149230957e-09, "name": "float32/512x4096/normal", "passed": true, "reason": "", "rel_l2": 5.438853024770011e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.537, "ulp_text": "tolerance only", "used": "0.15%", "worst_index": [75, 23], "worst_out": 0.02451198734343052, "worst_ref": 0.02451198548078537}, "float32/512x4096/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float32/512x4096/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d095f2", "dtype": "float32", "kind": "with_inf", "max_abs": 3.725290298461914e-09, "name": "float32/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 5.300219479303187e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.576, "ulp_text": "tolerance only", "used": "0.3%", "worst_index": [197, 3733], "worst_out": 0.02419654093682766, "worst_ref": 0.024196544662117958}, "float32/512x4096/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ab79f3", "dtype": "float32", "kind": "with_nan", "max_abs": 9.313225746154785e-10, "name": "float32/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 5.18781142909658e-08, "rtol": 1e-05, "shape": "512\u00d74096", "t": 0.504, "ulp_text": "tolerance only", "used": "0.083%", "worst_index": [5, 1911], "worst_out": 0.011882968246936798, "worst_ref": 0.011882969178259373}, "float32/64x1023/all_equal_rows": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float32/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/large_neg": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9cc4", "dtype": "float32", "kind": "large_neg", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 7.998299465233898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.674, "ulp_text": "tolerance only", "used": "1.8%", "worst_index": [51, 179], "worst_out": 0.9178241491317749, "worst_ref": 0.9178243279457092}, "float32/64x1023/large_pos": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9abe", "dtype": "float32", "kind": "large_pos", "max_abs": 1.7881393432617188e-07, "name": "float32/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 7.085400947204711e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "ulp_text": "tolerance only", "used": "2%", "worst_index": [51, 220], "worst_out": 0.7924942374229431, "worst_ref": 0.7924940586090088}, "float32/64x1023/mixed_sign": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#e7a5ef", "dtype": "float32", "kind": "mixed_sign", "max_abs": 1.4901161193847656e-08, "name": "float32/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 5.3919898366753404e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.623, "ulp_text": "tolerance only", "used": "0.7%", "worst_index": [19, 966], "worst_out": 0.11183394491672516, "worst_ref": 0.11183395981788635}, "float32/64x1023/non_contiguous": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ed9abe", "dtype": "float32", "kind": "non_contiguous", "max_abs": 2.421438694000244e-08, "name": "float32/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 4.867167681437391e-07, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.682, "ulp_text": "tolerance only", "used": "2%", "worst_index": [63, 518], "worst_out": 0.020665301010012627, "worst_ref": 0.020665325224399567}, "float32/64x1023/normal": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#cd93f3", "dtype": "float32", "kind": "normal", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/normal", "passed": true, "reason": "", "rel_l2": 5.589328150212153e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.57, "ulp_text": "tolerance only", "used": "0.27%", "worst_index": [40, 998], "worst_out": 0.03614327311515808, "worst_ref": 0.03614327684044838}, "float32/64x1023/tiny": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#101834", "dtype": "float32", "kind": "tiny", "max_abs": 0.0, "name": "float32/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171056389809, "worst_ref": 0.0009775171056389809}, "float32/64x1023/with_inf": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#d699f2", "dtype": "float32", "kind": "with_inf", "max_abs": 7.450580596923828e-09, "name": "float32/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 5.524642636704469e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.588, "ulp_text": "tolerance only", "used": "0.37%", "worst_index": [33, 677], "worst_out": 0.10036291182041168, "worst_ref": 0.10036290436983109}, "float32/64x1023/with_nan": {"atol": 1e-06, "bad_fraction": 0.0, "color": "#ce93f3", "dtype": "float32", "kind": "with_nan", "max_abs": 3.725290298461914e-09, "name": "float32/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 5.449406171648898e-08, "rtol": 1e-05, "shape": "64\u00d71023", "t": 0.572, "ulp_text": "tolerance only", "used": "0.28%", "worst_index": [17, 692], "worst_out": 0.032388072460889816, "worst_ref": 0.03238806873559952}, "float64/1x7/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/1x7/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "large_neg", "max_abs": 0.0, "name": "float64/1x7/large_neg", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 8.801865815991553e-07, "worst_ref": 8.801865815991553e-07}, "float64/1x7/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "large_pos", "max_abs": 0.0, "name": "float64/1x7/large_pos", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 1.216089137548059e-07, "worst_ref": 1.216089137548059e-07}, "float64/1x7/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "mixed_sign", "max_abs": 0.0, "name": "float64/1x7/mixed_sign", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.9872696857071964, "worst_ref": 0.9872696857071964}, "float64/1x7/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/1x7/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.09651103916313117, "worst_ref": 0.09651103916313117}, "float64/1x7/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "normal", "max_abs": 0.0, "name": "float64/1x7/normal", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.045213554546830535, "worst_ref": 0.045213554546830535}, "float64/1x7/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/1x7/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.14285714285714285, "worst_ref": 0.14285714285714285}, "float64/1x7/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "with_inf", "max_abs": 0.0, "name": "float64/1x7/with_inf", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/1x7/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "with_nan", "max_abs": 0.0, "name": "float64/1x7/with_nan", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "1\u00d77", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": null, "worst_out": null, "worst_ref": null}, "float64/512x4096/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/512x4096/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#7d57f4", "dtype": "float64", "kind": "large_neg", "max_abs": 1.6986412276764895e-14, "name": "float64/512x4096/large_neg", "passed": true, "reason": "", "rel_l2": 6.468106886622439e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.416, "ulp_text": "tolerance only", "used": "0.017%", "worst_index": [56, 45], "worst_out": 0.9779519520397875, "worst_ref": 0.9779519520397705}, "float64/512x4096/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#7752f4", "dtype": "float64", "kind": "large_pos", "max_abs": 1.3877787807814457e-14, "name": "float64/512x4096/large_pos", "passed": true, "reason": "", "rel_l2": 6.174659953117518e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.404, "ulp_text": "tolerance only", "used": "0.014%", "worst_index": [492, 329], "worst_out": 0.9980952609803406, "worst_ref": 0.9980952609803267}, "float64/512x4096/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#543ae3", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.0408340855860843e-16, "name": "float64/512x4096/mixed_sign", "passed": true, "reason": "", "rel_l2": 1.6331412102337802e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.317, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [137, 3265], "worst_out": 0.02549615106780123, "worst_ref": 0.025496151067801127}, "float64/512x4096/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/512x4096/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.0005443334528055779, "worst_ref": 0.0005443334528055779}, "float64/512x4096/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4f37d5", "dtype": "float64", "kind": "normal", "max_abs": 4.85722573273506e-17, "name": "float64/512x4096/normal", "passed": true, "reason": "", "rel_l2": 1.7587170483151298e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.292, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [509, 1655], "worst_out": 0.016155518879912494, "worst_ref": 0.016155518879912446}, "float64/512x4096/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/512x4096/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.000244140625, "worst_ref": 0.000244140625}, "float64/512x4096/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#593cef", "dtype": "float64", "kind": "with_inf", "max_abs": 1.5959455978986625e-16, "name": "float64/512x4096/with_inf", "passed": true, "reason": "", "rel_l2": 1.6750281336953371e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.339, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [277, 486], "worst_out": 0.027010506892433044, "worst_ref": 0.027010506892432885}, "float64/512x4096/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4b35cc", "dtype": "float64", "kind": "with_nan", "max_abs": 4.5102810375396984e-17, "name": "float64/512x4096/with_nan", "passed": true, "reason": "", "rel_l2": 1.7123126772215697e-15, "rtol": 1e-10, "shape": "512\u00d74096", "t": 0.275, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [351, 1193], "worst_out": 0.022673591039809652, "worst_ref": 0.022673591039809607}, "float64/64x1023/all_equal_rows": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "all_equal_rows", "max_abs": 0.0, "name": "float64/64x1023/all_equal_rows", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/large_neg": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#6041f5", "dtype": "float64", "kind": "large_neg", "max_abs": 6.328271240363392e-15, "name": "float64/64x1023/large_neg", "passed": true, "reason": "", "rel_l2": 1.8565931640784798e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.36, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [32, 162], "worst_out": 0.9866094733377324, "worst_ref": 0.9866094733377261}, "float64/64x1023/large_pos": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#593cf1", "dtype": "float64", "kind": "large_pos", "max_abs": 4.218847493575595e-15, "name": "float64/64x1023/large_pos", "passed": true, "reason": "", "rel_l2": 1.6471942253427663e-15, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.342, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [21, 48], "worst_out": 0.9097975893249814, "worst_ref": 0.9097975893249772}, "float64/64x1023/mixed_sign": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4d36d0", "dtype": "float64", "kind": "mixed_sign", "max_abs": 1.5265566588595902e-16, "name": "float64/64x1023/mixed_sign", "passed": true, "reason": "", "rel_l2": 6.875557584203531e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.283, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [16, 140], "worst_out": 0.08660093214487373, "worst_ref": 0.08660093214487358}, "float64/64x1023/non_contiguous": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "non_contiguous", "max_abs": 0.0, "name": "float64/64x1023/non_contiguous", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.0003262956311860812, "worst_ref": 0.0003262956311860812}, "float64/64x1023/normal": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4633be", "dtype": "float64", "kind": "normal", "max_abs": 3.469446951953614e-17, "name": "float64/64x1023/normal", "passed": true, "reason": "", "rel_l2": 7.143649107782705e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.251, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [59, 938], "worst_out": 0.02872403511728294, "worst_ref": 0.028724035117282904}, "float64/64x1023/tiny": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#101834", "dtype": "float64", "kind": "tiny", "max_abs": 0.0, "name": "float64/64x1023/tiny", "passed": true, "reason": "", "rel_l2": 0.0, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.0, "ulp_text": "tolerance only", "used": "0%", "worst_index": [0, 0], "worst_out": 0.0009775171065493646, "worst_ref": 0.0009775171065493646}, "float64/64x1023/with_inf": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4d36d2", "dtype": "float64", "kind": "with_inf", "max_abs": 5.551115123125783e-17, "name": "float64/64x1023/with_inf", "passed": true, "reason": "", "rel_l2": 8.914634735261979e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.287, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [18, 465], "worst_out": 0.022580835923123554, "worst_ref": 0.0225808359231235}, "float64/64x1023/with_nan": {"atol": 1e-12, "bad_fraction": 0.0, "color": "#4c36ce", "dtype": "float64", "kind": "with_nan", "max_abs": 5.204170427930421e-17, "name": "float64/64x1023/with_nan", "passed": true, "reason": "", "rel_l2": 8.621171439634326e-16, "rtol": 1e-10, "shape": "64\u00d71023", "t": 0.28, "ulp_text": "tolerance only", "used": "\u003c0.01%", "worst_index": [10, 175], "worst_out": 0.024732625843192836, "worst_ref": 0.024732625843192784}};
 const okIcon = "\u003cdiv class=\"state ok\"\u003e\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"9\"/\u003e\u003cpath d=\"M8 12l3 3 5-6\"/\u003e\u003c/svg\u003ePassed\u003c/div\u003e";
 const badIcon = (reason) => "\u003cdiv class=\"state bad\"\u003e\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003cpath d=\"M12 3.5l9.5 16.5h-19z\"/\u003e\u003cpath d=\"M12 10v4.5M12 17.5v.01\"/\u003e\u003c/svg\u003eFailed: \u003c/div\u003e".replace("Failed: ", "Failed: " + reason.replace(/</g, "&lt;"));
 const sci = (v) => (v === null || v === undefined) ? "—" : Number(v).toExponential(2);
@@ -2702,6 +2771,7 @@ function selectCell(name) {
   document.getElementById("cc-state").innerHTML = c.passed ? okIcon : badIcon(c.reason || "");
   set("cc-used", c.used);
   document.getElementById("cc-usedbar").style.width = (c.t * 100).toFixed(1) + "%";
+  set("cc-ulp", c.ulp_text);
   set("cc-maxabs", sci(c.max_abs)); set("cc-rell2", sci(c.rel_l2));
   set("cc-tol", `rtol ${c.rtol} · atol ${c.atol}`);
   const box = document.querySelector(".selbox"), pad = 4;

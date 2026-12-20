@@ -10,6 +10,7 @@ JSON API
 HTML
     GET  /                                  run list + "start run" form
     GET  /runs/{id}/page                    run page: diff, accuracy, speedup, cost, review
+    GET  /board                             results board, roofline of all kernels, savings calculator
 
 Design notes:
   * The API key stays on the server: it is read from .env by AgnesClient and never put in
@@ -26,6 +27,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import math
 import threading
 from collections import defaultdict
 from collections.abc import Callable
@@ -53,6 +55,7 @@ from agneskernel.redact import redact
 from agneskernel.registry import discover
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
+from agneskernel.types import ResultRow
 from agneskernel.ui import accuracy_heatmap, bench_ranges, highlight, pipeline_graph, token_bars
 
 
@@ -73,7 +76,7 @@ TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Every error shown in a page also passes through redact (R9), even rows stored before it existed.
 TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
-TEMPLATES.env.globals.update(home="/", run_url="/runs/{}/page", static=False)
+TEMPLATES.env.globals.update(home="/", run_url="/runs/{}/page", board_url="/board", static=False)
 TEMPLATES.env.globals.update(ui_extensions())
 ACTIVE = {"queued", "running"}
 
@@ -368,6 +371,70 @@ def redteam_context() -> dict:
 @app.get("/redteam", response_class=HTMLResponse)
 def redteam_page(request: Request):
     return TEMPLATES.TemplateResponse(request, "redteam.html", redteam_context())
+
+
+DEFAULT_SAVINGS = {"bill": "1000000", "share": "0.2", "speedup": "1.5"}   # strings: shown as typed
+
+
+def board_roofline_svg(rows: list[ResultRow]) -> tuple[Markup | None, int]:
+    """Every verified kernel (and its baseline) on this machine's roofline. Points measured on
+    another machine are left out (its roof is different); returns (svg, how many were left out)."""
+    here = roofline.machine_name()
+    points, elsewhere = [], 0
+    for r in rows:
+        if not r.roof:
+            continue
+        if r.machine != here:
+            elsewhere += 1
+            continue
+        label = f"{r.operator} {r.dtype}" + ("" if r.source == "agnes" else f" ({r.source})")
+        points += [{"label": label, "side": side, **r.roof[key]}
+                   for side, key in (("baseline", "baseline"), ("kernel", "kernel")) if key in r.roof]
+    if not points:
+        return None, elsewhere
+    try:
+        return Markup(roofline.plot_svg(points, roofline.machine_peaks(),
+                                        title=f"All verified kernels, measured on {here}")), elsewhere
+    except Exception:  # a missing plot must never break the page
+        return None, elsewhere
+
+
+def board_context(store: Store, query: dict | None = None) -> dict:
+    """Rows for /board (Agnes runs + external kernels), the roofline, the savings calculator
+    (inputs from the query string, so it works without JavaScript) and the model comparison."""
+    from agneskernel import compare_models
+    from agneskernel.results import load_external
+    from agneskernel.savings import yearly_savings
+
+    rows = store.latest_results() + load_external()
+    rows.sort(key=lambda r: (r.operator, r.dtype, r.source != "agnes", r.source))
+    faster = [r for r in rows if r.speedup]
+    q = {k: v for k, v in (query or {}).items() if v not in (None, "")}
+    form = {**{k: str(v) for k, v in DEFAULT_SAVINGS.items()}, **{k: q[k] for k in ("bill", "share", "speedup",
+                                                                                      "kwh_price") if k in q}}
+    picked = next((r for r in faster if f"{r.operator}/{r.dtype}/{r.source}" == q.get("pick")), None)
+    if picked:
+        form["speedup"] = f"{picked.speedup:.3f}"
+    try:
+        savings, savings_error = yearly_savings(form["bill"], form["share"], form["speedup"],
+                                                price_per_kwh=form.get("kwh_price") or None), None
+    except ValueError as e:
+        savings, savings_error = None, str(e)
+    svg, elsewhere = board_roofline_svg(rows)
+    geo = (math.exp(sum(math.log(r.speedup) for r in faster) / len(faster))) if faster else None
+    return {"nav": "board", "rows": rows, "faster": faster, "geo_speedup": geo,
+            "first_try": (sum(r.first_try_pass for r in rows if r.source == "agnes"),
+                          sum(1 for r in rows if r.source == "agnes")),
+            "total_cost": sum({r.run_id: r.cost_usd for r in rows if r.source == "agnes"}.values()),
+            "roofline_svg": svg, "roof_elsewhere": elsewhere, "machine": roofline.machine_name(),
+            "form": form, "pick": q.get("pick", ""), "savings": savings, "savings_error": savings_error,
+            "comparison": compare_models.load()}
+
+
+@app.get("/board", response_class=HTMLResponse)
+def board_page(request: Request):
+    with closing(open_store()) as store:
+        return TEMPLATES.TemplateResponse(request, "board.html", board_context(store, dict(request.query_params)))
 
 
 @app.get("/runs/{run_id}/page", response_class=HTMLResponse)

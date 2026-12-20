@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{# Results board (M11): the newest result per operator x dtype x source, the roofline of every
+   verified kernel, the savings calculator and the model comparison. Built to be read on a
+   projector: big type, few colours, every speedup with its confidence interval. #}
+
+{% block title %}Results board · AgnesKernel{% endblock %}
+
+{% block tabs %}
+<a href="{{ home }}">Runs</a>
+<a href="#board" class="on">Board</a>
+{% if not static %}<a href="/redteam">Red team</a>{% endif %}
+{% endblock %}
+
+{% block style %}
+<style>
+  .bd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .bd-tiles .metric { font-size: 38px; }
+  .bd-sec { margin: 26px 0 8px; font-size: 16px; font-weight: 400; }
+  table.board { font-size: 16px; }
+  table.board td { padding: 10px 8px; }
+  table.board th { padding: 9px 8px; }
+  table.board th { cursor: pointer; user-select: none; }
+  table.board th[aria-sort="ascending"]::after { content: " ▲"; }
+  table.board th[aria-sort="descending"]::after { content: " ▼"; }
+  table.board .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.board .speed { font-size: 24px; font-weight: 400; }
+  table.board .ci { font-size: 12px; color: var(--muted); }
+  table.board .note { font-size: 12px; color: var(--muted); min-width: 150px; }
+  table.board td:last-child { white-space: normal; }
+  .bd-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .bd-grid { grid-template-columns: 1fr; } }
+  .roof svg { width: 100%; height: auto; display: block; }
+  .calc label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .calc input, .calc select { width: 100%; box-sizing: border-box; font-size: 15px; }
+  .calc .answer { font-size: 34px; font-weight: 300; margin: 8px 0 2px; }
+  .calc .answer.loss { color: var(--bad); }
+</style>
+{% endblock %}
+
+{% block head %}
+<div style="min-width:0">
+  <h1>Results board</h1>
+  <div class="sub">The newest result for every operator and dtype. A speedup is shown only when the kernel was verified within
+    tolerance, passed the sanity check, and its 95% confidence interval is above 1×, all in the same run.</div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div data-view="board">
+{% if not rows %}
+<div class="card">No finished runs yet. Start one from the Runs page or with
+  <span class="mono">python -m agneskernel.cli run softmax</span>, then come back.</div>
+{% else %}
+<div class="bd-tiles">
+  <div class="card"><div class="card-title">Kernels verified faster</div>
+    <div class="metric">{{ faster|length }} / {{ rows|length }}</div>
+    {% set no_ci = faster|rejectattr("speedup_ci95")|list|length %}
+    <div class="say">operator × dtype × source{% if no_ci %}; <span class="warntxt">{{ no_ci }} without a confidence
+      interval</span> (benchmarked before M13){% endif %}</div></div>
+  {% if geo_speedup %}<div class="card"><div class="card-title">Typical speedup</div>
+    <div class="metric">{{ "%.2f"|format(geo_speedup) }}×</div>
+    <div class="say">geometric mean over the {{ faster|length }} verified speedups</div></div>{% endif %}
+  <div class="card"><div class="card-title">Accepted on the first try</div>
+    <div class="metric">{{ first_try[0] }} / {{ first_try[1] }}</div>
+    <div class="say">Agnes rows needing no repair round</div></div>
+  <div class="card"><div class="card-title">Agnes cost of these results</div>
+    <div class="metric">${{ "%.4f"|format(total_cost) }}</div>
+    <div class="say">all attempts of the runs shown, failures included</div></div>
+</div>
+
+<div class="card" style="padding:4px 6px; overflow-x:auto"><table class="board" id="board-table">
+  <thead><tr>
+    <th data-type="text">OPERATOR</th><th data-type="text">DTYPE</th><th data-type="text">SOURCE</th>
+    <th data-type="num" class="num">SPEEDUP · 95% CI</th><th data-type="num" class="num">ULP KERNEL / NUMPY</th>
+    <th data-type="num" class="num">ROOFLINE</th><th data-type="num" class="num">ROUNDS</th>
+    <th data-type="num" class="num">COST $</th><th data-type="text">STATUS</th>
+  </tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="mono" data-v="{{ r.operator }}">{% if r.run_id %}<a href="{{ run_url.format(r.run_id) }}">{{ r.operator }}</a>{% else %}{{ r.operator }}{% endif %}</td>
+    <td class="mono" data-v="{{ r.dtype }}">{{ r.dtype }}</td>
+    <td data-v="{{ r.source }}" style="white-space:nowrap">{{ "Agnes" if r.source == "agnes" else r.source }}{% if r.run_id %} <span class="faint">#{{ r.run_id }}</span>{% endif %}</td>
+    <td class="num" data-v="{{ r.speedup or 0 }}">{% if r.speedup %}<span class="speed good">{{ "%.2f"|format(r.speedup) }}×</span>
+      <div class="ci">{% if r.speedup_ci95 %}{{ "%.2f"|format(r.speedup_ci95[0]) }}–{{ "%.2f"|format(r.speedup_ci95[1]) }}×{% else %}no CI{% endif %}</div>{% else %}<span class="faint">—</span>{% endif %}</td>
+    <td class="num" data-v="{{ r.max_ulp_cand if r.max_ulp_cand is not none else -1 }}">{% if r.max_ulp_cand is not none %}{{ "%.1f"|format(r.max_ulp_cand) }} / {{ "%.1f"|format(r.max_ulp_base) if r.max_ulp_base is not none else "—" }}{% elif r.max_abs is not none %}<span class="faint" title="checked before the oracle gate existed: tolerance (allclose) only">tolerance only</span>{% else %}<span class="faint">—</span>{% endif %}</td>
+    <td class="num" data-v="{{ r.pct_of_roofline or 0 }}">{{ "%.0f%%"|format(r.pct_of_roofline) if r.pct_of_roofline is not none else "—" }}</td>
+    <td class="num" data-v="{{ r.repair_rounds }}">{% if r.source != "agnes" %}<span class="faint">—</span>{% elif r.first_try_pass %}<span class="chip ok sm">first try</span>{% else %}{{ r.repair_rounds }}{% endif %}</td>
+    <td class="num" data-v="{{ r.cost_usd }}" title="{{ '{:,} tokens'.format(r.tokens) }}">{{ "%.4f"|format(r.cost_usd) if r.source == "agnes" else "—" }}</td>
+    <td data-v="{{ r.status }}">{{ r.status.replace("_", " ") }}{% if r.note %}<div class="note">{{ r.note }}</div>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<div class="say faint" style="margin-top:6px">Click a column to sort. ULP = worst error in units of the last place against a
+  higher-precision oracle; the kernel must be within k × NumPy's own error ("tolerance only": checked before the oracle gate existed). Roofline = the kernel's speed as a % of what this machine's memory bandwidth allows at its arithmetic
+  intensity. Rounds = repair rounds used. Cost covers the whole run (both dtypes, failed attempts included).
+  Timings measured on {{ machine }}.</div>
+{% endif %}
+
+<div class="bd-grid" style="margin-top:22px">
+  <div>
+    <h2 class="bd-sec">Roofline: every verified kernel</h2>
+    <div class="card roof">{% if roofline_svg %}{{ roofline_svg }}
+      <div class="say faint">Orange: the NumPy/SciPy baseline. Violet: the verified kernel. The arrow is the speedup.
+        Points under the slanted line are limited by memory bandwidth, under the flat line by compute.</div>
+      {% else %}<div class="say">No roofline data yet: only runs benchmarked since M13 record it.</div>{% endif %}
+      {% if roof_elsewhere %}<div class="say faint">{{ roof_elsewhere }} result(s) measured on another machine are not plotted
+        (their roof is different).</div>{% endif %}</div>
+  </div>
+  <div>
+    <h2 class="bd-sec" id="savings">What a speedup is worth</h2>
+    <form class="card calc" method="get" action="{{ board_url }}#savings">
+      <label>Yearly compute bill (any currency)<input name="bill" inputmode="decimal" value="{{ form.bill }}" {{ "disabled" if static }}></label>
+      <label>Share of the bill spent in this operator (0–1)<input name="share" inputmode="decimal" value="{{ form.share }}" {{ "disabled" if static }}></label>
+      <label>Speedup<input name="speedup" inputmode="decimal" value="{{ form.speedup }}" {{ "disabled" if static }}></label>
+      {% if faster %}<label>…or use a verified speedup from the board
+        <select name="pick" {{ "disabled" if static }}><option value="">(type my own)</option>
+          {% for r in faster %}{% set key = r.operator ~ "/" ~ r.dtype ~ "/" ~ r.source %}
+          <option value="{{ key }}" {{ "selected" if key == pick }}>{{ r.operator }} {{ r.dtype }}{{ "" if r.source == "agnes" else " (" ~ r.source ~ ")" }}: {{ "%.2f"|format(r.speedup) }}×</option>{% endfor %}
+        </select></label>{% endif %}
+      <label>Price per kWh (optional, for an energy estimate)<input name="kwh_price" inputmode="decimal" value="{{ form.kwh_price or "" }}" {{ "disabled" if static }}></label>
+      {% if not static %}<button class="primary" type="submit">Calculate</button>{% endif %}
+      {% if savings %}
+        <div class="answer {{ 'loss' if savings.loss }}">{{ "−" if savings.loss }}{{ "{:,.0f}".format(savings.money_saved|abs) }} / year</div>
+        <div class="say">{{ savings.describe() }}</div>
+      {% elif savings_error %}<div class="say badtxt" style="margin-top:8px">{{ savings_error }}</div>{% endif %}
+      <div class="say faint" style="margin-top:8px">saving = share × (1 − 1/speedup) × bill. Only the operator's share gets faster
+        (Amdahl's law). Assumes the bill scales with compute time and that our speedup holds on your hardware. Energy is an estimate
+        from the same fraction, not a measurement.{% if static %} This read-only copy shows the worked example; the calculator works in the local app.{% endif %}</div>
+    </form>
+  </div>
+</div>
+
+<h2 class="bd-sec">Model comparison: which model should repair?</h2>
+{% if comparison %}
+<div class="card" style="padding:4px 6px; overflow-x:auto"><table class="board">
+  <tr><th>OPERATOR</th><th>MODELS</th><th class="num">RUNS (N)</th><th class="num">FIRST-TRY PASS</th>
+    <th class="num">PASS WITHIN BUDGET</th><th class="num">AVG REPAIR ROUNDS</th><th class="num">COST / RUN $</th><th class="num">API ERRORS</th></tr>
+  {% for c in comparison.rows %}<tr>
+    <td class="mono">{{ c.operator }}</td><td>{{ c.pairing }}</td><td class="num">{{ c.n }}</td>
+    <td class="num">{{ "%.0f%%"|format(c.first_try_rate * 100) if c.first_try_rate is not none else "—" }} <span class="faint">({{ c.first_try_pass }}/{{ c.n }})</span></td>
+    <td class="num">{{ "%.0f%%"|format(c.pass_rate * 100) if c.pass_rate is not none else "—" }} <span class="faint">({{ c.passed }}/{{ c.n }})</span></td>
+    <td class="num">{{ "%.2f"|format(c.mean_rounds) if c.mean_rounds is not none else "—" }}</td>
+    <td class="num">{{ "%.5f"|format(c.cost_per_run) if c.cost_per_run is not none else "—" }}</td>
+    <td class="num">{{ c.api_errors }}</td></tr>{% endfor %}
+</table></div>
+<div class="say faint" style="margin-top:6px">Generated {{ comparison.generated_at.replace("T", " ").replace("Z", " UTC") }} on
+  {{ comparison.machine }}, real Agnes API. Both pairings use the same writer, so first-try rates differ only by chance;
+  the difference that matters is after a failure. Small N: read the counts, not just the percentages.</div>
+{% else %}
+<div class="card">Not run yet. <span class="mono">python -m agneskernel.cli compare-models -n 3 --max-rpm 20</span> runs each
+  operator N times with each pairing (real API calls), then reload.</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Sort the board by clicking a column header (numbers by value, text alphabetically).
+(function () {
+  const table = document.getElementById("board-table");
+  if (!table) return;
+  const heads = [...table.tHead.rows[0].cells];
+  heads.forEach((th, i) => th.addEventListener("click", () => {
+    const asc = th.getAttribute("aria-sort") !== "ascending";
+    heads.forEach((h) => h.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+    const num = th.dataset.type === "num";
+    const key = (tr) => { const v = tr.cells[i].dataset.v; return num ? parseFloat(v) : v; };
+    const rows = [...table.tBodies[0].rows].sort((a, b) => {
+      const x = key(a), y = key(b);
+      return (num ? x - y : String(x).localeCompare(String(y))) * (asc ? 1 : -1);
+    });
+    rows.forEach((r) => table.tBodies[0].appendChild(r));
+  }));
+})();
+</script>
+{% endblock %}

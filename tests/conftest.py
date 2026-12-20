@@ -15,3 +15,6 @@ _scratch = __import__("tempfile").mkdtemp(prefix="agnes-test-certs-")
 os.environ["AGNES_SIGNING_KEY"] = os.path.join(_scratch, "no-key", "private.pem")
 os.environ["AGNES_PUBLIC_KEY"] = os.path.join(_scratch, "no-key", "public.pem")
 os.environ["AGNES_APPROVED_DIR"] = os.path.join(_scratch, "approved")
+
+# M11: verify-external and compare-models save results for the board; tests write elsewhere.
+os.environ["AGNES_RESULTS_DIR"] = os.path.join(_scratch, "results")

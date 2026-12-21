@@ -61,3 +61,398 @@ stencil5:5b73553fd4:
     The guard becomes `u.shape[1] < 3` twice, so grids with fewer than 3 rows (but >= 3
     columns) now go to _step. _step treats rows 0 and rows-1 as boundary rows and copies
     them, so a 1- or 2-row grid is still copied exactly: same output.
+
+# --- M9: layernorm and rmsnorm examples (4 Kahan lanes each) ---
+# Most survivors below lose only the Kahan correction in one lane. Each lane returns s - c,
+# which equals the exact running sum whatever happens to the correction, so the mutant is a
+# plain float64 sum there: as accurate as NumPy, which is all the gate asks. Checked on 3
+# seeds by the mutation run and on 6 more by hand (numbers in each reason).
+
+layernorm:23940c6bb4:
+  description: "line 28: range bound 2 -1 in `for j in range(0, m, 4):`"
+  verdict: equivalent
+  reason: >-
+    m = n - n % 4 is a multiple of 4, so range(0, m - 1, 4) visits exactly the same j as
+    range(0, m, 4): same code path, same output.
+
+layernorm:8f3efed0a0:
+  description: "line 38: `-` -> `+` in `y0 = v0 - c0`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 2 of
+    6 more seeds (worst 1.25 of the allowed error), survived on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+layernorm:42df872d1a:
+  description: "line 39: drop the right term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.72 of the allowed error.
+
+layernorm:9bcb16319f:
+  description: "line 39: drop the left term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.72 of the allowed error.
+
+layernorm:0a005b00db:
+  description: "line 42: `-` -> `+` in `y1 = v1 - c1`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 3 of
+    6 more seeds (worst 1.15 of the allowed error), survived on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+layernorm:c879d108b8:
+  description: "line 43: drop the right term in `t1 = s1 + y1`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.63 of the allowed error.
+
+layernorm:ca62600bcb:
+  description: "line 43: drop the left term in `t1 = s1 + y1`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.57 of the allowed error.
+
+layernorm:c1e807a93d:
+  description: "line 47: drop the right term in `t2 = s2 + y2`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.98 of the allowed error.
+
+layernorm:6d192fd340:
+  description: "line 47: drop the left term in `t2 = s2 + y2`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.86 of the allowed error.
+
+layernorm:c60982b806:
+  description: "line 51: drop the right term in `t3 = s3 + y3`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.62 of the allowed error.
+
+layernorm:24e9851677:
+  description: "line 58: `-` -> `+` in `y0 = v0 - c0`"
+  verdict: within_tolerance
+  reason: >-
+    In the tail loop (at most 3 elements per row, after the 4 lanes), y = v + c adds each
+    step's rounding error back instead of removing it. Over at most 3 additions that is a
+    few roundings, far below NumPy's own error on these rows. The same mutation in the main-
+    loop lanes is borderline (see those entries). Never killed here; worst over 6 more
+    seeds: 0.56 of the allowed error.
+
+layernorm:6f85b5d0f0:
+  description: "line 59: `+` -> `-` in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    In the tail loop (at most 3 elements per row, after the 4 lanes), t = s - y makes the
+    correction c = -2y, so each step doubles what the next one adds back. s - c still equals
+    the running sum in exact arithmetic, and over at most 3 steps the extra rounding stays
+    small. The same mutation in the main loop is killed on every seed (errors ~1e16 x the
+    allowed). Never killed here; worst over 6 more seeds: 0.71 of the allowed error.
+
+layernorm:795e384cfd:
+  description: "line 59: drop the right term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain
+    float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's
+    accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.56 of the allowed error.
+
+layernorm:07e4d128c4:
+  description: "line 59: drop the left term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain
+    float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's
+    accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.56 of the allowed error.
+
+layernorm:f9ca1cd5d4:
+  description: "line 62: `-` -> `+` in `return ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.
+
+layernorm:dddf0977ac:
+  description: "line 62: `-` -> `+` in `return ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.
+
+layernorm:e8518cd5f3:
+  description: "line 62: `-` -> `+` in `return ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.
+
+layernorm:8734271738:
+  description: "line 62: `-` -> `+` in `return ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.
+
+rmsnorm:d913e3045b:
+  description: "line 28: constant 0.0 -> 1.0 in `plain = 0.0`"
+  verdict: equivalent
+  reason: >-
+    `plain` is only used to ask whether the sum of squares is finite (Kahan turns inf into
+    NaN, so the plain sum decides those rows). Starting it at 1.0 cannot change that answer:
+    1 + a finite sum of squares is finite (at the top of the range, adding 1 rounds away),
+    and 1 + inf or 1 + NaN stays inf or NaN. Its value is never used otherwise.
+
+rmsnorm:53d22e03ea:
+  description: "line 30: range bound 2 -1 in `for j in range(0, m, 4):`"
+  verdict: equivalent
+  reason: >-
+    m = n - n % 4 is a multiple of 4, so range(0, m - 1, 4) visits exactly the same j as
+    range(0, m, 4): same code path, same output.
+
+rmsnorm:cdc4a5a77f:
+  description: "line 37: drop the right term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.99 of the allowed error.
+
+rmsnorm:2de7df2e42:
+  description: "line 37: drop the left term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.69 of the allowed error.
+
+rmsnorm:e5bd400b9f:
+  description: "line 41: drop the left term in `t1 = s1 + y1`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+rmsnorm:55e83efe79:
+  description: "line 45: drop the right term in `t2 = s2 + y2`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.86 of the allowed error.
+
+rmsnorm:6dfd109b11:
+  description: "line 45: drop the left term in `t2 = s2 + y2`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.86 of the allowed error.
+
+rmsnorm:7630c623cf:
+  description: "line 49: drop the right term in `t3 = s3 + y3`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.83 of the allowed error.
+
+rmsnorm:5e2030db27:
+  description: "line 49: drop the left term in `t3 = s3 + y3`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as
+    accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's.
+    Never killed; worst over 6 more seeds: 0.99 of the allowed error.
+
+rmsnorm:eaa888e17c:
+  description: "line 55: `-` -> `+` in `y0 = q0 - c0`"
+  verdict: within_tolerance
+  reason: >-
+    In the tail loop (at most 3 elements per row, after the 4 lanes), y = v + c adds each
+    step's rounding error back instead of removing it. Over at most 3 additions that is a
+    few roundings, far below NumPy's own error on these rows. The same mutation in the main-
+    loop lanes is borderline (see those entries). Never killed here; worst over 6 more
+    seeds: 0.67 of the allowed error.
+
+rmsnorm:183eae2575:
+  description: "line 56: `+` -> `-` in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    In the tail loop (at most 3 elements per row, after the 4 lanes), t = s - y makes the
+    correction c = -2y, so each step doubles what the next one adds back. s - c still equals
+    the running sum in exact arithmetic, and over at most 3 steps the extra rounding stays
+    small. The same mutation in the main loop is killed on every seed (errors ~1e16 x the
+    allowed). Never killed here; worst over 6 more seeds: 0.91 of the allowed error.
+
+rmsnorm:2cd87f48fd:
+  description: "line 56: drop the right term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain
+    float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's
+    accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+rmsnorm:0edb2dc00e:
+  description: "line 56: drop the left term in `t0 = s0 + y0`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the
+    rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain
+    float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's
+    accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+rmsnorm:1e1fc9231f:
+  description: "line 59: `-` -> `+` in `s = ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+rmsnorm:44e38b49e3:
+  description: "line 59: `-` -> `+` in `s = ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+rmsnorm:25a38ab226:
+  description: "line 59: `-` -> `+` in `s = ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+rmsnorm:0b160dc199:
+  description: "line 59: `-` -> `+` in `s = ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))`"
+  verdict: within_tolerance
+  reason: >-
+    Combining the lanes as s + c instead of s - c uses the last rounding correction with the
+    wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two
+    roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.
+
+layernorm:ef3421ea9d:
+  description: "line 46: `-` -> `+` in `y2 = v2 - c2`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 1 of
+    6 more seeds (worst 1.08 x the allowed error), survives on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+layernorm:a58a5edf7b:
+  description: "line 50: `-` -> `+` in `y3 = v3 - c3`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 1 of
+    6 more seeds (worst 1.08 x the allowed error), survives on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+layernorm:7343468028:
+  description: "line 51: drop the left term in `t3 = s3 + y3`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t
+    = s + y is dropped: only the rounding correction is lost, so this lane becomes a plain
+    float64 sum, about as accurate as NumPy's pairwise one (the gate asks for NumPy's
+    accuracy, not Kahan's). Never killed; worst over 6 more seeds: 0.58 of the allowed
+    error.
+
+rmsnorm:b842b8d2d4:
+  description: "line 36: `-` -> `+` in `y0 = q0 - c0`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 4 of
+    6 more seeds (worst 1.52 x the allowed error), survives on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+rmsnorm:1cb719beee:
+  description: "line 40: `-` -> `+` in `y1 = q1 - c1`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 1 of
+    6 more seeds (worst 2.37 x the allowed error), survives on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+rmsnorm:8ac1a8fc19:
+  description: "line 41: drop the right term in `t1 = s1 + y1`"
+  verdict: within_tolerance
+  reason: >-
+    Each lane returns s - c, and that stays equal to the exact running sum when a term of t
+    = s + y is dropped: only the rounding correction is lost, so this lane becomes a plain
+    float64 sum, about as accurate as NumPy's pairwise one (the gate asks for NumPy's
+    accuracy, not Kahan's). Never killed; worst over 6 more seeds: 0.67 of the allowed
+    error.
+
+rmsnorm:840397f977:
+  description: "line 44: `-` -> `+` in `y2 = q2 - c2`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 1 of
+    6 more seeds (worst 1.08 x the allowed error), survives on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.
+
+rmsnorm:e38116057b:
+  description: "line 48: `-` -> `+` in `y3 = q3 - c3`"
+  verdict: within_tolerance
+  reason: >-
+    Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step
+    adds its rounding error back twice instead of removing it: a little worse than a plain
+    float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 2 of
+    6 more seeds (worst 1.75 x the allowed error), survives on the others. The gate's
+    contract is k x NumPy's error, and this mutant sits on that line.

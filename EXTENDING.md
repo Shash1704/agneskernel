@@ -18,6 +18,17 @@ An add-on that fails its own tests is left out. It is never "fixed" by weakening
 Two files with the same name. `registry.py` finds them automatically, and then
 `python -m agneskernel.cli run <name>` works.
 
+The quickest start, for an elementwise or row-wise operator, writes both files for you:
+
+```bash
+python -m agneskernel.cli new-op swish --expr "x / (1.0 + np.exp(-x))" --flops 4
+```
+
+Then add operator-specific edge cases, `RELATIONS` and `exact()` to the module by hand.
+Worked examples: `operators/gelu.py` (elementwise), `operators/layernorm.py` and
+`operators/rmsnorm.py` (row-wise), `operators/softmax.py`. If a spec has a mistake, loading
+it says which key and how to fix it (e.g. "unknown key `tolerance`; did you mean `tolerances`?").
+
 The spec (copy `specs/softmax.yaml`):
 
 ```yaml

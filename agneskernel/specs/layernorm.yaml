@@ -1,0 +1,31 @@
+name: layernorm
+reference: agneskernel.operators.layernorm:reference
+signature: "def kernel(x: np.ndarray) -> np.ndarray"
+description: "LayerNorm over the last axis of a 2D array: (x - mean) / sqrt(biased variance + 1e-5), no affine (no gamma, no beta)."
+dtypes: [float32, float64]
+shape_names: [rows, cols]
+# 1x7: one short row. 16x384: a small batch of BERT-sized rows, under the 10,000 elements
+# that the mpmath oracle allows, so float64 is checked in ULPs on this Mac too.
+# 512x4096: the benchmark size (8 MB float32), a batch of LLM-sized rows.
+shapes: [[1, 7], [16, 384], [512, 4096]]
+# Used where no higher-precision answer exists (large float64 cases on this Mac) and as a
+# secondary metric. Outputs are O(1) (unit variance after normalising).
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-5}
+  float64: {rtol: 1.0e-10, atol: 1.0e-10}
+allowed_backends: [numba]
+# Accuracy rule: kernel's worst ULP error <= ulp_k x max(NumPy's worst ULP error, ulp_floor).
+# Every output passes through a sum, a divide by n, + eps, a square root and a divide, so a
+# correct kernel can be ~2 ULP off from rounding alone, while NumPy is sometimes luckier on a
+# 7-element row (0.5 ULP). A floor of 2 (as for softmax) stops rounding luck from deciding the
+# verdict; on long rows NumPy's own error is above the floor, so the rule there is unchanged.
+ulp_k: 2
+ulp_floor: 2
+notes: |
+  Per row: mean = sum(x) / n; var = sum((x - mean)^2) / n (BIASED: divide by n, not n - 1);
+  out = (x - mean) / sqrt(var + 1e-5). eps = 1e-5 goes INSIDE the square root.
+  Compute the variance in TWO passes (mean first, then squared deviations). The one-pass
+  formula E[x^2] - E[x]^2 cancels catastrophically when the mean is large compared with the
+  spread (hidden cases include rows like 1e4 + N(0, 1)), even in float64.
+  A row containing NaN or +/-inf becomes all NaN, as in the reference. A constant row gives 0.
+  Rows are independent: prange over rows.

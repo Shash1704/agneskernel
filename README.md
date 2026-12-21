@@ -15,7 +15,9 @@ was) goes to a cheaper repair model, up to 3 rounds.
 > We never say a kernel is "proven" equivalent. A kernel that passes is **verified within
 > tolerance on the test suite**. That wording is used in the code, logs and UI too.
 
-Review 1 scope: **row-wise softmax** only. Sparse × dense (CSR) and a 2D stencil come later.
+Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-point stencil**,
+**LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). A new one takes two files, or one
+command (`new-op`, below).
 
 **Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI
 showing recorded demo run #10. GitHub Pages only serves files, so nothing runs there: no
@@ -176,6 +178,39 @@ Rebuild it after changing the templates or exporting a new demo run, then commit
 
 ---
 
+### Operators, and adding one (M9)
+
+| Operator | What it computes | The trap the hidden cases are built to catch |
+|---|---|---|
+| `softmax` | row-wise softmax | no max-subtraction (exp overflows), a max loop that skips a column |
+| `spmm_csr` | CSR sparse × dense | empty rows, row-pointer off-by-one, dropped terms |
+| `stencil5` | one Jacobi step | boundary overwritten, Gauss-Seidel (reading `out`), off-by-one |
+| `layernorm` | `(x − mean) / sqrt(var + 1e-5)`, last axis, no affine | one-pass variance `E[x²] − E[x]²` (rows `1e4 + N(0,1)`), wrong eps, `n − 1` variance |
+| `rmsnorm` | `x / sqrt(mean(x²) + 1e-6)`, no weight | eps outside the square root, float32 accumulation |
+| `gelu` | `0.5x(1 + tanh(√(2/π)(x + 0.044715x³)))` | the erf form instead of tanh (≤ 4.7e-4 apart, ~2,000 float32 ULPs), "fast tanh" approximations |
+
+Each has a planted bug for every trap in `agneskernel/redteam/bugs/`, an example kernel in
+`kernels/external/example/` (used for mutation testing), metamorphic relations (LayerNorm:
+shift, scale, `LN(−x) = −LN(x)` bit for bit; RMSNorm: scale, sign flip, row order; GELU:
+`gelu(x) − gelu(−x) = x`) and an `mpmath` `exact()`, so small float64 cases get an ULP check
+on this Mac too. LayerNorm and GELU also define `error_scale`: the mean and `1 + tanh(…)` are
+results that cancel, so errors are measured in ULPs of the terms (see `oracle.py`).
+
+A new elementwise or row-wise operator from one NumPy expression of `x`:
+
+```bash
+.venv/bin/python -m agneskernel.cli new-op swish --expr "x / (1.0 + np.exp(-x))" --flops 4
+.venv/bin/python -m agneskernel.cli run swish
+```
+
+`new-op` writes exactly two files, `agneskernel/specs/swish.yaml` and
+`agneskernel/operators/swish.py`. It runs the reference on generated cases, checking that
+shape and dtype are kept, before it keeps them, and it never overwrites an operator. The
+operator then shows up in `run`, the web UI and the board with no other change. It comes
+with generic edge cases. Operator-specific cases, relations and `exact()` are left for a
+person, and the command says so. A broken spec is explained in plain English, for example
+`specs/swish.yaml: unknown key `tolerance`; did you mean `tolerances`?`.
+
 ## Demo script (Review 1)
 
 1. `pytest -q`: all tests pass offline.
@@ -315,7 +350,8 @@ agneskernel/
   bench.py         benchmark harness                 pipeline.py    write → gate → bench → repair loop
   store.py         SQLite run log + export           failures.py    failure-type names
   cli.py           run / runs / replay / export /    server.py      FastAPI app + pages
-                   snapshot                          snapshot.py    static read-only site
+                   snapshot / new-op / ...           snapshot.py    static read-only site
+  scaffold.py      `new-op`: an operator from an expression
   ui.py            highlighter, graph, heat map      templates/     index.html, run.html
 demo/run_10.json   exported demo run (replayable offline)
 docs/              generated snapshot served by GitHub Pages

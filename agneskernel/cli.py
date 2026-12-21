@@ -32,7 +32,7 @@ from rich.table import Table
 
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError
 from agneskernel.bench import BenchResult, run_benchmark
-from agneskernel.config import get_settings
+from agneskernel.config import PACKAGE_DIR, get_settings
 from agneskernel.energy import NOT_MEASURED
 from agneskernel.fake_client import ReplayClient
 from agneskernel.gate import GateReport, coverage_lines
@@ -556,6 +556,22 @@ def cmd_compare_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_new_op(args: argparse.Namespace) -> int:
+    from agneskernel.scaffold import new_operator
+
+    made = new_operator(args.name, args.expr, args.description, args.flops)
+    console.print(f"[green]Created operator '{made.name}'[/] (the reference ran on {made.checked_cases} "
+                  "generated cases, shape and dtype kept):")
+    for p in (made.spec_path, made.module_path):
+        console.print(f"  {p.relative_to(PACKAGE_DIR.parent)}")
+    console.print(f"\nNext:\n  python -m agneskernel.cli run {made.name}          write a kernel with Agnes\n"
+                  f"  python -m agneskernel.cli run {made.name} --code-file my_kernel.py   check your own kernel")
+    console.print("[dim]Worth adding by hand (see the module docstring): operator-specific edge cases, "
+                  "metamorphic RELATIONS, and exact() so small float64 cases get an ULP check on this Mac "
+                  "(without it they are checked against the tolerance only).[/]")
+    return 0
+
+
 def cmd_redteam(args: argparse.Namespace) -> int:
     """Planted bugs (each must be caught at its EXPECT stage) and mutation testing of the gate."""
     from agneskernel.redteam import mutate
@@ -653,6 +669,13 @@ def main(argv: list[str] | None = None) -> int:
     ver.add_argument("--margin", type=float, default=0.15, help="allowed speed drop vs the certificate (default 0.15)")
     ve = sub.add_parser("verify-external", help="run kernels/external/ through the same gate and benchmark")
     ve.add_argument("--no-bench", action="store_true", help="skip timing")
+    no = sub.add_parser("new-op", help="create a new operator (spec + module) from a NumPy expression of x")
+    no.add_argument("name", help="operator name: lower case, digits and _ (becomes the file names)")
+    no.add_argument("--expr", required=True,
+                    help="the reference as a NumPy expression of a 2D array x, e.g. 'np.maximum(x, 0)' "
+                         "or 'x - x.max(axis=-1, keepdims=True)'; it must keep x's shape and dtype")
+    no.add_argument("--description", help="one sentence for the model (default: from the expression)")
+    no.add_argument("--flops", type=int, default=1, help="floating-point operations per element (default 1)")
     rt = sub.add_parser("redteam", help="planted bugs + mutation testing of the gate (no API calls)")
     rt.add_argument("--operator", help="only this operator's bugs and mutants")
     rt.add_argument("--no-bugs", action="store_true", help="skip the hand-written bugs")
@@ -675,7 +698,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = {"redteam": cmd_redteam, "run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
                 "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
-                "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models}
+                "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models,
+                "new-op": cmd_new_op}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file

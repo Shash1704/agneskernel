@@ -1,0 +1,25 @@
+name: rmsnorm
+reference: agneskernel.operators.rmsnorm:reference
+signature: "def kernel(x: np.ndarray) -> np.ndarray"
+description: "RMSNorm over the last axis of a 2D array: x / sqrt(mean(x^2) + 1e-6), no affine (no weight)."
+dtypes: [float32, float64]
+shape_names: [rows, cols]
+# Same sizes as layernorm: 16x384 stays under the mpmath oracle's 10,000-element limit.
+shapes: [[1, 7], [16, 384], [512, 4096]]
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-6}
+  float64: {rtol: 1.0e-10, atol: 1.0e-12}
+allowed_backends: [numba]
+# Accuracy rule: kernel's worst ULP error <= ulp_k x max(NumPy's worst ULP error, ulp_floor).
+# Every output passes through a sum, a divide by n, + eps, a square root and a divide, so a
+# correct kernel can be ~2 ULP off from rounding alone, while NumPy is sometimes luckier on a
+# 7-element row (0.5 ULP). A floor of 2 (as for softmax) stops rounding luck from deciding the
+# verdict; on long rows NumPy's own error is above the floor, so the rule there is unchanged.
+ulp_k: 2
+ulp_floor: 2
+notes: |
+  Per row: ms = sum(x * x) / n; out = x / sqrt(ms + 1e-6). eps = 1e-6 goes INSIDE the square
+  root. There is no mean subtraction (that is LayerNorm).
+  A row containing NaN becomes all NaN. A row containing +/-inf has ms = inf: its finite
+  elements become 0 and the inf itself becomes NaN (inf / inf), as in the reference.
+  Rows are independent: prange over rows.

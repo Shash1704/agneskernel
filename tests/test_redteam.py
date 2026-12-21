@@ -16,6 +16,7 @@ from agneskernel.registry import get_operator
 from tests.test_server import page
 
 BUGS = runner.bug_files()
+EXAMPLE_OPS = sorted(p.stem for p in mutate.EXAMPLES_DIR.glob("*.py"))
 
 
 def test_there_are_at_least_twenty_planted_bugs_with_valid_headers():
@@ -40,7 +41,8 @@ def test_every_planted_bug_is_caught_at_its_expected_stage(path):
 # --- mutants ------------------------------------------------------------------------------
 
 def test_mutants_are_distinct_valid_programs_with_stable_ids():
-    for op in ("softmax", "spmm_csr", "stencil5"):
+    assert {"softmax", "spmm_csr", "stencil5", "layernorm", "rmsnorm", "gelu"} <= set(EXAMPLE_OPS)
+    for op in EXAMPLE_OPS:
         source = (mutate.EXAMPLES_DIR / f"{op}.py").read_text()
         original = ast.unparse(ast.parse(source))
         ms = mutate.generate_mutants(op)
@@ -96,7 +98,7 @@ def test_the_max_loop_mutant_found_by_m10_is_now_killed_by_the_spike_case():
 
 def test_every_triage_entry_names_a_current_mutant_and_has_a_reason():
     triage = mutate.load_triage()
-    current = {m.id for op in ("softmax", "spmm_csr", "stencil5") for m in mutate.generate_mutants(op)}
+    current = {m.id for op in EXAMPLE_OPS for m in mutate.generate_mutants(op)}
     stale = set(triage) - current
     assert not stale, f"survivors.yaml names mutants that no longer exist (example kernel changed?): {stale}"
     assert all(t["verdict"] in mutate.VERDICTS and t["reason"].strip() for t in triage.values())

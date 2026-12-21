@@ -1,0 +1,23 @@
+name: gelu
+reference: agneskernel.operators.gelu:reference
+signature: "def kernel(x: np.ndarray) -> np.ndarray"
+description: "GELU, tanh approximation, elementwise on a 2D array: 0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3)))."
+dtypes: [float32, float64]
+shape_names: [rows, cols]
+# 1x7 and 16x384 (under the mpmath oracle's 10,000-element limit); 1024x4096 is the
+# benchmark size (16 MB float32): a batch of MLP activations, memory-bound.
+shapes: [[1, 7], [16, 384], [1024, 4096]]
+# Secondary metric only. For negative x the result is tiny but its error is a few ULPs of x
+# (1 + tanh cancels), so atol is scaled to the size of x in the cases (up to ~1e3).
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-5}
+  float64: {rtol: 1.0e-10, atol: 1.0e-12}
+allowed_backends: [numba]
+notes: |
+  This is the TANH approximation of GELU (GPT-2, BERT), not the exact erf form: the two differ
+  by up to ~5e-4, which the checker rejects. Use exactly 0.7978845608028654 (= sqrt(2/pi)) and
+  0.044715. Elementwise: every output depends only on the input at the same position.
+  Special values as in the reference: gelu(+inf) = inf, gelu(-inf) = NaN (-inf * 0), NaN stays
+  NaN. Where x^3 overflows, tanh is +/-1, so gelu(x) = x for x > 0 and -0.0 for x < 0.
+  The input may be a transposed view: walk it in memory order (for a Fortran-ordered array,
+  work on x.T and return the transpose). Computing in float64 and rounding once is allowed.

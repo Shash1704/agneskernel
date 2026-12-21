@@ -76,7 +76,7 @@ def test_replay_bad_inputs_are_friendly(db, tmp_path, capsys):
     assert cli.main(["replay", str(bogus)]) == 2
     assert "not an AgnesKernel run export" in flat(capsys)
     assert cli.main(["run", "nope"]) == 2
-    assert "Available operators: softmax" in flat(capsys)
+    assert "Available operators:" in (out := flat(capsys)) and "softmax" in out
 
 
 def test_ctrl_c_closes_the_run(db, monkeypatch):

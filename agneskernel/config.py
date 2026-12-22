@@ -54,6 +54,9 @@ class Settings:
     run_budget_s: float = 300.0
     # Requests per minute to Agnes, process-wide (0 = no throttle). Free tier is ~30.
     max_rpm: float = 30.0
+    # M16: kernels asked for per round (best-of-N), and whether repair prompts show past repairs.
+    candidates: int = 3
+    memory: bool = True
 
 
 def get_settings() -> Settings:
@@ -74,4 +77,6 @@ def get_settings() -> Settings:
         db_path=os.environ.get("AGNES_DB_PATH", str(PACKAGE_DIR.parent / "agneskernel.db")),
         run_budget_s=_float("AGNES_RUN_BUDGET_S", 300.0),
         max_rpm=_float("AGNES_MAX_RPM", 30.0),
+        candidates=min(max(_int("AGNES_CANDIDATES", 3), 1), 8),
+        memory=os.environ.get("AGNES_MEMORY", "1") not in ("0", "false", "no"),
     )

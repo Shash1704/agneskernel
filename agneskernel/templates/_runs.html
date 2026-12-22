@@ -114,14 +114,14 @@
   </div>
   <div class="steps">
     <div class="card"><div class="num">01</div><div class="card-title" style="margin:4px 0">Write</div>
-      <div class="muted" style="font-size:12.5px">{{ writer_model }} rewrites the reference (NumPy, or SciPy for sparse) as a Numba kernel.</div></div>
+      <div class="muted" style="font-size:12.5px">{{ writer_model }} rewrites the reference (NumPy, or SciPy for sparse) as {{ "a Numba kernel" if candidates == 1 else candidates ~ " alternative Numba kernels" }}.</div></div>
     <div class="card"><div class="num">02</div><div class="card-title" style="margin:4px 0">Check</div>
       <div class="muted" style="font-size:12.5px">A safety scan, then a sandbox runs it on dozens of hidden inputs (60 for softmax) and compares
         every element with the reference.</div></div>
     <div class="card"><div class="num">03</div><div class="card-title" style="margin:4px 0">Repair</div>
-      <div class="muted" style="font-size:12.5px">Any failure goes to {{ repair_model }} with the error, up to 3 rounds.</div></div>
+      <div class="muted" style="font-size:12.5px">If no kernel is accepted, the one that got furthest goes to {{ repair_model }} with its error and similar past repairs, up to 3 rounds.</div></div>
     <div class="card"><div class="num">04</div><div class="card-title" style="margin:4px 0">Benchmark &amp; review</div>
-      <div class="muted" style="font-size:12.5px">A verified kernel is timed against the reference; a person approves or rejects it.</div></div>
+      <div class="muted" style="font-size:12.5px">Verified kernels are timed against the reference; the fastest is kept, and a person approves or rejects it.</div></div>
   </div>
 </section>
 

@@ -59,7 +59,17 @@ from agneskernel.registry import discover
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
 from agneskernel.types import ResultRow
-from agneskernel.ui import accuracy_heatmap, bench_ranges, highlight, pipeline_graph, token_bars
+from agneskernel.ui import (
+    accuracy_heatmap,
+    bench_ranges,
+    highlight,
+    kind_of,
+    pipeline_graph,
+    rate_bars,
+    round_label,
+    rounds_overview,
+    token_bars,
+)
 
 
 def ui_extensions(pkg: Path = Path(__file__).parent) -> dict:
@@ -136,7 +146,8 @@ def execute_run(run_id: int, operator: str, dtypes: list[str], seed: int) -> Non
                          max_repairs=settings.max_repair_rounds, seed=seed,
                          timeout_s=settings.sandbox_timeout_s,
                          benchmark=default_benchmark(settings.bench_threads), run_id=run_id,
-                         budget_s=settings.run_budget_s or None)
+                         budget_s=settings.run_budget_s or None,
+                         candidates=settings.candidates, memory=settings.memory)
         except Exception as e:  # our bug, not the model's: never leave a run stuck "running"
             store.finish_run(run_id, "error", error=redact(f"Internal error: {type(e).__name__}: {e}"))
 
@@ -157,7 +168,10 @@ def run_detail(store: Store, run_id: int) -> dict:
         a["gate"], a["bench"] = _loads(a.pop("gate_json")), _loads(a.pop("bench_json"))
         a["prompt"] = _loads(a["prompt"])
         a["error"], a["response"] = redact(a["error"]), redact(a["response"])  # R9, also for old rows
+        a["memory"] = _loads(a.pop("memory_json"))
         attempts.append(a)
+    for a in attempts:
+        a["label"], a["kind"] = round_label(a, attempts), kind_of(a)
     final = next((a for a in attempts if a["id"] == run["final_attempt_id"]), None)
     run["error"] = redact(run["error"]) if run.get("error") else run.get("error")
     return {
@@ -167,6 +181,8 @@ def run_detail(store: Store, run_id: int) -> dict:
         "dtypes": _loads(run["dtypes"]),
         "machine_info": _loads(run.pop("machine_info_json")),
         "attempts": attempts,
+        "rounds": rounds_overview(attempts),
+        "notes": [redact(n) for n in _loads(run.get("notes")) or []],
         "final_attempt": final,
         "reviews": store.reviews(run_id),
         "totals": {
@@ -312,7 +328,7 @@ def run_summaries(store: Store, limit: int = 50) -> list[dict]:
         out.append({
             **{k: v for k, v in r.items() if k != "machine_info_json"},
             "n_attempts": len(attempts),
-            "path": [a["failure_type"] or "verified" for a in attempts],
+            "path": [r["result"] for r in rounds_overview(attempts)],
             "speedup": bench.get("speedup") if bench.get("ok") else None,
             "single": single,
             "cost": sum(a["cost_usd"] for a in attempts),
@@ -347,6 +363,7 @@ def index_context(store: Store, run_url: str = "/runs/{}/page") -> dict:
         by_status[r["status"]] += 1
     return {
         "runs": runs, "operators": operators, "by_status": dict(by_status), "nav": "runs",
+        "candidates": get_settings().candidates,
         "writer_model": get_settings().writer_model, "repair_model": get_settings().repair_model,
         "rail_run_href": run_url.format(runs[0]["id"]) if runs else None, "human_edit": HUMAN_EDIT,
         "refresh": any(r["status"] in ACTIVE for r in runs),
@@ -438,7 +455,22 @@ def board_context(store: Store, query: dict | None = None) -> dict:
             "total_cost": sum({r.run_id: r.cost_usd for r in rows if r.source == "agnes"}.values()),
             "roofline_svg": svg, "roof_elsewhere": elsewhere, "machine": roofline.machine_name(),
             "form": form, "pick": q.get("pick", ""), "savings": savings, "savings_error": savings_error,
-            "comparison": compare_models.load()}
+            "comparison": compare_models.load(), **_memory_context()}
+
+
+def _memory_context() -> dict:
+    """The repair-memory experiment (M16) and its plot, or None when it has not been run."""
+    from agneskernel import memory_experiment
+
+    data = memory_experiment.load()
+    if data is None:
+        return {"memory_exp": None}
+    groups = [{"label": label, "bars": [
+        {"label": t["arm"].removeprefix("memory "), "k": t[k], "n": t[n], "ci": t[ci]} for t in data["totals"]]}
+        for label, k, n, ci in (("First try (control)", "first_try", "n", "first_try_ci"),
+                                ("Within 3 repairs", "within_budget", "n", "within_budget_ci"),
+                                ("Repaired after failing", "repaired", "needed_repair", "repaired_ci"))]
+    return {"memory_exp": data, "memory_svg": rate_bars(groups)}
 
 
 @app.get("/board", response_class=HTMLResponse)
@@ -499,14 +531,16 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
     gate_attempt = shown if shown and shown["gate"] else next(
         (a for a in reversed(d["attempts"]) if a["gate"]), None)
 
-    # Each attempt is diffed against the previous attempt that had code (or the reference
-    # for the first one), so a repair round shows exactly what the repair model changed.
+    # Each attempt is diffed against the one it repairs (before M16: the previous one that had
+    # code), or the reference for round 0, so a round shows exactly what the model changed.
     diffs: dict[int, tuple[str, str]] = {}
-    prev_code, prev_label = spec.reference_source(), f"reference ({spec.baseline})"
+    reference = prev = (spec.reference_source(), f"reference ({spec.baseline})")
+    coded = {a["id"]: (a["code"], f"attempt {a['label']}") for a in d["attempts"] if a.get("code")}
     for a in d["attempts"]:
-        if a.get("code"):
-            diffs[a["id"]] = (prev_label, _diff_table(prev_code, a["code"], prev_label, f"attempt {a['round']}"))
-            prev_code, prev_label = a["code"], f"attempt {a['round']}"
+        if a["id"] in coded:
+            base_code, base_label = reference if a["round"] == 0 else coded.get(a["base_id"], prev)
+            diffs[a["id"]] = (base_label, _diff_table(base_code, a["code"], base_label, coded[a["id"]][1]))
+            prev = coded[a["id"]]
 
     selected = (shown or (d["attempts"][-1] if d["attempts"] else None))
     heat = accuracy_heatmap(gate_attempt["gate"], spec.tolerance_for) if gate_attempt else None
@@ -515,7 +549,8 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
     return {
         **index_context(store, run_url),  # the All runs / How it works tabs and the run picker
         "nav": "run", "rail_run_href": run_url.format(run_id),
-        "graph": pipeline_graph(d["attempts"], d["status"], selected["id"] if selected else None),
+        "graph": pipeline_graph(d["attempts"], d["status"], selected["id"] if selected else None,
+                                d["final_attempt_id"]),
         "selected_id": selected["id"] if selected else None,
         "ref_html": highlight(spec.reference_source()),
         "baseline": spec.baseline,
@@ -528,7 +563,7 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "run": d,
         "shown": shown,
         "main_diff": _diff_table(spec.reference_source(), shown["code"], "reference (NumPy)",
-                                 f"candidate, attempt {shown['round']} (Numba)") if shown else None,
+                                 f"candidate, attempt {shown['label']} (Numba)") if shown else None,
         "diffs": diffs,
         "gate_attempt": gate_attempt,
         "kind_counts": _kind_counts(gate_attempt["gate"]) if gate_attempt else None,

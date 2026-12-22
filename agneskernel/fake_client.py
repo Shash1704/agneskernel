@@ -36,8 +36,13 @@ class FakeAgnesClient:
 
 class ReplayClient:
     def __init__(self, recorded_attempts: list[dict]) -> None:
-        self._queue = list(recorded_attempts)
+        # A person's edits are not model replies, so they are not part of a replay.
+        self._queue = [a for a in recorded_attempts if a["model"] != "human edit"]
         self.calls: list[tuple[Role, list[dict[str, str]]]] = []
+
+    def round_size(self, rnd: int) -> int:
+        """How many candidates the recorded run had in this round (the pipeline asks for as many)."""
+        return sum(a["round"] == rnd for a in self._queue)
 
     def chat(self, role: Role, messages: list[dict[str, str]]) -> AgnesReply:
         if not self._queue:

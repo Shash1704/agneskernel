@@ -167,6 +167,8 @@ def _openai_transport(settings: Settings) -> Transport:
 
 
 class AgnesClient:
+    parallel = True     # chat() may be called from several threads: best-of-N asks at once (M16)
+
     def __init__(
         self,
         settings: Settings | None = None,

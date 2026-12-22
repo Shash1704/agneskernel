@@ -1,11 +1,16 @@
 """Orchestration: write -> extract -> safety -> sandbox -> gate, with a repair loop.
 
-    spec -> write (writer model) -> extract -> safety -> sandbox on hidden inputs -> gate
-       fail and repairs left: repair (repair model) -> extract -> safety -> ...
-       gate passes          : benchmark vs the reference on the largest shape
-            faster (> 1.0x)  : status "awaiting_review" (a human approves or rejects)
-            not faster       : failure "slower" -> repair, like any other failure
-       no repairs left      : status "rejected" ("rejected_slower" if the last one was only slow)
+    spec -> write N candidates (writer model) -> each: extract -> safety -> sandbox on hidden
+            inputs -> gate -> (gate passed) benchmark vs the reference on the largest shape
+       some accepted (> 1.0x, CI above 1) : keep the fastest -> status "awaiting_review"
+       none, repairs left                 : N repairs of the candidate that got furthest
+            it was correct but not faster : a speed round, with the timings fed back
+       none, no repairs left              : "rejected" ("rejected_slower" if the best was only slow)
+
+Best-of-N (M16): the N requests of a round go out together, but kernels are checked one at a
+time, because two benchmarks at once would spoil each other's timings. The fastest of several
+is timed AGAIN and the second result is the one reported: the best of N noisy measurements is
+biased upwards (the "winner's curse"), a fresh measurement of the winner is not.
 
 Every attempt, failed or not, is written to the SQLite store. The client is anything with
 a `chat(role, messages)` method, so the whole loop runs offline with FakeAgnesClient.
@@ -15,22 +20,24 @@ from __future__ import annotations
 
 import json
 import tempfile
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import BaseModel
 
+from agneskernel import memory as repair_memory
 from agneskernel import metamorphic
 from agneskernel.agnes_client import AgnesReply, ChatClient, explain_api_error
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.budget import bounded, remaining, time_budget
 from agneskernel.extract import ExtractError, extract_code
-from agneskernel.failures import FailureType
+from agneskernel.failures import FailureType, how_far
 from agneskernel.gate import GateReport, check_case, evaluate
 from agneskernel.inputs import Case, generate_cases, new_seed
 from agneskernel.oracle import compute_oracle, error_scale
-from agneskernel.prompts import repair_messages, write_messages
+from agneskernel.prompts import repair_messages, timing_details, with_style, write_messages
 from agneskernel.redact import redact
 from agneskernel.registry import get_operator
 from agneskernel.safety import scan
@@ -187,6 +194,8 @@ class RunResult(BaseModel):
     final_code: str | None = None
     error: str | None = None          # set when status == "error"
     elapsed_s: float = 0.0            # wall-clock time of the whole run (R11: under 5 minutes)
+    notes: list[str] = []             # things worth knowing that did not stop the run (M16)
+    final_eval: CandidateEval | None = None   # evidence for final_code, as reported
 
     @property
     def total_cost(self) -> float:
@@ -209,6 +218,9 @@ def run_pipeline(
     benchmark: Benchmark | None = None,
     run_id: int | None = None,
     budget_s: float | None = None,
+    candidates: int = 1,
+    memory: bool = False,
+    on_note: Callable[[str], None] | None = None,
 ) -> RunResult:
     """Run one full write + repair loop and log it. Never raises on candidate failures;
     an API failure ends the run with status "error" (attempts so far stay logged).
@@ -216,11 +228,14 @@ def run_pipeline(
     `benchmark` defaults to the real sandboxed benchmark; tests pass a fake. Pass `run_id`
     to continue a run row created earlier (the server does this to answer immediately).
     `budget_s` (R11) is the whole run's deadline: every step is cut to fit it, and no new
-    repair round starts once less than MIN_ROUND_S is left."""
+    repair round starts once less than MIN_ROUND_S is left.
+    `candidates` is N of best-of-N. `memory` adds similar past repairs to repair prompts and
+    remembers this run's repairs. Both default to the plain loop, so experiments change one
+    thing at a time; the CLI and the server pass the configured values."""
     start = time.monotonic()
     with time_budget(budget_s):
         result = _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt,
-                               benchmark, run_id)
+                               benchmark, run_id, candidates, memory, on_note)
     return result.model_copy(update={"elapsed_s": round(time.monotonic() - start, 1)})
 
 
@@ -229,7 +244,60 @@ def run_pipeline(
 MIN_ROUND_S = 20.0
 
 
-def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt, benchmark, run_id):
+# Best-of-N: the API calls of a round must leave this long for checking what did arrive, so one
+# stuck request cannot use up the whole run.
+CHECK_RESERVE_S = 60.0
+# Timing the winner again takes a few seconds; with less time than this left it is skipped.
+CONFIRM_MIN_S = 30.0
+
+
+def ask_all(client: ChatClient, role: str, prompts: list[list[dict[str, str]]]) -> list[AgnesReply | Exception]:
+    """One reply (or the exception) per prompt, in order. Clients that allow it are called from
+    one thread per prompt: waiting for N replies then costs the slowest one, not the sum."""
+    out: list[AgnesReply | Exception] = [RuntimeError("no reply")] * len(prompts)
+    left = remaining()
+    seconds = None if left is None else max(left - CHECK_RESERVE_S, MIN_ROUND_S)
+
+    def ask(i: int) -> None:
+        try:
+            out[i] = client.chat(role, prompts[i])
+        except Exception as e:  # network/auth/rate limit: the other candidates may still arrive
+            out[i] = e
+
+    def ask_in_thread(i: int) -> None:
+        with time_budget(seconds):      # a new thread does not inherit the run's deadline
+            ask(i)
+
+    if len(prompts) == 1 or not getattr(client, "parallel", False):
+        for i in range(len(prompts)):
+            ask(i)
+        return out
+    # Daemon threads: Ctrl-C must not wait minutes for replies nobody needs any more.
+    threads = [threading.Thread(target=ask_in_thread, args=(i,), daemon=True) for i in range(len(prompts))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return out
+
+
+class Checked(BaseModel):
+    """One candidate of a round after its checks."""
+    attempt_id: int
+    record: AttemptRecord
+    ev: CandidateEval
+
+    @property
+    def rank(self) -> tuple:
+        """How good a starting point for the next round: furthest through the checks, then
+        fastest (correct but slow) or fewest failed cases (inaccurate)."""
+        b, g = self.ev.bench, self.ev.gate
+        return (how_far(self.ev.failure_type, g is not None), (b.speedup or 0.0) if b and b.ok else 0.0,
+                -len(g.failed) if g else 0)
+
+
+def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt, benchmark, run_id,
+                  candidates, memory, on_note):
     dtypes = dtypes or list(spec.dtypes)
     seed = new_seed() if seed is None else seed
     benchmark = benchmark or default_benchmark()
@@ -239,64 +307,146 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
     else:
         store.set_status(run_id, "running")
     attempts: list[AttemptRecord] = []
-    # Set by every round; the budget check below only reads them from round 1 on.
-    ev: CandidateEval | None = None
-    attempt_id: int | None = None
+    notes: list[str] = []
+    best: Checked | None = None     # the failed candidate the next round starts from
 
-    role, messages = "writer", write_messages(spec, dtypes)
+    def note(text: str) -> None:
+        notes.append(redact(text))
+        store.add_note(run_id, text)
+        if on_note:
+            on_note(notes[-1])
+
+    def finish(status: str, error: str | None = None, won: Checked | None = None) -> RunResult:
+        final = won or (best if error is None or status != "error" else None)
+        store.finish_run(run_id, status, final_attempt_id=final.attempt_id if final else None, error=error)
+        if memory:
+            try:
+                repair_memory.learn(store, run_id)
+            except Exception as e:  # remembering is a bonus: it must never lose a finished run
+                note(f"The repairs of this run were not remembered: {type(e).__name__}: {e}")
+        return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts, error=error, notes=notes,
+                         final_code=won.record.code if won else None, final_eval=won.ev if won else None)
+
+    role, kind, messages, shown = "writer", "write", write_messages(spec, dtypes), []
     for rnd in range(max_repairs + 1):
         left = remaining()
         if rnd > 0 and left is not None and left < MIN_ROUND_S:  # R11: stop instead of overrunning
-            status = final_status(ev)
-            msg = (f"Stopped by the time budget after {rnd} round(s): {max(left, 0):.0f} s were left, "
-                   f"too little for another repair round. Nothing was accepted.")
-            store.finish_run(run_id, status, final_attempt_id=attempt_id, error=msg)
-            return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts, error=msg)
-        try:
-            reply = client.chat(role, messages)
-        except Exception as e:  # network/auth/rate-limit exhausted: stop, keep the log
-            msg = f"Round {rnd}: {explain_api_error(e)}"
-            store.finish_run(run_id, "error", error=msg)
-            return RunResult(run_id=run_id, seed=seed, status="error", attempts=attempts, error=msg)
+            return finish(final_status(best.ev if best else None),
+                          f"Stopped by the time budget after {rnd} round(s): {max(left, 0):.0f} s were left, "
+                          f"too little for another repair round. Nothing was accepted.")
+        # A replay asks for exactly as many kernels as the recorded round had.
+        n = max(client.round_size(rnd), 1) if hasattr(client, "round_size") else candidates
+        prompts = [with_style(messages, i) for i in range(n)]
+        replies = ask_all(client, role, prompts)
+        errors = [r for r in replies if isinstance(r, Exception)]
+        if len(errors) == len(replies):  # exhausted: stop, keep the log
+            return finish("error", f"Round {rnd}: {explain_api_error(errors[0])}")
+        for i, r in enumerate(replies):
+            if isinstance(r, Exception):
+                note(f"Round {rnd}, candidate {i + 1} of {n} never arrived: {explain_api_error(r)}")
 
-        try:
-            code: str | None = extract_code(reply.text)
-            ev = evaluate_code(code, spec, cases, timeout_s=timeout_s, seed=seed + rnd)
-        except ExtractError as e:
-            code, ev = None, CandidateEval(passed=False, failure_type="syntax", error=_no_code_reason(reply, e))
+        checked: list[Checked] = []
+        seen: dict[str, CandidateEval] = {}     # identical code needs checking only once
+        for i, reply in enumerate(replies):
+            if isinstance(reply, Exception):
+                continue
+            code, ev = _check_reply(reply, spec, dtypes, cases, seed, seed + rnd, timeout_s, benchmark, seen,
+                                    can_skip=bool(checked))
+            record = AttemptRecord(
+                round=rnd, model=reply.model, prompt=json.dumps(prompts[i]), response=reply.text,
+                code=code, failure_type=ev.failure_type, error=ev.error,
+                gate_json=ev.gate.model_dump_json() if ev.gate else None,
+                bench_json=ev.bench.model_dump_json() if ev.bench else None,
+                prompt_tokens=reply.prompt_tokens, completion_tokens=reply.completion_tokens,
+                cost_usd=reply.cost_usd, finish_reason=reply.finish_reason,
+                reasoning_tokens=reply.reasoning_tokens,
+                retries=reply.retries, retry_wait_s=reply.retry_wait_s,
+                candidate=i, base_id=best.attempt_id if best else None, kind=kind,
+                memory_json=json.dumps(shown) if shown else None,
+            )
+            checked.append(Checked(attempt_id=store.add_attempt(run_id, record), record=record, ev=ev))
+            attempts.append(record)
+            if on_attempt:
+                on_attempt(record, ev)
 
-        if ev.passed and code is not None:  # only gate-verified kernels are ever timed
-            ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
-        # Kernel stderr is untrusted text: scrub secrets before it is stored or sent to the repair model.
-        ev = ev.model_copy(update={"error": redact(ev.error)})
+        won = _keep_fastest(checked, spec, dtypes, seed + 1000 + rnd, benchmark, store, note)
+        if won:
+            return finish("awaiting_review", won=won)
 
-        record = AttemptRecord(
-            round=rnd, model=reply.model, prompt=json.dumps(messages), response=reply.text,
-            code=code, failure_type=ev.failure_type, error=ev.error,
-            gate_json=ev.gate.model_dump_json() if ev.gate else None,
-            bench_json=ev.bench.model_dump_json() if ev.bench else None,
-            prompt_tokens=reply.prompt_tokens, completion_tokens=reply.completion_tokens,
-            cost_usd=reply.cost_usd, finish_reason=reply.finish_reason,
-            reasoning_tokens=reply.reasoning_tokens,
-            retries=reply.retries, retry_wait_s=reply.retry_wait_s,
-        )
-        attempt_id = store.add_attempt(run_id, record)
-        attempts.append(record)
-        if on_attempt:
-            on_attempt(record, ev)
+        # Next round: repair the candidate that got furthest (the first one on a tie). If it had no
+        # code block, show the raw reply instead.
+        best = max(checked, key=lambda c: c.rank)
+        ev = best.ev
+        role, kind = "repair", "speed" if ev.failure_type == "slower" else "repair"
+        details = timing_details(ev.bench) if kind == "speed" and ev.bench else ev.error
+        past = []
+        if memory and rnd < max_repairs:
+            past = repair_memory.similar(store, spec.name, ev.failure_type, ev.error, exclude_run=run_id)
+        shown = [p.model_dump(include={"id", "run_id", "operator", "failure_type", "outcome", "similarity"})
+                 for p in past]
+        messages = repair_messages(spec, dtypes, best.record.code or best.record.response, ev.failure_type, details,
+                                   memories=repair_memory.as_prompt(past))
 
-        if ev.passed:
-            store.finish_run(run_id, "awaiting_review", final_attempt_id=attempt_id)
-            return RunResult(run_id=run_id, seed=seed, status="awaiting_review",
-                             attempts=attempts, final_code=code)
+    return finish(final_status(best.ev if best else None))
 
-        # Next round is a repair. If there was no code block, show the raw reply instead.
-        role = "repair"
-        messages = repair_messages(spec, dtypes, code or reply.text, ev.failure_type, ev.error)
 
-    status = final_status(ev)
-    store.finish_run(run_id, status, final_attempt_id=attempt_id)
-    return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts)
+def _check_reply(reply, spec, dtypes, cases, seed, gate_seed, timeout_s, benchmark, seen,
+                 can_skip) -> tuple[str | None, CandidateEval]:
+    """Extract, gate and (only if verified) benchmark one reply. Returns (code or None, verdict)."""
+    try:
+        code = extract_code(reply.text)
+    except ExtractError as e:
+        return None, CandidateEval(passed=False, failure_type="syntax", error=redact(_no_code_reason(reply, e)))
+    if code in seen:
+        return code, seen[code]
+    left = remaining()
+    if can_skip and left is not None and left < MIN_ROUND_S:
+        return code, CandidateEval(passed=False, failure_type="timeout",
+                                   error="Not checked: the run's time budget was nearly used up.")
+    ev = evaluate_code(code, spec, cases, timeout_s=timeout_s, seed=gate_seed)
+    if ev.passed:  # only gate-verified kernels are ever timed
+        ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
+    # Kernel stderr is untrusted text: scrub secrets before it is stored or sent to the repair model.
+    seen[code] = ev = ev.model_copy(update={"error": redact(ev.error)})
+    return code, ev
+
+
+def _keep_fastest(checked: list[Checked], spec, dtypes, seed, benchmark, store, note) -> Checked | None:
+    """The accepted candidate to keep, or None. With several, the fastest is timed again on
+    fresh inputs and must still be faster than the reference; otherwise the next one is tried."""
+    accepted = [c for c in checked if c.ev.passed]
+    if len(accepted) <= 1:
+        return accepted[0] if accepted else None
+    accepted.sort(key=lambda c: -(c.ev.bench.speedup or 0))
+    timed = ", ".join(f"candidate {c.record.candidate + 1} {c.ev.bench.speedup:.2f}x" for c in accepted)
+    failed_codes = set()
+    for c in accepted:
+        if c.record.code in failed_codes:
+            again = None
+        else:
+            left = remaining()
+            if left is not None and left < CONFIRM_MIN_S:
+                note(f"{len(accepted)} kernels were accepted ({timed}). Kept candidate {c.record.candidate + 1}. "
+                     "Too little time was left to time it again, so its speedup is the best of several "
+                     "measurements and may be slightly high.")
+                return c
+            first = c.ev.bench.speedup
+            again = apply_benchmark(c.ev, benchmark(c.record.code, spec, dtypes, seed))
+        if again is not None and again.passed:
+            note(f"{len(accepted)} kernels were accepted ({timed}). Candidate {c.record.candidate + 1} was timed again "
+                 f"on fresh inputs: {again.bench.speedup:.2f}x (first {first:.2f}x). The second number is reported.")
+        else:
+            failed_codes.add(c.record.code)
+            if again is None:       # same code as one that just failed its second timing
+                again = next(o.ev for o in accepted if o.record.code == c.record.code)
+            note(f"Candidate {c.record.candidate + 1} looked faster once, but not when timed again. Not accepted.")
+        c.ev = again.model_copy(update={"error": redact(again.error)})
+        c.record.failure_type, c.record.error = c.ev.failure_type, c.ev.error
+        c.record.bench_json = c.ev.bench.model_dump_json()
+        store.update_check(c.attempt_id, c.ev.failure_type, c.ev.error, c.record.bench_json)
+        if c.ev.passed:
+            return c
+    return None
 
 
 # --- human edit before approval ---------------------------------------------------------

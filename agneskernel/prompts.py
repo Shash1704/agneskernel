@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from agneskernel.failures import FailureType
 from agneskernel.spec import OperatorSpec
+
+if TYPE_CHECKING:
+    from agneskernel.bench import BenchResult
 
 ERROR_LIMIT = 2000
 
@@ -110,6 +114,42 @@ REPAIR_HINTS: dict[str, str] = {
 }
 
 
+# Best-of-N (M16): the same request N times gives N near-copies (temperature 0.2), so each
+# candidate gets a different emphasis. Candidate 0 is always the plain prompt.
+STYLES = (
+    "",
+    "Emphasis for this version: correctness first. Plain explicit loops, the reference's exact order of "
+    "operations, and special care for NaN, infinities, very large values and non-contiguous inputs.",
+    "Emphasis for this version: speed first, at full accuracy. One fused pass over the data where possible, "
+    "scalars instead of temporary arrays, several independent accumulators so the CPU can vectorize, and "
+    "`prange` only over the outermost loop.",
+)
+
+
+def with_style(messages: list[dict[str, str]], candidate: int) -> list[dict[str, str]]:
+    style = STYLES[candidate % len(STYLES)]
+    if not style:
+        return messages
+    return [*messages[:-1], {**messages[-1], "content": f"{messages[-1]['content']}\n{style}\n"}]
+
+
+def timing_details(bench: BenchResult) -> str:
+    """Speed round: what was measured, and what the numbers suggest changing."""
+    lines = [bench.describe()]
+    single = bench.per_dtype_single()
+    for c in bench.cases:
+        if c.candidate_roof:
+            lines.append(f"{c.dtype}: the kernel reaches {c.candidate_roof.pct_of_roofline:.0f}% of what this "
+                         "machine's memory bandwidth and compute peak allow for this operator.")
+        one = single.get(c.dtype)
+        if one and bench.threads and bench.threads > 1:
+            gain = c.speedup / one
+            if gain < 1.2:
+                lines.append(f"{c.dtype}: {bench.threads} threads are only {gain:.1f}x as fast as one, so thread "
+                             "start-up or memory traffic dominates. Do more work per parallel task, or go serial.")
+    return "\n".join(lines)
+
+
 def scrub_paths(text: str) -> str:
     """Remove local machine details (home folder, sandbox temp dir) before text leaves the
     machine. The model needs the error message, not our username or folder layout."""
@@ -128,12 +168,18 @@ def repair_messages(
     previous_code: str,
     failure_type: FailureType,
     error: str,
+    memories: str = "",
 ) -> list[dict[str, str]]:
     """Repair round: show the previous attempt, what went wrong, and ask for a fixed kernel.
 
     For accuracy failures `error` is the residual summary (max-abs, rel-L2, worst case
     name, worst element index/value). The hidden test arrays themselves are never sent.
+    A `slower` failure is a speed round: `error` holds the timings. `memories` are similar past
+    repairs (memory.as_prompt), or "".
     """
+    goal = ("This kernel is already accurate enough. Make it faster, keep whatever makes it accurate, and return "
+            "the complete kernel." if failure_type == "slower" else
+            "Fix the problem and return the complete corrected kernel.")
     user = f"""\
 Your previous Numba kernel for the operator `{spec.name}` was rejected.
 
@@ -153,7 +199,8 @@ Reference implementation (the ground truth, dtypes: {", ".join(dtypes)}):
 {spec.reference_source().rstrip()}
 ```
 {operator_notes(spec)}
-Fix the problem and return the complete corrected kernel.
+{memories}
+{goal}
 
 {RULES.format(signature=spec.signature)}"""
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]

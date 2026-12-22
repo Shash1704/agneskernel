@@ -14,6 +14,8 @@ from typing import Any
 
 from markupsafe import Markup
 
+from agneskernel.failures import how_far
+
 # --- syntax highlighting -------------------------------------------------------------
 
 _TOKEN = re.compile(
@@ -60,7 +62,7 @@ def highlight(code: str) -> Markup:
 STAGES = [("extract", "Extract"), ("safety", "Safety"), ("sandbox", "Sandbox"),
           ("gate", "Accuracy gate"), ("bench", "Benchmark")]
 FAIL_STAGE = {"safety": "safety", "compile": "sandbox", "runtime": "sandbox", "timeout": "sandbox",
-              "accuracy": "gate", "slower": "bench"}
+              "accuracy": "gate", "sanity": "bench", "slower": "bench"}
 
 # Layout (SVG units)
 PAD, ROW_H = 24, 112
@@ -99,14 +101,40 @@ def _pass_caption(key: str, a: dict) -> str:
     return "passed"
 
 
+def round_label(a: dict, attempts: list[dict]) -> str:
+    """"1", or "1B" when the round had several candidates (best-of-N)."""
+    many = sum(o["round"] == a["round"] for o in attempts) > 1
+    return f"{a['round']}{chr(65 + (a.get('candidate') or 0))}" if many else str(a["round"])
+
+
+def kind_of(a: dict) -> str:
+    """write | repair | speed | edit. Attempts from before M16 have no stored kind."""
+    if a["model"] == "human edit":
+        return "edit"
+    return a.get("kind") or ("write" if a["round"] == 0 else "repair")
+
+
+def rounds_overview(attempts: list[dict]) -> list[dict]:
+    """One entry per round: what it was, its best result, and how many candidates were accepted."""
+    out = []
+    for rnd in sorted({a["round"] for a in attempts}):
+        mine = [a for a in attempts if a["round"] == rnd]
+        best = max(mine, key=lambda a: how_far(a["failure_type"], bool(a.get("gate") or a.get("gate_json"))))
+        out.append({"round": rnd, "kind": kind_of(mine[0]), "result": best["failure_type"] or "verified",
+                    "size": len(mine), "accepted": sum(a["failure_type"] is None for a in mine)})
+    return out
+
+
 def _esc(s: str) -> str:
     return html.escape(str(s), quote=True)
 
 
-def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | None) -> Markup:
+def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | None,
+                   final_id: int | None = None) -> Markup:
     """One row per attempt: [Round n] -> Extract -> Safety -> Sandbox -> Gate -> Benchmark,
-    with a purple 'repair' curve from each failed stage to the next attempt, and a Review
-    node after a verified, faster attempt."""
+    with a purple curve from the failed stage of the candidate a round started from to that
+    round, and a Review node after the kernel up for approval (`final_id`; without it, after
+    every verified, faster attempt)."""
     if not attempts:
         return Markup('<p class="muted">No attempts yet.</p>')
     n = len(attempts)
@@ -134,12 +162,12 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 
         # attempt node
         sel = " selected" if a["id"] == selected_id else ""
-        kind = "edit" if a["model"] == "human edit" else ("write" if a["round"] == 0 else "repair")
+        kind, name = kind_of(a), f"Round {round_label(a, attempts)}"
         parts.append(
             f'<g class="node attempt{sel}" data-attempt="{a["id"]}" tabindex="0" role="button" '
-            f'aria-label="Round {a["round"]}">'
+            f'aria-label="{name}">'
             f'<rect x="{PAD}" y="{y}" width="{A_W}" height="{A_H}" rx="12"/>'
-            f'<text class="t1" x="{PAD + 16}" y="{y + 28}">Round {a["round"]} · {kind}</text>'
+            f'<text class="t1" x="{PAD + 16}" y="{y + 28}">{name} · {kind}</text>'
             f'<text class="t2" x="{PAD + 16}" y="{y + 48}">{_esc(a["model"])}</text></g>')
 
         # stage nodes
@@ -154,21 +182,25 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
                 f'<text class="t1" x="{sx + 30}" y="{sy + 23}">{_esc(label)}</text>'
                 f'<text class="t2" x="{sx + 14}" y="{sy + 42}">{_esc(cap)}</text></g>')
 
-        # repair curve: failed stage -> next attempt node
-        if not verified and i + 1 < n:
+        # curve: failed stage -> first attempt of the round that repairs this one
+        target = next((j for j, o in enumerate(attempts) if o.get("base_id") == a["id"]), None)
+        if target is None and i + 1 < n and not attempts[i + 1].get("base_id") and not attempts[i + 1].get("kind"):
+            target = i + 1      # recorded before M16: each attempt repaired the one before it
+        if not verified and target is not None:
+            curve = "speed up" if kind_of(attempts[target]) == "speed" else "repair"
             fail_j = next(j for j, (_k, s, _c) in enumerate(states) if s == "fail")
             fx = S_X0 + fail_j * (S_W + GAP) + S_W / 2
             fy = cy + S_H / 2
-            ny = PAD + (i + 1) * ROW_H + A_H / 2
+            ny = PAD + target * ROW_H + A_H / 2
             nx = PAD + A_W
             parts.append(f'<path class="edge repair" marker-end="url(#arr)" '
                          f'd="M{fx},{fy} C{fx},{ny} {nx + 120},{ny} {nx + 2},{ny}"/>')
             lx, ly = (fx + nx) / 2 + 30, (fy + ny) / 2 + 8
             parts.append(f'<g class="chip"><rect x="{lx - 30}" y="{ly - 13}" width="60" height="20" rx="10"/>'
-                         f'<text x="{lx}" y="{ly + 1}" text-anchor="middle">repair</text></g>')
+                         f'<text x="{lx}" y="{ly + 1}" text-anchor="middle">{curve}</text></g>')
 
         # review node after the verified attempt
-        if verified and a.get("bench"):
+        if verified and a.get("bench") and final_id in (None, a["id"]):
             rx = S_X0 + len(STAGES) * (S_W + GAP)
             last_right = S_X0 + (len(STAGES) - 1) * (S_W + GAP) + S_W
             parts.append(f'<line class="edge" x1="{last_right}" y1="{cy}" x2="{rx}" y2="{cy}" marker-end="url(#arr)"/>')
@@ -313,6 +345,30 @@ def token_bars(attempts: list[dict], width: int = 250, height: int = 104) -> Mar
                 y -= h
                 parts.append(f'<rect class="{cls}" x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2"/>')
         cx = x + bw / 2
-        parts.append(f'<text class="ax" x="{cx:.1f}" y="{height - 4}" text-anchor="middle">R{a["round"]}</text>')
+        parts.append(f'<text class="ax" x="{cx:.1f}" y="{height - 4}" text-anchor="middle">'
+                     f'R{round_label(a, attempts)}</text>')
     return Markup(f'<svg class="minichart" viewBox="0 0 {width} {height}" role="img" '
                   f'aria-label="Tokens per round">{"".join(parts)}</svg>')
+
+
+def rate_bars(groups: list[dict], width: int = 560) -> Markup:
+    """Pass rates as horizontal bars with a 95% interval whisker and the counts.
+    groups: [{"label", "bars": [{"label", "k", "n", "ci": (lo, hi) | None}]}]"""
+    left, right, y, parts = 200, width - 90, 4, []
+    span = right - left
+    for g in groups:
+        parts.append(f'<text class="lbl" x="0" y="{y + 12}">{_esc(g["label"])}</text>')
+        for i, b in enumerate(g["bars"]):
+            rate = b["k"] / b["n"] if b["n"] else 0
+            parts.append(f'<text class="ax" x="{left - 8}" y="{y + 11}" text-anchor="end">{_esc(b["label"])}</text>'
+                         f'<rect class="{"cand" if i else "base"}" x="{left}" y="{y + 2}" '
+                         f'width="{max(span * rate, 1):.1f}" height="11" rx="2"/>')
+            if b["ci"]:
+                lo, hi = (left + span * v for v in b["ci"])
+                parts.append(f'<line class="whisker" x1="{lo:.1f}" x2="{hi:.1f}" y1="{y + 7.5}" y2="{y + 7.5}"/>')
+            parts.append(f'<text class="lbl" x="{right + 8}" y="{y + 11}">'
+                         f'{f"{rate:.0%}" if b["n"] else "-"} ({b["k"]}/{b["n"]})</text>')
+            y += 19
+        y += 12
+    return Markup(f'<svg class="minichart" viewBox="0 0 {width} {y}" role="img" '
+                  f'aria-label="Pass rates with 95% intervals">{"".join(parts)}</svg>')

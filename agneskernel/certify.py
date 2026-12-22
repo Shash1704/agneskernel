@@ -283,7 +283,8 @@ def build_payload(*, operator: str, dtype: str, code: str, gate: dict, bench: di
         "machine": {"name": bench.get("machine") or "", "info": run.get("machine_info") or {}},
         "provenance": {"run_id": run["id"], "writer_model": settings.writer_model,
                        "repair_model": settings.repair_model, "kernel_author": author,
-                       "rounds": len(run.get("attempts") or [])},
+                       "rounds": len({a["round"] for a in run.get("attempts") or []}),
+                       "candidates": len(run.get("attempts") or [])},
         "approval": {"approver": approver, "note": note or "",
                      "approved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
     })

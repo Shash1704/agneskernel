@@ -32,12 +32,13 @@ from rich.table import Table
 
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError
 from agneskernel.bench import BenchResult, run_benchmark
-from agneskernel.config import PACKAGE_DIR, get_settings
+from agneskernel.config import PACKAGE_DIR, Settings, get_settings
 from agneskernel.energy import NOT_MEASURED
 from agneskernel.fake_client import ReplayClient
 from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import generate_cases, new_seed
 from agneskernel.pipeline import (
+    HUMAN_EDIT,
     CandidateEval,
     apply_benchmark,
     default_benchmark,
@@ -201,12 +202,20 @@ def cmd_run_local(args: argparse.Namespace) -> int:
     return 0 if ev.passed else 1
 
 
+def _with_max_rpm(settings: Settings, args: argparse.Namespace) -> Settings:
+    if args.max_rpm is None:
+        return settings
+    if args.max_rpm < 0:
+        raise ValueError("--max-rpm must be 0 (no limit) or a positive number.")
+    return dataclasses.replace(settings, max_rpm=args.max_rpm)
+
+
 def _threads(args: argparse.Namespace) -> int:
     return args.threads or get_settings().bench_threads
 
 
 def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int,
-           args: argparse.Namespace, run_id: int, repair_model: str):
+           args: argparse.Namespace, run_id: int, repair_model: str, candidates: int = 1, memory: bool = False):
     """Run the pipeline and print each attempt as it finishes; returns the RunResult."""
     settings = get_settings()
     summary = _new_attempt_table("Attempts")
@@ -216,7 +225,8 @@ def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int
     def on_attempt(a: AttemptRecord, ev: CandidateEval) -> None:
         row = _row(a, ev)
         summary.add_row(*row)
-        t = _new_attempt_table(f"Attempt {a.round} ({'write' if a.round == 0 else 'repair'})")
+        name = f"Attempt {a.round}" + (f", candidate {a.candidate + 1}" if candidates > 1 else "")
+        t = _new_attempt_table(f"{name} ({a.kind})")
         t.add_row(*row)
         console.print(t)
         if getattr(args, "show_code", False) and a.code:
@@ -228,13 +238,17 @@ def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int
             _print_bench(ev.bench)
         if not ev.passed:
             console.print(f"[red]{ev.failure_type}:[/] {_short_error(ev)}\n")
-            if a.round < rounds:
+            if a.round < rounds and candidates == 1:
                 console.print(f"Sending the failure to {repair_model} for repair...")
 
     result = run_pipeline(spec, client, store, dtypes, max_repairs=rounds, seed=seed,
                           timeout_s=settings.sandbox_timeout_s, on_attempt=on_attempt,
                           benchmark=default_benchmark(_threads(args)), run_id=run_id,
-                          budget_s=settings.run_budget_s or None)
+                          budget_s=settings.run_budget_s or None, candidates=candidates, memory=memory,
+                          on_note=lambda text: console.print(f"[cyan]{escape(text)}[/]"))
+    if result.final_eval:       # with several candidates, the kept one need not be the last one
+        last_gate[:] = [result.final_eval.gate] if result.final_eval.gate else []
+        last_bench[:] = [result.final_eval.bench] if result.final_eval.bench else []
 
     console.rule("Run summary")
     console.print(summary)
@@ -261,12 +275,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.code_file:
         return cmd_run_local(args)
 
-    settings = get_settings()
-    if args.max_rpm is not None:
-        if args.max_rpm < 0:
-            console.print("[red]--max-rpm must be 0 (no limit) or a positive number.[/]")
-            return 2
-        settings = dataclasses.replace(settings, max_rpm=args.max_rpm)
+    settings = _with_max_rpm(get_settings(), args)
+    if args.candidates is not None and not 1 <= args.candidates <= 8:
+        raise ValueError("--candidates must be between 1 and 8.")
     spec = load_spec(args.operator)
     dtypes = args.dtype or list(spec.dtypes)
     rounds = settings.max_repair_rounds if args.rounds is None else args.rounds
@@ -283,9 +294,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         _header(spec.name, dtypes, seed)
         console.print(f"Run #{run_id}. Writer: {settings.writer_model}, repair: {settings.repair_model}, "
                       f"up to {rounds} repair round(s). Logging to {settings.db_path}")
-        console.print(f"Asking {settings.writer_model} for a Numba kernel...")
+        n = settings.candidates if args.candidates is None else args.candidates
+        use_memory = settings.memory and not args.no_memory
+        console.print(f"Asking {settings.writer_model} for {n} Numba kernel(s) per round"
+                      f"{', with repair memory' if use_memory else ''}...")
         try:
-            result = _drive(spec, client, store, dtypes, rounds, seed, args, run_id, settings.repair_model)
+            result = _drive(spec, client, store, dtypes, rounds, seed, args, run_id, settings.repair_model,
+                            n, use_memory)
         except KeyboardInterrupt:
             store.finish_run(run_id, "error", error="Interrupted by the user (Ctrl-C).")
             console.print(f"\n[yellow]Stopped. Run #{run_id} is saved as 'error' with the attempts so far.[/]")
@@ -314,7 +329,8 @@ def _load_recorded(source: str) -> dict:
 def cmd_replay(args: argparse.Namespace) -> int:
     """Re-run a saved run offline: recorded model replies, live safety/sandbox/gate/bench."""
     data = _load_recorded(args.source)
-    run, recorded = data["run"], data["attempts"]
+    run = data["run"]
+    recorded = [a for a in data["attempts"] if a["model"] != HUMAN_EDIT]   # edits are not model replies
     if not recorded:
         console.print(f"[red]Run #{run['id']} has no recorded attempts to replay.[/]")
         return 1
@@ -329,8 +345,9 @@ def cmd_replay(args: argparse.Namespace) -> int:
     # In-memory store: a replay is a demonstration, not a new run in the log.
     with closing(Store(":memory:")) as store:
         run_id = store.create_run(spec.name, run["seed"], dtypes)
-        result = _drive(spec, ReplayClient(recorded), store, dtypes, len(recorded) - 1, run["seed"],
-                        args, run_id, "the recorded repair reply")
+        result = _drive(spec, ReplayClient(recorded), store, dtypes, max(a["round"] for a in recorded),
+                        run["seed"], args, run_id, "the recorded repair reply",
+                        candidates=max(a.get("candidate") or 0 for a in recorded) + 1)
     _print_status(result, "Replay")
 
     then = [a["failure_type"] or "verified" for a in recorded]
@@ -564,12 +581,7 @@ def cmd_compare_models(args: argparse.Namespace) -> int:
     from agneskernel.registry import discover
     from agneskernel.roofline import machine_name
 
-    settings = get_settings()
-    if args.max_rpm is not None:
-        if args.max_rpm < 0:
-            console.print("[red]--max-rpm must be 0 (no limit) or a positive number.[/]")
-            return 2
-        settings = dataclasses.replace(settings, max_rpm=args.max_rpm)
+    settings = _with_max_rpm(get_settings(), args)
     operators = args.operator or sorted(discover()[0])
     try:
         AgnesClient(settings)  # fail now, not after the first run, if the key is missing
@@ -601,6 +613,70 @@ def cmd_compare_models(args: argparse.Namespace) -> int:
     console.print(t)
     path = compare_models.save(stats, machine_name(), db)
     console.print(f"Saved {path.name} (shown at /board). Small n: read the counts, not only the percentages.")
+    return 0
+
+
+def cmd_memory(args: argparse.Namespace) -> int:
+    """What the repair memory holds; --rebuild fills it from the runs already in the log."""
+    from agneskernel import memory
+
+    with closing(Store(get_settings().db_path)) as store:
+        if args.rebuild:
+            console.print(f"Remembered {memory.rebuild(store)} more repair(s) from the run log.")
+        rows = store.repairs()
+    t = Table(title=f"Repair memory: {len(rows)} repair(s)")
+    for col in ("id", "run", "operator", "failure", "outcome", "error"):
+        t.add_column(col)
+    for r in rows:
+        error = " ".join(r["error"].split())
+        t.add_row(str(r["id"]), str(r["run_id"]), r["operator"], r["failure_type"], r["outcome"], escape(error[:90]))
+    console.print(t)
+    if not rows:
+        console.print("Repairs are remembered as runs finish. `cli memory --rebuild` reads the ones already logged.")
+    return 0
+
+
+def cmd_memory_experiment(args: argparse.Namespace) -> int:
+    """N real runs per operator with the repair memory off and on; saves results/memory_experiment.json."""
+    from agneskernel import memory_experiment as me
+    from agneskernel.registry import discover
+    from agneskernel.roofline import machine_name
+
+    settings = _with_max_rpm(get_settings(), args)
+    operators = args.operator or sorted(discover()[0])
+    try:
+        AgnesClient(settings)  # fail now, not after the first run, if the key is missing
+    except AgnesConfigError as e:
+        console.print(f"[red]{e}[/]")
+        return 2
+    db = args.db or str(Path(settings.db_path).with_name("memory_experiment.db"))
+    total, done = len(operators) * args.n * 2, [0]
+
+    def progress(op: str, arm: str, run_id: int, status: str) -> None:
+        done[0] += 1
+        console.print(f"[{done[0]}/{total}] {op}, {arm}: run #{run_id} {status}")
+
+    with closing(Store(db)) as store:
+        if store.list_runs(1):
+            raise ValueError(f"{db} already holds runs. Move it away or pass --db: an experiment starts empty.")
+        started = me.copy_memory(Path(settings.db_path), store)
+        console.print(f"Repair memory off vs on, on {', '.join(operators)}: {args.n} run(s) each, {total} runs, real "
+                      f"Agnes API. The memory starts with {started} past repair(s). Logged to {db}.")
+        stats = me.run_experiment(operators, args.n, settings, store, lambda s: AgnesClient(s),
+                                  default_benchmark(_threads(args)), on_run=progress)
+        prompts = me.prompts_with_examples(store, stats)
+    totals = me.totals(stats)
+    t = Table(title="Repair memory off vs on (all operators)")
+    for col in ("arm", "n", "first try (control)", "within budget", "repaired / needed repair", "cost $", "API errors"):
+        t.add_column(col)
+    for x in totals:
+        t.add_row(x.arm, str(x.n), f"{x.first_try}/{x.n}", f"{x.within_budget}/{x.n}",
+                  f"{x.repaired}/{x.needed_repair}", f"{x.cost_usd:.5f}", str(x.api_errors))
+    console.print(t)
+    console.print(f"{prompts[1]} of {prompts[0]} repair prompts in the memory-on arm contained examples.")
+    console.print(me.verdict(totals))
+    path = me.save(stats, machine_name(), db, started, prompts)
+    console.print(f"Saved {path.name} (shown at /board).")
     return 0
 
 
@@ -689,6 +765,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--show-code", action="store_true", help="print each candidate's code")
     run.add_argument("--max-rpm", type=float, metavar="N",
                      help="at most N Agnes requests per minute, retries included (default AGNES_MAX_RPM: 30; 0 = off)")
+    run.add_argument("--candidates", type=int, metavar="N",
+                     help="kernels to ask for per round; the fastest accepted is kept (default AGNES_CANDIDATES: 3)")
+    run.add_argument("--no-memory", action="store_true", help="do not show or remember past repairs")
     run.add_argument("--code-file", help="check a local kernel file instead of calling the API")
     run.add_argument("--threads", type=int, help="benchmark threads for baseline AND kernel "
                      "(default AGNES_BENCH_THREADS, else all cores)")
@@ -753,13 +832,22 @@ def main(argv: list[str] | None = None) -> int:
     cm.add_argument("--max-rpm", type=float, metavar="N", help="at most N Agnes requests per minute")
     cm.add_argument("--threads", type=int, help="benchmark threads (default AGNES_BENCH_THREADS)")
     cm.add_argument("--db", help="database for these runs (default compare_models.db next to the main one)")
+    mem = sub.add_parser("memory", help="list the remembered repairs (no API)")
+    mem.add_argument("--rebuild", action="store_true", help="also learn from the runs already in the log")
+    mx = sub.add_parser("memory-experiment", help="repair memory off vs on over N real runs per operator")
+    mx.add_argument("--operator", action="append", help="operator to use (repeatable; default all)")
+    mx.add_argument("-n", type=int, default=3, help="runs per operator with and without memory (default 3)")
+    mx.add_argument("--max-rpm", type=float, metavar="N", help="at most N Agnes requests per minute")
+    mx.add_argument("--threads", type=int, help="benchmark threads (default AGNES_BENCH_THREADS)")
+    mx.add_argument("--db", help="database for these runs (default memory_experiment.db next to the main one)")
     args = parser.parse_args(argv)
     commands = {"redteam": cmd_redteam, "run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
                 "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
                 "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models,
                 "new-op": cmd_new_op, "worker": cmd_worker, "fleet-run": cmd_fleet_run,
-                "fleet-token": cmd_fleet_token}
+                "fleet-token": cmd_fleet_token, "memory": cmd_memory,
+                "memory-experiment": cmd_memory_experiment}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file

@@ -7,7 +7,7 @@
 {% block tabs %}
 <a href="#overview" class="on">Summary</a>
 {% if code_html %}<a href="#code">Code</a>{% endif %}
-<a href="#attempts">Rounds <span class="faint">{{ run.attempts|length }}</span></a>
+<a href="#attempts">Rounds <span class="faint">{{ run.rounds|length }}</span></a>
 {% if gate_attempt or bench %}<a href="#details">Details</a>{% endif %}
 <a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
 <a href="{{ board_url }}">Board</a>
@@ -106,7 +106,7 @@
 <div style="min-width:0">
   <h1>Run #{{ run.id }} · {{ run.operator }} {{ status_pill(run.status) }}</h1>
   <div class="sub">Started <time data-ago datetime="{{ run.created_at }}">{{ run.created_at.replace("T", " ")[:16] }} UTC</time>
-    · {{ run.dtypes|join(" + ") }} · {{ run.attempts|length }} round(s)
+    · {{ run.dtypes|join(" + ") }} · {{ run.rounds|length }} round(s){% if run.attempts|length > run.rounds|length %}, {{ run.attempts|length }} kernels{% endif %}
     {%- if run.duration_s is not none %} · took {{ took(run.duration_s, run.budget_s) }}{% endif %}</div>
   {# One plain-language sentence: where the run stands and what to do next. #}
   <div class="next"><span class="dot" aria-hidden="true"></span>
@@ -230,7 +230,7 @@
 {% if heat %}
 <div class="card heatcard">
   <div style="min-width:0">
-    <h2>Hidden tests · round {{ gate_attempt.round }}</h2>
+    <h2>Hidden tests · round {{ gate_attempt.label }}</h2>
     <div class="say">Each square is one test. Navy = the answer was far inside the allowed error; orange = close to the limit; red with “!” = failed.
       Click a square to see its numbers.</div>
     <div class="heat" style="--cols: {{ heat.cols|length }}">
@@ -279,8 +279,9 @@
 <div class="card rounds">
   <h2>How it got here</h2>
   <div class="path">
-    {% for a in run.attempts %}
-      <span class="step-r">{{ "Edited by a person" if a.model == human_edit else ("Written" if a.round == 0 else "Repaired") }} {{ result_pill(a.failure_type, true) }}</span>
+    {% for r in run.rounds %}
+      <span class="step-r">{{ {"edit": "Edited by a person", "write": "Written", "repair": "Repaired", "speed": "Speed round"}[r.kind] }} {{ result_pill(r.result, true) }}
+        {%- if r.size > 1 %} <span class="faint">{{ r.accepted }} of {{ r.size }} accepted</span>{% endif %}</span>
       {% if not loop.last %}<span class="arrow">→</span>{% endif %}
     {% endfor %}
   </div>
@@ -304,7 +305,7 @@
       </div>
       {% if run.attempts|length > 1 %}
       <div class="roundpick" aria-label="Round to show">
-        {% for a in run.attempts %}<button data-attempt="{{ a.id }}" class="{{ 'on' if a.id == selected_id else '' }}">Round {{ a.round }}</button>{% endfor %}
+        {% for a in run.attempts %}<button data-attempt="{{ a.id }}" class="{{ 'on' if a.id == selected_id else '' }}">Round {{ a.label }}</button>{% endfor %}
       </div>{% endif %}
       <span style="flex:1"></span>
       <button id="copy" title="Copy the kernel's code">Copy kernel</button>
@@ -314,7 +315,7 @@
       <div>
         {% for a in run.attempts if a.id in code_html %}
         <div class="cand" data-attempt="{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
-          <div class="pane-title"><span>Agnes kernel · round {{ a.round }} · {{ a.model }}</span>{{ result_pill(a.failure_type, true) }}</div>
+          <div class="pane-title"><span>Agnes kernel · round {{ a.label }} · {{ a.model }}</span>{{ result_pill(a.failure_type, true) }}</div>
           {{ code_html[a.id] }}
           <textarea class="raw" hidden>{{ a.code }}</textarea>
         </div>
@@ -325,7 +326,7 @@
     <div data-pane="diff" hidden style="overflow-x:auto; border:1px solid var(--line); border-radius:10px">
       {% for a in run.attempts if a.id in diffs %}{% set against, table = diffs[a.id] %}
       <div class="cand-diff" data-attempt="{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
-        <div class="pane-title"><span>round {{ a.round }} vs {{ against }}</span></div>{{ table|safe }}
+        <div class="pane-title"><span>round {{ a.label }} vs {{ against }}</span></div>{{ table|safe }}
       </div>
       {% endfor %}
     </div>
@@ -340,7 +341,7 @@
         <strong>Checking</strong> an edit runs your code in a sandbox, on fresh hidden inputs and in a benchmark,
         which a static web page can't do, so it happens in the local app (<a href="{{ repo_url }}#readme">setup</a>).</div>{% endif %}
       <div class="pane-title" style="border:1px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0">
-        <span>Editing round {{ shown.round }} · {{ shown.model }}</span><span>Python · Numba</span></div>
+        <span>Editing round {{ shown.label }} · {{ shown.model }}</span><span>Python · Numba</span></div>
       <textarea id="edit-code" class="code-edit" spellcheck="false" autocomplete="off" autocapitalize="off"
         aria-label="Kernel code to edit">{{ shown.code }}</textarea>
       <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap">
@@ -360,17 +361,20 @@
 {# ================================================================ ROUNDS #}
 <section data-view="attempts" aria-label="Rounds" hidden>
   <div class="view-head"><h2>Rounds</h2></div>
-  <p class="view-say">Round 0 is written by {{ run.attempts[0].model if run.attempts else "the writer model" }}; each
-    failure is sent back for repair, up to 3 times. Click a round to see its error and token use.
-    ✓ passed · ✕ failed · – not reached.</p>
+  <p class="view-say">Round 0 is written by {{ run.attempts[0].model if run.attempts else "the writer model" }}; if
+    none is accepted, the one that got furthest is sent back for repair (or to be made faster), up to 3 times.
+    {% if run.attempts|length > run.rounds|length %}A, B, C are alternative kernels from the same round; the fastest accepted one is kept.{% endif %}
+    Click a kernel to see its error and token use. ✓ passed · ✕ failed · – not reached.</p>
+  {% for n in run.notes %}<div class="banner info">{{ n|scrub }}</div>{% endfor %}
   <div class="card" style="overflow-x:auto">{{ graph }}</div>
 
   {% for a in run.attempts %}
   <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <strong style="font-weight:400; font-size:15px">Round {{ a.round }} · {{ "human edit" if a.model == human_edit else ("written" if a.round == 0 else "repair") }}</strong>
+      <strong style="font-weight:400; font-size:15px">Round {{ a.label }} · {{ {"edit": "human edit", "write": "written", "repair": "repair", "speed": "speed round"}[a.kind] }}</strong>
       <span class="mono muted">{{ a.model }}</span>
       <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
+      {% if not a.failure_type and run.final_attempt_id and a.id != run.final_attempt_id %}<span class="chip">accepted, not the one kept</span>{% endif %}
       {% if a.finish_reason == "length" %}<span class="chip warn">cut off at token limit</span>{% endif %}
       {% if a.retries %}<span class="chip warn" title="HTTP 429/503 from Agnes: retried with bounded exponential backoff (R10)">
         Agnes busy: retried {{ a.retries }}× · waited {{ "%.1f"|format(a.retry_wait_s or 0) }} s</span>{% endif %}
@@ -388,6 +392,8 @@
       {% if a.model != human_edit %}<span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>{% endif %}
       {% if a.code %}<a class="chip" href="#code">open code →</a>{% endif %}
     </div>
+    {% if a.memory %}<p class="muted" style="font-size:12.5px; margin:8px 0 0">The prompt showed {{ a.memory|length }} similar past repair(s):
+      {% for m in a.memory %}{{ m.operator }} {{ m.failure_type }} ({{ m.outcome }}, similarity {{ "%.2f"|format(m.similarity) }}){{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
     {% if not a.code and a.response %}
     <details><summary>Model reply (no code could be extracted)</summary><pre>{{ a.response }}</pre></details>
     {% endif %}
@@ -401,7 +407,7 @@
 {% if gate_attempt or bench %}
 <section data-view="details" aria-label="Details" hidden>
   {% if gate_attempt %}
-  <div class="view-head" id="accuracy"><h2>Accuracy · round {{ gate_attempt.round }}</h2>
+  <div class="view-head" id="accuracy"><h2>Accuracy · round {{ gate_attempt.label }}</h2>
     {% if gate_attempt.gate.passed %}<span class="chip ok">verified within tolerance on all {{ n_cases }} tests</span>
     {% else %}<span class="chip bad">{{ n_failed }} of {{ n_cases }} tests failed</span>{% endif %}</div>
   <p class="view-say">Fresh random inputs every run, never shown to the model. NaN / ±Inf must land in the same places.

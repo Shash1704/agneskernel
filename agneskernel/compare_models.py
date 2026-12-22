@@ -30,7 +30,7 @@ from pydantic import BaseModel
 
 from agneskernel.agnes_client import ChatClient
 from agneskernel.config import Settings
-from agneskernel.pipeline import Benchmark, run_pipeline
+from agneskernel.pipeline import Benchmark, RunResult, run_pipeline
 from agneskernel.results import results_dir, stamp
 from agneskernel.spec import load_spec
 from agneskernel.store import Store
@@ -92,6 +92,20 @@ def settings_for(settings: Settings, p: Pairing) -> Settings:
     return dataclasses.replace(settings, writer_model=p.writer_model, repair_model=p.repair_model)
 
 
+def tally(st: PairingStats, result: RunResult) -> None:
+    """Add one finished run to its row. Runs stopped by an API error are only counted as such."""
+    st.run_ids.append(result.run_id)
+    st.cost_usd += result.total_cost
+    st.tokens += sum(result.total_tokens)
+    if result.status == "error":
+        st.api_errors += 1
+        return
+    st.n += 1
+    st.first_try_pass += any(a.round == 0 and a.code and a.failure_type is None for a in result.attempts)
+    st.passed += result.status == "awaiting_review"
+    st.repair_rounds.append(max((a.round for a in result.attempts), default=0))
+
+
 def compare(operators: list[str], n: int, settings: Settings, store: Store,
             client_factory: Callable[[Settings], ChatClient], benchmark: Benchmark,
             on_run: Callable[[str, Pairing, int, str], None] | None = None) -> list[PairingStats]:
@@ -110,18 +124,7 @@ def compare(operators: list[str], n: int, settings: Settings, store: Store,
                 result = run_pipeline(spec, client_factory(s), store, list(spec.dtypes),
                                       max_repairs=s.max_repair_rounds, timeout_s=s.sandbox_timeout_s,
                                       benchmark=benchmark, budget_s=s.run_budget_s or None)
-                st = stats[(op, p.label)]
-                st.run_ids.append(result.run_id)
-                st.cost_usd += result.total_cost
-                st.tokens += sum(result.total_tokens)
-                if result.status == "error":
-                    st.api_errors += 1
-                else:
-                    st.n += 1
-                    first = result.attempts[0] if result.attempts else None
-                    st.first_try_pass += bool(first and first.failure_type is None and first.code)
-                    st.passed += result.status == "awaiting_review"
-                    st.repair_rounds.append(max((a.round for a in result.attempts), default=0))
+                tally(stats[(op, p.label)], result)
                 if on_run:
                     on_run(op, p, result.run_id, result.status)
     return list(stats.values())

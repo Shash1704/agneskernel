@@ -1,0 +1,320 @@
+{
+ "generated_at": "2026-12-22T04:46:02Z",
+ "machine": "Apple M5, 10 cores, macOS-26.4",
+ "db": "memory_experiment.db",
+ "started_with": 2,
+ "repair_prompts": 28,
+ "with_examples": 26,
+ "verdict": "Of the runs that needed a repair, 8/13 were repaired with the memory and 9/14 without (Fisher's exact test p = 1.00). This is not evidence of a difference: n is too small to tell.",
+ "totals": [
+  {
+   "arm": "memory off",
+   "n": 18,
+   "first_try": 4,
+   "within_budget": 13,
+   "needed_repair": 14,
+   "repaired": 9,
+   "api_errors": 0,
+   "cost_usd": 0.0069009,
+   "first_try_ci": [
+    0.09000781913382,
+    0.4521502645230549
+   ],
+   "within_budget_ci": [
+    0.49126922453805477,
+    0.8750043085364452
+   ],
+   "repaired_ci": [
+    0.3876400468214042,
+    0.8365550926279727
+   ]
+  },
+  {
+   "arm": "memory on",
+   "n": 17,
+   "first_try": 4,
+   "within_budget": 12,
+   "needed_repair": 13,
+   "repaired": 8,
+   "api_errors": 1,
+   "cost_usd": 0.007087049999999999,
+   "first_try_ci": [
+    0.0955488907167594,
+    0.47262245889171595
+   ],
+   "within_budget_ci": [
+    0.468664666737861,
+    0.8672020613444361
+   ],
+   "repaired_ci": [
+    0.35522480972268555,
+    0.8229055341876319
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "operator": "gelu",
+   "pairing": "memory off",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 3,
+   "passed": 3,
+   "repair_rounds": [
+    0,
+    0,
+    0
+   ],
+   "cost_usd": 0.0011697,
+   "tokens": 18280,
+   "run_ids": [
+    1,
+    14,
+    25
+   ]
+  },
+  {
+   "operator": "gelu",
+   "pairing": "memory on",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 2,
+   "passed": 3,
+   "repair_rounds": [
+    1,
+    0,
+    0
+   ],
+   "cost_usd": 0.00113865,
+   "tokens": 33074,
+   "run_ids": [
+    2,
+    13,
+    26
+   ]
+  },
+  {
+   "operator": "layernorm",
+   "pairing": "memory off",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 0,
+   "repair_rounds": [
+    3,
+    3,
+    3
+   ],
+   "cost_usd": 0.001098,
+   "tokens": 126687,
+   "run_ids": [
+    3,
+    16,
+    27
+   ]
+  },
+  {
+   "operator": "layernorm",
+   "pairing": "memory on",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 1,
+   "repair_rounds": [
+    3,
+    3,
+    2
+   ],
+   "cost_usd": 0.0012501,
+   "tokens": 114740,
+   "run_ids": [
+    4,
+    15,
+    28
+   ]
+  },
+  {
+   "operator": "rmsnorm",
+   "pairing": "memory off",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 1,
+   "repair_rounds": [
+    3,
+    1,
+    3
+   ],
+   "cost_usd": 0.00123285,
+   "tokens": 91811,
+   "run_ids": [
+    5,
+    18,
+    29
+   ]
+  },
+  {
+   "operator": "rmsnorm",
+   "pairing": "memory on",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 2,
+   "api_errors": 1,
+   "first_try_pass": 0,
+   "passed": 0,
+   "repair_rounds": [
+    3,
+    3
+   ],
+   "cost_usd": 0.00110085,
+   "tokens": 121536,
+   "run_ids": [
+    6,
+    17,
+    30
+   ]
+  },
+  {
+   "operator": "softmax",
+   "pairing": "memory off",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 1,
+   "passed": 3,
+   "repair_rounds": [
+    2,
+    2,
+    0
+   ],
+   "cost_usd": 0.0010953,
+   "tokens": 44585,
+   "run_ids": [
+    7,
+    20,
+    31
+   ]
+  },
+  {
+   "operator": "softmax",
+   "pairing": "memory on",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 2,
+   "passed": 3,
+   "repair_rounds": [
+    0,
+    0,
+    3
+   ],
+   "cost_usd": 0.001392,
+   "tokens": 46352,
+   "run_ids": [
+    8,
+    19,
+    32
+   ]
+  },
+  {
+   "operator": "spmm_csr",
+   "pairing": "memory off",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 3,
+   "repair_rounds": [
+    1,
+    1,
+    1
+   ],
+   "cost_usd": 0.0011106000000000002,
+   "tokens": 32222,
+   "run_ids": [
+    9,
+    22,
+    33
+   ]
+  },
+  {
+   "operator": "spmm_csr",
+   "pairing": "memory on",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 2,
+   "repair_rounds": [
+    3,
+    1,
+    1
+   ],
+   "cost_usd": 0.0010890000000000001,
+   "tokens": 59685,
+   "run_ids": [
+    10,
+    21,
+    34
+   ]
+  },
+  {
+   "operator": "stencil5",
+   "pairing": "memory off",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 3,
+   "repair_rounds": [
+    1,
+    1,
+    1
+   ],
+   "cost_usd": 0.00119445,
+   "tokens": 45184,
+   "run_ids": [
+    11,
+    24,
+    35
+   ]
+  },
+  {
+   "operator": "stencil5",
+   "pairing": "memory on",
+   "writer_model": "agnes-3.0-flash",
+   "repair_model": "agnes-2.5-flash",
+   "n": 3,
+   "api_errors": 0,
+   "first_try_pass": 0,
+   "passed": 3,
+   "repair_rounds": [
+    1,
+    1,
+    1
+   ],
+   "cost_usd": 0.00111645,
+   "tokens": 38307,
+   "run_ids": [
+    12,
+    23,
+    36
+   ]
+  }
+ ]
+}

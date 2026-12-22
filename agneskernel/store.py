@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS runs (
     final_attempt_id INTEGER,
     dtypes TEXT NOT NULL,
     error TEXT,
-    finished_at TEXT
+    finished_at TEXT,
+    notes TEXT
 );
 CREATE TABLE IF NOT EXISTS attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -57,7 +58,24 @@ CREATE TABLE IF NOT EXISTS attempts (
     reasoning_tokens INTEGER NOT NULL DEFAULT 0,
     retries INTEGER NOT NULL DEFAULT 0,
     retry_wait_s REAL NOT NULL DEFAULT 0,
-    author TEXT NOT NULL DEFAULT ''
+    author TEXT NOT NULL DEFAULT '',
+    candidate INTEGER NOT NULL DEFAULT 0,
+    base_id INTEGER,
+    kind TEXT NOT NULL DEFAULT '',
+    memory_json TEXT
+);
+CREATE TABLE IF NOT EXISTS repairs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER NOT NULL,
+    from_attempt INTEGER NOT NULL UNIQUE,
+    to_attempt INTEGER NOT NULL,
+    operator TEXT NOT NULL,
+    failure_type TEXT NOT NULL,
+    error TEXT NOT NULL,
+    residual TEXT NOT NULL,
+    diff TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS reviews (
     run_id INTEGER NOT NULL REFERENCES runs(id),
@@ -97,6 +115,11 @@ class AttemptRecord(BaseModel):
     retries: int = 0              # API calls retried after 429/503/... before this reply (R10)
     retry_wait_s: float = 0.0     # total seconds spent backing off
     author: str = ""              # for a human edit: the reviewer's name, as typed (M14 certificates)
+    # M16. Attempts recorded before it are candidate 0 with no base, kind or memory.
+    candidate: int = 0            # 0..N-1 within the round (best-of-N)
+    base_id: int | None = None    # the failed attempt this one repairs
+    kind: str = ""                # write | repair | speed (correct but slow: make it faster)
+    memory_json: str | None = None  # past repairs shown in the prompt: [{id, run_id, operator, ...}]
 
 
 def _now() -> str:
@@ -133,12 +156,15 @@ class Store:
         have = {r["name"] for r in self.conn.execute("PRAGMA table_info(attempts)")}
         for col, ddl in (("finish_reason", "TEXT"), ("reasoning_tokens", "INTEGER NOT NULL DEFAULT 0"),
                          ("retries", "INTEGER NOT NULL DEFAULT 0"), ("retry_wait_s", "REAL NOT NULL DEFAULT 0"),
-                         ("author", "TEXT NOT NULL DEFAULT ''")):
+                         ("author", "TEXT NOT NULL DEFAULT ''"), ("candidate", "INTEGER NOT NULL DEFAULT 0"),
+                         ("base_id", "INTEGER"), ("kind", "TEXT NOT NULL DEFAULT ''"), ("memory_json", "TEXT")):
             if col not in have:
                 self.conn.execute(f"ALTER TABLE attempts ADD COLUMN {col} {ddl}")
         runs = {r["name"] for r in self.conn.execute("PRAGMA table_info(runs)")}
         if "finished_at" not in runs:  # R11: run duration = finished_at - created_at
             self.conn.execute("ALTER TABLE runs ADD COLUMN finished_at TEXT")
+        if "notes" not in runs:  # M16: JSON list of things worth knowing about a run that did not stop it
+            self.conn.execute("ALTER TABLE runs ADD COLUMN notes TEXT")
         self.conn.commit()
 
     def close(self) -> None:
@@ -167,6 +193,32 @@ class Store:
         )
         self.conn.commit()
         return int(cur.lastrowid)
+
+    def update_check(self, attempt_id: int, failure_type: str | None, error: str, bench_json: str | None) -> None:
+        """Replace an attempt's benchmark verdict (best-of-N times the fastest candidate again)."""
+        self.conn.execute("UPDATE attempts SET failure_type = ?, error = ?, bench_json = ? WHERE id = ?",
+                          (failure_type, redact(error), bench_json, attempt_id))
+        self.conn.commit()
+
+    def add_note(self, run_id: int, note: str) -> None:
+        row = self.conn.execute("SELECT notes FROM runs WHERE id = ?", (run_id,)).fetchone()
+        notes = json.loads(row["notes"] or "[]") + [redact(note)]
+        self.conn.execute("UPDATE runs SET notes = ? WHERE id = ?", (json.dumps(notes), run_id))
+        self.conn.commit()
+
+    def add_repair(self, row: dict) -> int:
+        """Remember a repair (memory.py). Returns 1, or 0 if this failed attempt is already there."""
+        cur = self.conn.execute(
+            f"INSERT OR IGNORE INTO repairs ({', '.join(row)}) VALUES ({', '.join('?' for _ in row)})",
+            list(row.values()))
+        self.conn.commit()
+        return cur.rowcount
+
+    def repairs(self, limit: int = 1000) -> list[dict]:
+        """Newest first, without those from runs a reviewer rejected after they were learned."""
+        return [dict(r) for r in self.conn.execute(
+            "SELECT * FROM repairs WHERE run_id NOT IN (SELECT id FROM runs WHERE status = 'rejected_by_reviewer') "
+            "ORDER BY id DESC LIMIT ?", (limit,)).fetchall()]
 
     def finish_run(self, run_id: int, status: str, final_attempt_id: int | None = None,
                    error: str | None = None) -> None:
@@ -253,7 +305,7 @@ class Store:
 
         Runs still going, and runs that ended in "error" (API down, budget, crash), say nothing
         about a kernel and are skipped. Human-edit attempts do not count as repair rounds.
-        A run is a "first-try pass" if the writer's round-0 kernel was accepted as it was."""
+        A run is a "first-try pass" if one of the writer's round-0 kernels was accepted as it was."""
         from agneskernel.results import FINISHED_SKIP, make_row  # results builds on this layer's data
 
         rows: dict[tuple[str, str], ResultRow] = {}
@@ -271,13 +323,12 @@ class Store:
             gate = json.loads(gated["gate_json"]) if gated else None
             bench = json.loads(final["bench_json"]) if final and final["bench_json"] else None
             model_rounds = [a["round"] for a in attempts if a["model"] != "human edit"]
-            first = next((a for a in attempts if a["round"] == 0), None)
             info = json.loads(run["machine_info_json"] or "{}")
             for dtype in dtypes:
                 rows[(run["operator"], dtype)] = make_row(
                     operator=run["operator"], dtype=dtype, source="agnes", status=run["status"],
                     gate=gate, bench=bench,
-                    first_try_pass=bool(first and first["failure_type"] is None and first["code"]),
+                    first_try_pass=any(a["round"] == 0 and a["code"] and a["failure_type"] is None for a in attempts),
                     repair_rounds=max(model_rounds, default=0),
                     tokens=sum(a["prompt_tokens"] + a["completion_tokens"] for a in attempts),
                     cost_usd=sum(a["cost_usd"] for a in attempts), run_id=run["id"],

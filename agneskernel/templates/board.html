@@ -149,6 +149,20 @@
 <div class="card">Not run yet. <span class="mono">python -m agneskernel.cli compare-models -n 3 --max-rpm 20</span> runs each
   operator N times with each pairing (real API calls), then reload.</div>
 {% endif %}
+
+<h2 class="bd-sec" id="memory">Repair memory: do past repairs help?</h2>
+{% if memory_exp %}
+<div class="card">{{ memory_svg }}
+  <div class="say">{{ memory_exp.verdict }}</div>
+  <div class="say faint" style="margin-top:6px">{{ memory_exp.totals[0].n }} runs without and {{ memory_exp.totals[1].n }} with the memory, alternating,
+    one kernel per round. Whiskers: 95% intervals. The memory only changes repair prompts, so any gap in the first-try rate is chance.
+    It started with {{ memory_exp.started_with }} past repair(s); {{ memory_exp.with_examples }} of {{ memory_exp.repair_prompts }} repair
+    prompts contained examples. Generated {{ memory_exp.generated_at.replace("T", " ").replace("Z", " UTC") }} on {{ memory_exp.machine }}, real Agnes API.</div>
+</div>
+{% else %}
+<div class="card">Not measured yet. <span class="mono">python -m agneskernel.cli memory-experiment -n 3 --max-rpm 20</span> runs each
+  operator N times with the memory off and on (real API calls), then reload.</div>
+{% endif %}
 </div>
 {% endblock %}
 

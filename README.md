@@ -28,7 +28,7 @@ Agnes calls, no sandbox, no approvals. To use the real thing, run it locally (be
 ## How it works
 
 ```
-spec (YAML) ──► write prompt ──► agnes-3.0-flash ──► extract code block
+spec (YAML) ──► write prompt ──► agnes-3.0-flash × 3 ──► extract code block (each kernel)
                                                          │
           ┌──────────────────────────────────────────────┘
           ▼
@@ -39,12 +39,43 @@ spec (YAML) ──► write prompt ──► agnes-3.0-flash ──► extract c
           └──── any failure ───────┴───────────────────────┴──── not faster ────┘
                          │
                          ▼
-        repair prompt ──► agnes-2.5-flash ──► back to extract   (max 3 repair rounds)
+        repair prompt ──► agnes-2.5-flash × 3 ──► back to extract   (max 3 repair rounds)
+     (best failed kernel + its error + similar past repairs)
 
    verified + faster ──► status "awaiting_review" ──► human Approve / Reject in the browser
 ```
 
 Every attempt, including failures, is stored in SQLite (`agneskernel.db`).
+
+### Best-of-N, speed rounds and repair memory (M16)
+
+- **Best of 3.** Each round asks for 3 kernels at once, each prompt with a different emphasis, and checks
+  them one at a time. If several are accepted, the fastest is **timed again on fresh inputs and that second
+  number is reported**: the highest of several noisy measurements is too high on average.
+- **Next round.** If none is accepted, the kernel that got furthest through the checks is repaired. If it was
+  correct but not faster, the round is a speed round: its timings go back to the model with "make it faster".
+- **Repair memory.** Each repair that made progress is stored with its error and code diff. A new failure is
+  compared with past ones (TF-IDF cosine similarity, plain NumPy) and up to 3 similar repairs are added to the
+  repair prompt. Fixes from runs a reviewer rejected, or checked before the M12 gate, are not used.
+
+```bash
+.venv/bin/python -m agneskernel.cli run softmax --candidates 1 --no-memory   # the plain loop
+.venv/bin/python -m agneskernel.cli memory --rebuild                         # learn from logged runs, list all
+.venv/bin/python -m agneskernel.cli memory-experiment -n 3 --max-rpm 20      # memory off vs on (real API calls)
+```
+
+**Does the memory help? We could not show that it does.** 36 real runs on 22 Dec 2026 (6 operators, memory off and
+on alternating, one kernel per round, measured on Apple M5 (macOS)):
+
+| | first try (control) | accepted within 3 repairs | repaired, of the runs that needed it |
+|---|---|---|---|
+| memory off | 4/18 | 13/18 | 9/14 |
+| memory on | 4/17 | 12/17 | 8/13 |
+
+Fisher's exact test on the last column gives p = 1.00: no evidence of a difference, and n is too small to rule
+out a modest one. One memory-on run is not counted: the laptop went to sleep and its API call failed. The memory
+started with 2 past repairs, and 26 of 28 repair prompts contained examples. The runs also show where Agnes
+struggles: with one kernel per round, LayerNorm was accepted in 1 of 6 runs and RMSNorm in 1 of 5.
 
 | Failure type | Meaning |
 |---|---|
@@ -91,7 +122,7 @@ Write, check, repair and benchmark a softmax kernel (live API calls; usually und
 .venv/bin/python -m agneskernel.cli run softmax --show-code
 ```
 
-Options: `--dtype float32` (repeatable), `--rounds 3`, `--threads 4`.
+Options: `--dtype float32` (repeatable), `--rounds 3`, `--candidates 3`, `--no-memory`, `--threads 4`.
 
 List saved runs:
 
@@ -356,6 +387,8 @@ pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not com
 | `AGNES_WRITER_PRICE_IN/OUT` | 0.05 / 0.15 | USD per 1M tokens |
 | `AGNES_REPAIR_PRICE_IN/OUT` | 0 / 0 | set once pricing is confirmed |
 | `AGNES_MAX_REPAIR_ROUNDS` | 3 | repair rounds after the first write |
+| `AGNES_CANDIDATES` | 3 | kernels asked for per round (1–8); up to 3 × 4 = 12 requests per run |
+| `AGNES_MEMORY` | 1 | show similar past repairs in repair prompts (0 = off) |
 | `AGNES_SANDBOX_TIMEOUT_S` | 60 | per candidate, includes Numba compile |
 | `AGNES_MAX_OUTPUT_TOKENS` | 16384 | reasoning models need room to think and answer |
 | `AGNES_BENCH_THREADS` | 0 (= all cores) | threads for NumPy and the kernel |
@@ -378,6 +411,7 @@ agneskernel/
   cli.py           run / runs / replay / export /    server.py      FastAPI app + pages
                    snapshot / new-op / ...           snapshot.py    static read-only site
   fleet/           `worker`, `fleet-run`, /fleet: the same kernels checked on several machines
+  memory.py        past repairs, TF-IDF retrieval     memory_experiment.py  memory off vs on
   scaffold.py      `new-op`: an operator from an expression
   ui.py            highlighter, graph, heat map      templates/     index.html, run.html
 demo/run_10.json   exported demo run (replayable offline)

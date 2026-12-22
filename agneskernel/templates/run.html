@@ -11,7 +11,8 @@
 {% if gate_attempt or bench %}<a href="#details">Details</a>{% endif %}
 <a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
 <a href="{{ board_url }}">Board</a>
-{% if not static %}<a href="/redteam">Red team</a>{% endif %}
+{% if not static %}<a href="/redteam">Red team</a>
+<a href="/fleet">Fleet</a>{% endif %}
 {% endblock %}
 
 {% block style %}

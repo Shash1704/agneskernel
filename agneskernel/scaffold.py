@@ -211,7 +211,8 @@ def _load_module(name: str, path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location(mod_name, path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # Not loader.exec_module: that also writes a __pycache__ file, which would outlive a refused operator.
+    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), module.__dict__)
     return module
 
 

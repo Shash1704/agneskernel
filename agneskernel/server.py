@@ -11,6 +11,7 @@ HTML
     GET  /                                  run list + "start run" form
     GET  /runs/{id}/page                    run page: diff, accuracy, speedup, cost, review
     GET  /board                             results board, roofline of all kernels, savings calculator
+    GET  /fleet                             approved kernels x machines (M15; its API is in fleet/coordinator.py)
 
 Design notes:
   * The API key stays on the server: it is read from .env by AgnesClient and never put in
@@ -47,6 +48,8 @@ from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
 from agneskernel.certify import CertifyError, approved_dir, certify_run, shown, verify_dir
 from agneskernel.config import get_settings
 from agneskernel.energy import NOT_MEASURED
+from agneskernel.fleet.coordinator import LanGuard, fleet_context
+from agneskernel.fleet.coordinator import router as fleet_router
 from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import new_seed
 from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
@@ -89,6 +92,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="AgnesKernel", lifespan=lifespan)
+app.add_middleware(LanGuard)      # other machines: read pages and use the worker API, nothing else
+app.include_router(fleet_router)
 _run_lock = threading.Lock()
 
 # Swappable for tests (a FakeAgnesClient) without touching the network.
@@ -371,6 +376,11 @@ def redteam_context() -> dict:
 @app.get("/redteam", response_class=HTMLResponse)
 def redteam_page(request: Request):
     return TEMPLATES.TemplateResponse(request, "redteam.html", redteam_context())
+
+
+@app.get("/fleet", response_class=HTMLResponse)
+def fleet_page(request: Request):
+    return TEMPLATES.TemplateResponse(request, "fleet.html", fleet_context())
 
 
 DEFAULT_SAVINGS = {"bill": "1000000", "share": "0.2", "speedup": "1.5"}   # strings: shown as typed

@@ -5,7 +5,8 @@
 {% block tabs %}
 <a href="#runs" class="on">All runs</a>
 <a href="{{ board_url }}">Board</a>
-{% if not static %}<a href="/redteam">Red team</a>{% endif %}
+{% if not static %}<a href="/redteam">Red team</a>
+<a href="/fleet">Fleet</a>{% endif %}
 {% endblock %}
 
 {% block head %}

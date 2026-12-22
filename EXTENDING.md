@@ -150,6 +150,17 @@ the rest of `docs/`**: it is the generated GitHub Pages snapshot.
 Format and process: CLAUDE.md section 10. Handoffs are reviewed item by item. Nothing in
 them is applied automatically.
 
+## 9. Your laptop in the fleet: `cli worker`
+
+No files to add. Update your checkout (`git pull`), join the same Wi-Fi as the demo laptop and run the
+command Shashwat sends you (from `cli fleet-token`; it contains a password, so do not post it):
+
+    .venv/bin/python -m agneskernel.cli worker --server http://<lan-ip>:8000 --token=<token> --name "Your name"
+
+Your laptop appears as a column on `/fleet`. No API key is needed. On Windows, run it inside WSL2. Plug
+the charger in and close other programs, because it also measures speed. No network? Run
+`.venv/bin/python -m agneskernel.cli fleet-run --out result.json` and send Shashwat the file.
+
 ## Context packs
 
 Teammates working in ChatGPT or Gemini can't see the repo. Shashwat generates a pack per

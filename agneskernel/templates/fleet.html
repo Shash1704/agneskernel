@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{# The verification fleet (M15): every approved kernel x every machine that checked it. #}
+
+{% block title %}Fleet · AgnesKernel{% endblock %}
+
+{% block tabs %}
+<a href="{{ home }}">Runs</a>
+<a href="{{ board_url }}">Board</a>
+<a href="/redteam">Red team</a>
+<a href="#fleet" class="on">Fleet</a>
+{% endblock %}
+
+{% block style %}
+<style>
+  .fl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .fl-tiles .metric { font-size: 38px; }
+  .fl-sec { margin: 26px 0 8px; font-size: 16px; font-weight: 400; }
+  .fl-wrap { overflow-x: auto; padding: 4px 6px; }
+  table.fleet { font-size: 15px; }
+  table.fleet th, table.fleet td { padding: 10px; vertical-align: top; text-align: left; }
+  table.fleet th { text-transform: none; min-width: 170px; }
+  table.fleet .speed { font-size: 24px; font-variant-numeric: tabular-nums; }
+  table.fleet .small { font-size: 12px; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+  .fl-cmd { display: block; overflow-x: auto; white-space: pre; padding: 8px 10px; margin: 6px 0; background: var(--card-2); }
+</style>
+{% endblock %}
+
+{% block head %}
+<div style="min-width:0">
+  <h1>Verification fleet</h1>
+  <div class="sub">The same approved kernels, checked again on other machines: certificate first, then the accuracy gate on
+    fresh hidden inputs, then the benchmark. Speeds are each machine's own and are not comparable across columns.</div>
+</div>
+{% if rows and workers and not static %}<button class="btn" id="requeue" type="button">Check everything again</button>{% endif %}
+{% endblock %}
+
+{% macro ci(pair) %}{% if pair %}95% CI {{ "%.2f"|format(pair[0]) }}–{{ "%.2f"|format(pair[1]) }}{% endif %}{% endmacro %}
+
+{% block content %}
+{% for b in bad %}<div class="card" style="margin-bottom:10px"><span class="chip bad sm">not sent</span>
+  <span class="mono">{{ b.name }}</span>: {{ b.problems|join("; ") }}</div>{% endfor %}
+
+{% if not rows %}
+<div class="card">No approved kernels to check yet. The fleet only runs kernels that a person approved and this laptop signed:
+  approve a run on its page, and it appears here.</div>
+{% else %}
+{% if n_results %}
+<div class="fl-tiles">
+  <div class="card"><div class="card-title">Accurate and faster</div>
+    <div class="metric">{{ counts.verified }} / {{ n_timed }}</div>
+    <div class="say">timed kernel × machine checks verified within tolerance, with a 95% CI above 1×</div></div>
+  <div class="card"><div class="card-title">Accurate, not faster there</div>
+    <div class="metric">{{ counts.not_faster + counts.accurate }}</div>
+    <div class="say">verified within tolerance{% if counts.accurate %}; {{ counts.accurate }} not timed{% endif %}</div></div>
+  <div class="card"><div class="card-title">Problems</div>
+    <div class="metric">{{ counts.failed + counts.refused + counts.error }}</div>
+    <div class="say">{{ counts.failed }} failed, {{ counts.refused }} refused, {{ counts.error }} could not finish</div></div>
+</div>
+{% endif %}
+<div class="card fl-wrap"><table class="fleet">
+  <tr><th>Approved kernel</th>
+  {% for w in workers %}<th>{{ w.info.name }}
+    <span class="chip sm {{ 'ok' if w.state in ('online', 'running') else '' }}">{{ w.state }}</span>
+    <div class="small">{{ w.info.cpu }}<br>NumPy {{ w.info.numpy }}, Numba {{ w.info.numba }}</div></th>{% endfor %}
+  {% if not workers %}<th>No machines yet</th>{% endif %}</tr>
+  {% for r in rows %}<tr>
+    <td><span class="mono">{{ r.operator }} {{ r.dtype }}</span>
+      <div class="small">certified {% if r.certified %}{{ "%.2f"|format(r.certified) }}×{% endif %}{% if r.certified_on %} on {{ r.certified_on }}{% endif %}<br>
+        SHA-256 <span class="mono">{{ r.sha[:12] }}</span></div></td>
+    {% for c in r.cells %}<td>
+      {% set x = c.result %}
+      {% if x %}
+        {% if x.status == "verified" %}<span class="chip ok sm">pass</span> <span class="speed">{{ "%.2f"|format(x.speedup) }}×</span>
+          <div class="small">{{ ci(x.speedup_ci95) }}</div>
+        {% elif x.status == "not_faster" %}<span class="chip ok sm">accurate</span>
+          <div class="small">not significantly faster here{% if x.speedup_ci95 %} ({{ ci(x.speedup_ci95) }}){% endif %}</div>
+        {% elif x.status == "accurate" %}<span class="chip ok sm">accurate</span><div class="small">not timed</div>
+        {% elif x.status == "error" %}<span class="chip sm">could not finish</span><div class="small">{{ x.detail|scrub }}</div>
+        {% else %}<span class="chip bad sm">{{ "FAIL" if x.status == "failed" else "refused, not run" }}</span>
+          <div class="small">{{ x.detail|scrub }}</div>{% endif %}
+        {% if x.cases_total %}<div class="small">{{ x.cases_passed }}/{{ x.cases_total }} cases{% if x.relations_total %}, {{ x.relations_held }}/{{ x.relations_total }} relations{% endif %}{% if x.max_ulp_cand is not none %}<br>worst error {{ "%.3g"|format(x.max_ulp_cand) }} ULP (reference {{ "%.3g"|format(x.max_ulp_base) }}){% endif %}</div>{% endif %}
+      {% elif c.lost %}<span class="chip sm">no answer</span><div class="small">the machine took this job but never answered</div>
+      {% elif not c.pending %}<span class="faint">not checked</span>{% endif %}
+      {% if c.pending %}<div class="small">{{ "checking now…" if c.pending == "running" else "waiting" }}</div>{% endif %}
+    </td>{% endfor %}
+    {% if not workers %}<td class="faint">waiting for a worker</td>{% endif %}
+  </tr>{% endfor %}
+</table></div>
+<div class="say faint" style="margin-top:6px">Results are reported by each machine. Each one checks the signature with its own copy of
+  the public key before running anything, and generates its own hidden inputs. No worker calls Agnes.</div>
+{% endif %}
+
+<h2 class="fl-sec">Add a machine</h2>
+<div class="card">
+  <p style="margin-top:0">On this laptop, print the join command (it contains the fleet token, so it is not shown here):</p>
+  <code class="fl-cmd mono">python -m agneskernel.cli fleet-token</code>
+  <p>No network? On the other laptop, check everything into a file, then load it here:</p>
+  <code class="fl-cmd mono">python -m agneskernel.cli fleet-run --out result.json</code>
+  <label>Result file: <input type="file" id="fleet-file" accept="application/json,.json"></label>
+  <div id="fleet-msg" class="say" role="status"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const msg = document.getElementById("fleet-msg");
+  async function post(url, body) {
+    const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body});
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) return d;
+    throw new Error(typeof d.detail === "string" ? d.detail : "This is not a valid result file from `fleet-run`.");
+  }
+  document.getElementById("requeue")?.addEventListener("click", async () => {
+    try { await post("/fleet/queue"); location.reload(); } catch (e) { msg.textContent = e.message; }
+  });
+  document.getElementById("fleet-file").addEventListener("change", async (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    try {
+      const d = await post("/fleet/upload", await file.text());
+      if (d.accepted && !d.ignored) { location.reload(); return; }
+      msg.textContent = `${d.accepted} result(s) added, ${d.ignored} ignored because they are not for a kernel approved here.`
+        + (d.accepted ? " Reload to see them." : "");
+    } catch (e) { msg.textContent = e.message; }
+    ev.target.value = "";
+  });
+})();
+</script>
+{% endblock %}

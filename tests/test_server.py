@@ -190,7 +190,7 @@ def test_summary_puts_the_three_checks_and_the_decision_up_front(monkeypatch):
                      'data-decision="approve"', 'data-decision="reject"', 'class="cell"'):
         assert expected in summary, expected                       # no tab-hopping to approve
     nav = html.split('aria-label="Sections"')[1].split("</nav>")[0]
-    assert nav.count("<a ") == 7               # Summary, Code, Rounds, Details, All runs, Board (M11), Red team (M10)
+    assert nav.count("<a ") == 8  # Summary, Code, Rounds, Details, All runs, Board (M11), Red team (M10), Fleet (M15)
     assert 'href="#start"' in html and "New run" in html           # labelled actions, not bare icons
 
 

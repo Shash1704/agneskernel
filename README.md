@@ -309,6 +309,32 @@ one-character change to an approved kernel turns that check red with "hash misma
 Older runs are re-checked on fresh inputs when certified, and refused if they no longer
 pass.
 
+## Verification fleet (M15)
+
+Teammates' laptops re-check every approved kernel, and `/fleet` shows a kernel × machine table of
+pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not compare columns.
+
+```bash
+# On the demo laptop: prints both commands below, with this laptop's address and the token
+.venv/bin/python -m agneskernel.cli fleet-token
+.venv/bin/uvicorn agneskernel.server:app --host 0.0.0.0 --port 8000
+
+# On a teammate's laptop (same Wi-Fi, up-to-date checkout, no API key needed; Windows: inside WSL2)
+.venv/bin/python -m agneskernel.cli worker --server http://<lan-ip>:8000 --token=<token> --name "Yash"
+
+# No network: write a file, then load it on the /fleet page
+.venv/bin/python -m agneskernel.cli fleet-run --out result.json
+```
+
+- **A worker trusts only its own `keys/public.pem`.** It checks the signature and the code's SHA-256
+  before running anything. It refuses a kernel if its checkout defines the operator differently.
+  Reference and hidden inputs come from its own checkout; only signed kernel code is sent.
+- **Serving on the network does not hand over the controls.** Other machines can read pages and use the
+  token-protected worker API. Starting, editing, approving and uploading work only on the demo laptop.
+- **Limits.** Traffic is plain HTTP, so the token can be read by others on the same network: use one you
+  trust. Everyone on it can read the pages. Results are reported by each machine and are not signed.
+  Behind a reverse proxy on the same laptop every visitor would look local, so do not put one in front.
+
 ## Safety model, and its limits
 
 - **Before running:** an `ast` scan allows only `numpy`, `numba` and `math`. It blocks
@@ -351,6 +377,7 @@ agneskernel/
   store.py         SQLite run log + export           failures.py    failure-type names
   cli.py           run / runs / replay / export /    server.py      FastAPI app + pages
                    snapshot / new-op / ...           snapshot.py    static read-only site
+  fleet/           `worker`, `fleet-run`, /fleet: the same kernels checked on several machines
   scaffold.py      `new-op`: an operator from an expression
   ui.py            highlighter, graph, heat map      templates/     index.html, run.html
 demo/run_10.json   exported demo run (replayable offline)

@@ -463,6 +463,54 @@ def cmd_verify_external(args: argparse.Namespace) -> int:
     return 1 if any(not v.ok for v in verdicts) else 0
 
 
+def cmd_worker(args: argparse.Namespace) -> int:
+    """Join a verification fleet: check approved kernels on this machine for a coordinator."""
+    from agneskernel.fleet.coordinator import fleet_token
+    from agneskernel.fleet.worker import Client, ServerRefused, check_platform, run_worker, worker_info
+
+    check_platform()
+    token = args.token or fleet_token(create=False)
+    if not token:
+        raise ValueError("No fleet token. On the coordinator, run `python -m agneskernel.cli fleet-token` and pass "
+                         "it here with --token (or set AGNES_FLEET_TOKEN).")
+    try:
+        n = run_worker(Client(args.server, token), worker_info(args.name), bench=not args.no_bench, once=args.once,
+                       say=lambda text: console.print(escape(text)))
+    except ServerRefused as e:
+        console.print(f"[red]The server refused this worker:[/] {escape(e.detail)}")
+        return 1
+    console.print(f"{n} job(s) answered.")
+    return 0
+
+
+def cmd_fleet_run(args: argparse.Namespace) -> int:
+    """The offline worker: check every approved kernel here and save a file for the /fleet page."""
+    from agneskernel.fleet.worker import check_platform, run_offline, worker_info
+
+    check_platform()
+    data = run_offline(worker_info(args.name), bench=not args.no_bench, say=lambda text: console.print(escape(text)))
+    if not data.results:
+        console.print("No signed kernels in kernels/approved/: nothing to check.")
+        return 0
+    Path(args.out).write_text(data.model_dump_json(indent=1) + "\n")
+    console.print(f"Saved {len(data.results)} result(s) to {escape(args.out)}. "
+                  "Upload it on the coordinator's /fleet page.")
+    return 1 if any(r.status in ("failed", "refused", "error") for r in data.results) else 0
+
+
+def cmd_fleet_token(args: argparse.Namespace) -> int:
+    from agneskernel.fleet.coordinator import fleet_token, lan_ip
+
+    token, ip = fleet_token(), lan_ip()
+    console.print("1. On this laptop, serve on the network (other machines can only read, or join as workers):")
+    print("   .venv/bin/uvicorn agneskernel.server:app --host 0.0.0.0 --port 8000")
+    console.print("2. On each teammate's laptop, in an up-to-date checkout:")
+    server = f"http://{ip or '<this-laptop-ip>'}:8000"
+    print(f"   .venv/bin/python -m agneskernel.cli worker --server {server} --token={token}")   # print: never wrapped
+    console.print("[dim]The token is a shared password sent over plain HTTP: use a network you trust.[/]")
+    return 0
+
+
 def cmd_board(args: argparse.Namespace) -> int:
     """The results board in the terminal: the same rows as /board."""
     from agneskernel.results import load_external
@@ -681,6 +729,17 @@ def main(argv: list[str] | None = None) -> int:
     rt.add_argument("--no-bugs", action="store_true", help="skip the hand-written bugs")
     rt.add_argument("--no-mutants", action="store_true", help="skip mutation testing")
     rt.add_argument("--workers", type=int, default=4, help="mutants checked at once (each in its own sandbox)")
+    wk = sub.add_parser("worker", help="join a verification fleet: check approved kernels for a server (no API)")
+    wk.add_argument("--server", required=True, help="the coordinator, e.g. http://192.168.1.20:8000")
+    wk.add_argument("--token", help="fleet token (default AGNES_FLEET_TOKEN; see `fleet-token` on the coordinator)")
+    wk.add_argument("--name", help="column name on the /fleet page (default: the CPU model)")
+    wk.add_argument("--once", action="store_true", help="stop when there are no jobs left")
+    wk.add_argument("--no-bench", action="store_true", help="check accuracy only, no timing")
+    fr = sub.add_parser("fleet-run", help="offline worker: check every approved kernel here, save a file to upload")
+    fr.add_argument("--out", required=True, help="file to write, e.g. result.json")
+    fr.add_argument("--name", help="column name on the /fleet page (default: the CPU model)")
+    fr.add_argument("--no-bench", action="store_true", help="check accuracy only, no timing")
+    sub.add_parser("fleet-token", help="print the commands (with the token) that let other laptops join")
     sub.add_parser("board", help="results board: newest result per operator x dtype x source")
     sv = sub.add_parser("savings", help="yearly saving from a speedup on part of a compute bill")
     sv.add_argument("--bill", type=float, required=True, help="yearly compute bill")
@@ -699,7 +758,8 @@ def main(argv: list[str] | None = None) -> int:
                 "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
                 "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models,
-                "new-op": cmd_new_op}
+                "new-op": cmd_new_op, "worker": cmd_worker, "fleet-run": cmd_fleet_run,
+                "fleet-token": cmd_fleet_token}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file

@@ -245,7 +245,8 @@ def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int
                           timeout_s=settings.sandbox_timeout_s, on_attempt=on_attempt,
                           benchmark=default_benchmark(_threads(args)), run_id=run_id,
                           budget_s=settings.run_budget_s or None, candidates=candidates, memory=memory,
-                          on_note=lambda text: console.print(f"[cyan]{escape(text)}[/]"))
+                          on_note=lambda text: console.print(f"[cyan]{escape(text)}[/]"),
+                          rechecks=settings.rechecks)
     if result.final_eval:       # with several candidates, the kept one need not be the last one
         last_gate[:] = [result.final_eval.gate] if result.final_eval.gate else []
         last_bench[:] = [result.final_eval.bench] if result.final_eval.bench else []

@@ -12,6 +12,10 @@ time, because two benchmarks at once would spoil each other's timings. The faste
 is timed AGAIN and the second result is the one reported: the best of N noisy measurements is
 biased upwards (the "winner's curse"), a fresh measurement of the winner is not.
 
+One pass through the gate is one draw of hidden inputs. A kernel that breaks the accuracy rule on
+some draws only can pass it by luck, so the kernel to be kept must first pass several more draws
+(`recheck`), whose seeds follow from the run's seed so that the result can be reproduced.
+
 Every attempt, failed or not, is written to the SQLite store. The client is anything with
 a `chat(role, messages)` method, so the whole loop runs offline with FakeAgnesClient.
 """
@@ -23,6 +27,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -110,6 +115,58 @@ def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: i
     if report.passed:
         return CandidateEval(passed=True, gate=report)
     return CandidateEval(passed=False, failure_type="accuracy", error=gate_summary(report), gate=report)
+
+
+# Re-checks run a few at a time: nothing is being timed, so sharing the cores is fine.
+RECHECK_WORKERS = 4
+# A batch of re-checks takes 5-12 s here. With less than this left, no further batch starts.
+RECHECK_MIN_S = 25.0
+
+
+class Recheck(BaseModel):
+    """Outcome of re-checking an accepted kernel on fresh hidden inputs."""
+    asked: int
+    passed: int
+    failure: CandidateEval | None = None    # the first fresh set it failed, if any
+
+    def describe(self) -> str:
+        if self.failure:
+            return f"failed on fresh hidden inputs after passing {self.passed} fresh set(s)"
+        if self.passed < self.asked:
+            return (f"passed {self.passed} of {self.asked} planned fresh sets of hidden inputs; the rest were "
+                    "NOT run because the run's time budget was nearly used up")
+        return f"passed all {self.asked} fresh sets of hidden inputs"
+
+
+def recheck(code: str, spec: OperatorSpec, dtypes: list[str], n: int, seed: int, timeout_s: int = 60) -> Recheck:
+    """The whole accuracy gate again on `n` fresh input sets (seeds seed, seed+1, ...), stopping
+    at the first batch with a failure. Running out of time is reported, never counted as a pass."""
+    left = remaining()
+    deadline = None if left is None else time.monotonic() + left
+
+    def one(s: int) -> CandidateEval:
+        # A new thread does not inherit the run's deadline.
+        with time_budget(None if deadline is None else max(deadline - time.monotonic(), 0.1)):
+            return evaluate_code(code, spec, generate_cases(spec, s, dtypes), timeout_s=timeout_s, seed=s)
+
+    passed = 0
+    with ThreadPoolExecutor(RECHECK_WORKERS) as pool:
+        for start in range(0, n, RECHECK_WORKERS):
+            left = remaining()
+            if left is not None and left < RECHECK_MIN_S:
+                break
+            seeds = range(seed + start, seed + min(start + RECHECK_WORKERS, n))
+            results = list(pool.map(one, seeds))
+            passed += sum(r.passed for r in results)
+            bad = [(s, r) for s, r in zip(seeds, results, strict=True) if not r.passed]
+            left = remaining()
+            if left is not None and left < 1.0:     # cut off by the run's deadline: not the kernel's fault
+                bad = [(s, r) for s, r in bad if r.failure_type != "timeout"]
+            if bad:
+                s, r = bad[0]
+                msg = f"Passed the first set of hidden inputs but failed a fresh one (seed {s}). {r.error}"
+                return Recheck(asked=n, passed=passed, failure=r.model_copy(update={"error": redact(msg)}))
+    return Recheck(asked=n, passed=passed)
 
 
 def _judge_relations(op, spec, cases, extra, rel_runs, run, results) -> tuple[dict[str, bool], dict[str, str]]:
@@ -221,6 +278,7 @@ def run_pipeline(
     candidates: int = 1,
     memory: bool = False,
     on_note: Callable[[str], None] | None = None,
+    rechecks: int = 0,
 ) -> RunResult:
     """Run one full write + repair loop and log it. Never raises on candidate failures;
     an API failure ends the run with status "error" (attempts so far stay logged).
@@ -230,12 +288,13 @@ def run_pipeline(
     `budget_s` (R11) is the whole run's deadline: every step is cut to fit it, and no new
     repair round starts once less than MIN_ROUND_S is left.
     `candidates` is N of best-of-N. `memory` adds similar past repairs to repair prompts and
-    remembers this run's repairs. Both default to the plain loop, so experiments change one
+    remembers this run's repairs. `rechecks` is how many fresh input sets the kernel to be kept
+    must also pass. All three default to the plain loop, so experiments change one
     thing at a time; the CLI and the server pass the configured values."""
     start = time.monotonic()
     with time_budget(budget_s):
         result = _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt,
-                               benchmark, run_id, candidates, memory, on_note)
+                               benchmark, run_id, candidates, memory, on_note, rechecks)
     return result.model_copy(update={"elapsed_s": round(time.monotonic() - start, 1)})
 
 
@@ -297,7 +356,7 @@ class Checked(BaseModel):
 
 
 def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_attempt, benchmark, run_id,
-                  candidates, memory, on_note):
+                  candidates, memory, on_note, rechecks):
     dtypes = dtypes or list(spec.dtypes)
     seed = new_seed() if seed is None else seed
     benchmark = benchmark or default_benchmark()
@@ -369,7 +428,8 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
             if on_attempt:
                 on_attempt(record, ev)
 
-        won = _keep_fastest(checked, spec, dtypes, seed + 1000 + rnd, benchmark, store, note)
+        won = _keep_fastest(checked, spec, dtypes, seed + 1000 + rnd, benchmark, store, note,
+                            rechecks=rechecks, recheck_seed=seed + 10_000 + 1000 * rnd, timeout_s=timeout_s)
         if won:
             return finish("awaiting_review", won=won)
 
@@ -411,41 +471,56 @@ def _check_reply(reply, spec, dtypes, cases, seed, gate_seed, timeout_s, benchma
     return code, ev
 
 
-def _keep_fastest(checked: list[Checked], spec, dtypes, seed, benchmark, store, note) -> Checked | None:
-    """The accepted candidate to keep, or None. With several, the fastest is timed again on
-    fresh inputs and must still be faster than the reference; otherwise the next one is tried."""
-    accepted = [c for c in checked if c.ev.passed]
-    if len(accepted) <= 1:
-        return accepted[0] if accepted else None
-    accepted.sort(key=lambda c: -(c.ev.bench.speedup or 0))
-    timed = ", ".join(f"candidate {c.record.candidate + 1} {c.ev.bench.speedup:.2f}x" for c in accepted)
-    failed_codes = set()
-    for c in accepted:
-        if c.record.code in failed_codes:
-            again = None
-        else:
-            left = remaining()
-            if left is not None and left < CONFIRM_MIN_S:
-                note(f"{len(accepted)} kernels were accepted ({timed}). Kept candidate {c.record.candidate + 1}. "
-                     "Too little time was left to time it again, so its speedup is the best of several "
-                     "measurements and may be slightly high.")
-                return c
-            first = c.ev.bench.speedup
-            again = apply_benchmark(c.ev, benchmark(c.record.code, spec, dtypes, seed))
-        if again is not None and again.passed:
-            note(f"{len(accepted)} kernels were accepted ({timed}). Candidate {c.record.candidate + 1} was timed again "
-                 f"on fresh inputs: {again.bench.speedup:.2f}x (first {first:.2f}x). The second number is reported.")
-        else:
-            failed_codes.add(c.record.code)
-            if again is None:       # same code as one that just failed its second timing
-                again = next(o.ev for o in accepted if o.record.code == c.record.code)
-            note(f"Candidate {c.record.candidate + 1} looked faster once, but not when timed again. Not accepted.")
-        c.ev = again.model_copy(update={"error": redact(again.error)})
+def _keep_fastest(checked: list[Checked], spec, dtypes, seed, benchmark, store, note, rechecks=0,
+                  recheck_seed=0, timeout_s=60) -> Checked | None:
+    """The accepted candidate to keep, or None. Fastest first, each must pass the re-check on
+    fresh hidden inputs; with several, it is also timed again and must still be faster than the
+    reference. Otherwise the next one is tried."""
+    accepted = sorted((c for c in checked if c.ev.passed),
+                      key=lambda c: -((c.ev.bench.speedup or 0) if c.ev.bench else 0))
+    several = len(accepted) > 1
+
+    def update(c: Checked, ev: CandidateEval) -> None:
+        c.ev = ev.model_copy(update={"error": redact(ev.error)})
         c.record.failure_type, c.record.error = c.ev.failure_type, c.ev.error
-        c.record.bench_json = c.ev.bench.model_dump_json()
-        store.update_check(c.attempt_id, c.ev.failure_type, c.ev.error, c.record.bench_json)
-        if c.ev.passed:
+        c.record.gate_json = c.ev.gate.model_dump_json() if c.ev.gate else None
+        c.record.bench_json = c.ev.bench.model_dump_json() if c.ev.bench else None
+        store.update_check(c.attempt_id, c.ev.failure_type, c.ev.error, c.record.bench_json, c.record.gate_json)
+
+    failed: dict[str, CandidateEval] = {}       # identical code shares its verdict
+    for c in accepted:
+        who, code = f"Candidate {c.record.candidate + 1}", c.record.code
+        if code in failed:
+            update(c, failed[code])
+            note(f"{who} is the same code as one that just failed. Not accepted.")
+            continue
+        if rechecks:
+            again = recheck(code, spec, dtypes, rechecks, recheck_seed, timeout_s)
+            if again.failure:       # its speedup goes too: only verified kernels have one
+                failed[code] = again.failure
+                update(c, again.failure)
+                note(f"{who} passed the gate once, but {again.describe()}. Not accepted.")
+                continue
+            note(f"{who} {again.describe()}.")
+        if not several:
             return c
+        # Only kernels that are still verified: never quote the speedup of one that failed.
+        ok = [o for o in accepted if o.ev.passed]
+        timed = ", ".join(f"candidate {o.record.candidate + 1} {o.ev.bench.speedup:.2f}x" for o in ok)
+        left = remaining()
+        if left is not None and left < CONFIRM_MIN_S:
+            note(f"{len(ok)} kernel(s) passed the gate and were faster ({timed}). Kept {who.lower()}. "
+                 "Too little time was left to time it again, so its speedup is the best of several "
+                 "measurements and may be slightly high.")
+            return c
+        first = c.ev.bench.speedup
+        update(c, apply_benchmark(c.ev, benchmark(code, spec, dtypes, seed)))
+        if c.ev.passed:
+            note(f"{len(ok)} kernel(s) passed the gate and were faster ({timed}). {who} was timed again "
+                 f"on fresh inputs: {c.ev.bench.speedup:.2f}x (first {first:.2f}x). The second number is reported.")
+            return c
+        failed[code] = c.ev
+        note(f"{who} looked faster once, but not when timed again. Not accepted.")
     return None
 
 
@@ -470,11 +545,13 @@ def check_human_edit(
     timeout_s: int = 60,
     seed: int | None = None,
     author: str | None = None,
+    rechecks: int = 0,
 ) -> EditResult:
     """A reviewer's edited kernel goes through exactly the same checks as model code:
-    safety scan -> sandbox -> accuracy gate -> benchmark. It uses a FRESH seed, so the edit is
-    tested on hidden inputs nobody has seen. It is logged as a new round either way; only a
-    verified, faster edit replaces the run's final kernel. A failed edit changes nothing else."""
+    safety scan -> sandbox -> accuracy gate -> benchmark -> re-check on more fresh inputs.
+    It uses a FRESH seed, so the edit is tested on hidden inputs nobody has seen. It is
+    logged as a new round either way; only a verified, faster edit replaces the run's final
+    kernel. A failed edit changes nothing else."""
     run = store.get_run(run_id)
     if run is None:
         raise ValueError(f"Run {run_id} not found")
@@ -487,11 +564,16 @@ def check_human_edit(
     ev = evaluate_code(code, spec, generate_cases(spec, seed, dtypes), timeout_s=timeout_s, seed=seed)
     if ev.passed:  # only gate-verified kernels are ever timed
         ev = apply_benchmark(ev, benchmark(code, spec, dtypes, seed))
+    extra = ""
+    if ev.passed and rechecks:
+        again = recheck(code, spec, dtypes, rechecks, seed + 10_000, timeout_s)
+        extra = f" It {again.describe()}."
+        ev = again.failure or ev
     ev = ev.model_copy(update={"error": redact(ev.error)})
 
     note = (f"Edited by {author or 'a reviewer'} from round {based_on['round'] if based_on else '?'}. "
             f"Checked on fresh hidden inputs (seed {seed}) with the same safety scan, sandbox, "
-            "accuracy gate and benchmark as model-written code.")
+            "accuracy gate and benchmark as model-written code." + extra)
     record = AttemptRecord(
         round=(max(a["round"] for a in previous) + 1) if previous else 0, model=HUMAN_EDIT, author=author or "",
         prompt=json.dumps([{"role": "user", "content": note}]), response="", code=code,

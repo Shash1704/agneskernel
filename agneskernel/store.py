@@ -194,10 +194,12 @@ class Store:
         self.conn.commit()
         return int(cur.lastrowid)
 
-    def update_check(self, attempt_id: int, failure_type: str | None, error: str, bench_json: str | None) -> None:
-        """Replace an attempt's benchmark verdict (best-of-N times the fastest candidate again)."""
-        self.conn.execute("UPDATE attempts SET failure_type = ?, error = ?, bench_json = ? WHERE id = ?",
-                          (failure_type, redact(error), bench_json, attempt_id))
+    def update_check(self, attempt_id: int, failure_type: str | None, error: str, bench_json: str | None,
+                     gate_json: str | None) -> None:
+        """Replace an attempt's verdict (the kernel to be kept is re-checked and may be timed again)."""
+        self.conn.execute(
+            "UPDATE attempts SET failure_type = ?, error = ?, bench_json = ?, gate_json = ? WHERE id = ?",
+            (failure_type, redact(error), bench_json, gate_json, attempt_id))
         self.conn.commit()
 
     def add_note(self, run_id: int, note: str) -> None:

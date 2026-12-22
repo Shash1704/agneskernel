@@ -147,7 +147,8 @@ def execute_run(run_id: int, operator: str, dtypes: list[str], seed: int) -> Non
                          timeout_s=settings.sandbox_timeout_s,
                          benchmark=default_benchmark(settings.bench_threads), run_id=run_id,
                          budget_s=settings.run_budget_s or None,
-                         candidates=settings.candidates, memory=settings.memory)
+                         candidates=settings.candidates, memory=settings.memory,
+                         rechecks=settings.rechecks)
         except Exception as e:  # our bug, not the model's: never leave a run stuck "running"
             store.finish_run(run_id, "error", error=redact(f"Internal error: {type(e).__name__}: {e}"))
 
@@ -304,7 +305,8 @@ def edit_kernel(run_id: int, body: EditIn) -> dict:
             settings = get_settings()
             res = check_human_edit(load_spec(run["operator"]), store, run_id, body.code,
                                    benchmark=default_benchmark(settings.bench_threads),
-                                   timeout_s=settings.sandbox_timeout_s, author=(body.editor or "").strip() or None)
+                                   timeout_s=settings.sandbox_timeout_s, author=(body.editor or "").strip() or None,
+                                   rechecks=settings.rechecks)
         finally:
             _run_lock.release()
         ev = res.eval

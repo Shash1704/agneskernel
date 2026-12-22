@@ -315,8 +315,9 @@ def certify_run(store, run_id: int, approver: str | None = None, note: str | Non
     is complete (M12 ULP checks and M13 CI); otherwise, or with reverify, re-checks the kernel now
     on fresh hidden inputs and a fresh benchmark, and refuses if it no longer passes."""
     from agneskernel.bench import run_benchmark
+    from agneskernel.config import get_settings
     from agneskernel.inputs import generate_cases, new_seed
-    from agneskernel.pipeline import HUMAN_EDIT, apply_benchmark, evaluate_code
+    from agneskernel.pipeline import HUMAN_EDIT, apply_benchmark, evaluate_code, recheck
     from agneskernel.server import run_detail
 
     _load_private()  # fail early, before any work, if there is no key
@@ -343,6 +344,9 @@ def certify_run(store, run_id: int, approver: str | None = None, note: str | Non
         ev = evaluate_code(code, spec, generate_cases(spec, seed, run["dtypes"]), seed=seed)
         if ev.passed:
             ev = apply_benchmark(ev, run_benchmark(code, spec, run["dtypes"], seed))
+        rechecks = get_settings().rechecks
+        if ev.passed and rechecks:
+            ev = recheck(code, spec, run["dtypes"], rechecks, seed + 10_000).failure or ev
         if not ev.passed:
             raise CertifyError(f"run {run_id} no longer passes the current checks "
                                f"({ev.failure_type}): {(ev.error or '').splitlines()[0][:300]}")

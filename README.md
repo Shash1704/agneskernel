@@ -52,6 +52,13 @@ Every attempt, including failures, is stored in SQLite (`agneskernel.db`).
 - **Best of 3.** Each round asks for 3 kernels at once, each prompt with a different emphasis, and checks
   them one at a time. If several are accepted, the fastest is **timed again on fresh inputs and that second
   number is reported**: the highest of several noisy measurements is too high on average.
+- **Re-check before review.** One pass through the gate is one draw of hidden inputs. The kernel to be kept must
+  also pass the whole accuracy gate on 12 fresh draws (`AGNES_RECHECKS`), or it is sent back for repair and the
+  next fastest is tried. We added this after two RMSNorm kernels passed once and then failed 2 of 12 fresh draws.
+  **It lowers the risk of a lucky pass; it does not remove it.** 12 draws catch a kernel that fails 1 draw in 6
+  about 89% of the time, but one that fails 1 in 28 only about 35%. Tried on those two kernels, it rejected one
+  (run 20) and passed the other (run 18, which fails about 3 draws in 84). Reviewer edits get the same re-check. If the time budget runs out first, the run page says how
+  many draws were done. The recorded memory experiment below ran without it.
 - **Next round.** If none is accepted, the kernel that got furthest through the checks is repaired. If it was
   correct but not faster, the round is a speed round: its timings go back to the model with "make it faster".
 - **Repair memory.** Each repair that made progress is stored with its error and code diff. A new failure is
@@ -388,6 +395,7 @@ pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not com
 | `AGNES_REPAIR_PRICE_IN/OUT` | 0 / 0 | set once pricing is confirmed |
 | `AGNES_MAX_REPAIR_ROUNDS` | 3 | repair rounds after the first write |
 | `AGNES_CANDIDATES` | 3 | kernels asked for per round (1–8); up to 3 × 4 = 12 requests per run |
+| `AGNES_RECHECKS` | 12 | fresh hidden input sets an accepted kernel must also pass before review (0–50, 0 = off) |
 | `AGNES_MEMORY` | 1 | show similar past repairs in repair prompts (0 = off) |
 | `AGNES_SANDBOX_TIMEOUT_S` | 60 | per candidate, includes Numba compile |
 | `AGNES_MAX_OUTPUT_TOKENS` | 16384 | reasoning models need room to think and answer |

@@ -1,0 +1,396 @@
+{
+  "accuracy": {
+    "all_passed": true,
+    "cases": {
+      "float64/2048x2048/boundary_distinct": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/constant": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/extreme_values": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/mixed_sign": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/non_contiguous": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/normal": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/smooth": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/2048x2048/thin": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/2048x2048/with_nan_inf": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 0.0,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": null
+      },
+      "float64/3x3/boundary_distinct": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/3x3/constant": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/3x3/extreme_values": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.25,
+        "max_ulp_cand": 0.25,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.25
+      },
+      "float64/3x3/mixed_sign": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/3x3/non_contiguous": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0390625,
+        "max_ulp_cand": 0.0390625,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0390625
+      },
+      "float64/3x3/normal": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.03125,
+        "max_ulp_cand": 0.03125,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.03125
+      },
+      "float64/3x3/smooth": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.25,
+        "max_ulp_cand": 0.25,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.25
+      },
+      "float64/3x3/thin": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/3x3/with_nan_inf": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.1875,
+        "max_ulp_cand": 0.1875,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.1875
+      },
+      "float64/67x129/boundary_distinct": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.5,
+        "max_ulp_cand": 0.5,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.5
+      },
+      "float64/67x129/constant": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/67x129/extreme_values": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 1.25,
+        "max_ulp_cand": 1.25,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 1.0
+      },
+      "float64/67x129/mixed_sign": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 1.25,
+        "max_ulp_cand": 1.25,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 1.0
+      },
+      "float64/67x129/non_contiguous": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 1.390625,
+        "max_ulp_cand": 1.390625,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 1.0
+      },
+      "float64/67x129/normal": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 1.5,
+        "max_ulp_cand": 1.5,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 1.0
+      },
+      "float64/67x129/smooth": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 1.25,
+        "max_ulp_cand": 1.25,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 1.0
+      },
+      "float64/67x129/thin": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 0.0,
+        "max_ulp_cand": 0.0,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 0.0
+      },
+      "float64/67x129/with_nan_inf": {
+        "allclose_ok": true,
+        "check": "ulp",
+        "max_abs": 0.0,
+        "max_ulp_base": 1.28125,
+        "max_ulp_cand": 1.28125,
+        "oracle": "mpmath",
+        "oracle_note": "",
+        "passed": true,
+        "rel_l2": 0.0,
+        "ulp_ratio": 1.0
+      }
+    },
+    "rule": "worst ULP error <= ulp_k x max(reference's worst ULP error, ulp_floor), against a higher-precision oracle; tolerance check where no oracle exists",
+    "tolerance": {
+      "atol": 1e-12,
+      "rtol": 1e-12
+    },
+    "ulp_floor": 1.0,
+    "ulp_k": 2.0
+  },
+  "dtype": "float64",
+  "machine": {
+    "info": {
+      "cpu_count": 10,
+      "machine": "arm64",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "platform": "macOS-26.4-arm64-arm-64bit",
+      "processor": "arm",
+      "python": "3.11.16"
+    },
+    "name": "Apple M5, 10 cores, macOS-26.4"
+  },
+  "metamorphic": {
+    "additivity": true,
+    "scale_by_two": true,
+    "transpose": true
+  },
+  "operator": "stencil5",
+  "performance": {
+    "baseline": "NumPy",
+    "baseline_median_ns": 6744250.0,
+    "energy_saving_pct": null,
+    "kernel_median_ns": 1256146.0,
+    "mann_whitney_p": 1.5099296795810782e-11,
+    "pinned": false,
+    "repeats": 30,
+    "roofline": {
+      "baseline": {
+        "achieved_gbps": 9.950530303591947,
+        "achieved_gflops": 2.4827762909144826,
+        "attainable_gflops": 30.74236824274063,
+        "intensity": 0.2495119571685791,
+        "pct_of_cache_roof": 5.546560927308779,
+        "pct_of_roofline": 8.076073617070001
+      },
+      "kernel": {
+        "achieved_gbps": 53.424414041043,
+        "achieved_gflops": 13.330030107965156,
+        "attainable_gflops": 30.74236824274063,
+        "intensity": 0.2495119571685791,
+        "pct_of_cache_roof": 29.779495006155518,
+        "pct_of_roofline": 43.36045291862917
+      }
+    },
+    "shape": [
+      2048,
+      2048
+    ],
+    "significant": true,
+    "single_thread_speedup": 3.4860339558678883,
+    "speedup": 5.369001692478422,
+    "speedup_ci95": [
+      5.320144449925999,
+      5.411141232923256
+    ],
+    "threads": 10
+  }
+}

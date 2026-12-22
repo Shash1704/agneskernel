@@ -260,7 +260,26 @@ person, and the command says so. A broken spec is explained in plain English, fo
    repair hit a Numba type error (`compile`). The second repair was verified within
    tolerance. Replay reproduces `runtime -> compile -> verified` with no internet.
 
-## Results so far (all live runs, not cherry-picked)
+## Approved kernels
+
+Written by Agnes, verified within tolerance on the test suite, approved by a person and signed (22 Dec 2026).
+Speedups are measured on Apple M5 (macOS), 10 threads, with 95% confidence intervals. The baseline is NumPy, or
+SciPy for the sparse kernel, and runs on one core.
+
+| Operator | Run | float32 | float64 | Kernels Agnes wrote in that run |
+|---|---|---|---|---|
+| GELU | 26 | 6.21× (6.18–6.24) | 9.35× (9.24–9.43) | 3 |
+| Stencil | 25 | 5.11× (4.96–5.20) | 5.37× (5.32–5.41) | 6 |
+| Sparse matrix multiply | 24 | 3.44× (3.37–3.60) | 4.14× (4.11–4.21) | 9 |
+| LayerNorm | 19 | 2.33× (2.29–2.38) | 4.07× (3.97–4.11) | 6 |
+| Softmax | 23 | 2.09× (2.07–2.11) | 3.16× (3.04–3.20) | 3 |
+| RMSNorm | 22 | 1.58× (1.54–1.60) | 1.68× (1.65–1.69) | 6 |
+
+Runs 17–26 were 10 live runs: 9 ended with a kernel for review and 1 (run 21, LayerNorm) was rejected. The
+reviewer rejected runs 18 and 20 because their kernels failed some fresh hidden inputs. Check the signatures with
+`cli verify-cert`; run every kernel again with `cli verify`.
+
+## First runs (Review 1, all live runs, not cherry-picked)
 
 Machine: Apple M5, 10 cores (4 performance + 6 efficiency), macOS 26.4 arm64,
 Python 3.11.16, NumPy 2.4.6, Numba 0.68.1.

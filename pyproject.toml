@@ -3,7 +3,9 @@
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-exclude = ["docs", "context"]
+# kernels/approved: signed model output. Reformatting a file there would break its signature; what it
+# must satisfy is checked by `cli verify-cert` and `cli verify` instead.
+extend-exclude = ["docs", "context", "kernels/approved"]
 
 [tool.ruff.lint]
 # E/W: style errors, F: real bugs (undefined names, unused imports), I: import order,

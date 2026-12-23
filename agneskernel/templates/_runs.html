@@ -127,17 +127,18 @@
 
 <style>
   .start-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-                border-color: rgba(249, 115, 22, .3); margin-bottom: 10px; }
+                border-color: rgba(255, 127, 54, .3); margin-bottom: 10px; }
   .start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .totals { color: var(--muted); font-size: 12.5px; margin: 14px 2px 0; }
   .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-  .review-card { display: flex; flex-direction: column; gap: 10px; border-color: rgba(249, 115, 22, .35); }
-  .review-card:hover { border-color: rgba(249, 115, 22, .7); text-decoration: none; }
+  .review-card { display: flex; flex-direction: column; gap: 10px; border-color: rgba(255, 127, 54, .35); }
+  .review-card:hover { border-color: rgba(255, 127, 54, .7); text-decoration: none; }
   .path { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
   .path .arrow { color: var(--faint); font-size: 11px; }
-  tr.current td { background: rgba(249, 115, 22, .06); }
+  tr.current td { background: rgba(255, 127, 54, .06); }
+  .flow .node .t1 { font-size: 13px; } .flow .node .t2 { font-size: 10.5px; }
   .flow { width: 100%; height: auto; display: block; max-width: 1000px; margin: 0 auto; }
-  .flow .hero rect { fill: rgba(249, 115, 22, .16); stroke: var(--hot); stroke-width: 1.5; }
+  .flow .hero rect { fill: rgba(255, 127, 54, .16); stroke: var(--hot); stroke-width: 1.5; }
   .flow .edge.fail { stroke: var(--red); stroke-dasharray: 3 4; opacity: .55; }
   .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
   .steps .num { font-family: var(--mono); color: var(--hot); font-size: 12px; }

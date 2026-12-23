@@ -29,19 +29,23 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
 
     index = (tmp_path / "index.html").read_text()
     page = (tmp_path / "runs/10/index.html").read_text()
-    # Front page = the featured run's dashboard; links carry a build version (cache-busting).
+    # Front page = the results; "See the runs" opens the featured run. Links carry a build version (cache-busting).
     assert re.search(r'href="runs/10/index\.html\?v=[0-9a-f]{10}', index)
     assert re.search(r'href="\.\./\.\./index\.html\?v=[0-9a-f]{10}', page)
-    assert 'class="cell"' in index and "Run #10" in index
+    assert 'class="cell"' in page and "Run #10" in page
+    assert "read-only snapshot" in index and "See the runs" in index
+    assert 'src: url("assets/archivo-latin.woff2")' in index and 'url("../../assets/archivo-latin.woff2")' in page
+    assert (tmp_path / "assets/archivo-latin.woff2").stat().st_size > 10_000
+    assert (tmp_path / "assets/archivo-OFL.txt").exists()             # the licence travels with the font
     for html in (index, page):
         assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
         assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html
-        assert "Read-only snapshot" in html
-        # The editor is shown, but checking an edit needs the server: the page says so, never fakes a result.
-        assert 'id="edit-code"' in html and 'id="edit-copy"' in html
-        assert "Not checked: this snapshot has no server" in html
         assert SECRET not in html and "/Users/" not in html
         assert "proven" not in html.lower()
+    assert "Read-only snapshot" in page
+    # The editor is shown, but checking an edit needs the server: the page says so, never fakes a result.
+    assert 'id="edit-code"' in page and 'id="edit-copy"' in page
+    assert "Not checked: this snapshot has no server" in page
     # The run page still shows the real content.
     assert "Verified within tolerance" in page and "1.69×" in page and 'class="diff"' in page
 

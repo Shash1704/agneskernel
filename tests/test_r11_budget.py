@@ -81,7 +81,7 @@ def test_duration_is_shown_on_the_pages(monkeypatch):
     assert d["duration_s"] is not None and d["duration_s"] < 300 and d["budget_s"] == 300
     html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
     assert "took" in html and 'title="R11 target: under 5 min"' in html
-    index = server.index(page("/")).body.decode()
+    index = server.dashboard(page("/dashboard")).body.decode()
     assert "<th class=\"num\">time</th>" in index
 
 

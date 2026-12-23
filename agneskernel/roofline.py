@@ -177,7 +177,7 @@ def position(flops: int, nbytes: int, seconds: float, dtype: str, peaks: Peaks) 
 
 # --- plot -------------------------------------------------------------------------------
 
-INK, VIOLET, ORANGE, PINK, PAPER = "#101834", "#5b3df5", "#ff7a2f", "#e7a6f2", "#f6eee4"
+INK, KERNEL, BASELINE, ARROW, PAPER = "#f6efe6", "#ff7f36", "#9a92aa", "#f2a0f7", "#15121c"
 
 
 def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
@@ -208,22 +208,22 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
         b, k = sides.get("baseline"), sides.get("kernel")
         if b and k:
             ax.annotate("", xy=(k["intensity"], k["gflops"]), xytext=(b["intensity"], b["gflops"]),
-                        arrowprops={"arrowstyle": "->", "color": PINK, "lw": 1.2})
+                        arrowprops={"arrowstyle": "->", "color": ARROW, "lw": 1.2})
         if b:
-            ax.scatter([b["intensity"]], [b["gflops"]], s=36, color=ORANGE, edgecolor=INK, zorder=3)
+            ax.scatter([b["intensity"]], [b["gflops"]], s=36, color=BASELINE, edgecolor=INK, zorder=3)
         if k:
-            ax.scatter([k["intensity"]], [k["gflops"]], s=46, color=VIOLET, edgecolor=INK, marker="D", zorder=3)
+            ax.scatter([k["intensity"]], [k["gflops"]], s=46, color=KERNEL, edgecolor=INK, marker="D", zorder=3)
             ax.annotate(label, (k["intensity"], k["gflops"]), textcoords="offset points", xytext=(6, 4),
                         fontsize=7.5, color=INK)
-    ax.scatter([], [], s=36, color=ORANGE, edgecolor=INK, label="baseline (NumPy/SciPy)")
-    ax.scatter([], [], s=46, color=VIOLET, edgecolor=INK, marker="D", label="verified kernel")
+    ax.scatter([], [], s=36, color=BASELINE, edgecolor=INK, label="baseline (NumPy/SciPy)")
+    ax.scatter([], [], s=46, color=KERNEL, edgecolor=INK, marker="D", label="verified kernel")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel("arithmetic intensity (FLOP / byte)", color=INK)
     ax.set_ylabel("GFLOP/s", color=INK)
     ax.set_title(title or f"Roofline, measured on {peaks.machine}", fontsize=9, color=INK)
     ax.grid(True, which="both", color=INK, alpha=0.08)
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    ax.legend(fontsize=7, frameon=False, loc="lower right", labelcolor=INK)
     for s in ax.spines.values():
         s.set_color(INK)
     ax.tick_params(colors=INK, labelsize=8)

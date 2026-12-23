@@ -6,7 +6,7 @@
 {% block title %}Red team · AgnesKernel{% endblock %}
 
 {% block tabs %}
-<a href="/">Runs</a>
+<a href="{{ runs_url }}">Runs</a>
 <a href="/board">Board</a>
 <a href="#redteam" class="on">Red team</a>
 <a href="/fleet">Fleet</a>
@@ -52,7 +52,7 @@
 {% if bugs %}
 <h2 class="rt-sec">Hand-written bugs</h2>
 <div class="card" style="padding:4px 6px"><table class="rt-bug">
-  <tr><th>RESULT</th><th>KERNEL</th><th>WHAT IS WRONG</th><th>MEANT FOR</th><th>CAUGHT AT</th></tr>
+  <tr><th>Result</th><th>Kernel</th><th>What is wrong</th><th>Meant for</th><th>Caught at</th></tr>
   {% for b in bugs.bugs %}<tr>
     <td>{% if b.caught %}<span class="chip ok sm">caught</span>{% else %}<span class="chip bad sm">{{ "slipped through" if not b.caught_at else "wrong stage" }}</span>{% endif %}</td>
     <td class="mono">{{ b.file }}</td>
@@ -73,7 +73,7 @@
   <span class="verdict-within_tolerance">within tolerance</span> (output changes, but inside the accuracy contract), or
   <span class="verdict-weakness">weakness</span> (the gate should have caught it).</div>
 <div class="card" style="padding:4px 6px"><table>
-  <tr><th>OPERATOR</th><th>MUTANTS</th><th>KILLED</th><th>SCORE</th><th>KILLED BY</th></tr>
+  <tr><th>Operator</th><th>Mutants</th><th>Killed</th><th>Score</th><th>Killed by</th></tr>
   {% for op, m in mutation.items() %}<tr><td class="mono">{{ op }}</td><td>{{ m.total }}</td><td>{{ m.killed }}</td>
     <td>{{ "%.0f"|format(m.score * 100) }}%</td>
     <td class="faint">{% for k, n in m.killed_by.items() %}{{ n }} {{ k }}{{ ", " if not loop.last }}{% endfor %}</td></tr>{% endfor %}
@@ -81,7 +81,7 @@
 {% if survivors %}
 <h2 class="rt-sec">Survivors, and why</h2>
 <div class="card" style="padding:4px 6px"><table>
-  <tr><th>VERDICT</th><th>MUTANT</th><th>REASON</th></tr>
+  <tr><th>Verdict</th><th>Mutant</th><th>Reason</th></tr>
   {% for s in survivors %}<tr>
     <td class="verdict-{{ s.verdict or 'untriaged' }}" style="white-space:nowrap">{{ (s.verdict or "untriaged").replace("_", " ") }}</td>
     <td><span class="mono">{{ s.id }}</span><br><span class="faint">{{ s.description }}</span></td>

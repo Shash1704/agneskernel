@@ -62,7 +62,7 @@ def test_tolerance_used_is_error_over_allowed_error():
 
 
 def test_heat_scale_runs_dark_to_white():
-    assert heat_color(0) == "#101834" and heat_color(1) == "#d8361b"
+    assert heat_color(0) == "#33246a" and heat_color(1) == "#ff4a36"
     assert heat_color(-3) == heat_color(0) and heat_color(7) == heat_color(1)
 
 

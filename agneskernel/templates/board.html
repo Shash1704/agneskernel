@@ -6,7 +6,7 @@
 {% block title %}Results board · AgnesKernel{% endblock %}
 
 {% block tabs %}
-<a href="{{ home }}">Runs</a>
+<a href="{{ runs_url }}">Runs</a>
 <a href="#board" class="on">Board</a>
 {% if not static %}<a href="/redteam">Red team</a>
 <a href="/fleet">Fleet</a>{% endif %}
@@ -71,10 +71,10 @@
 
 <div class="card" style="padding:4px 6px; overflow-x:auto"><table class="board" id="board-table">
   <thead><tr>
-    <th data-type="text">OPERATOR</th><th data-type="text">DTYPE</th><th data-type="text">SOURCE</th>
-    <th data-type="num" class="num">SPEEDUP · 95% CI</th><th data-type="num" class="num">ULP KERNEL / NUMPY</th>
-    <th data-type="num" class="num">ROOFLINE</th><th data-type="num" class="num">ROUNDS</th>
-    <th data-type="num" class="num">COST $</th><th data-type="text">STATUS</th>
+    <th data-type="text">Operator</th><th data-type="text">Dtype</th><th data-type="text">Source</th>
+    <th data-type="num" class="num">Speedup · 95% CI</th><th data-type="num" class="num">ULP kernel / NumPy</th>
+    <th data-type="num" class="num">Roofline</th><th data-type="num" class="num">Rounds</th>
+    <th data-type="num" class="num">Cost $</th><th data-type="text">Status</th>
   </tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td class="mono" data-v="{{ r.operator }}">{% if r.run_id %}<a href="{{ run_url.format(r.run_id) }}">{{ r.operator }}</a>{% else %}{{ r.operator }}{% endif %}</td>
@@ -99,7 +99,7 @@
   <div>
     <h2 class="bd-sec">Roofline: every verified kernel</h2>
     <div class="card roof">{% if roofline_svg %}{{ roofline_svg }}
-      <div class="say faint">Orange: the NumPy/SciPy baseline. Violet: the verified kernel. The arrow is the speedup.
+      <div class="say faint">Grey: the NumPy/SciPy baseline. Orange: the verified kernel. The arrow is the speedup.
         Points under the slanted line are limited by memory bandwidth, under the flat line by compute.</div>
       {% else %}<div class="say">No roofline data yet: only runs benchmarked since M13 record it.</div>{% endif %}
       {% if roof_elsewhere %}<div class="say faint">{{ roof_elsewhere }} result(s) measured on another machine are not plotted
@@ -132,8 +132,8 @@
 <h2 class="bd-sec">Model comparison: which model should repair?</h2>
 {% if comparison %}
 <div class="card" style="padding:4px 6px; overflow-x:auto"><table class="board">
-  <tr><th>OPERATOR</th><th>MODELS</th><th class="num">RUNS (N)</th><th class="num">FIRST-TRY PASS</th>
-    <th class="num">PASS WITHIN BUDGET</th><th class="num">AVG REPAIR ROUNDS</th><th class="num">COST / RUN $</th><th class="num">API ERRORS</th></tr>
+  <tr><th>Operator</th><th>Models</th><th class="num">Runs (n)</th><th class="num">First-try pass</th>
+    <th class="num">Pass within budget</th><th class="num">Avg repair rounds</th><th class="num">Cost / run $</th><th class="num">API errors</th></tr>
   {% for c in comparison.rows %}<tr>
     <td class="mono">{{ c.operator }}</td><td>{{ c.pairing }}</td><td class="num">{{ c.n }}</td>
     <td class="num">{{ "%.0f%%"|format(c.first_try_rate * 100) if c.first_try_rate is not none else "—" }} <span class="faint">({{ c.first_try_pass }}/{{ c.n }})</span></td>

@@ -19,8 +19,8 @@ Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-poin
 **LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). A new one takes two files, or one
 command (`new-op`, below).
 
-**Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI
-showing recorded demo run #10. GitHub Pages only serves files, so nothing runs there: no
+**Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI:
+the front page, the results board and the recorded runs in `demo/`. GitHub Pages only serves files, so nothing runs there: no
 Agnes calls, no sandbox, no approvals. To use the real thing, run it locally (below).
 
 ---
@@ -209,7 +209,7 @@ to `compare_models.db`, so they don't crowd the main run list. The summary goes 
 Static, read-only snapshot of exported runs (this is what GitHub Pages serves from `docs/`):
 
 ```bash
-.venv/bin/python -m agneskernel.cli snapshot demo/run_10.json -o docs
+.venv/bin/python -m agneskernel.cli snapshot demo/run_*.json -o docs
 ```
 
 Rebuild it after changing the templates or exporting a new demo run, then commit `docs/`.
@@ -440,8 +440,10 @@ agneskernel/
   fleet/           `worker`, `fleet-run`, /fleet: the same kernels checked on several machines
   memory.py        past repairs, TF-IDF retrieval     memory_experiment.py  memory off vs on
   scaffold.py      `new-op`: an operator from an expression
-  ui.py            highlighter, graph, heat map      templates/     index.html, run.html
-demo/run_10.json   exported demo run (replayable offline)
+  home.py          the front page: numbers from the signed certificates, a run and the red team
+  ui.py            highlighter, graph, heat map      templates/     home.html, run.html, board.html, ...
+  static/          theme.css (add-on), bundled Archivo font + its licence
+demo/run_*.json    exported runs (replayable offline)
 docs/              generated snapshot served by GitHub Pages
 tests/             pytest suite (offline: fake client, fake benchmark where needed)
 ```

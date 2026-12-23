@@ -1,0 +1,89 @@
+"""The front page shows only what the evidence on disk supports."""
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from agneskernel import home, server
+from agneskernel.store import Store, load_export
+
+REPO = Path(__file__).parent.parent
+DEMO = REPO / "demo"
+
+
+@pytest.fixture(autouse=True)
+def approved(tmp_path, monkeypatch) -> Path:
+    """A copy of the real signed kernels, checked with the real public key (conftest hides both)."""
+    root = tmp_path / "approved"
+    shutil.copytree(REPO / "kernels" / "approved", root)
+    monkeypatch.setenv("AGNES_APPROVED_DIR", str(root))
+    monkeypatch.setenv("AGNES_PUBLIC_KEY", str(REPO / "keys" / "public.pem"))
+    return root
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGNES_DB_PATH", str(tmp_path / "t.db"))
+    return TestClient(server.app)
+
+
+def test_numbers_come_from_the_signed_certificates(approved):
+    kernels = home.approved_kernels()
+    assert len(kernels) >= 6
+    for k in kernels:
+        for dtype, d in k["dtypes"].items():
+            cert = json.loads((approved / k["operator"] / dtype / "certificate.json").read_text())["certificate"]
+            assert d["speedup"] == cert["performance"]["speedup"] and d["sha"] == cert["kernel_sha256"]
+
+
+def test_a_tampered_kernel_is_not_shown(approved):
+    before = {k["operator"]: set(k["dtypes"]) for k in home.approved_kernels()}
+    f = approved / "stencil5" / "float64" / "kernel.py"
+    f.write_text(f.read_text().replace("0.25", "0.26"))
+    after = {k["operator"]: set(k["dtypes"]) for k in home.approved_kernels()}
+    assert "float64" in before["stencil5"] and "float64" not in after["stencil5"]
+    assert {**after, "stencil5": before["stencil5"]} == before
+
+
+def test_tamper_changes_exactly_one_character():
+    assert home.tamper("out = 0.25 * s") == ("0.25", "0.26")
+    assert home.tamper("x = 1.0") is None and home.tamper("n = 3") is None
+
+
+def test_journey_explains_every_kernel_of_run_24():
+    store = Store(":memory:")
+    store.import_run(load_export(DEMO / "run_24.json"))
+    j = home.kernel_journey(store, home.approved_kernels())
+    flat = {k["label"]: k for r in j["rounds"] for k in r["kernels"]}
+    assert j["run_id"] == 24 and j["count"] == len(flat) == 9
+    assert sum(k["mark"] == "kept" for k in flat.values()) == 1
+    assert {label: k["stage"] for label, k in flat.items()} == {   # index into home.STAGES
+        "0A": 2, "0B": 1, "0C": 2, "1A": 4, "1B": 3, "1C": 4, "2A": 3, "2B": 5, "2C": 3}
+    assert "47 of 54" in flat["0A"]["text"] and "0.71×" in flat["1B"]["text"] and "3.44×" in flat["2B"]["text"]
+    assert "12 more fresh sets" in flat["2B"]["text"]
+    # Rule 5: no speedup is quoted for a kernel that failed a check of accuracy.
+    assert all("faster" not in k["text"] for k in flat.values() if k["mark"] == "bad" and k["stage"] in (0, 1, 2, 4))
+
+
+def test_home_page_without_any_runs_still_shows_the_kernels(client):
+    html = client.get("/").text
+    assert 'id="race"' in html and 'id="cert"' in html and 'id="red"' in html
+    assert 'id="journey"' not in html                       # no recorded run in this database
+    assert 'href="/dashboard"' in html and "proven" not in html.lower()
+    assert "https://fonts" not in html                      # works offline: the font is bundled
+    font = client.get(re.search(r'src: url\("([^"]+)"\)', html)[1])
+    assert font.status_code == 200 and font.content[:4] == b"wOF2"
+
+
+def test_home_page_with_nothing_approved(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(home, "approved_dir", lambda: tmp_path / "none")
+    r = client.get("/")
+    assert r.status_code == 200 and "times faster" not in r.text and 'id="race"' not in r.text
+
+
+def test_dashboard_is_the_working_page(client):
+    assert "Kernel runs" in client.get("/dashboard").text

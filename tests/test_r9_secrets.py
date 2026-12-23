@@ -103,6 +103,6 @@ def test_browser_never_receives_the_key_even_from_old_rows(monkeypatch):
         st.conn.execute("UPDATE attempts SET error = ? WHERE run_id = ?", (f"old {SECRET}", run_id))
         st.conn.commit()
     html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
-    index = server.index(page("/")).body.decode()
+    index = server.dashboard(page("/dashboard")).body.decode()
     assert SECRET not in html and SECRET not in index
     assert SECRET not in json.dumps(server.list_runs()) and SECRET not in json.dumps(server.get_run(run_id))

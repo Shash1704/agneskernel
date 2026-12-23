@@ -4,9 +4,10 @@ GitHub Pages can only serve files, so it cannot run the pipeline, call Agnes or 
 review. Instead we render the same templates and view code the live server uses, from
 export files (which already have local paths scrubbed), and write plain HTML:
 
-    out/index.html             the dashboard of the featured run (like the server's "/")
+    out/index.html             the front page (home.py), like the server's "/"
     out/runs/<id>/index.html   one dashboard per run
     out/board/index.html       the results board of the exported runs (calculator read-only)
+    out/assets/                the bundled font and its licence
 
 GitHub Pages lets browsers keep a page for 10 minutes, so every internal link carries
 ?v=<build hash>: a rebuilt site always gets new URLs and is fetched fresh.
@@ -21,14 +22,13 @@ import shutil
 from contextlib import closing
 from pathlib import Path
 
+from agneskernel.certify import approved_dir
+from agneskernel.home import home_context
 from agneskernel.results import results_dir
 from agneskernel.server import (
     TEMPLATES,
     board_context,
-    featured_run_id,
-    index_context,
     run_page_context,
-    run_summaries,
 )
 from agneskernel.store import Store, load_export
 
@@ -50,17 +50,20 @@ def build_version(exports: list[Path]) -> str:
     for f in [*map(Path, exports), *sorted((pkg / "templates").rglob("*.html")),
               *sorted((pkg / "static").glob("*.css")),
               *sorted(results_dir().glob("*.json")),
+              *sorted(f for f in approved_dir().glob("*/*/*") if f.is_file()),
+              pkg / "redteam" / "latest.json", pkg / "home.py",
               pkg / "ui.py", pkg / "server.py", pkg / "snapshot.py", pkg / "results.py"]:
         h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 
 def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL) -> list[Path]:
-    """Render the runs page and one page per exported run into out_dir. Returns the files written."""
+    """Render the front page, the board and one page per exported run into out_dir. Returns the files written."""
     out_dir = Path(out_dir)
     # Only replace what we generate; anything else in the folder is left alone.
     shutil.rmtree(out_dir / "runs", ignore_errors=True)
     shutil.rmtree(out_dir / "board", ignore_errors=True)
+    shutil.rmtree(out_dir / "assets", ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("")  # serve files as-is (no Jinja-like processing by Pages)
 
@@ -72,24 +75,28 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
 
         # Links are relative so the site works under github.io/<repo>/ and from disk.
         v = f"?v={build_version(exports)}"
-        root_runs = "runs/{}/index.html" + v
-        featured = featured_run_id(run_summaries(store))
-        if featured is None:
-            ctx, page = index_context(store, run_url=root_runs), "index.html"
-        else:
-            ctx, page = run_page_context(store, featured, run_url=root_runs), "run.html"
-        ctx.update(common, home="index.html" + v, run_url=root_runs, board_url="board/index.html" + v)
-        written.append(_write(out_dir / "index.html", TEMPLATES.get_template(page).render(ctx)))
+        # What "See the runs" opens: the run the front page tells, else the newest. (The server's
+        # /dashboard prefers a run waiting for review, but nobody can review anything here.)
+        front = home_context(store)
+        featured = front["journey"]["run_id"] if front["journey"] else max(run_ids)
+        links = lambda up: {"home": f"{up}index.html{v}", "runs_url": f"{up}runs/{featured}/index.html{v}",
+                            "run_url": f"{up}runs/{{}}/index.html{v}", "board_url": f"{up}board/index.html{v}",
+                            "font_url": f"{up}assets/archivo-latin.woff2"}
+        for name in ("archivo-latin.woff2", "archivo-OFL.txt"):
+            (out_dir / "assets").mkdir(exist_ok=True)
+            shutil.copy(Path(__file__).parent / "static" / name, out_dir / "assets" / name)
+
+        ctx = {**front, **common, **links("")}
+        written.append(_write(out_dir / "index.html", TEMPLATES.get_template("home.html").render(ctx)))
 
         for run_id in run_ids:
-            ctx = run_page_context(store, run_id, run_url="../{}/index.html" + v)
-            ctx.update(common, home="../../index.html" + v, run_url="../{}/index.html" + v,
-                       board_url="../../board/index.html" + v)
+            ctx = run_page_context(store, run_id, run_url=links("../../")["run_url"])
+            ctx.update(common, **links("../../"))
             page = out_dir / "runs" / str(run_id) / "index.html"
             written.append(_write(page, TEMPLATES.get_template("run.html").render(ctx)))
 
         ctx = board_context(store)
-        ctx.update(common, home="../index.html" + v, run_url="../runs/{}/index.html" + v, board_url="index.html" + v)
+        ctx.update(common, **links("../"))
         written.append(_write(out_dir / "board" / "index.html", TEMPLATES.get_template("board.html").render(ctx)))
     return written
 

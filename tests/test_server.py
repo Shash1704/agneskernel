@@ -100,10 +100,11 @@ def test_pages_render_and_never_contain_the_key(monkeypatch):
         assert expected in html, expected
     assert "proven" not in html.lower()
 
-    index = server.index(page("/")).body.decode()
+    index = server.dashboard(page("/dashboard")).body.decode()
     assert f"/runs/{run_id}/page" in index and "awaiting review" in index
 
-    for text in (html, index, json.dumps(server.get_run(run_id)), json.dumps(server.list_runs())):
+    front = server.home_page(page("/")).body.decode()
+    for text in (html, index, front, json.dumps(server.get_run(run_id)), json.dumps(server.list_runs())):
         assert SECRET not in text
 
 
@@ -170,14 +171,14 @@ def test_featured_run_prefers_reviewable_runs():
     assert server.featured_run_id([]) is None
 
 
-def test_landing_page_is_the_featured_runs_dashboard(monkeypatch):
-    empty = server.index(page("/")).body.decode()
+def test_dashboard_is_the_featured_run(monkeypatch):
+    empty = server.dashboard(page("/dashboard")).body.decode()
     assert "No runs yet" in empty and 'id="start-btn"' in empty        # first visit: start a run
 
     use_fake(monkeypatch, [reply(GOOD_NUMBA)])
     run_id = start_and_finish()
-    html = server.index(page("/")).body.decode()
-    assert f"Run #{run_id} · softmax" in html and 'class="cell"' in html   # heat map on the landing page
+    html = server.dashboard(page("/dashboard")).body.decode()
+    assert f"Run #{run_id} · softmax" in html and 'class="cell"' in html   # heat map on the dashboard
     assert 'href="#runs"' in html and 'id="run-pick"' in html and 'id="start-btn"' in html
 
 

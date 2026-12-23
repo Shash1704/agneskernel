@@ -6,114 +6,114 @@
         "allclose_ok": true,
         "check": "ulp",
         "max_abs": 5.617333549722721e-13,
-        "max_ulp_base": 0.6176323555016365,
+        "max_ulp_base": 0.9264485332524549,
         "max_ulp_cand": 0.6176323555016365,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 1.4019690586383533,
+        "rel_l2": 1.0816205030514903,
         "ulp_ratio": 0.30881617775081827
       },
       "float64/16x384/large_offset": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 1.7474910407599964e-12,
-        "max_ulp_base": 0.30622743169443806,
-        "max_ulp_cand": 0.4241790945260288,
+        "max_abs": 1.8411938640383596e-12,
+        "max_ulp_base": 0.5460817533647193,
+        "max_ulp_cand": 0.28428030837662266,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 4.368469168573022e-13,
-        "ulp_ratio": 0.2120895472630144
+        "rel_l2": 7.833978225077184e-13,
+        "ulp_ratio": 0.14214015418831133
       },
       "float64/16x384/mixed_sign": {
         "allclose_ok": true,
         "check": "ulp",
         "max_abs": 6.661338147750939e-16,
-        "max_ulp_base": 1.67593353317068,
-        "max_ulp_cand": 1.4237845714081785,
+        "max_ulp_base": 1.4518700707968897,
+        "max_ulp_cand": 1.7882333077685109,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 1.0286045536299424e-16,
-        "ulp_ratio": 0.7118922857040892
+        "rel_l2": 1.1581995071271723e-16,
+        "ulp_ratio": 0.8941166538842554
       },
       "float64/16x384/non_contiguous": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 2.220446049250313e-15,
-        "max_ulp_base": 3.9663898513330884,
-        "max_ulp_cand": 1.3587244964929723,
+        "max_abs": 2.6645352591003757e-15,
+        "max_ulp_base": 3.7717948508625123,
+        "max_ulp_cand": 1.9259493281884124,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 3.044039369111245e-16,
-        "ulp_ratio": 0.3425594929949486
+        "rel_l2": 2.925496852719574e-16,
+        "ulp_ratio": 0.5106187914085512
       },
       "float64/16x384/normal": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 8.881784197001252e-16,
-        "max_ulp_base": 1.4190266974377026,
-        "max_ulp_cand": 1.4190266974377026,
+        "max_abs": 4.440892098500626e-16,
+        "max_ulp_base": 1.571485821328915,
+        "max_ulp_cand": 1.6249550070478578,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 7.130735376130021e-17,
-        "ulp_ratio": 0.7095133487188513
+        "rel_l2": 8.315585086848565e-17,
+        "ulp_ratio": 0.8124775035239289
       },
       "float64/16x384/tiny": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 2.7755575615628914e-17,
-        "max_ulp_base": 1.5015354698634047,
-        "max_ulp_cand": 1.2044374496858872,
+        "max_abs": 1.3877787807814457e-17,
+        "max_ulp_base": 1.299318439703946,
+        "max_ulp_cand": 1.5266613563135365,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 3.31944200722878e-17,
-        "ulp_ratio": 0.6022187248429436
+        "rel_l2": 8.607471578021603e-17,
+        "ulp_ratio": 0.7633306781567682
       },
       "float64/16x384/wide_range": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 3.552713678800501e-15,
-        "max_ulp_base": 2.3514089861636265,
-        "max_ulp_cand": 1.5917006766799497,
+        "max_abs": 5.329070518200751e-15,
+        "max_ulp_base": 2.6920107696578617,
+        "max_ulp_cand": 2.6095220544448274,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 1.3699880477334e-16,
-        "ulp_ratio": 0.6769135807704992
+        "rel_l2": 1.3412220590491368e-16,
+        "ulp_ratio": 0.9693579549744825
       },
       "float64/16x384/with_inf": {
         "allclose_ok": true,
         "check": "ulp",
         "max_abs": 8.881784197001252e-16,
-        "max_ulp_base": 1.9048878397455196,
-        "max_ulp_cand": 1.6389256337592055,
+        "max_ulp_base": 1.8316261968345489,
+        "max_ulp_cand": 1.70186656361657,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 1.2212657444285387e-16,
-        "ulp_ratio": 0.8194628168796028
+        "rel_l2": 1.3049921740210766e-16,
+        "ulp_ratio": 0.850933281808285
       },
       "float64/16x384/with_nan": {
         "allclose_ok": true,
         "check": "ulp",
         "max_abs": 8.881784197001252e-16,
-        "max_ulp_base": 1.9626667154926545,
-        "max_ulp_cand": 1.9626667154926545,
+        "max_ulp_base": 1.7473437926440019,
+        "max_ulp_cand": 1.7473437926440019,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 8.473405155592579e-17,
-        "ulp_ratio": 0.9813333577463272
+        "rel_l2": 1.0522594618609137e-16,
+        "ulp_ratio": 0.8736718963220009
       },
       "float64/1x7/constant_rows": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 1.4043333874306803e-13,
+        "max_abs": 2.8086667748613606e-13,
         "max_ulp_base": 0.6176323555016365,
         "max_ulp_cand": 0.0,
         "oracle": "mpmath",
@@ -125,74 +125,74 @@
       "float64/1x7/large_offset": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 2.5229818234606682e-12,
-        "max_ulp_base": 0.09912700793015711,
-        "max_ulp_cand": 0.5944984113743644,
+        "max_abs": 1.6324719354088302e-12,
+        "max_ulp_base": 0.32051015783427694,
+        "max_ulp_cand": 0.12822031091572303,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 2.5229267891474483e-12,
-        "ulp_ratio": 0.2972492056871822
+        "rel_l2": 1.6322468018242287e-12,
+        "ulp_ratio": 0.06411015545786151
       },
       "float64/1x7/mixed_sign": {
         "allclose_ok": true,
         "check": "ulp",
         "max_abs": 0.0,
-        "max_ulp_base": 0.6934197987770645,
-        "max_ulp_cand": 0.6934197987770645,
+        "max_ulp_base": 0.4766706511520521,
+        "max_ulp_cand": 0.4766706511520521,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
         "rel_l2": 0.0,
-        "ulp_ratio": 0.34670989938853225
+        "ulp_ratio": 0.23833532557602605
       },
       "float64/1x7/non_contiguous": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 0.0,
-        "max_ulp_base": 0.3588513839800729,
-        "max_ulp_cand": 0.3588513839800729,
+        "max_abs": 2.220446049250313e-16,
+        "max_ulp_base": 0.8465290989365678,
+        "max_ulp_cand": 0.6749385335145258,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 0.0,
-        "ulp_ratio": 0.17942569199003644
+        "rel_l2": 8.392534557316767e-17,
+        "ulp_ratio": 0.3374692667572629
       },
       "float64/1x7/normal": {
         "allclose_ok": true,
         "check": "ulp",
         "max_abs": 0.0,
-        "max_ulp_base": 0.5733355925135443,
-        "max_ulp_cand": 0.5733355925135443,
+        "max_ulp_base": 0.7125915701407994,
+        "max_ulp_cand": 0.7125915701407994,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
         "rel_l2": 0.0,
-        "ulp_ratio": 0.28666779625677213
+        "ulp_ratio": 0.3562957850703997
       },
       "float64/1x7/tiny": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 0.0,
-        "max_ulp_base": 0.32330114141020344,
-        "max_ulp_cand": 0.32330114141020344,
+        "max_abs": 1.734723475976807e-18,
+        "max_ulp_base": 0.3536488873191054,
+        "max_ulp_cand": 0.23447018304458664,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 0.0,
-        "ulp_ratio": 0.16165057070510172
+        "rel_l2": 2.426873423811709e-17,
+        "ulp_ratio": 0.11723509152229332
       },
       "float64/1x7/wide_range": {
         "allclose_ok": true,
         "check": "ulp",
-        "max_abs": 5.551115123125783e-17,
-        "max_ulp_base": 0.3511571684467229,
-        "max_ulp_cand": 0.20999736704776756,
+        "max_abs": 4.440892098500626e-16,
+        "max_ulp_base": 0.2621305869683544,
+        "max_ulp_cand": 0.8183774014519812,
         "oracle": "mpmath",
         "oracle_note": "",
         "passed": true,
-        "rel_l2": 2.3457742824394133e-17,
-        "ulp_ratio": 0.10499868352388378
+        "rel_l2": 1.9828384742826662e-16,
+        "ulp_ratio": 0.4091887007259906
       },
       "float64/1x7/with_inf": {
         "allclose_ok": true,
@@ -233,13 +233,13 @@
       "float64/512x4096/large_offset": {
         "allclose_ok": true,
         "check": "tolerance",
-        "max_abs": 3.693489958322971e-12,
+        "max_abs": 1.885158695813516e-12,
         "max_ulp_base": null,
         "max_ulp_cand": null,
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 8.356365168300976e-13,
+        "rel_l2": 9.614026451129368e-13,
         "ulp_ratio": null
       },
       "float64/512x4096/mixed_sign": {
@@ -251,31 +251,31 @@
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 5.103791448009797e-17,
+        "rel_l2": 9.975754379325346e-17,
         "ulp_ratio": null
       },
       "float64/512x4096/non_contiguous": {
         "allclose_ok": true,
         "check": "tolerance",
-        "max_abs": 8.43769498715119e-15,
+        "max_abs": 8.881784197001252e-15,
         "max_ulp_base": null,
         "max_ulp_cand": null,
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 7.825827698365841e-16,
+        "rel_l2": 7.846135408447748e-16,
         "ulp_ratio": null
       },
       "float64/512x4096/normal": {
         "allclose_ok": true,
         "check": "tolerance",
-        "max_abs": 1.7763568394002505e-15,
+        "max_abs": 1.3322676295501878e-15,
         "max_ulp_base": null,
         "max_ulp_cand": null,
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 6.002164841510689e-17,
+        "rel_l2": 1.0555598625825498e-16,
         "ulp_ratio": null
       },
       "float64/512x4096/tiny": {
@@ -287,34 +287,22 @@
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 2.2756899651208598e-17,
+        "rel_l2": 8.658897790791762e-17,
         "ulp_ratio": null
       },
       "float64/512x4096/wide_range": {
         "allclose_ok": true,
         "check": "tolerance",
-        "max_abs": 1.0658141036401503e-14,
+        "max_abs": 7.105427357601002e-15,
         "max_ulp_base": null,
         "max_ulp_cand": null,
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 8.276857453604853e-17,
+        "rel_l2": 1.0162092810422045e-16,
         "ulp_ratio": null
       },
       "float64/512x4096/with_inf": {
-        "allclose_ok": true,
-        "check": "tolerance",
-        "max_abs": 1.7763568394002505e-15,
-        "max_ulp_base": null,
-        "max_ulp_cand": null,
-        "oracle": "none",
-        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
-        "passed": true,
-        "rel_l2": 6.43392968607804e-17,
-        "ulp_ratio": null
-      },
-      "float64/512x4096/with_nan": {
         "allclose_ok": true,
         "check": "tolerance",
         "max_abs": 1.3322676295501878e-15,
@@ -323,7 +311,19 @@
         "oracle": "none",
         "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
         "passed": true,
-        "rel_l2": 5.587398722041518e-17,
+        "rel_l2": 1.069806790589602e-16,
+        "ulp_ratio": null
+      },
+      "float64/512x4096/with_nan": {
+        "allclose_ok": true,
+        "check": "tolerance",
+        "max_abs": 1.7763568394002505e-15,
+        "max_ulp_base": null,
+        "max_ulp_cand": null,
+        "oracle": "none",
+        "oracle_note": "float64 large cases: tolerance check only (no wider precision on this machine, and over 10,000 elements is too slow for mpmath)",
+        "passed": true,
+        "rel_l2": 1.0357422369614443e-16,
         "ulp_ratio": null
       }
     },
@@ -356,28 +356,28 @@
   "operator": "layernorm",
   "performance": {
     "baseline": "NumPy",
-    "baseline_median_ns": 2077812.5,
+    "baseline_median_ns": 1921250.0,
     "energy_saving_pct": null,
-    "kernel_median_ns": 510708.0,
+    "kernel_median_ns": 1509250.0,
     "mann_whitney_p": 1.5099296795810782e-11,
     "pinned": false,
     "repeats": 30,
     "roofline": {
       "baseline": {
-        "achieved_gbps": 16.14892200330877,
-        "achieved_gflops": 5.046538126033991,
+        "achieved_gbps": 17.4648962914769,
+        "achieved_gflops": 5.457780091086533,
         "attainable_gflops": 38.503125,
         "intensity": 0.3125,
-        "pct_of_cache_roof": 9.00162876438616,
-        "pct_of_roofline": 13.106827370593923
+        "pct_of_cache_roof": 9.735170731035064,
+        "pct_of_roofline": 14.174901624443555
       },
       "kernel": {
-        "achieved_gbps": 65.70179437173492,
-        "achieved_gflops": 20.531810741167163,
+        "achieved_gbps": 22.232520788471096,
+        "achieved_gflops": 6.947662746397218,
         "attainable_gflops": 38.503125,
         "intensity": 0.3125,
-        "pct_of_cache_roof": 36.623073785805424,
-        "pct_of_roofline": 53.32505021648805
+        "pct_of_cache_roof": 12.39270946960485,
+        "pct_of_roofline": 18.044412619487947
       }
     },
     "shape": [
@@ -385,11 +385,11 @@
       4096
     ],
     "significant": true,
-    "single_thread_speedup": 0.973890823713559,
-    "speedup": 4.06849412971796,
+    "single_thread_speedup": 0.22750048079442653,
+    "speedup": 1.2729832698360113,
     "speedup_ci95": [
-      3.9706906906906907,
-      4.112700380155459
+      1.2597176485417618,
+      1.289872542227424
     ],
     "threads": 10
   }

@@ -8,7 +8,8 @@ JSON API
     GET  /runs/{id}                         one run with attempts, gate + bench results
     POST /runs/{id}/review {decision, note} approve | reject (only when awaiting_review)
 HTML
-    GET  /                                  run list + "start run" form
+    GET  /                                  front page: approved kernels, one run, certificate, red team (home.py)
+    GET  /dashboard                         the run that needs attention, all runs, "start run" form
     GET  /runs/{id}/page                    run page: diff, accuracy, speedup, cost, review
     GET  /board                             results board, roofline of all kernels, savings calculator
     GET  /fleet                             approved kernels x machines (M15; its API is in fleet/coordinator.py)
@@ -39,6 +40,7 @@ from typing import Literal
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from pydantic import BaseModel, Field
@@ -51,6 +53,7 @@ from agneskernel.energy import NOT_MEASURED
 from agneskernel.fleet.coordinator import LanGuard, fleet_context
 from agneskernel.fleet.coordinator import router as fleet_router
 from agneskernel.gate import GateReport, coverage_lines
+from agneskernel.home import home_context
 from agneskernel.inputs import new_seed
 from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
@@ -89,7 +92,8 @@ TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Every error shown in a page also passes through redact (R9), even rows stored before it existed.
 TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
-TEMPLATES.env.globals.update(home="/", run_url="/runs/{}/page", board_url="/board", static=False)
+TEMPLATES.env.globals.update(home="/", runs_url="/dashboard", run_url="/runs/{}/page", board_url="/board",
+                             font_url="/static/archivo-latin.woff2", static=False)
 TEMPLATES.env.globals.update(ui_extensions())
 ACTIVE = {"queued", "running"}
 
@@ -104,6 +108,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="AgnesKernel", lifespan=lifespan)
 app.add_middleware(LanGuard)      # other machines: read pages and use the worker API, nothing else
 app.include_router(fleet_router)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")   # the font
 _run_lock = threading.Lock()
 
 # Swappable for tests (a FakeAgnesClient) without touching the network.
@@ -340,8 +345,15 @@ def run_summaries(store: Store, limit: int = 50) -> list[dict]:
 
 
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request):
-    """Landing page: the dashboard of the run that most needs attention (all runs are a tab).
+def home_page(request: Request):
+    """Front page for a visitor: the results and why to trust them. Work happens on /dashboard."""
+    with closing(open_store()) as store:
+        return TEMPLATES.TemplateResponse(request, "home.html", home_context(store))
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard(request: Request):
+    """Working page: the dashboard of the run that most needs attention (all runs are a tab).
     With no runs yet it is the plain runs page with the Start control."""
     with closing(open_store()) as store:
         runs = run_summaries(store)

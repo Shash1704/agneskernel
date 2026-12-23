@@ -132,7 +132,7 @@ def _esc(s: str) -> str:
 def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | None,
                    final_id: int | None = None) -> Markup:
     """One row per attempt: [Round n] -> Extract -> Safety -> Sandbox -> Gate -> Benchmark,
-    with a purple curve from the failed stage of the candidate a round started from to that
+    with an orange curve from the failed stage of the candidate a round started from to that
     round, and a Review node after the kernel up for approval (`final_id`; without it, after
     every verified, faster attempt)."""
     if not attempts:
@@ -216,22 +216,22 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 # --- accuracy heat map ---------------------------------------------------------------
 # Each hidden test case is one cell. Its "heat" is how much of the tolerance budget the
 # kernel used at its worst element: |out - ref| / (atol + rtol * |ref|). 1.0 is the
-# pass/fail line, so navy cells are far inside tolerance and red cells failed.
+# pass/fail line, so dark cells are far inside tolerance and red cells failed.
 
-# Spot colours of the print palette: navy ink -> violet -> pink -> orange -> red (failed).
-HEAT_STOPS = [(0.0, (16, 24, 52)), (0.35, (91, 61, 245)), (0.62, (231, 166, 242)),
-              (0.85, (255, 122, 47)), (1.0, (216, 54, 27))]
+# The night palette: dim violet -> violet -> pink -> orange -> red (failed).
+HEAT_STOPS = [(0.0, (51, 36, 106)), (0.35, (124, 92, 255)), (0.62, (242, 160, 247)),
+              (0.85, (255, 127, 54)), (1.0, (255, 74, 54))]
 
 
 def heat_color(t: float) -> str:
-    """t in [0, 1] -> hex colour on a navy -> violet -> pink -> orange -> red scale."""
+    """t in [0, 1] -> hex colour on a dim violet -> violet -> pink -> orange -> red scale."""
     t = min(max(t, 0.0), 1.0)
     for (t0, c0), (t1, c1) in itertools.pairwise(HEAT_STOPS):
         if t <= t1:
             f = (t - t0) / (t1 - t0)
             r, g, b = (round(a + (z - a) * f) for a, z in zip(c0, c1, strict=True))
             return f"#{r:02x}{g:02x}{b:02x}"
-    return "#d8361b"
+    return "#ff4a36"
 
 
 def tolerance_used(case: dict, rtol: float, atol: float) -> float:
@@ -245,7 +245,7 @@ def tolerance_used(case: dict, rtol: float, atol: float) -> float:
 
 
 def _heat_t(ratio: float) -> float:
-    # Log scale: 1e-7 of the budget -> navy, 100% -> 0.9 (orange), failed -> 1.0 (red).
+    # Log scale: 1e-7 of the budget -> dim violet, 100% -> 0.9 (orange), failed -> 1.0 (red).
     if ratio == float("inf"):
         return 1.0
     if ratio <= 0:

@@ -134,7 +134,8 @@ M11) next to Agnes's, with source = your folder name. See `kernels/external/exam
 ## 6. UI polish: `agneskernel/static/theme.css` and `agneskernel/templates/partials/*.html`
 
 - `theme.css` is inlined after the built-in styles on every page, including the GitHub
-  Pages snapshot. Override the colour variables in `:root { ... }`. It must not contain
+  Pages snapshot. Override the colour variables in `:root { ... }` (the site is dark:
+  orange = the kernel or a win, pink = slower or a problem spot). It must not contain
   `</`.
 - Every `partials/*.html` is included at the end of every page, in file-name order.
 

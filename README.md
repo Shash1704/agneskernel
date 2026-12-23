@@ -20,8 +20,8 @@ Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-poin
 command (`new-op`, below).
 
 **Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI:
-the front page, the results board and the recorded runs in `demo/`. GitHub Pages only serves files, so nothing runs there: no
-Agnes calls, no sandbox, no approvals. To use the real thing, run it locally (below).
+the front page, the results board and the recorded runs in `demo/`. GitHub Pages only serves files, so
+nothing runs there: no Agnes calls, no sandbox, no approvals. To use the real thing, run it locally (below).
 
 ---
 
@@ -162,23 +162,20 @@ Start the web UI, then open http://127.0.0.1:8000:
 .venv/bin/uvicorn agneskernel.server:app --port 8000
 ```
 
-The runs page puts the kernels waiting for your review first, with a **Start run** control
-at the top right. Each run page has tabs:
-
-- **Overview**: a one-line next step (e.g. "read the code, then approve or reject it"), an
-  accuracy heat map of all 54 hidden test cases (each cell coloured by how much of its
-  tolerance the kernel used: dark = far inside, white = failed; click a cell for details),
-  speedup, repair rounds, timing spread, tokens per round, and Approve / Reject.
-- **Attempts**: the pipeline graph per round, with each round's error, tokens and prompt.
-- **Code**: reference vs candidate side by side, or as a diff, with a Copy button.
-- **Accuracy** and **Benchmark**: the full tables.
+- **`/`**: the front page. The race against NumPy/SciPy (all cores or one), one run's kernels and why each
+  stopped, a certificate you can try to break, and the red-team results. Every number is read from the signed
+  certificates, a recorded run or the saved red-team file.
+- **`/dashboard`**: the run that needs attention. Its tabs are **Summary** (accuracy, speed and the Approve /
+  Reject decision, with a heat map of every hidden test), **Code** (side by side, changes, or edit before
+  approving), **Rounds**, **Details** (every test and timing) and **All runs**, with **New run** at the top right.
+- **`/board`**, **`/redteam`** and **`/fleet`** are described below.
 
 The API key never reaches the browser.
 
 ### Results board, savings, model comparison (M11)
 
-`/board` (also `python -m agneskernel.cli board`) shows the newest result for every operator ×
-dtype × source: Agnes runs and the kernels in `kernels/external/`. A speedup appears only if,
+`/board` (also `python -m agneskernel.cli board`) shows, for every operator × dtype × source, the
+approved kernel, or the newest result where none is approved (a newer failed run is named): Agnes runs and the kernels in `kernels/external/`. A speedup appears only if,
 in the same run, the kernel was verified within tolerance, passed the sanity check, and its 95%
 confidence interval lies above 1×; otherwise the row says why. Each speedup is shown with its CI,
 the kernel's worst ULP error next to NumPy's, its % of the roofline, repair rounds and cost.
@@ -249,16 +246,42 @@ with generic edge cases. Operator-specific cases, relations and `exact()` are le
 person, and the command says so. A broken spec is explained in plain English, for example
 `specs/swish.yaml: unknown key `tolerance`; did you mean `tolerances`?`.
 
-## Demo script (Review 1)
+## Demo script
 
-1. `pytest -q`: all tests pass offline.
-2. `cli run softmax`: a live run. Point out each attempt's result, the per-case-kind accuracy
-   table, and the benchmark table.
-3. Open the UI and walk through the run page, then approve or reject.
-4. **If the network or API fails:** run `cli replay demo/run_10.json`. That run was repaired
-   twice. Its first kernel used `np.NINF`, which was removed in NumPy 2.0 (`runtime`). The
-   repair hit a Numba type error (`compile`). The second repair was verified within
-   tolerance. Replay reproduces `runtime -> compile -> verified` with no internet.
+Start the app on throwaway copies, so nothing done on stage can change the real run log or replace a signed kernel:
+
+```bash
+.venv/bin/python -m agneskernel.cli demo
+```
+
+1. **Front page:** the race. Switch to one core and say plainly that most of the gain is from using every core.
+2. **Nine kernels tried, one kept:** pick 1A, which passed every check once and then failed on fresh inputs.
+3. **Certificate:** change one character and it is rejected.
+4. **Open the app → New run:** a live run (needs the Agnes API). Or open run #10, which is waiting for a decision,
+   and approve it. That signs a new certificate if this laptop has the private key, in the copy only.
+5. **If the network or API fails:** replay a recording. The model replies are the recorded ones; every check and
+   timing runs again live, with no internet.
+
+```bash
+.venv/bin/python -m agneskernel.cli replay demo/run_10.json
+```
+
+| Recording | Operator | What happens | About |
+|---|---|---|---|
+| `run_10` | softmax | runtime → compile → verified (its first kernel used `np.NINF`, removed in NumPy 2.0) | 20 s |
+| `run_23` | softmax | two of three first tries accepted | 25 s |
+| `run_22` | RMSNorm | repaired in round 1 | 35 s |
+| `run_19` | LayerNorm | repaired in round 1 | 35 s |
+| `run_25` | stencil | one unsafe kernel blocked, then repaired | 65 s |
+| `run_26` | GELU | two of three first tries accepted | 75 s |
+| `run_24` | sparse × dense | accurate but too slow, then made faster | 80 s |
+
+All seven matched their recordings on 22–23 Dec 2026. `demo/demo.db` holds the same runs; after exporting a new one,
+rebuild it:
+
+```bash
+.venv/bin/python -m agneskernel.cli demo-db demo/run_*.json
+```
 
 ## Approved kernels
 
@@ -274,6 +297,11 @@ SciPy for the sparse kernel, and runs on one core.
 | LayerNorm | 19 | 2.33× (2.29–2.38) | 4.07× (3.97–4.11) | 6 |
 | Softmax | 23 | 2.09× (2.07–2.11) | 3.16× (3.04–3.20) | 3 |
 | RMSNorm | 22 | 1.58× (1.54–1.60) | 1.68× (1.65–1.69) | 6 |
+
+![Roofline: every approved kernel against this machine's limits](demo/roofline.svg)
+
+The slanted line is what memory bandwidth allows, the flat ones what the processor can compute. Grey is the
+NumPy/SciPy baseline, orange the approved kernel, and small hollow points are our own hand-written examples.
 
 Runs 17–26 were 10 live runs: 9 ended with a kernel for review and 1 (run 21, LayerNorm) was rejected. The
 reviewer rejected runs 18 and 20 because their kernels failed some fresh hidden inputs. Check the signatures with
@@ -443,20 +471,22 @@ agneskernel/
   home.py          the front page: numbers from the signed certificates, a run and the red team
   ui.py            highlighter, graph, heat map      templates/     home.html, run.html, board.html, ...
   static/          theme.css (add-on), bundled Archivo font + its licence
-demo/run_*.json    exported runs (replayable offline)
+demo/              exported runs (replayable offline) and demo.db, built from them (demo.py)
 docs/              generated snapshot served by GitHub Pages
 tests/             pytest suite (offline: fake client, fake benchmark where needed)
 ```
 
 ## Known limitations
 
-- **Not yet run on Linux/WSL2**, the target for benchmarks, so core pinning and rlimits are
-  untested. All numbers above are from macOS.
-- Repair-model costs show $0 until its price is configured.
-- The repair model (`agnes-2.5-flash`) often fails at Numba type errors (run 7). Repair
-  succeeded in runs 5, 9 and 10.
-- Server tests call the route functions directly. FastAPI's `TestClient` needs `httpx`,
-  which is not in our stack.
+- **Speeds are measured on one machine**, an Apple M5 (macOS): no core pinning, no sandbox memory/CPU limits, no
+  energy reading, and no wider precision, so large float64 cases get a tolerance check only. On Linux, GitHub runs
+  the test suite and re-checks the accuracy of every approved kernel, but does not time them.
+- Most of the speedup comes from using all cores. On one core, 4 of the 6 approved float64 kernels are slower than
+  the original.
+- Passing tests is evidence, not proof: a kernel that fails very rarely can still pass every fresh input set.
+- Repair-model costs show $0 until its price is configured, so total costs are understated.
+- The repair model sometimes spends its whole output limit on reasoning and returns no code (`syntax`).
+- The fleet has not been run on a second machine, and `compare-models` has not been run.
 - Small additions beyond the original plan: `pyyaml` (YAML specs) and `jinja2` (pages);
   extra DB columns `runs.dtypes`, `runs.error`, `attempts.finish_reason` and
   `attempts.reasoning_tokens`.

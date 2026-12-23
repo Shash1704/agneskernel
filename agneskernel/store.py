@@ -303,7 +303,9 @@ class Store:
     # --- results board (M11) --------------------------------------------------------
 
     def latest_results(self) -> list[ResultRow]:
-        """The newest finished run per operator x dtype, as board rows (source "agnes").
+        """One board row (source "agnes") per operator x dtype: the newest approved run, because that is
+        the kernel in use, or the newest finished run when none is approved. A newer run that ended
+        differently is named in the row's note, so a later rejection is never hidden.
 
         Runs still going, and runs that ended in "error" (API down, budget, crash), say nothing
         about a kernel and are skipped. Human-edit attempts do not count as repair rounds.
@@ -311,11 +313,15 @@ class Store:
         from agneskernel.results import FINISHED_SKIP, make_row  # results builds on this layer's data
 
         rows: dict[tuple[str, str], ResultRow] = {}
-        for run in self.conn.execute("SELECT * FROM runs ORDER BY id DESC").fetchall():
+        for run in self.conn.execute("SELECT * FROM runs ORDER BY status = 'approved' DESC, id DESC").fetchall():
             run = dict(run)
             if run["status"] in FINISHED_SKIP:
                 continue
-            dtypes = [d for d in json.loads(run["dtypes"]) if (run["operator"], d) not in rows]
+            tested = json.loads(run["dtypes"])
+            for row in (rows[(run["operator"], d)] for d in tested if (run["operator"], d) in rows):
+                if run["id"] > row.run_id and not row.note:      # the row shows an older, approved run
+                    row.note = f"newer run #{run['id']}: {run['status'].replace('_', ' ')}"
+            dtypes = [d for d in tested if (run["operator"], d) not in rows]
             if not dtypes:
                 continue
             attempts = self.attempts(run["id"])

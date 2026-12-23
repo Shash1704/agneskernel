@@ -111,6 +111,14 @@ def test_plot_is_an_inline_svg():
     assert svg.startswith("<svg") and "</svg>" in svg
 
 
+def test_many_kernels_get_numbers_and_a_key():
+    pts = [{"label": f"op{i} f32", "side": side, "intensity": 0.5, "gflops": g}
+           for i in range(5) for side, g in (("baseline", 5.0), ("kernel", 40.0 + i))]
+    pts.append({"label": "op f32 (other)", "side": "kernel", "quiet": True, "intensity": 0.5, "gflops": 50.0})
+    svg = roofline.plot_svg(pts, PEAKS)
+    assert all(f"op{i} f32" in svg for i in range(5)) and "other" not in svg   # matplotlib keeps the text as comments
+
+
 # --- verdicts -----------------------------------------------------------------------------
 
 def _bench(speedup, ci, suspicious=False):

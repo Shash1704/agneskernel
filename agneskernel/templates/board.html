@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# Results board (M11): the newest result per operator x dtype x source, the roofline of every
+{# Results board (M11): the approved (else newest) result per operator x dtype x source, the roofline of every
    verified kernel, the savings calculator and the model comparison. Built to be read on a
    projector: big type, few colours, every speedup with its confidence interval. #}
 
@@ -41,7 +41,7 @@
 {% block head %}
 <div style="min-width:0">
   <h1>Results board</h1>
-  <div class="sub">The newest result for every operator and dtype. A speedup is shown only when the kernel was verified within
+  <div class="sub">The approved kernel for every operator and dtype, or the newest result where none is approved. A speedup is shown only when the kernel was verified within
     tolerance, passed the sanity check, and its 95% confidence interval is above 1×, all in the same run.</div>
 </div>
 {% endblock %}
@@ -71,7 +71,7 @@
 
 <div class="card" style="padding:4px 6px; overflow-x:auto"><table class="board" id="board-table">
   <thead><tr>
-    <th data-type="text">Operator</th><th data-type="text">Dtype</th><th data-type="text">Source</th>
+    <th data-type="text">Operator</th><th data-type="text">Number type</th><th data-type="text">Source</th>
     <th data-type="num" class="num">Speedup · 95% CI</th><th data-type="num" class="num">ULP kernel / NumPy</th>
     <th data-type="num" class="num">Roofline</th><th data-type="num" class="num">Rounds</th>
     <th data-type="num" class="num">Cost $</th><th data-type="text">Status</th>
@@ -99,7 +99,7 @@
   <div>
     <h2 class="bd-sec">Roofline: every verified kernel</h2>
     <div class="card roof">{% if roofline_svg %}{{ roofline_svg }}
-      <div class="say faint">Grey: the NumPy/SciPy baseline. Orange: the verified kernel. The arrow is the speedup.
+      <div class="say faint">Grey: the NumPy/SciPy baseline. Orange: the verified kernel. The arrow is the speedup. The numbers are explained beside the plot. Small hollow points are kernels written outside Agnes.
         Points under the slanted line are limited by memory bandwidth, under the flat line by compute.</div>
       {% else %}<div class="say">No roofline data yet: only runs benchmarked since M13 record it.</div>{% endif %}
       {% if roof_elsewhere %}<div class="say faint">{{ roof_elsewhere }} result(s) measured on another machine are not plotted

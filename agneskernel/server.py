@@ -429,7 +429,7 @@ def board_roofline_svg(rows: list[ResultRow]) -> tuple[Markup | None, int]:
             elsewhere += 1
             continue
         label = f"{r.operator} {r.dtype}" + ("" if r.source == "agnes" else f" ({r.source})")
-        points += [{"label": label, "side": side, **r.roof[key]}
+        points += [{"label": label, "side": side, "quiet": r.source != "agnes", **r.roof[key]}
                    for side, key in (("baseline", "baseline"), ("kernel", "kernel")) if key in r.roof]
     if not points:
         return None, elsewhere

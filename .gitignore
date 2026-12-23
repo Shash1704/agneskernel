@@ -22,4 +22,5 @@ context/
 
 # Exception: the demo database is committed after checking it contains no key
 !demo/demo.db
+.demo/
 .agneskernel_cache/

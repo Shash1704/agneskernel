@@ -384,6 +384,23 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo_db(args: argparse.Namespace) -> int:
+    from agneskernel.demo import build_demo_db
+
+    ids = build_demo_db([Path(e) for e in args.exports], Path(args.output))
+    console.print(f"Wrote {args.output} with run(s) {', '.join(map(str, ids))}.")
+    return 0
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    from agneskernel.demo import serve
+
+    console.print(f"Demo on copies in .demo/ (the real runs and approved kernels cannot change): "
+                  f"http://127.0.0.1:{args.port}   Ctrl+C stops it.")
+    serve(args.port)
+    return 0
+
+
 def cmd_runs(args: argparse.Namespace) -> int:
     store = Store(get_settings().db_path)
     t = Table(title="Saved runs")
@@ -538,7 +555,7 @@ def cmd_board(args: argparse.Namespace) -> int:
     if not rows:
         console.print("No finished runs yet.")
         return 0
-    t = Table(title="Results board: newest result per operator x dtype x source")
+    t = Table(title="Results board: approved (else newest) result per operator x dtype x source")
     for col in ("operator", "dtype", "source", "speedup", "95% CI", "ULP kernel/NumPy", "rounds", "cost $", "status"):
         t.add_column(col, justify="right" if col in ("speedup", "95% CI", "rounds", "cost $") else "left",
                      no_wrap=col in ("operator", "dtype", "speedup"))
@@ -783,6 +800,11 @@ def main(argv: list[str] | None = None) -> int:
     snap = sub.add_parser("snapshot", help="render exported runs as a static, read-only website")
     snap.add_argument("exports", nargs="+", help="exported run .json files (see `export`)")
     snap.add_argument("-o", "--output", default="docs", help="output folder (default docs/, for GitHub Pages)")
+    ddb = sub.add_parser("demo-db", help="build demo/demo.db from exported runs")
+    ddb.add_argument("exports", nargs="+", help="exported run .json files (see `export`)")
+    ddb.add_argument("-o", "--output", default="demo/demo.db", help="output path (default demo/demo.db)")
+    dm = sub.add_parser("demo", help="start the web app on throwaway copies of the demo data")
+    dm.add_argument("--port", type=int, default=8000)
     kg = sub.add_parser("keygen", help="create the Ed25519 key pair that signs certificates")
     kg.add_argument("--force", action="store_true", help="replace an existing key (invalidates old certificates)")
     cert = sub.add_parser("certify", help="sign an approved run into kernels/approved/ (done on approval too)")
@@ -820,7 +842,7 @@ def main(argv: list[str] | None = None) -> int:
     fr.add_argument("--name", help="column name on the /fleet page (default: the CPU model)")
     fr.add_argument("--no-bench", action="store_true", help="check accuracy only, no timing")
     sub.add_parser("fleet-token", help="print the commands (with the token) that let other laptops join")
-    sub.add_parser("board", help="results board: newest result per operator x dtype x source")
+    sub.add_parser("board", help="results board: approved (else newest) result per operator x dtype x source")
     sv = sub.add_parser("savings", help="yearly saving from a speedup on part of a compute bill")
     sv.add_argument("--bill", type=float, required=True, help="yearly compute bill")
     sv.add_argument("--share", type=float, required=True, help="share of the bill spent in the operator (0-1)")
@@ -843,7 +865,8 @@ def main(argv: list[str] | None = None) -> int:
     mx.add_argument("--db", help="database for these runs (default memory_experiment.db next to the main one)")
     args = parser.parse_args(argv)
     commands = {"redteam": cmd_redteam, "run": cmd_run, "runs": cmd_runs, "replay": cmd_replay, "export": cmd_export,
-                "snapshot": cmd_snapshot, "keygen": cmd_keygen, "certify": cmd_certify,
+                "snapshot": cmd_snapshot, "demo-db": cmd_demo_db, "demo": cmd_demo,
+                "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
                 "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models,
                 "new-op": cmd_new_op, "worker": cmd_worker, "fleet-run": cmd_fleet_run,

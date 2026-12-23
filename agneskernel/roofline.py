@@ -180,9 +180,37 @@ def position(flops: int, nbytes: int, seconds: float, dtype: str, peaks: Peaks) 
 INK, KERNEL, BASELINE, ARROW, PAPER = "#f6efe6", "#ff7f36", "#9a92aa", "#f2a0f7", "#15121c"
 
 
+def _name_points(fig, ax, labels: list[tuple[str, float, float]], marks: list[tuple[float, float]]) -> None:
+    """Name the kernels. Up to three are written beside their point. More would cover each other, so
+    each gets a number, put in the first free spot around its point, and a key beside the plot."""
+    from matplotlib.transforms import Bbox
+
+    if len(labels) <= 3:
+        for text, x, y in labels:
+            ax.annotate(text, (x, y), textcoords="offset points", xytext=(7, 4), fontsize=7.5, color=INK)
+        return
+    fig.canvas.draw()
+    px = fig.dpi / 72                                    # points -> pixels
+    taken = [Bbox.from_bounds(cx - 4 * px, cy - 4 * px, 8 * px, 8 * px) for cx, cy in ax.transData.transform(marks)]
+    labels = sorted(labels)
+    for n, (_, x, y) in enumerate(labels, 1):
+        cx, cy = ax.transData.transform((x, y))
+        w, h = (5 if n < 10 else 10) * px, 7 * px
+        boxes = [((dx, dy), Bbox.from_bounds(cx + dx * px - w / 2, cy + dy * px - h / 2, w, h))
+                 for r in (10, 14, 18) for dx, dy in ((r, 0), (0, r), (-r, 0), (r, r), (-r, r), (r, -r), (-r, -r))]
+        spot, box = next((b for b in boxes if not any(b[1].overlaps(t) for t in taken)), boxes[0])
+        taken.append(box)
+        ax.annotate(str(n), (x, y), textcoords="offset points", xytext=spot, fontsize=8, fontweight="bold",
+                    color=INK, ha="center", va="center", zorder=5)
+    key = "\n".join(f"{n:>2}  {text}" for n, (text, _, _) in enumerate(labels, 1))
+    ax.text(1.02, 1.0, key, transform=ax.transAxes, va="top", fontsize=7.5, linespacing=1.9, color=INK,
+            family="monospace")
+
+
 def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
     """Log-log roofline as an SVG string. Each point: {label, intensity, gflops, side}, with
-    side "baseline" or "kernel". Baseline and kernel of the same label are joined by an arrow."""
+    side "baseline" or "kernel". Baseline and kernel of the same label are joined by an arrow.
+    Points with "quiet": True stay in the background: small, faint and unnamed."""
     import io
 
     import matplotlib
@@ -194,7 +222,8 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
     xs = [p["intensity"] for p in pts] or [0.1]
     lo, hi = min(min(xs) / 4, 0.01), max(max(xs) * 4, 100.0)
     x = np.logspace(np.log10(lo), np.log10(hi), 200)
-    fig, ax = plt.subplots(figsize=(6.4, 4.2), dpi=100)
+    many = len({p["label"] for p in pts if p["side"] == "kernel" and not p.get("quiet")}) > 3   # needs a key
+    fig, ax = plt.subplots(figsize=(8.0 if many else 6.4, 4.2), dpi=100)
     fig.patch.set_facecolor(PAPER)
     ax.set_facecolor(PAPER)
     for dtype, style in (("float32", "-"), ("float64", "--")):
@@ -204,8 +233,13 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
     by_label: dict[str, dict[str, dict]] = {}
     for p in pts:
         by_label.setdefault(p["label"], {})[p["side"]] = p
+    labels: list[tuple[str, float, float]] = []
     for label, sides in by_label.items():
         b, k = sides.get("baseline"), sides.get("kernel")
+        if k and k.get("quiet"):
+            ax.scatter([k["intensity"]], [k["gflops"]], s=16, facecolor="none", edgecolor=BASELINE,
+                       marker="D", zorder=2)
+            continue
         if b and k:
             ax.annotate("", xy=(k["intensity"], k["gflops"]), xytext=(b["intensity"], b["gflops"]),
                         arrowprops={"arrowstyle": "->", "color": ARROW, "lw": 1.2})
@@ -213,8 +247,7 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
             ax.scatter([b["intensity"]], [b["gflops"]], s=36, color=BASELINE, edgecolor=INK, zorder=3)
         if k:
             ax.scatter([k["intensity"]], [k["gflops"]], s=46, color=KERNEL, edgecolor=INK, marker="D", zorder=3)
-            ax.annotate(label, (k["intensity"], k["gflops"]), textcoords="offset points", xytext=(6, 4),
-                        fontsize=7.5, color=INK)
+            labels.append((label, k["intensity"], k["gflops"]))
     ax.scatter([], [], s=36, color=BASELINE, edgecolor=INK, label="baseline (NumPy/SciPy)")
     ax.scatter([], [], s=46, color=KERNEL, edgecolor=INK, marker="D", label="verified kernel")
     ax.set_xscale("log")
@@ -223,11 +256,14 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
     ax.set_ylabel("GFLOP/s", color=INK)
     ax.set_title(title or f"Roofline, measured on {peaks.machine}", fontsize=9, color=INK)
     ax.grid(True, which="both", color=INK, alpha=0.08)
-    ax.legend(fontsize=7, frameon=False, loc="lower right", labelcolor=INK)
+    ax.legend(fontsize=7, frameon=False, loc="upper left" if many else "lower right", labelcolor=INK)
     for s in ax.spines.values():
         s.set_color(INK)
     ax.tick_params(colors=INK, labelsize=8)
     fig.tight_layout()
+    if many:
+        fig.subplots_adjust(right=0.78)
+    _name_points(fig, ax, labels, [(p["intensity"], p["gflops"]) for p in pts if not p.get("quiet")])
     buf = io.StringIO()
     fig.savefig(buf, format="svg")
     plt.close(fig)

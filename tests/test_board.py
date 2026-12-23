@@ -172,6 +172,15 @@ def test_latest_results_newest_finished_run_per_operator_and_dtype(store):
     assert all(r.source == "agnes" for r in rows.values())
 
 
+def test_board_prefers_the_approved_kernel_but_names_a_newer_failure(store):
+    g = gate(("float32/a", 1e-7, 0.5))
+    approved = add_run(store, "gelu", ["float32"], "approved", [attempt(0, g=g, b=bench(4.0))])
+    failed = add_run(store, "gelu", ["float32"], "rejected", [attempt(0, "accuracy", g=g)])
+    row, = store.latest_results()
+    assert row.run_id == approved and row.speedup == 4.0
+    assert row.note == f"newer run #{failed}: rejected"
+
+
 # --- external kernels -------------------------------------------------------------------
 
 def test_external_results_round_trip_and_survive_a_damaged_file(tmp_path, monkeypatch):

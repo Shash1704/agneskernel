@@ -57,7 +57,7 @@ def test_run_repaired_then_approved(monkeypatch):
     assert d["final_attempt"]["bench"]["speedup"] == 3.0
     assert d["totals"]["prompt_tokens"] == 200
 
-    assert server.review_run(run_id, ReviewIn(decision="approve", note="ok"))["status"] == "approved"
+    assert server.review_run(run_id, ReviewIn(decision="approve", note="ok", reviewer="Test"))["status"] == "approved"
     with pytest.raises(HTTPException) as e:
         server.review_run(run_id, ReviewIn(decision="reject"))
     assert e.value.status_code == 409

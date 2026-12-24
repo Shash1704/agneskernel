@@ -109,6 +109,68 @@ def test_approval_without_a_key_still_approves_but_says_it_is_not_signed(monkeyp
     assert out["status"] == "approved" and "keygen" in out["not_certified"]
 
 
+def second_run(monkeypatch, speedup: float) -> int:
+    monkeypatch.setattr(server, "default_benchmark", lambda threads=None: bench_with_ci(speedup))
+    use_fake(monkeypatch, [reply(GOOD_NUMBA + "\n# another version\n")])
+    return start_and_finish()
+
+
+def refusal(run_id: int, **kw) -> server.HTTPException:
+    with pytest.raises(server.HTTPException) as e:
+        server.review_run(run_id, ReviewIn(decision="approve", **kw))
+    assert server.get_run(run_id)["status"] == "awaiting_review"      # refused means nothing changed
+    return e.value
+
+
+def test_approving_needs_a_name_but_rejecting_does_not(keys, monkeypatch):
+    certify.keygen()
+    run_id = second_run(monkeypatch, 3.0)
+    for name in (None, "", "   "):
+        e = refusal(run_id, reviewer=name)
+        assert e.status_code == 422 and "your name" in e.detail
+    assert not (keys / "approved").exists()
+    assert server.review_run(run_id, ReviewIn(decision="reject"))["status"] == "rejected_by_reviewer"
+
+
+def test_replacing_an_approved_kernel_needs_confirmation(keys, monkeypatch):
+    certify.keygen()
+    old, _ = approved_run(monkeypatch)
+    folder = keys / "approved" / "softmax" / "float32"
+    before = {f.name: f.read_bytes() for f in folder.iterdir()}
+    new = second_run(monkeypatch, 2.0)
+
+    e = refusal(new, reviewer="Yash")
+    r = e.detail["replacement"]
+    assert e.status_code == 409 and r["operator"] == "softmax" and r["slower"] and not r["older"]
+    assert [(x["dtype"], x["old_run"], x["old_speedup"], x["new_speedup"], x["approver"]) for x in r["rows"]] == [
+        ("float32", old, 3.0, 2.0, "Shashwat")]
+    refusal(new, reviewer="Yash", replaces="0" * 64)                     # a made-up confirmation
+    assert {f.name: f.read_bytes() for f in folder.iterdir()} == before
+
+    out = server.review_run(new, ReviewIn(decision="approve", reviewer="Yash", replaces=r["token"]))
+    assert out["status"] == "approved" and len(out["certificates"]) == 1
+    assert json.loads((folder / "certificate.json").read_text())["certificate"]["provenance"]["run_id"] == new
+
+
+def test_a_confirmation_does_not_cover_a_kernel_approved_since(keys, monkeypatch):
+    certify.keygen()
+    approved_run(monkeypatch)
+    waiting, faster = second_run(monkeypatch, 2.0), second_run(monkeypatch, 5.0)
+    stale = refusal(waiting, reviewer="Yash").detail["replacement"]["token"]
+    token = refusal(faster, reviewer="Yash").detail["replacement"]["token"]
+    server.review_run(faster, ReviewIn(decision="approve", reviewer="Yash", replaces=token))
+    r = refusal(waiting, reviewer="Yash", replaces=stale).detail["replacement"]
+    assert r["older"] and r["slower"] and r["rows"][0]["old_run"] == faster
+
+
+def test_a_damaged_certificate_still_asks(keys, monkeypatch):
+    certify.keygen()
+    approved_run(monkeypatch)
+    (keys / "approved" / "softmax" / "float32" / "certificate.json").write_text("{broken")
+    rows = refusal(second_run(monkeypatch, 2.0), reviewer="Yash").detail["replacement"]["rows"]
+    assert rows[0]["dtype"] == "float32" and rows[0]["old_run"] is None
+
+
 def test_a_human_edit_is_certified_with_the_editors_name(keys, monkeypatch):
     certify.keygen()
     monkeypatch.setattr(server, "default_benchmark", lambda threads=None: bench_with_ci())

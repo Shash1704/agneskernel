@@ -75,7 +75,7 @@ def test_edit_then_approve_through_the_server(monkeypatch):
     assert not bad["accepted"] and bad["failure_type"] == "accuracy"
     assert server.get_run(run_id)["final_attempt"]["code"] == EDITED      # the failed edit did not replace it
 
-    assert server.review_run(run_id, ReviewIn(decision="approve"))["status"] == "approved"
+    assert server.review_run(run_id, ReviewIn(decision="approve", reviewer="Test"))["status"] == "approved"
     with pytest.raises(HTTPException) as e:                              # decided runs cannot be edited
         server.edit_kernel(run_id, EditIn(code=EDITED))
     assert e.value.status_code == 409

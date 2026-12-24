@@ -258,7 +258,9 @@ Start the app on throwaway copies, so nothing done on stage can change the real 
 2. **Nine kernels tried, one kept:** pick 1A, which passed every check once and then failed on fresh inputs.
 3. **Certificate:** change one character and it is rejected.
 4. **Open the app → New run:** a live run (needs the Agnes API). Or open run #10, which is waiting for a decision,
-   and approve it. That signs a new certificate if this laptop has the private key, in the copy only.
+   and approve it. The app asks for your name and warns that this replaces a faster approved kernel: a good moment
+   to show. Confirming signs a new certificate if this laptop has the private key, in the copy only.
+   Run #10 is old, so it is re-checked and timed again first: allow half a minute.
 5. **If the network or API fails:** replay a recording. The model replies are the recorded ones; every check and
    timing runs again live, with no internet.
 

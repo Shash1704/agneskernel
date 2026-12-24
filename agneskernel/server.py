@@ -28,6 +28,8 @@ Design notes:
 from __future__ import annotations
 
 import difflib
+import hashlib
+import hmac
 import json
 import math
 import threading
@@ -133,6 +135,7 @@ class ReviewIn(BaseModel):
     decision: Literal["approve", "reject"]
     note: str = ""
     reviewer: str | None = Field(default=None, max_length=80)   # the approver named on the certificate
+    replaces: str | None = Field(default=None, max_length=64)   # the token of the replacement the person confirmed
 
 
 # --- background work ----------------------------------------------------------------
@@ -266,6 +269,38 @@ def get_run(run_id: int) -> dict:
         return run_detail(store, run_id)
 
 
+def replacement(run: dict) -> dict | None:
+    """What approving this run would replace: the approved kernels of the same operator and number
+    types that came from another run. None if there are none. `token` stands for exactly those
+    kernels, so a confirmation given for one kernel cannot replace a different one."""
+    bench = (run.get("final_attempt") or {}).get("bench") or {}
+    new = {c["dtype"]: c["speedup"] for c in bench.get("cases") or []}
+    rows, shas = [], []
+    for dtype in run["dtypes"]:
+        folder = approved_dir() / run["operator"] / dtype
+        try:
+            cert = json.loads((folder / "certificate.json").read_text())["certificate"]
+            old_run, old_speedup = cert["provenance"]["run_id"], cert["performance"]["speedup"]
+            approver, sha = cert["approval"]["approver"], cert["kernel_sha256"]
+        except FileNotFoundError:
+            if not (folder / "kernel.py").exists():
+                continue
+            old_run = old_speedup = approver = sha = None      # a kernel without a certificate is still replaced
+        except (ValueError, KeyError, TypeError):              # damaged certificate: say what we can
+            old_run = old_speedup = approver = sha = None
+        if old_run == run["id"]:
+            continue
+        rows.append({"dtype": dtype, "old_run": old_run, "old_speedup": old_speedup, "approver": approver,
+                     "new_speedup": new.get(dtype)})
+        shas.append(f"{dtype}:{old_run}:{sha}")
+    if not rows:
+        return None
+    return {"operator": run["operator"], "new_run": run["id"], "rows": rows,
+            "older": any(r["old_run"] and r["old_run"] > run["id"] for r in rows),
+            "slower": any(r["old_speedup"] and r["new_speedup"] and r["new_speedup"] < r["old_speedup"] for r in rows),
+            "token": hashlib.sha256("|".join(shas).encode()).hexdigest()}
+
+
 @app.post("/runs/{run_id}/review")
 def review_run(run_id: int, body: ReviewIn) -> dict:
     with closing(open_store()) as store:
@@ -279,6 +314,13 @@ def review_run(run_id: int, body: ReviewIn) -> dict:
             raise HTTPException(409, f"Run {run_id} has no successful benchmark showing a speedup "
                                      "(it may predate the benchmark). It can be rejected, not approved.")
         reviewer = (body.reviewer or "").strip() or None
+        if body.decision == "approve":
+            if not reviewer:
+                raise HTTPException(422, "Enter your name first: it goes on the signed certificate.")
+            replaced = replacement(run_detail(store, run_id))
+            if replaced and not hmac.compare_digest(body.replaces or "", replaced["token"]):
+                raise HTTPException(409, {"message": "Approving this run replaces an approved kernel.",
+                                          "replacement": replaced})
         store.add_review(run_id, body.decision, reviewer, body.note)
         status = "approved" if body.decision == "approve" else "rejected_by_reviewer"
         store.set_status(run_id, status)

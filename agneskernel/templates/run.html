@@ -203,7 +203,17 @@
         {% if can_approve %}<button class="approve" data-decision="approve">Approve</button>{% endif %}
         <button class="reject" data-decision="reject">Reject</button>
       </div>
-      <span id="review-msg" class="badtxt" style="font-size:12px"></span>
+      <div id="replace-box" class="banner warn" role="alertdialog" aria-labelledby="replace-title" tabindex="-1" hidden
+        style="margin:10px 0 0; font-size:12.5px">
+        <b id="replace-title"></b>
+        <div id="replace-rows" style="margin:6px 0"></div>
+        <div id="replace-why" style="margin-bottom:10px"></div>
+        <div class="decide">
+          <button type="button" id="replace-keep">Keep the current kernel</button>
+          <button type="button" class="reject" id="replace-go"></button>
+        </div>
+      </div>
+      <span id="review-msg" class="badtxt" role="status" style="font-size:12px"></span>
     {% elif run.reviews %}
       {% set r = run.reviews[-1] %}
       <div class="big" style="font-size:22px">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
@@ -639,21 +649,64 @@ function reviewerName() {
 }
 (() => { const box = document.getElementById("reviewer-name");
          if (box && !box.value) box.value = localStorage.getItem("agnes-reviewer") || ""; })();
-document.querySelectorAll("button[data-decision]").forEach((btn) => btn.addEventListener("click", async () => {
-  document.querySelectorAll("button[data-decision]").forEach((b) => (b.disabled = true));
+const decisionButtons = document.querySelectorAll("button[data-decision]");
+const replaceBox = document.getElementById("replace-box");
+// The server answers 409 when approving would replace another run's approved kernel. Show what
+// changes; only "Replace" sends the approval again, with the token of exactly this replacement.
+function askToReplace(r) {
+  const speed = (s) => s ? s.toFixed(2) + "×" : "unknown speed";
+  document.getElementById("replace-title").textContent = `This replaces the approved ${r.operator} kernel`;
+  document.getElementById("replace-rows").replaceChildren(...r.rows.map((row) => {
+    const line = document.createElement("div");
+    const from = row.old_run ? `run ${row.old_run}, ${speed(row.old_speedup)}, approved by ${row.approver}` : "a kernel without a readable certificate";
+    line.textContent = `${row.dtype}: ${from} → run ${r.new_run}, ${speed(row.new_speedup)}`;
+    return line;
+  }));
+  const why = [r.older && "This run is older than the approved one.", r.slower && "The new kernel is slower."].filter(Boolean);
+  document.getElementById("replace-why").textContent = [...why, "The current certificate will be removed."].join(" ");
+  const go = document.getElementById("replace-go");
+  go.textContent = `Replace with run ${r.new_run}`;
+  go.onclick = () => { replaceBox.hidden = true; review("approve", r.token); };
+  decisionButtons.forEach((b) => (b.disabled = true));
+  replaceBox.hidden = false;
+  replaceBox.focus();
+}
+if (replaceBox) document.getElementById("replace-keep").addEventListener("click", () => {
+  replaceBox.hidden = true;
+  decisionButtons.forEach((b) => (b.disabled = false));
+  document.getElementById("review-msg").textContent = "Nothing changed. The current kernel stays approved.";
+});
+async function review(decision, replaces = null) {
   const msg = document.getElementById("review-msg");
+  msg.textContent = "";
+  if (decision === "approve" && !reviewerName()) {
+    msg.textContent = "Enter your name first: it goes on the signed certificate.";
+    document.getElementById("reviewer-name").focus();
+    return;
+  }
+  decisionButtons.forEach((b) => (b.disabled = true));
+  // Runs recorded before the current checks are re-checked before signing (certify_run).
+  const wait = setTimeout(() => { msg.className = "muted";
+    msg.textContent = "Signing… An older run is checked again first, which can take a minute. Keep this page open."; }, 700);
   const res = await fetch("/runs/{{ run.id }}/review", {
     method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({decision: btn.dataset.decision, note: document.getElementById("note").value,
+    body: JSON.stringify({decision, replaces, note: document.getElementById("note").value,
                           reviewer: reviewerName()}),
   });
+  clearTimeout(wait);
+  msg.className = "badtxt"; msg.textContent = "";
   if (res.ok) {
     const data = await res.json();
     if (data.not_certified) { msg.textContent = "Approved, but not signed: " + data.not_certified; setTimeout(() => window.location.reload(), 4000); }
     else { window.location.reload(); }
   }
-  else { msg.textContent = (await res.json()).detail || "Review failed.";
-         document.querySelectorAll("button[data-decision]").forEach((b) => (b.disabled = false)); }
-}));{% endif %}
+  else {
+    const detail = (await res.json()).detail;
+    if (detail && detail.replacement) { askToReplace(detail.replacement); return; }
+    msg.textContent = typeof detail === "string" ? detail : "Review failed.";
+    decisionButtons.forEach((b) => (b.disabled = false));
+  }
+}
+decisionButtons.forEach((btn) => btn.addEventListener("click", () => review(btn.dataset.decision)));{% endif %}
 </script>
 {% endblock %}

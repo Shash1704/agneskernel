@@ -68,6 +68,7 @@ the operating system.
 | CORE-23 | GitHub checks every certificate and re-tests every approved kernel's accuracy on each push and pull request, with a read-only token and no secrets. | crypto | `.github/workflows/kernel-gate.yml` | the workflow itself |
 | CORE-24 | The front page leaves out any kernel whose certificate does not check out. | crypto | `home.py` | `test_home.py` |
 | CORE-25 | `cli demo` works on copies, so nothing done on stage can replace a signed kernel. | app | `demo.py` | `test_demo.py` |
+| CORE-26 | Approving needs a name. Replacing another run's approved kernel needs a second confirmation that names both runs and speeds, and covers only the kernel it showed. | app | `server.py` (`replacement`) | `test_certify.py` |
 
 ### Secrets
 
@@ -121,7 +122,7 @@ Most serious first.
    do not expire and there is no list of revoked ones. The certificate also records which operator definition it was
    checked against, but `cli verify` does not compare it.
 6. **The approver's name is typed, not proven.** The app has no login, so anyone at this laptop can approve under any
-   name, or none.
+   name.
 7. **The signing key has no password.** Anyone who copies `.keys/private.pem` can sign.
 8. **The web pages lack hardening headers.** Another site could show our page in a hidden frame and trick you into
    clicking Approve. Reading pages is also open to everyone on the network when the server listens there.

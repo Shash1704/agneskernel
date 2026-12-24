@@ -276,7 +276,8 @@ Start the app on throwaway copies, so nothing done on stage can change the real 
 | `run_26` | GELU | two of three first tries accepted | 75 s |
 | `run_24` | sparse × dense | accurate but too slow, then made faster | 80 s |
 
-All seven matched their recordings on 22–23 Dec 2026. `demo/demo.db` holds the same runs; after exporting a new one,
+All seven matched their recordings on 22–23 Dec 2026. Since the safety scan was tightened on 23 Dec, `run_22` says
+"differs": one kernel that failed to compile is now refused earlier. It ends with the same accepted kernel. `demo/demo.db` holds the same runs; after exporting a new one,
 rebuild it:
 
 ```bash
@@ -422,14 +423,16 @@ pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not com
 
 ## Safety model, and its limits
 
-- **Before running:** an `ast` scan allows only `numpy`, `numba` and `math`. It blocks
-  `open/eval/exec/compile/__import__/globals/locals`, `os/sys/subprocess/socket/pickle/ctypes`,
-  `getattr`-style indirection, dunder attributes, any reference to the reference function
-  or `agneskernel`, and `fastmath=True`.
-- **While running:** a separate `python -I` process with a minimal environment (no API key),
-  a timeout, and on Linux memory and CPU-time limits.
-- This is defence in depth for a hackathon, **not** a hardened security boundary
-  (no container or seccomp).
+Full list of protections, tests and known gaps: **[SECURITY.md](SECURITY.md)**. In short:
+
+- **Before running:** a scan reads the code and allows only `numpy`, `numba` and `math`, used as `module.name`, without
+  their submodules. It blocks file access, `eval`-style functions, private names, changing NumPy, any reference to the
+  reference function, and `fastmath=True`.
+- **While running:** a separate `python -I` process with a minimal environment (no API key), a timeout, and on Linux
+  memory and CPU-time limits.
+- **While timing:** speeds this machine cannot reach are rejected, and so are kernels that are much slower on inputs
+  they have not seen.
+- This is defence in depth for a hackathon, **not** a hardened security boundary (no container or seccomp).
 
 ## Configuration (`.env`)
 

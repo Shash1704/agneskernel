@@ -28,7 +28,8 @@ RULES = """\
 Rules (a violation means the kernel is rejected):
 1. Return exactly ONE ```python code block that defines a top-level function with the signature:
    {signature}
-2. You may import only `numpy`, `numba` and `math`.
+2. You may import only `numpy`, `numba` and `math`. No submodules except `np.linalg`, no private names, and never
+   assign to an attribute of a module.
 3. Do NOT import or call the reference implementation or anything from `agneskernel`.
    Do NOT read or write files, use the network, use global caches, or special-case
    particular input values or shapes.

@@ -1,0 +1,163 @@
+# Security
+
+AgnesKernel runs code written by an AI model and then asks a person to trust it. This page says what protects
+you, where it is in the code, which test checks it, and **what it does not protect against**. Last checked
+23 December 2026.
+
+**In one line:** the checks are strong against wrong, careless or cheating kernels, and the sandbox is a safety net,
+**not** a boundary against a determined attacker. Do not run kernels from strangers on a machine you care about.
+
+- [What we defend against](#what-we-defend-against)
+- [What is enforced](#what-is-enforced)
+- [What we found by attacking it](#what-we-found-by-attacking-it)
+- [Known gaps](#known-gaps)
+- [Before a demo or a shared network](#before-a-demo-or-a-shared-network)
+- [Reporting a problem](#reporting-a-problem)
+
+## What we defend against
+
+| Who or what | What could go wrong | Main defence |
+|---|---|---|
+| A kernel from the model | wrong answers, crashes, endless loops | sandbox, accuracy gate |
+| A kernel that games the checks | hardcoded or remembered answers, a slowed-down baseline | hidden inputs, sanity checks, safety scan |
+| A kernel that reaches outside | reading `.env`, running commands | safety scan, no secrets in the sandbox |
+| Someone editing an approved kernel | a changed kernel keeps its "approved" label | signed certificates, kernel gate on GitHub |
+| Someone on the same Wi-Fi | approving runs, submitting code | read-only access for other machines, fleet token |
+| A website open in your browser | pressing our buttons for you | origin check |
+| The API key leaking | logs, pages, commits, the model | redaction, kept out of the sandbox and browser |
+
+**Out of scope:** someone who already controls this laptop or its user account, and flaws in Python, NumPy, Numba or
+the operating system.
+
+## What is enforced
+
+"Level" is what the protection rests on: **static** (code is read, not run), **process** (a separate process),
+**OS** (the operating system enforces it), **crypto** (a signature), **app** (a check in our own code).
+
+### Running model-written code
+
+| ID | What is enforced | Level | Where | Tests |
+|---|---|---|---|---|
+| CORE-01 | Only `numpy`, `numba` and `math` can be imported, and only as `module.name`. Their submodules are refused, except `numpy.linalg`, `numba.types` and `numba.typed`. From `numba`, only a short list such as `njit` and `prange`. | static | `safety.py` | `security/test_core_security.py`, `test_safety.py` |
+| CORE-02 | No `open`, `eval`, `exec`, `getattr` and similar; no private or `__dunder__` names; no frame attributes; no `match` statements; no NumPy file access; no `fastmath`. | static | `safety.py` | same, plus `test_r9_secrets.py` |
+| CORE-03 | A kernel cannot change NumPy or Numba: assigning to their attributes is refused. | static | `safety.py` | `security/test_core_security.py` |
+| CORE-04 | Kernels run in a separate `python -I` process, in a temporary folder, with a time limit. | process | `sandbox.py`, `bench.py` | `test_sandbox.py` |
+| CORE-05 | That process gets five environment variables and nothing else, so no API key or token. | process | `sandbox.py` (`minimal_env`) | `security/test_core_security.py`, `test_sandbox.py` |
+| CORE-06 | Memory (4 GB) and CPU-time limits. **Linux only.** | OS | `sandbox.py` (`_limits`) | none (see gap 2) |
+| CORE-07 | Output files are loaded without pickle, so a forged one cannot run code in our process. | app | `sandbox.py` | `security/test_core_security.py` |
+| CORE-08 | A kernel may not change its inputs or return them as its answer. | app | `sandbox.py` | `test_redteam.py` |
+
+### Honest results
+
+| ID | What is enforced | Level | Where | Tests |
+|---|---|---|---|---|
+| CORE-10 | Inputs are new and random for each run, generated from a seed the model never sees. The correct answers are computed outside the sandbox. | process | `inputs.py`, `pipeline.py` | `test_gate.py`, `test_redteam.py` |
+| CORE-11 | An accepted kernel is checked again on 12 more fresh input sets before a person sees it. | app | `pipeline.py` (`recheck`) | `test_recheck.py` |
+| CORE-12 | A speed beyond what this machine can reach is rejected (roofline check). | app | `bench.py`, `roofline.py` | `test_redteam.py`, `test_stats_roofline.py` |
+| CORE-13 | After timing, the kernel runs on inputs it has never seen. If it is over 1.5× slower there, it was reusing answers and is rejected. Our approved kernels measure 0.95–1.11. | app | `bench.py` | `security/test_core_security.py` |
+| CORE-14 | A speedup is never shown for a kernel that failed the accuracy gate or a sanity check. | app | `pipeline.py`, `results.py` | `test_board.py`, `test_recheck.py` |
+| CORE-15 | 35 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
+
+### Approval and certificates
+
+| ID | What is enforced | Level | Where | Tests |
+|---|---|---|---|---|
+| CORE-20 | Each approved kernel has an Ed25519-signed certificate holding its SHA-256, the evidence and the approver's name. | crypto | `certify.py` | `test_certify.py` |
+| CORE-21 | A changed, unsigned, moved or re-signed kernel fails, and is **not run**. | crypto | `certify.py`, `verify.py` | `test_certify.py` |
+| CORE-22 | The private key is readable only by its owner and ignored by git. | OS | `certify.py` (`keygen`) | `test_certify.py` |
+| CORE-23 | GitHub checks every certificate and re-tests every approved kernel's accuracy on each push and pull request, with a read-only token and no secrets. | crypto | `.github/workflows/kernel-gate.yml` | the workflow itself |
+| CORE-24 | The front page leaves out any kernel whose certificate does not check out. | crypto | `home.py` | `test_home.py` |
+| CORE-25 | `cli demo` works on copies, so nothing done on stage can replace a signed kernel. | app | `demo.py` | `test_demo.py` |
+
+### Secrets
+
+| ID | What is enforced | Level | Where | Tests |
+|---|---|---|---|---|
+| CORE-30 | The key, long pieces of it and anything key-shaped are removed from errors and model replies before they are stored or shown. | app | `redact.py`, `store.py`, `server.py` | `test_r9_secrets.py` |
+| CORE-31 | No page or API reply contains the key. | app | `server.py` | `test_server.py`, `test_r9_secrets.py` |
+| CORE-32 | `.env`, private keys, databases and arrays are ignored by git. `demo/demo.db` is the one exception and refuses key-like text when built. | app | `.gitignore`, `demo.py` | `test_certify.py`, `test_demo.py` |
+
+### Web app and fleet
+
+| ID | What is enforced | Level | Where | Tests |
+|---|---|---|---|---|
+| CORE-40 | Other machines can read pages, but only this laptop can start, edit, approve or reject. | app | `fleet/coordinator.py` (`LanGuard`) | `test_fleet.py` |
+| CORE-41 | Requests that change something are refused if they come from another website, including one that points its name at this laptop. | app | `LanGuard` | `test_fleet.py` |
+| CORE-42 | Fleet workers need a random token, compared in constant time and never sent through a redirect. | app | `coordinator.py`, `worker.py` | `test_fleet.py` |
+| CORE-43 | A worker checks the certificate with its **own** public key before running anything. | crypto | `fleet/protocol.py` | `test_fleet.py` |
+| CORE-44 | Results from other machines are strictly validated, limited to 1 MB, and a job accepts one answer from the worker that holds it. | app | `protocol.py`, `coordinator.py` | `test_fleet.py` |
+| CORE-45 | Text from workers is escaped before it reaches a page. | app | templates | `test_fleet.py` |
+
+## What we found by attacking it
+
+We tried to break our own checks while writing this page. **Both attacks below had worked until 23 December 2026.**
+
+1. **Escaping through Numba (CORE-01 to 03).** Importing `numba` was allowed, and its internals import `tempfile`,
+   which holds `os`. A kernel could run any command and read any file. The same hole allowed faking a speedup:
+   replacing `np.exp` with a slower version made one kernel show 12.47× instead of 4.14×, unflagged. The scan now
+   allows only what kernels really use.
+2. **Remembering the last answer (CORE-13).** The benchmark repeats one input, so a GELU kernel that saved its last
+   answer showed 41.97× and looked possible. It now measures about 70× slower on new inputs and is rejected.
+
+We ran the new scan on every kernel we have recorded. None of the approved ones is affected, and the only model-written
+kernel it newly refuses had already failed to compile, so we have no sign that a past result used either trick.
+All three example attacks are now planted bugs, so a change that reopens a hole fails the tests.
+
+## Known gaps
+
+Most serious first.
+
+1. **No operating-system sandbox.** Once a kernel gets past the scan, it runs with the user's own rights: it could read
+   files (including `.env`) and use the network. The scan was bypassed once already, so assume it can be again. A
+   container, a separate user account or seccomp would fix this.
+2. **On macOS there are no memory or CPU-time limits**, only the time limit. On Linux the limits are set, but no test
+   checks them.
+3. **Numba does not check array bounds**, so a faulty kernel can corrupt memory in its own process. In the benchmark,
+   that process also times NumPy.
+4. **A pull request can bring its own key.** The GitHub check trusts `keys/public.pem` from the same change, so someone
+   who replaces that file *and* re-signs the kernels passes. Treat any change to `keys/` or `.github/` as needing a
+   careful look. `main` has no branch protection, so a failed check does not stop a merge or a direct push.
+5. **An old certificate stays valid.** Putting back an earlier signed kernel for the same operator passes. Certificates
+   do not expire and there is no list of revoked ones. The certificate also records which operator definition it was
+   checked against, but `cli verify` does not compare it.
+6. **The approver's name is typed, not proven.** The app has no login, so anyone at this laptop can approve under any
+   name, or none.
+7. **The signing key has no password.** Anyone who copies `.keys/private.pem` can sign.
+8. **The web pages lack hardening headers.** Another site could show our page in a hidden frame and trick you into
+   clicking Approve. Reading pages is also open to everyone on the network when the server listens there.
+9. **The fleet uses plain HTTP**, so others on the network could see the token. Results are claims by each machine and
+   are not signed.
+10. **Dependencies are not pinned** to exact versions, and GitHub Actions are pinned by version tag, not by commit.
+11. **Redaction knows our API key's format.** Other private text in an error could still be stored or sent to the model.
+    Errors from kernels do go into repair prompts, so a kernel could try to steer the model. What comes back still has
+    to pass every check.
+12. **Passing is evidence, not proof.** A kernel that fails very rarely can pass every fresh input set.
+
+## Before a demo or a shared network
+
+- Use `cli demo`, not the real data.
+- Listen on this laptop only (the default). Use `--host 0.0.0.0` only for the fleet, on a network you trust.
+- Make `.env` readable only by you:
+
+```bash
+chmod 600 .env
+```
+
+- If the API key may have leaked, replace it on the Agnes platform first, then clean up.
+
+Run only the security tests:
+
+```bash
+.venv/bin/python -m pytest -m security -q
+```
+
+## Reporting a problem
+
+Tell the team lead directly rather than opening a public issue, and include the kernel or request that shows the
+problem. The best report is a new file for `agneskernel/redteam/bugs/`: see [EXTENDING.md](EXTENDING.md).
+
+## Teammates' security specifications
+
+The planned files `handoff/security_yash.md` (sandbox), `security_saachi.md` (gate, certificates, GitHub) and
+`security_vanshika.md` (web, fleet, secrets) have not arrived yet. Accepted items will be added above under their own
+IDs (`Y-SEC-*`, `S-SEC-*`, `V-SEC-*`), with credit to their author.

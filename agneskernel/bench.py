@@ -48,6 +48,9 @@ from agneskernel.stats import speedup_stats
 SUSPICIOUS_SPEEDUP = 50.0
 REFERENCE_HEADER = "import math\nimport numpy as np\n\n\n"
 
+FRESH_RUNS = 10
+FRESH_LIMIT = 1.5     # honest kernels measure 0.9-1.1 here; the rest is room for a noisy machine
+
 BENCH_RUNNER = r'''
 """Benchmark runner: time reference vs candidate on the same inputs, interleaved."""
 import gc, importlib.util, json, os, sys, time, traceback
@@ -95,9 +98,19 @@ try:
             cand_ns.append(t2 - t1)
             base_uj.append((e1 - e0) % wrap)
             cand_uj.append((e2 - e1) % wrap)
+        # The runs above repeat one input, so a kernel that remembers its last answer would look
+        # fast. Time it again on inputs it has never seen (every float array rescaled by a random
+        # factor before each run): summarize() compares the two.
+        fresh_ns, rng = [], np.random.default_rng()
+        floats = [(a, a.copy()) for a in args if isinstance(a, np.ndarray) and a.dtype.kind == "f"]
+        for _ in range(cfg["fresh"]):
+            for a, original in floats:
+                a[...] = original * a.dtype.type(rng.uniform(0.9, 1.1))
+            ref(*args)      # as in the loop above, so the caches are in the same state
+            t1 = time.perf_counter_ns(); cand(*args); fresh_ns.append(time.perf_counter_ns() - t1)
         gc.enable()
         results.append({"dtype": item["dtype"], "shape": item["shape"],
-                        "baseline_ns": base_ns, "candidate_ns": cand_ns,
+                        "baseline_ns": base_ns, "candidate_ns": cand_ns, "fresh_ns": fresh_ns,
                         "baseline_uj": base_uj if rapl else None, "candidate_uj": cand_uj if rapl else None,
                         "flops": item.get("flops"), "bytes_moved": item.get("bytes_moved")})
 except Exception:
@@ -144,6 +157,7 @@ class BenchCase(BaseModel):
     speedup_ci95: tuple[float, float] | None = None
     mann_whitney_p: float | None = None
     n: int | None = None
+    fresh_slowdown: float | None = None   # kernel's time on never-seen inputs / on the repeated input
     flops: int | None = None
     bytes_moved: int | None = None
     baseline_roof: Roof | None = None
@@ -225,6 +239,8 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
                          speedup_ci95=(st.ci_low, st.ci_high), mann_whitney_p=st.p_value, n=st.n,
                          flops=r.get("flops"), bytes_moved=r.get("bytes_moved"),
                          baseline_j=_mean_j(r.get("baseline_uj")), candidate_j=_mean_j(r.get("candidate_uj")))
+        if r.get("fresh_ns"):
+            case.fresh_slowdown = float(np.median(r["fresh_ns"])) / cand.median_ns
         if peaks is not None and case.flops is not None and case.bytes_moved is not None:
             for side, t in (("baseline_roof", base), ("candidate_roof", cand)):
                 pos = position(case.flops, case.bytes_moved, t.median_ns / 1e9, case.dtype, peaks)
@@ -234,7 +250,12 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
         return BenchResult(ok=False, error="no benchmark cases", threads=threads)
     weakest = min(cases, key=lambda c: c.speedup_ci95[0])
     impossible = [c for c in cases if c.candidate_roof and c.candidate_roof.pct_of_cache_roof > SANITY_LIMIT * 100]
+    remembers = [c for c in cases if c.fresh_slowdown and c.fresh_slowdown > FRESH_LIMIT]
     reason = None
+    if remembers:
+        c = remembers[0]
+        reason = (f"{c.dtype}: {c.fresh_slowdown:.1f}x slower on inputs it had not seen than on the repeated benchmark "
+                  f"input. The kernel must not reuse results between calls.")
     if impossible:
         c = impossible[0]
         reason = (f"{c.dtype}: {c.candidate_roof.achieved_gbps:.0f} GB/s and {c.candidate_roof.achieved_gflops:.1f} "
@@ -246,7 +267,7 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
         ok=True, cases=cases, speedup=min(c.speedup for c in cases),
         speedup_ci95=weakest.speedup_ci95, mann_whitney_p=max(c.mann_whitney_p for c in cases),
         significant=all(c.significant for c in cases),
-        suspicious=bool(impossible), suspicious_reason=reason,
+        suspicious=bool(impossible or remembers), suspicious_reason=reason,
         large_speedup=any(c.speedup > SUSPICIOUS_SPEEDUP for c in cases),
         machine=peaks.machine if peaks else "", roofline_note="; ".join(peaks.notes) if peaks else "not measured",
         energy_saving_pct=min(energies) if energies and None not in energies else None,
@@ -318,7 +339,7 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
             inputs.append({"dtype": d, "prefix": prefix, "kinds": kinds, "shape": list(shape),
                            "flops": int(module.flops(*args)), "bytes_moved": int(module.bytes_moved(*args))})
         (work / "bench_config.json").write_text(json.dumps({
-            "inputs": inputs, "warmup": warmup, "repeats": repeats,
+            "inputs": inputs, "warmup": warmup, "repeats": repeats, "fresh": FRESH_RUNS,
             "ref_fn": spec.reference.split(":")[1], "cores": _cores(threads),
             "rapl": energy.rapl_path(), "rapl_wrap": energy.wrap_range_uj(),
         }))

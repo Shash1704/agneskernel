@@ -18,7 +18,7 @@ from agneskernel.store import Store
 from agneskernel.ui import FAIL_STAGE, kind_of, round_label
 
 NAMES = {"gelu": "GELU", "stencil5": "Stencil", "spmm_csr": "Sparse matrix multiply", "layernorm": "LayerNorm",
-         "softmax": "Softmax", "rmsnorm": "RMSNorm"}
+         "softmax": "Softmax", "rmsnorm": "RMSNorm", "pairdist": "Pairwise distance"}
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 STAGES = ["Safety", "Compile", "Accuracy", "Speed", "Re-check", "Approval"]
 ROUND_TITLES = {"write": "First try", "repair": "Repair", "speed": "Make it faster", "edit": "Human edit"}

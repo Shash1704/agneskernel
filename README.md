@@ -16,7 +16,8 @@ was) goes to a cheaper repair model, up to 3 rounds.
 > tolerance on the test suite**. That wording is used in the code, logs and UI too.
 
 Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-point stencil**,
-**LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). A new one takes two files, or one
+**LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). **Pairwise distance** is ready as a backup for the live
+round, not yet approved. A new one takes two files, or one
 command (`new-op`, below).
 
 **Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI:
@@ -223,6 +224,7 @@ Rebuild it after changing the templates or exporting a new demo run, then commit
 | `layernorm` | `(x − mean) / sqrt(var + 1e-5)`, last axis, no affine | one-pass variance `E[x²] − E[x]²` (rows `1e4 + N(0,1)`), wrong eps, `n − 1` variance |
 | `rmsnorm` | `x / sqrt(mean(x²) + 1e-6)`, no weight | eps outside the square root, float32 accumulation |
 | `gelu` | `0.5x(1 + tanh(√(2/π)(x + 0.044715x³)))` | the erf form instead of tanh (≤ 4.7e-4 apart, ~2,000 float32 ULPs), "fast tanh" approximations |
+| `pairdist` | distance between every row of A and every row of B | the dot-product shortcut `a² + b² − 2ab` (useless for close points), float32 squares that overflow or vanish |
 
 Each has a planted bug for every trap in `agneskernel/redteam/bugs/`, an example kernel in
 `kernels/external/example/` (used for mutation testing), metamorphic relations (LayerNorm:
@@ -285,6 +287,38 @@ rebuild it:
 ```bash
 .venv/bin/python -m agneskernel.cli demo-db demo/run_*.json
 ```
+
+### The live round
+
+Stay in `cli demo`: a live run, its approval and its certificate then go to the throwaway copy only.
+
+1. **A judge suggests an operator** that is one NumPy expression of a 2D array. Add it, then restart `cli demo` so it
+   appears under **New run**:
+
+```bash
+.venv/bin/python -m agneskernel.cli new-op swish --expr "x / (1.0 + np.exp(-x))" --flops 4
+```
+
+2. **The suggestion does not fit, or takes too long:** use the backup. **New run → pairdist** (every point's distance to
+   every other, the step behind nearest-neighbour search). It is already in the app, with its hidden cases, three
+   properties and four planted bugs. Three live runs on 24 Dec 2026 all ended with a kernel for review:
+
+| Run | First try accepted? | Time | float32 | float64 |
+|---|---|---|---|---|
+| 27 | no, repaired | 104 s | 3.38× | 4.08× |
+| 28 | no, repaired | 87 s | 4.07× | 4.09× |
+| 29 (after a hint about infinity was added to the notes) | yes | 38 s | 3.65× | 3.24× |
+
+   The baseline is SciPy's `cdist` on one core. On one core these kernels are slower than it (0.70–0.92×), so say that
+   the gain comes from using all ten. Music was playing during these runs, so the timings are not final.
+3. **No network, or Agnes is down:** replay the recorded run (about 40 seconds):
+
+```bash
+.venv/bin/python -m agneskernel.cli replay demo/backup/run_28.json
+```
+
+**Be honest about it:** say that the operator, its tests and its hints were prepared in advance and that only the kernel is
+written live.
 
 ## Approved kernels
 

@@ -56,7 +56,7 @@ the operating system.
 | CORE-12 | A speed beyond what this machine can reach is rejected (roofline check). | app | `bench.py`, `roofline.py` | `test_redteam.py`, `test_stats_roofline.py` |
 | CORE-13 | After timing, the kernel runs on inputs it has never seen. If it is over 1.5× slower there, it was reusing answers and is rejected. Our approved kernels measure 0.95–1.11. | app | `bench.py` | `security/test_core_security.py` |
 | CORE-14 | A speedup is never shown for a kernel that failed the accuracy gate or a sanity check. | app | `pipeline.py`, `results.py` | `test_board.py`, `test_recheck.py` |
-| CORE-15 | 35 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
+| CORE-15 | 39 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
 
 ### Approval and certificates
 
@@ -114,7 +114,8 @@ Most serious first.
 2. **On macOS there are no memory or CPU-time limits**, only the time limit. On Linux the limits are set, but no test
    checks them.
 3. **Numba does not check array bounds**, so a faulty kernel can corrupt memory in its own process. In the benchmark,
-   that process also times NumPy.
+   that process also times NumPy. One red-team mutant writes one slot past an array and is accepted, because its answers are
+   right. Numba's own bounds check did not report it when we tried.
 4. **A pull request can bring its own key.** The GitHub check trusts `keys/public.pem` from the same change, so someone
    who replaces that file *and* re-signs the kernels passes. Treat any change to `keys/` or `.github/` as needing a
    careful look. `main` has no branch protection, so a failed check does not stop a merge or a direct push.

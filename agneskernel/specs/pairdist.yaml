@@ -1,0 +1,36 @@
+name: pairdist
+reference: agneskernel.operators.pairdist:reference
+signature: "def kernel(A: np.ndarray, B: np.ndarray) -> np.ndarray"
+description: "Pairwise Euclidean distances between the rows of A and the rows of B. Baseline: scipy.spatial.distance.cdist."
+dtypes: [float32, float64]
+# [n, m, d]: A is n x d, B is m x d (points in d dimensions), out is n x m
+shape_names: [n, m, d]
+# 48x64 outputs stay under the mpmath oracle's 10,000-element limit.
+shapes: [[5, 7, 3], [48, 64, 16], [1024, 1024, 32]]
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-32}
+  float64: {rtol: 1.0e-10, atol: 1.0e-165}
+allowed_backends: [numba]
+baseline: SciPy
+# Accuracy rule: kernel's worst ULP error <= ulp_k x max(SciPy's worst ULP error, ulp_floor).
+# Every output passes through a subtraction, a square, a sum and a square root, so a correct kernel
+# can be ~2 ULP off from rounding alone, while SciPy computes float32 inputs in float64 and is
+# within 0.5 ULP there. A floor of 2 (as for softmax) stops rounding luck from deciding.
+# atol is far below the smallest distance in the hidden cases: squares cannot cancel, so there is
+# nothing to forgive near zero (it is not 0 only so that 0 / 0 never appears in the report).
+ulp_k: 2
+ulp_floor: 2
+notes: |
+  out[i, j] = sqrt(sum over t of (A[i, t] - B[j, t]) ** 2). Out has shape (A.shape[0], B.shape[0]).
+  Do NOT use the shortcut sqrt(|a|^2 + |b|^2 - 2 a.b) (a matrix product): for points that are close
+  together but far from the origin it subtracts two huge, almost equal numbers and loses every
+  correct digit. Subtract first, then square. Identical points must give exactly 0.
+  Compute in float64 even when the inputs are float32, and round once at the end: squares of
+  ~1e25 overflow float32 and squares of ~1e-25 become 0 in it. In Numba write np.float64(x) to convert: float(x)
+  keeps a float32 as float32.
+  A plain float64 sum is accurate enough here (all terms are positive). Do NOT use Kahan summation: its
+  correction turns inf into NaN, and it is slower.
+  NaN and inf must propagate as in the reference: a NaN coordinate makes that whole row (from A) or
+  column (from B) NaN; inf - inf is NaN; inf against a finite value is inf.
+  Any of A and B may be column-major (Fortran order). Rows of the output are independent: prange
+  over i. SciPy's loop is well optimised, so avoid temporary arrays inside the loops.

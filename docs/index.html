@@ -85,8 +85,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 <a class="jump" href="#journey">A run</a>
 <a class="jump" href="#cert">Certificates</a>
 <a class="jump" href="#red">Red team</a>
-<a class="jump" href="board/index.html?v=9a6da4e879">Board</a>
-<a class="open" href="runs/24/index.html?v=9a6da4e879">See the runs</a></nav>
+<a class="jump" href="board/index.html?v=0d97cffcc0">Board</a>
+<a class="open" href="runs/24/index.html?v=0d97cffcc0">See the runs</a></nav>
 <div class="top"><div class="in">
 <h1>Six slow operators, rewritten by AI and up to 9.35 times faster</h1>
 <p class="lead">Agnes writes the code. Hidden tests decide if it is accurate enough, a benchmark decides if it is faster, and a person signs it off.</p></div></div>
@@ -100,7 +100,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All 10 cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
 <div id="lanes"></div><p class="note" id="rn" aria-live="polite"></p>
-<a class="more" href="board/index.html?v=9a6da4e879">Every result on the board</a></div></div></section>
+<a class="more" href="board/index.html?v=0d97cffcc0">Every result on the board</a></div></div></section>
 
 
 
@@ -121,7 +121,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 <div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="lab" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="near">–</s></div><div class="c"></div><div class="c"></div><div class="why">Good, but not the fastest</div></div>
 </div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel 1A: Passed once by luck</b><p>It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP).</p></div>
-<a class="more" href="runs/24/index.html?v=9a6da4e879">Open run 24, with every kernel's code</a></div></section>
+<a class="more" href="runs/24/index.html?v=0d97cffcc0">Open run 24, with every kernel's code</a></div></section>
 
 
 
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 <div><label class="t" for="code">kernels/approved/stencil5/float64/kernel.py</label><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
 <div class="acts"><button id="tam">Change 0.25 to 0.26</button><button id="rst">Restore the signed code</button></div>
 <p class="note" style="color:#dcd3ff">This page compares fingerprints only. The signature itself is checked by <code>cli verify-cert</code>, and GitHub checks both on every change to an approved kernel.</p></div></div>
-<div class="six" id="six"><div><b>GELU</b>Run 26, agnes-3.0-flash<br>6.21× and 9.35×<br><span>4bb545add76a…</span></div><div><b>Stencil</b>Run 25, agnes-2.5-flash<br>5.11× and 5.37×<br><span>f791fe90dd7d…</span></div><div><b>Sparse matrix multiply</b>Run 24, agnes-2.5-flash<br>3.44× and 4.14×<br><span>80986daf3888…</span></div><div><b>Softmax</b>Run 23, agnes-3.0-flash<br>2.09× and 3.16×<br><span>510747fc51d0…</span></div><div><b>LayerNorm</b>Run 17, agnes-3.0-flash<br>2.11× and 1.27×<br><span>a034a233ec7c…</span></div><div><b>RMSNorm</b>Run 22, agnes-2.5-flash<br>1.58× and 1.68×<br><span>c21585a94109…</span></div></div></div></section>
+<div class="six" id="six"><div><b>GELU</b>Run 26, agnes-3.0-flash<br>6.21× and 9.35×<br><span>4bb545add76a…</span></div><div><b>Stencil</b>Run 25, agnes-2.5-flash<br>5.11× and 5.37×<br><span>f791fe90dd7d…</span></div><div><b>Sparse matrix multiply</b>Run 24, agnes-2.5-flash<br>3.44× and 4.14×<br><span>80986daf3888…</span></div><div><b>LayerNorm</b>Run 19, agnes-2.5-flash<br>2.33× and 4.07×<br><span>a445ba873b64…</span></div><div><b>Softmax</b>Run 23, agnes-3.0-flash<br>2.09× and 3.16×<br><span>510747fc51d0…</span></div><div><b>RMSNorm</b>Run 22, agnes-2.5-flash<br>1.58× and 1.68×<br><span>c21585a94109…</span></div></div></div></section>
 
 
 
@@ -159,7 +159,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 const $ = (id) => document.getElementById(id);
 
 // ---- the race: bar length = time, on one scale per operator
-const O = [{"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 28.2852915, "kernel_ms": 4.55225, "single": 1.0042636415907098, "speedup": 6.213474984897578}, "float64": {"baseline_ms": 46.0838125, "kernel_ms": 4.93, "single": 1.534872348636436, "speedup": 9.347629310344828}}, "name": "GELU"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 2.7885625, "kernel_ms": 0.5455625, "single": 3.3203331159513123, "speedup": 5.111352961393058}, "float64": {"baseline_ms": 6.74425, "kernel_ms": 1.256146, "single": 3.4860339558678883, "speedup": 5.369001692478422}}, "name": "Stencil"}, {"baseline": "SciPy", "dtypes": {"float32": {"baseline_ms": 2.346104, "kernel_ms": 0.682021, "single": 0.9159282925012, "speedup": 3.439929269040103}, "float64": {"baseline_ms": 4.5422285, "kernel_ms": 1.0969375, "single": 0.9563259665876614, "speedup": 4.1408270753803205}}, "name": "Sparse matrix multiply"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 3.406708, "kernel_ms": 1.627021, "single": 0.43274766658621194, "speedup": 2.0938316100406817}, "float64": {"baseline_ms": 5.5110415, "kernel_ms": 1.742229, "single": 0.5901235755130869, "speedup": 3.1632130448982307}}, "name": "Softmax"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 1.0428955, "kernel_ms": 0.4945625, "single": 0.439826623135783, "speedup": 2.1087233666119043}, "float64": {"baseline_ms": 1.92125, "kernel_ms": 1.50925, "single": 0.22750048079442653, "speedup": 1.2729832698360113}}, "name": "LayerNorm"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 0.614146, "kernel_ms": 0.388937, "single": 0.3986285518305279, "speedup": 1.5790372219665396}, "float64": {"baseline_ms": 1.1302915, "kernel_ms": 0.674542, "single": 0.6605807603394993, "speedup": 1.6756428806508712}}, "name": "RMSNorm"}];
+const O = [{"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 28.2852915, "kernel_ms": 4.55225, "single": 1.0042636415907098, "speedup": 6.213474984897578}, "float64": {"baseline_ms": 46.0838125, "kernel_ms": 4.93, "single": 1.534872348636436, "speedup": 9.347629310344828}}, "name": "GELU"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 2.7885625, "kernel_ms": 0.5455625, "single": 3.3203331159513123, "speedup": 5.111352961393058}, "float64": {"baseline_ms": 6.74425, "kernel_ms": 1.256146, "single": 3.4860339558678883, "speedup": 5.369001692478422}}, "name": "Stencil"}, {"baseline": "SciPy", "dtypes": {"float32": {"baseline_ms": 2.346104, "kernel_ms": 0.682021, "single": 0.9159282925012, "speedup": 3.439929269040103}, "float64": {"baseline_ms": 4.5422285, "kernel_ms": 1.0969375, "single": 0.9563259665876614, "speedup": 4.1408270753803205}}, "name": "Sparse matrix multiply"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 1.145875, "kernel_ms": 0.491125, "single": 0.5316605334607116, "speedup": 2.3331636548740136}, "float64": {"baseline_ms": 2.0778125, "kernel_ms": 0.510708, "single": 0.973890823713559, "speedup": 4.06849412971796}}, "name": "LayerNorm"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 3.406708, "kernel_ms": 1.627021, "single": 0.43274766658621194, "speedup": 2.0938316100406817}, "float64": {"baseline_ms": 5.5110415, "kernel_ms": 1.742229, "single": 0.5901235755130869, "speedup": 3.1632130448982307}}, "name": "Softmax"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 0.614146, "kernel_ms": 0.388937, "single": 0.3986285518305279, "speedup": 1.5790372219665396}, "float64": {"baseline_ms": 1.1302915, "kernel_ms": 0.674542, "single": 0.6605807603394993, "speedup": 1.6756428806508712}}, "name": "RMSNorm"}];
 const text = (el, s) => { el.textContent = s; return el; };
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pickBar = (cls, pct, go) => { const i = make("i", cls); i.style.width = pct + "%"; if (go) i.style.animation = `run ${pct * .024}s linear`; return i; };

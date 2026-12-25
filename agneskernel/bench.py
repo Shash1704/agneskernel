@@ -41,7 +41,7 @@ from agneskernel.budget import bounded, remaining
 from agneskernel.inputs import benchmark_args
 from agneskernel.registry import get_operator
 from agneskernel.roofline import SANITY_LIMIT, Peaks, position
-from agneskernel.sandbox import _limits, _truncate, describe_exit, minimal_env, save_args
+from agneskernel.sandbox import _limits, _truncate, confine, describe_exit, minimal_env, save_args
 from agneskernel.spec import OperatorSpec
 from agneskernel.stats import speedup_stats
 
@@ -349,7 +349,7 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
         preexec = _limits(4 * 1024**3, 300) if sys.platform.startswith("linux") else None
         try:
             proc = subprocess.run(
-                [sys.executable, "-I", str(work / "bench_runner.py"), str(work)],
+                confine([sys.executable, "-I", str(work / "bench_runner.py"), str(work)], work),
                 cwd=work, env=minimal_env(work, threads), timeout=timeout_s,
                 capture_output=True, text=True, preexec_fn=preexec,
             )

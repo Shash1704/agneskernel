@@ -1,7 +1,8 @@
 """Re-verify kernels without calling Agnes: the CI kernel gate and `cli verify-external`.
 
 `verify_approved` walks kernels/approved/<op>/<dtype>/ and, for each folder:
-  1. checks the certificate: signed by keys/public.pem, kernel.py hash matches, right place.
+  1. checks the certificate: signed by keys/public.pem, kernel.py hash matches, right place, same operator
+     definition as when it was approved.
      A folder that fails here is NOT executed: we never run code whose provenance is broken;
   2. re-runs the accuracy gate and the metamorphic relations on FRESH hidden inputs;
   3. unless --no-bench, re-benchmarks it. It must still be significantly faster than the
@@ -23,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from agneskernel.bench import run_benchmark
-from agneskernel.certify import approved_folders, verify_dir
+from agneskernel.certify import _spec_hashes, approved_folders, verify_dir
 from agneskernel.config import PACKAGE_DIR
 from agneskernel.headers import read_kernel_file
 from agneskernel.inputs import generate_cases, new_seed
@@ -68,6 +69,11 @@ def check_approved(folder: Path, bench: bool = True, margin: float = DEFAULT_MAR
             v.fail("certificate", p)
         return v  # never run code whose certificate does not check out
     payload = json.loads((folder / "certificate.json").read_text())["certificate"]
+    # The certificate vouches for a kernel under the rules it was approved with. If the spec or the hidden
+    # cases changed since (e.g. a looser tolerance), a person has to look again.
+    if _spec_hashes(cert.operator) != (payload.get("spec_sha256"), payload.get("operator_module_sha256")):
+        return v.fail("certificate", f"the definition of {cert.operator} (spec or operator module) changed since "
+                                     "it was approved: review and approve it again")
     code = (folder / "kernel.py").read_text()
     seed = new_seed() if seed is None else seed
     spec, ev = _gate(code, cert.operator, [cert.dtype], seed)

@@ -382,13 +382,33 @@ def _is_plain_address(origin: str) -> bool:
         return False
 
 
+# Sent with every reply. Pages may not be shown inside another site's frame (which could trick someone into
+# pressing Approve), and a page may load from, and talk to, this server only. Our scripts are inline.
+SECURITY_HEADERS = [
+    (b"content-security-policy", b"default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                                 b"style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+                                 b"object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
+    (b"x-frame-options", b"DENY"),
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"same-origin"),
+]
+
+
 class LanGuard:
-    """ASGI middleware: other machines may read, and use the worker API; nothing else."""
+    """ASGI middleware: other machines may read, and use the worker API; nothing else. Adds SECURITY_HEADERS."""
 
     def __init__(self, app) -> None:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http":
+            plain_send = send
+
+            async def send(message) -> None:
+                if message["type"] == "http.response.start":
+                    message = {**message, "headers": [*message.get("headers", []), *SECURITY_HEADERS]}
+                await plain_send(message)
+
         problem = self.problem(scope) if scope["type"] == "http" else None
         if problem is None:
             await self.app(scope, receive, send)

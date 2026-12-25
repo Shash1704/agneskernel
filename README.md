@@ -26,6 +26,9 @@ nothing runs there: no Agnes calls, no sandbox, no approvals. To use the real th
 
 ---
 
+**Read more:** [technical report](docs/team/report.md) · [questions and answers](docs/team/qa.md) ·
+[security](SECURITY.md) · [adding to it](EXTENDING.md)
+
 ## How it works
 
 ```
@@ -35,7 +38,7 @@ spec (YAML) ──► write prompt ──► agnes-3.0-flash × 3 ──► extr
           ▼
    safety scan (ast)  ──►  sandbox subprocess  ──►  accuracy gate  ──►  benchmark vs NumPy
    blocked imports/names    python -I, no API key,    60 hidden cases     same process, interleaved,
-   fastmath, no `kernel`    timeout, rlimits (Linux)  NaN/Inf positions   warm-up excluded, + 1-thread run
+   fastmath, no `kernel`    timeout, OS limits        NaN/Inf positions   warm-up excluded, + 1-thread run
           │                        │                       │                    │
           └──── any failure ───────┴───────────────────────┴──── not faster ────┘
                          │
@@ -106,7 +109,7 @@ python3.11 -m venv .venv
 ```
 
 ```bash
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements.txt -c constraints.txt
 ```
 
 ```bash

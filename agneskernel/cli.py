@@ -46,6 +46,7 @@ from agneskernel.pipeline import (
     gate_summary,
     run_pipeline,
 )
+from agneskernel.sandbox import isolation
 from agneskernel.spec import load_spec
 from agneskernel.store import AttemptRecord, Store, load_export
 
@@ -307,6 +308,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             console.print(f"\n[yellow]Stopped. Run #{run_id} is saved as 'error' with the attempts so far.[/]")
             return 130
         _print_status(result, f"Run [bold]#{run_id}[/]")
+        console.print(f"[dim]Kernels ran in: {isolation()}[/]")
         console.print(f"Review it in the browser: /runs/{run_id}/page (start the server with "
                       "`.venv/bin/uvicorn agneskernel.server:app`)")
     return 0 if result.status == "awaiting_review" else 1

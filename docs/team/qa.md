@@ -1,0 +1,121 @@
+# Questions judges may ask
+
+Short answers to say out loud. Every speed is measured on one Apple M5 (macOS), 10 threads. Say "verified within
+tolerance on the test suite", never "proven".
+
+## The idea
+
+**What does it do, in one sentence?**
+It asks Agnes to rewrite slow number-crunching code so it runs faster on the same computer, and keeps the new version only
+if it is as accurate as we require, really faster, and approved by a person.
+
+**Why not just ask a chatbot for faster code?**
+You would get code, but no evidence. Of the nine kernels Agnes wrote in our sparse-matrix run, we kept one. One of the
+others passed every check once and then failed on fresh inputs. The checking is the product.
+
+**Who would use it?**
+Anyone who runs the same numerical step many times: model inference on a processor, simulations, data pipelines.
+
+**Doesn't PyTorch or a graphics card solve this?**
+Often, for common operations. We help when you are on a processor, or your operation has no fast library version.
+
+**Do you compare with PyTorch, MKL or similar?**
+No. We compare with NumPy, and with SciPy for sparse matrices and pairwise distance. We don't claim to beat tuned libraries.
+
+## Speed
+
+**Isn't this just using more cores?**
+Mostly, yes, and we show it. NumPy runs these on one core and we use ten. On one core with 64-bit numbers, the stencil is
+3.49× and GELU 1.53× faster, sparse and LayerNorm are about even (0.96×, 0.97×), and softmax and RMSNorm are slower
+(0.59×, 0.66×). On one core with 32-bit numbers, only the stencil is faster.
+
+**How do you know the speedup isn't noise?**
+The two versions take turns for at least 30 runs each, after a warm-up. We compute a 95% confidence interval and accept only
+if all of it is above 1. On 25 December we timed all twelve again and all twelve passed.
+
+**Could a kernel cheat the benchmark?**
+We tried. One that remembered its last answer showed 41.97×. Kernels are now also timed on inputs they have not seen, and
+rejected if they are more than 1.5 times slower there. We also reject speeds above what this machine can reach.
+
+**Did you measure energy?**
+No. This Mac gives us no energy counter to read. The code measures it on Linux machines that have one.
+
+## Accuracy
+
+**How do you decide that it is accurate enough?**
+We compute a more precise answer, then measure how far NumPy and the kernel are from it, in units of the last digit. The
+kernel's worst error may be at most twice NumPy's. If NumPy's is tiny, we allow for one or two units of rounding.
+
+**Where is that check weaker?**
+On large 64-bit inputs. This Mac has no wider number format and exact arithmetic would be too slow, so those get an
+ordinary tolerance check against NumPy. The app says so next to the result.
+
+**What are the hidden inputs?**
+60 per run for an operator tested on both number types with ten kinds of input: huge, tiny, infinite and missing values,
+awkward memory layouts. They come from a random seed Agnes never sees. A kernel that passes faces 12 more fresh sets.
+
+**Does Agnes ever see the test inputs?**
+Never the arrays. When a kernel fails, it is told which kind of case failed and the worst wrong value, so it can fix the bug.
+
+**Can a wrong kernel still pass?**
+Yes, if it fails rarely enough. Twelve fresh sets catch one that fails 1 set in 6 about 89% of the time, but one that fails
+1 in 28 only about 35%. That is why we never say "proven".
+
+**How do you test the tester?**
+39 hand-written broken kernels, all caught at the step meant for them. Then 353 automatic small changes to good kernels: 309
+rejected, 35 still inside the error limit, 8 with identical behaviour, and 1 real miss.
+
+**What is the one you missed?**
+It writes one slot past the end of an array. Its answers are right, so an accuracy test can't see it. Numba's own bounds
+check did not report it either. It is listed as an open gap.
+
+## Agnes
+
+**Which models, and why two?**
+`agnes-3.0-flash` writes and `agnes-2.5-flash` repairs. We chose that split for cost and have not yet measured whether
+using 3.0 for both would do better.
+
+**How often does it work first time?**
+In 36 live runs with one kernel per round, 8 of the 35 that counted passed first time and 25 of 35 passed within three
+repairs. Normally we ask for three kernels per round.
+
+**You built a repair memory. Does it help?**
+We could not show that it does: 9 of 14 repairs worked without it, 8 of 13 with it. The sample is small, so we report it as
+"no evidence of a difference".
+
+**What does a run cost?**
+The three pairwise-distance runs cost about $0.003 together, counting the writer model only. We have not confirmed the price
+of the repair model.
+
+**What if Agnes is down during the demo?**
+We replay a recorded run. The model's replies are recorded; every check and timing runs again live.
+
+## Security
+
+**You run AI-written code. Is that safe?**
+The code is scanned before it runs, and runs in a separate process without our API key. On a Mac the system also blocks our
+files, the network and other programs. We tried five attacks: all worked without that protection and all fail with it.
+
+**And on Linux?**
+Weaker: limits on memory and processor time, but nothing from the system to block files or the network. The scan is the main
+protection there. `SECURITY.md` lists this first among the known gaps.
+
+**What does the certificate prove?**
+That this exact code was approved with this evidence by someone holding our signing key. It does not prove the code is
+correct, and the approver's name is typed, not checked.
+
+**What if someone changes a kernel after approval?**
+Its fingerprint no longer matches, so it is refused before it runs. GitHub checks this on every push.
+
+## The project
+
+**Did AI write your project too?**
+Yes, much of the code was written with Claude, directed by the team. The kernels are written by Agnes. *(Be ready to
+explain any file you are asked about.)*
+
+**What was hardest?**
+*(Answer from your own experience. One true example: two RMSNorm kernels passed the tests once, then failed on fresh
+inputs, so we added the 12 extra sets.)*
+
+**What would you do next?**
+Measure on a second machine, give Linux the same protection as the Mac, and close the out-of-bounds gap.

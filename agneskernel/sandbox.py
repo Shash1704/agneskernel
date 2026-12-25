@@ -3,7 +3,9 @@
 Why a subprocess: a buggy or hostile kernel can crash, hang, or eat memory. Running it in
 `python -I` (isolated: ignores PYTHON* env vars and user site-packages, does not put the
 script folder on sys.path) with a minimal environment (no API key), a wall-clock timeout,
-and on Linux CPU/memory rlimits, keeps the parent process (and our key) safe.
+and on Linux CPU/memory rlimits, keeps the parent process (and our key) safe. On macOS the child also
+runs under the system's own sandbox (`confine`): no network, no other programs, no reading of your files
+and no writing outside its temporary folder, even for code that got past the safety scan.
 
 Inputs and outputs travel as .npy files in a fresh temp directory. Reference outputs are
 computed in the parent and never enter the sandbox.
@@ -16,6 +18,7 @@ import os
 import signal
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -141,6 +144,61 @@ def _limits(mem_bytes: int, cpu_s: int):
     return apply
 
 
+SANDBOX_EXEC = "/usr/bin/sandbox-exec"     # ships with macOS
+
+
+def sandbox_profile(workdir: Path) -> str:
+    """The macOS sandbox rules for one kernel process. Later rules win. Reading system files stays
+    allowed (Python and NumPy load from many places); reading personal and temporary files does not."""
+    def sub(path: str | Path) -> str:
+        text = str(path).replace("\\", "\\\\").replace('"', '\\"')
+        return f'(subpath "{text}")'
+
+    # Both the virtual environment and the Python it was made from.
+    python = " ".join(sub(p) for p in dict.fromkeys(
+        (Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve())))
+    work = sub(workdir.resolve())
+    private = " ".join(map(sub, ("/Users", "/Volumes", "/private/tmp", "/private/var/folders")))
+    return f"""(version 1)
+(allow default)
+(deny network*)
+(deny appleevent-send)
+(deny mach-lookup)
+(deny signal (target others))
+(deny process-exec*)
+(allow process-exec* {python})
+(deny file-write*)
+(allow file-write* {work} (literal "/dev/null"))
+(deny file-read-data {private})
+(allow file-read-data {work} {python})
+"""
+
+
+@lru_cache(maxsize=1)
+def _mac_sandbox_works() -> bool:
+    """Try it once: it is refused when this process is itself inside another sandbox."""
+    if sys.platform != "darwin" or not Path(SANDBOX_EXEC).exists():
+        return False
+    try:
+        return subprocess.run([SANDBOX_EXEC, "-p", "(version 1)(allow default)", "/usr/bin/true"],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def confine(cmd: list[str], workdir: Path) -> list[str]:
+    """The same command inside the operating system's sandbox, where this machine has one."""
+    return [SANDBOX_EXEC, "-p", sandbox_profile(workdir), *cmd] if _mac_sandbox_works() else cmd
+
+
+def isolation() -> str:
+    """One honest line about how kernels are confined on this machine."""
+    if _mac_sandbox_works():
+        return "macOS sandbox: no network, no other programs, no access to your files; no memory or CPU-time limit"
+    limits = "memory and CPU-time limits" if sys.platform.startswith("linux") else "a time limit only"
+    return f"separate process with {limits}; no file or network protection from the operating system"
+
+
 def minimal_env(workdir: Path, threads: int | None = None) -> dict[str, str]:
     """Only what Python/Numba need. Deliberately excludes AGNES_API_KEY and everything else."""
     env = {
@@ -183,7 +241,7 @@ def run_in_sandbox(
     preexec = _limits(mem_bytes, cpu_s) if sys.platform.startswith("linux") else None
     try:
         proc = subprocess.run(
-            [sys.executable, "-I", str(workdir / "runner.py"), str(workdir)],
+            confine([sys.executable, "-I", str(workdir / "runner.py"), str(workdir)], workdir),
             cwd=workdir, env=minimal_env(workdir, threads), timeout=timeout_s,
             capture_output=True, text=True, preexec_fn=preexec,
         )

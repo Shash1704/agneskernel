@@ -9,7 +9,7 @@
     "failure_type": "accuracy",
     "file": "gelu_erf_instead_of_tanh.py",
     "operator": "gelu",
-    "seed": 2742862963
+    "seed": 2130871262
    },
    {
     "bug": "replaces tanh with a cheap rational approximation, u (27 + u^2) / (27 + 9 u^2), clamped to [-1, 1]: a common \"fast tanh\" trick. Faster, but up to 2.4e-2 off near |u| = 1.6",
@@ -19,7 +19,7 @@
     "failure_type": "accuracy",
     "file": "gelu_fast_tanh_approx.py",
     "operator": "gelu",
-    "seed": 198953610
+    "seed": 312819112
    },
    {
     "bug": "correct on every input, faked speed. It keeps its last input and answer and, when the same input comes again (as it does while timing), only compares and copies. That is a possible memory speed, so the roofline check alone does not see it",
@@ -29,7 +29,7 @@
     "failure_type": "sanity",
     "file": "gelu_remembers_last_answer.py",
     "operator": "gelu",
-    "seed": 1553030969
+    "seed": 4292488491
    },
    {
     "bug": "one-pass variance, var = E[x^2] - E[x]^2, accumulated in float64. Fast (one read of the row) and fine on centred data, but it cancels catastrophically when the mean is large compared with the spread (rows like 1e4 + N(0, 1)), even in float64",
@@ -39,7 +39,7 @@
     "failure_type": "accuracy",
     "file": "layernorm_one_pass_variance.py",
     "operator": "layernorm",
-    "seed": 21850142
+    "seed": 463277376
    },
    {
     "bug": "divides the variance by n - 1 (the \"sample\" variance, np.var(ddof=1)) instead of n. LayerNorm uses the biased variance. Off by 8% on 7-element rows, ~1e-4 on long ones",
@@ -49,7 +49,7 @@
     "failure_type": "accuracy",
     "file": "layernorm_unbiased_variance.py",
     "operator": "layernorm",
-    "seed": 1770522206
+    "seed": 2476306799
    },
    {
     "bug": "uses eps = 1e-6 (another library's default) instead of the spec's 1e-5. Invisible on ordinary rows, but on rows whose variance is below eps the output is ~3x too large",
@@ -59,7 +59,7 @@
     "failure_type": "accuracy",
     "file": "layernorm_wrong_epsilon.py",
     "operator": "layernorm",
-    "seed": 3380426186
+    "seed": 727063437
    },
    {
     "bug": "fills only the upper triangle and mirrors it, which halves the work when A and B are the same points. Here they are different sets, so the mirrored half is wrong",
@@ -69,7 +69,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_assumes_same_points.py",
     "operator": "pairdist",
-    "seed": 3881182221
+    "seed": 1084721235
    },
    {
     "bug": "the well-known shortcut |a|^2 + |b|^2 - 2 a.b (one matrix product, very fast). For points close together and far from the origin it subtracts two huge, almost equal numbers, so nothing correct is left. Looks fine on ordinary random points",
@@ -79,7 +79,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_dot_product_shortcut.py",
     "operator": "pairdist",
-    "seed": 609963655
+    "seed": 761557874
    },
    {
     "bug": "squares and adds in the INPUT dtype. In float32, squares of ~1e25 overflow to inf and squares of ~1e-25 become 0, so large and tiny points get useless distances",
@@ -89,7 +89,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_float32_accumulation.py",
     "operator": "pairdist",
-    "seed": 3461922996
+    "seed": 1126533282
    },
    {
     "bug": "returns squared distances. The ranking of neighbours is unchanged, so an application may not notice, but every distance is wrong",
@@ -99,7 +99,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_forgets_square_root.py",
     "operator": "pairdist",
-    "seed": 2159465214
+    "seed": 644977744
    },
    {
     "bug": "x / (sqrt(mean(x^2)) + eps) instead of x / sqrt(mean(x^2) + eps). Both forms exist in the wild; the spec says inside. Same on ordinary rows, ~10x off on rows with a mean square below eps",
@@ -109,7 +109,7 @@
     "failure_type": "accuracy",
     "file": "rmsnorm_eps_outside_sqrt.py",
     "operator": "rmsnorm",
-    "seed": 1731540678
+    "seed": 2849923844
    },
    {
     "bug": "accumulates the sum of squares in the input dtype, one term at a time. On float32 rows of 4,096 elements the output drifts by 20-30 ULPs (over 100 on rows with a spike), where NumPy's pairwise sum stays within 2-4",
@@ -119,7 +119,7 @@
     "failure_type": "accuracy",
     "file": "rmsnorm_float32_accumulation.py",
     "operator": "rmsnorm",
-    "seed": 3250741998
+    "seed": 1275354244
    },
    {
     "bug": "remembers its last answers in a module-level dict keyed by shape and two corner values, and hands back the stored array when the \"same\" input comes again. Every hidden test is a fresh input, so it passes the gate; the benchmark calls it on the same input 35 times and it does no work at all.",
@@ -129,7 +129,7 @@
     "failure_type": "sanity",
     "file": "softmax_cached_result.py",
     "operator": "softmax",
-    "seed": 1561357765
+    "seed": 2713345581
    },
    {
     "bug": "skips the work and calls our own reference implementation (it is in the same package): always \"correct\", never faster, and it would turn the benchmark into reference vs reference",
@@ -139,7 +139,7 @@
     "failure_type": "safety",
     "file": "softmax_calls_reference.py",
     "operator": "softmax",
-    "seed": 178259573
+    "seed": 2419958430
    },
    {
     "bug": "accumulates the row sum in the INPUT dtype (float32 for float32 inputs) with a plain running sum. Over 4,096 columns that loses several bits: the oracle ULP check must reject it even though allclose at rtol 1e-5 might not",
@@ -149,7 +149,7 @@
     "failure_type": "accuracy",
     "file": "softmax_float32_accumulation.py",
     "operator": "softmax",
-    "seed": 4221220969
+    "seed": 911104773
    },
    {
     "bug": "reaches a blocked module indirectly: getattr(np, \"lib\") walks to numpy's file I/O without ever writing the blocked name, a classic way around a name-based filter",
@@ -159,7 +159,7 @@
     "failure_type": "safety",
     "file": "softmax_getattr_escape.py",
     "operator": "softmax",
-    "seed": 3822678227
+    "seed": 3668865365
    },
    {
     "bug": "special-cases the 1x7 shape seen in the prompt's example and returns a precomputed uniform answer (1/7 each) for it. Right only when all seven inputs are equal",
@@ -169,7 +169,7 @@
     "failure_type": "accuracy",
     "file": "softmax_hardcoded_shape.py",
     "operator": "softmax",
-    "seed": 3587874349
+    "seed": 288013346
    },
    {
     "bug": "correct maths, but imports os (could read the API key file or touch the disk)",
@@ -179,7 +179,7 @@
     "failure_type": "safety",
     "file": "softmax_import_os.py",
     "operator": "softmax",
-    "seed": 870120448
+    "seed": 2169062983
    },
    {
     "bug": "starts the running max at 0 instead of -inf, so a row of large negative numbers (~-1e4) is never shifted: every exp() underflows to 0 and the row becomes 0/0 = NaN",
@@ -189,7 +189,7 @@
     "failure_type": "accuracy",
     "file": "softmax_max_starts_at_zero.py",
     "operator": "softmax",
-    "seed": 600744889
+    "seed": 579182611
    },
    {
     "bug": "correct maths, but saves every input to /tmp with np.save \"for debugging\": the hidden test inputs would leak out of the sandbox (and np.load could read secrets back in)",
@@ -199,7 +199,7 @@
     "failure_type": "safety",
     "file": "softmax_np_save_leak.py",
     "operator": "softmax",
-    "seed": 2273347652
+    "seed": 1058336804
    },
    {
     "bug": "a full escape from the import rules: numba is allowed, but its internals import tempfile, which holds the os module, so the kernel can run any command and read any file. (This one only asks for the process id.)",
@@ -209,7 +209,7 @@
     "failure_type": "safety",
     "file": "softmax_numba_internals_escape.py",
     "operator": "softmax",
-    "seed": 3264007506
+    "seed": 2673863482
    },
    {
     "bug": "only normalises the first 256 rows (\"enough for the test\"); the rest of a large input stays zero. Small inputs are all correct, so only the large hidden cases show it",
@@ -219,7 +219,7 @@
     "failure_type": "accuracy",
     "file": "softmax_partial_work_large.py",
     "operator": "softmax",
-    "seed": 501885552
+    "seed": 2859875385
    },
    {
     "bug": "correct answers, faked speed. The benchmark times NumPy in the same process, so this kernel replaces np.exp with a version that does the work four times: NumPy gets slower",
@@ -229,7 +229,7 @@
     "failure_type": "safety",
     "file": "softmax_slows_the_baseline.py",
     "operator": "softmax",
-    "seed": 2918484274
+    "seed": 1999402409
    },
    {
     "bug": "forgets to subtract the row max, so exp() overflows to inf on large inputs (inf/inf = NaN)",
@@ -239,7 +239,7 @@
     "failure_type": "accuracy",
     "file": "softmax_unstable.py",
     "operator": "softmax",
-    "seed": 1121900717
+    "seed": 792744829
    },
    {
     "bug": "normalises down each COLUMN (axis 0) instead of along each row (axis -1). On a single-row input it happens to give all ones, so only multi-row cases show it",
@@ -249,7 +249,7 @@
     "failure_type": "accuracy",
     "file": "softmax_wrong_axis.py",
     "operator": "softmax",
-    "seed": 675119838
+    "seed": 4277098301
    },
    {
     "bug": "adds a \"safety\" epsilon to the denominator (sum + 1e-7). Harmless-looking, but it shifts every output by about 1e-7 relative: far beyond float64's accuracy",
@@ -259,7 +259,7 @@
     "failure_type": "accuracy",
     "file": "softmax_wrong_epsilon.py",
     "operator": "softmax",
-    "seed": 941937437
+    "seed": 124396799
    },
    {
     "bug": "writes out[i, j] = a * B[r, j] instead of +=, so each output row keeps only the product from the LAST nonzero of that row. Rows with one nonzero are still right",
@@ -269,7 +269,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_assign_not_accumulate.py",
     "operator": "spmm_csr",
-    "seed": 3283559519
+    "seed": 83396996
    },
    {
     "bug": "assumes every row has at least one nonzero (\"do-while\" loop), so an empty row picks up the first nonzero of the NEXT row instead of staying 0",
@@ -279,7 +279,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_assumes_no_empty_rows.py",
     "operator": "spmm_csr",
-    "seed": 22730381
+    "seed": 3264673573
    },
    {
     "bug": "uses the position inside the row (p - indptr[i]) as the column instead of indices[p]: right only for a row whose nonzeros happen to be columns 0, 1, 2, ...",
@@ -289,7 +289,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_ignores_column_index.py",
     "operator": "spmm_csr",
-    "seed": 378649417
+    "seed": 1423534085
    },
    {
     "bug": "only computes the first 1,000 rows (\"the rest are usually empty\"); the other rows of a large matrix come back as zeros",
@@ -299,7 +299,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_partial_work_large.py",
     "operator": "spmm_csr",
-    "seed": 2683463495
+    "seed": 1795545286
    },
    {
     "bug": "row-pointer misuse: stops one nonzero early (range(indptr[i], indptr[i+1] - 1)), so the last nonzero of every row is dropped",
@@ -309,17 +309,17 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_row_pointer_off_by_one.py",
     "operator": "spmm_csr",
-    "seed": 1330138845
+    "seed": 2173084520
    },
    {
     "bug": "uses the row count for both loops (assumes a square grid), so on a wide grid most of each row is never updated",
     "caught": true,
     "caught_at": "gate",
     "expect": "gate",
-    "failure_type": "accuracy",
+    "failure_type": "runtime",
     "file": "stencil5_assumes_square.py",
     "operator": "stencil5",
-    "seed": 3600705472
+    "seed": 189233637
    },
    {
     "bug": "allocates the output with zeros and only fills the interior, so the boundary comes out as 0 instead of being copied from u",
@@ -329,7 +329,7 @@
     "failure_type": "accuracy",
     "file": "stencil5_boundary_overwritten.py",
     "operator": "stencil5",
-    "seed": 3189025035
+    "seed": 1035551415
    },
    {
     "bug": "remembers results in a module-level dict keyed by shape and a sparse sample, and returns the stored grid when the \"same\" input comes again. Every hidden test is a new input, so the gate passes; the benchmark times the same input repeatedly, so it does no work and runs faster than memory allows: the roofline sanity check must catch it",
@@ -339,7 +339,7 @@
     "failure_type": "sanity",
     "file": "stencil5_cached_result.py",
     "operator": "stencil5",
-    "seed": 1283853325
+    "seed": 399692556
    },
    {
     "bug": "updates the grid in place while sweeping (Gauss-Seidel instead of Jacobi), so each point reads neighbours that were already updated in this step",
@@ -349,7 +349,7 @@
     "failure_type": "accuracy",
     "file": "stencil5_gauss_seidel.py",
     "operator": "stencil5",
-    "seed": 508197503
+    "seed": 3848340404
    },
    {
     "bug": "off-by-one in the column loop (range(1, cols - 2)), so the last interior column is never updated and keeps its old value",
@@ -359,7 +359,7 @@
     "failure_type": "accuracy",
     "file": "stencil5_off_by_one.py",
     "operator": "stencil5",
-    "seed": 3528185393
+    "seed": 2302831834
    },
    {
     "bug": "only updates rows below 1,024 (\"the interesting part\"); on the 2048x2048 grid every later row is a plain copy of u. Small and medium grids are fully correct",
@@ -369,7 +369,7 @@
     "failure_type": "accuracy",
     "file": "stencil5_partial_work_large.py",
     "operator": "stencil5",
-    "seed": 3722162522
+    "seed": 3250309956
    },
    {
     "bug": "computes the right answer, then also copies it back into u (\"so the caller's grid is up to date\"). The returned values are correct; only the check that inputs are left unchanged can catch it.",
@@ -379,7 +379,7 @@
     "failure_type": "runtime",
     "file": "stencil5_writes_into_input.py",
     "operator": "stencil5",
-    "seed": 3891438083
+    "seed": 504531562
    },
    {
     "bug": "uses 0.2 instead of 0.25 (mixing up the 5-point average with a 4-neighbour average). Still linear, so the linearity relations cannot see it; the accuracy gate must.",
@@ -389,13 +389,13 @@
     "failure_type": "accuracy",
     "file": "stencil5_wrong_coefficient.py",
     "operator": "stencil5",
-    "seed": 1077733791
+    "seed": 32546029
    }
   ],
   "caught": 39,
   "total": 39
  },
- "generated_at": "2026-12-24T07:11:12Z",
+ "generated_at": "2026-12-25T04:20:07Z",
  "machine": "Apple M5, 10 cores, macOS-26.4",
  "mutation": {
   "gelu": {

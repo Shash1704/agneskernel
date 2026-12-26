@@ -456,13 +456,3 @@ rmsnorm:e38116057b:
     float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 2 of
     6 more seeds (worst 1.75 x the allowed error), survives on the others. The gate's
     contract is k x NumPy's error, and this mutant sits on that line.
-
-pairdist:f082f99cda:
-  description: "line 21: range bound 1 +1 in `for j in range(m):`"
-  verdict: weakness
-  reason: >-
-    The inner loop runs one step too far and adds to total[m], one slot past the end of the
-    scratch array. The extra slot is never read, so every output is still correct and no
-    accuracy check can see it, but it writes to memory the kernel does not own. Numba does
-    not check bounds by default, and switching its check on (NUMBA_BOUNDSCHECK=1) did not report
-    this write inside a parallel loop when we tried it (24 Dec 2026). Open.

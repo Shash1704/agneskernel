@@ -261,10 +261,14 @@ def test_board_roofline_skips_points_from_another_machine(board_store):
 
 def test_board_lists_external_kernels_next_to_agnes(board_store):
     fill(board_store)
+    before = server.board_context(board_store)
     save_external([Verdict("chatgpt/stencil5.py", operator="stencil5", status="verified",
                            gate=gate(("float32/a", 1e-7, 0.5)), bench=bench(3.3))], HERE)
     html = board_html()
     assert "chatgpt" in html and "3.30×" in html
+    after = server.board_context(board_store)        # a kernel someone wrote by hand never improves Agnes's numbers
+    assert len(after["rows"]) == len(before["rows"]) + 1
+    assert after["geo_speedup"] == before["geo_speedup"] and after["agnes_faster"] == before["agnes_faster"]
 
 
 def test_cli_board(board_store, capsys, monkeypatch):

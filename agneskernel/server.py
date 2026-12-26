@@ -47,7 +47,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from pydantic import BaseModel, Field
 
-from agneskernel import roofline
+from agneskernel import roofline, sizes
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
 from agneskernel.certify import CertifyError, approved_dir, certify_run, shown, verify_dir
 from agneskernel.config import get_settings
@@ -135,6 +135,7 @@ class ReviewIn(BaseModel):
     decision: Literal["approve", "reject"]
     note: str = ""
     reviewer: str | None = Field(default=None, max_length=80)   # the approver named on the certificate
+    attempt: int | None = None      # the kernel the person was looking at; refused if it is no longer the final one
     replaces: str | None = Field(default=None, max_length=64)   # the token of the replacement the person confirmed
 
 
@@ -313,6 +314,8 @@ def review_run(run_id: int, body: ReviewIn) -> dict:
         if body.decision == "approve" and not is_benchmarked_faster(run_detail(store, run_id)):
             raise HTTPException(409, f"Run {run_id} has no successful benchmark showing a speedup "
                                      "(it may predate the benchmark). It can be rejected, not approved.")
+        if body.attempt is not None and body.attempt != run["final_attempt_id"]:
+            raise HTTPException(409, "The kernel changed since you opened this page. Reload it and look again.")
         reviewer = (body.reviewer or "").strip() or None
         if body.decision == "approve":
             if not reviewer:
@@ -321,9 +324,10 @@ def review_run(run_id: int, body: ReviewIn) -> dict:
             if replaced and not hmac.compare_digest(body.replaces or "", replaced["token"]):
                 raise HTTPException(409, {"message": "Approving this run replaces an approved kernel.",
                                           "replacement": replaced})
-        store.add_review(run_id, body.decision, reviewer, body.note)
         status = "approved" if body.decision == "approve" else "rejected_by_reviewer"
-        store.set_status(run_id, status)
+        if not store.decide(run_id, status, run["final_attempt_id"]):     # someone else was quicker
+            raise HTTPException(409, "This run was decided or its kernel changed a moment ago. Reload the page.")
+        store.add_review(run_id, body.decision, reviewer, body.note)
         out: dict = {"run_id": run_id, "status": status}
         if status == "approved":  # M14: sign it. Approval stands even if signing is not possible here.
             try:
@@ -504,14 +508,23 @@ def board_context(store: Store, query: dict | None = None) -> dict:
     except ValueError as e:
         savings, savings_error = None, str(e)
     svg, elsewhere = board_roofline_svg(rows)
-    geo = (math.exp(sum(math.log(r.speedup) for r in faster) / len(faster))) if faster else None
+    # The tiles speak for Agnes only: kernels people wrote by hand are rows on the board, not Agnes's result.
+    agnes = [r for r in rows if r.source == "agnes"]
+    agnes_faster = [r for r in agnes if r.speedup]
+    geo = math.exp(sum(math.log(r.speedup) for r in agnes_faster) / len(agnes_faster)) if agnes_faster else None
     return {"nav": "board", "rows": rows, "faster": faster, "geo_speedup": geo,
-            "first_try": (sum(r.first_try_pass for r in rows if r.source == "agnes"),
-                          sum(1 for r in rows if r.source == "agnes")),
-            "total_cost": sum({r.run_id: r.cost_usd for r in rows if r.source == "agnes"}.values()),
+            "agnes": agnes, "agnes_faster": agnes_faster,
+            "first_try": (sum(r.first_try_pass for r in agnes), len(agnes)),
+            "total_cost": sum({r.run_id: r.cost_usd for r in agnes}.values()),
             "roofline_svg": svg, "roof_elsewhere": elsewhere, "machine": roofline.machine_name(),
             "form": form, "pick": q.get("pick", ""), "savings": savings, "savings_error": savings_error,
-            "comparison": compare_models.load(), **_memory_context()}
+            "comparison": compare_models.load(), **_memory_context(), **_sizes_context()}
+
+
+def _sizes_context() -> dict:
+    """The speed of every approved kernel from small to large arrays (`cli sizes`), or an empty list."""
+    measured = sizes.load()
+    return {"sizes": sizes.approved_only(measured), "sizes_info": measured, "size_steps": sizes.STEPS}
 
 
 def _memory_context() -> dict:

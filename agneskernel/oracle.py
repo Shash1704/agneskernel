@@ -29,7 +29,12 @@ NumPy's own worst ULP error (at least 1 ULP): "as accurate as NumPy, measured".
 
 from __future__ import annotations
 
+import hashlib
+import threading
+from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 
@@ -43,6 +48,18 @@ class Oracle:
     kind: str                     # "float64" | "longdouble" | "mpmath" | "none"
     values: np.ndarray | None     # float64 / longdouble array, or an object array of mpf
     note: str = ""                # why there is no oracle, when kind == "none"
+
+    @cached_property
+    def split(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """An mpmath oracle as plain arrays: each value rounded to float64, what that rounding lost (in ULPs), and
+        the size of that ULP. Kept together they still hold 32 digits, and whole arrays can be compared at once."""
+        with _forty_digits():
+            flat = self.values.ravel()
+            near = np.array([float(v) for v in flat], dtype=np.float64)
+            ulp = _spacing(near, np.dtype(np.float64))
+            lost = np.array([float((v - n) / u) if np.isfinite(n) else 0.0
+                             for v, n, u in zip(flat, near.tolist(), ulp.tolist(), strict=True)])
+        return near, lost, ulp
 
 
 def wider_long_double() -> bool:
@@ -78,10 +95,38 @@ def compute_oracle(module, args: tuple, ref: np.ndarray, wider: bool | None = No
     if ref.size > MPMATH_MAX_ELEMENTS:
         return Oracle("none", None, f"float64 large cases: tolerance check only (no wider precision on this "
                                     f"machine, and over {MPMATH_MAX_ELEMENTS:,} elements is too slow for mpmath)")
+    return _exact_answer(exact, args)
+
+
+# 40-digit arithmetic is the slowest part of checking a kernel, and all kernels of a round (and all mutants of
+# an operator) are checked on the same inputs. The key is the inputs' own bytes, so only equal inputs share an
+# answer; kernels run in another process and never see it.
+_EXACT_ANSWERS: OrderedDict[tuple, Oracle] = OrderedDict()
+_EXACT_KEEP = 128           # each holds at most MPMATH_MAX_ELEMENTS numbers
+_MPMATH_LOCK = threading.Lock()
+
+
+@contextmanager
+def _forty_digits():
+    """mpmath's precision is one setting for the whole process. Re-checks run in several threads, and without
+    the lock the first to finish would drop the others from 40 digits to 15 in the middle of a calculation."""
     import mpmath
 
-    with mpmath.workdps(MPMATH_DIGITS):
-        return Oracle("mpmath", np.asarray(exact(*args), dtype=object))
+    with _MPMATH_LOCK, mpmath.workdps(MPMATH_DIGITS):
+        yield
+
+
+def _exact_answer(exact, args: tuple) -> Oracle:
+    key = (exact, *((a.dtype.str, a.shape, hashlib.sha256(a.tobytes()).digest()) if isinstance(a, np.ndarray)
+                    else (type(a), repr(a)) for a in args))
+    with _forty_digits():
+        if key not in _EXACT_ANSWERS:
+            _EXACT_ANSWERS[key] = Oracle("mpmath", np.asarray(exact(*args), dtype=object))
+            _EXACT_ANSWERS[key].values.setflags(write=False)
+            while len(_EXACT_ANSWERS) > _EXACT_KEEP:
+                _EXACT_ANSWERS.popitem(last=False)
+        _EXACT_ANSWERS.move_to_end(key)
+        return _EXACT_ANSWERS[key]
 
 
 def error_scale(module, args: tuple) -> np.ndarray | None:
@@ -103,22 +148,18 @@ def _spacing(values: np.ndarray, dtype: np.dtype, scale: np.ndarray | None = Non
     return np.maximum(sp, floor)
 
 
-def _max_ulp_mp(out: np.ndarray, oracle: np.ndarray, dtype: np.dtype,
+def _max_ulp_mp(out: np.ndarray, oracle: Oracle, dtype: np.dtype,
                 scale: np.ndarray | None) -> tuple[float, int | None]:
-    import mpmath
-
-    worst, at = 0.0, None
-    flat_scale = None if scale is None else scale.ravel()
-    with mpmath.workdps(MPMATH_DIGITS):
-        for i, (o, v) in enumerate(zip(out.ravel(), oracle.ravel(), strict=True)):
-            if not (np.isfinite(o) and mpmath.isfinite(v)):
-                continue
-            s = None if flat_scale is None else flat_scale[i:i + 1]
-            sp = float(_spacing(np.array([float(v)]), dtype, s)[0])
-            err = float(abs(mpmath.mpf(float(o)) - v)) / sp
-            if err > worst:
-                worst, at = min(err, ULP_CAP), i
-    return worst, at
+    near, lost, ulp = oracle.split
+    got = out.ravel().astype(np.float64)
+    with np.errstate(over="ignore", invalid="ignore"):
+        unit = _spacing(near, dtype, None if scale is None else scale.ravel())       # at least `ulp`
+        # got - near is exact for close values, and both units are powers of two, so nothing is rounded away.
+        err = np.abs((got - near) / unit - lost * (ulp / unit))
+    err = np.where(np.isfinite(got) & np.isfinite(near), err, 0.0)
+    at = int(np.argmax(err)) if err.size else 0
+    worst = min(float(err[at]), ULP_CAP) if err.size else 0.0
+    return worst, at if worst > 0 else None
 
 
 def max_ulp_error(out: np.ndarray, oracle: Oracle,
@@ -130,7 +171,7 @@ def max_ulp_error(out: np.ndarray, oracle: Oracle,
     if scale is not None:
         scale = np.where(np.isfinite(scale), scale, 0.0)
     if oracle.kind == "mpmath":
-        worst, flat = _max_ulp_mp(np.asarray(out), oracle.values, out.dtype, scale)
+        worst, flat = _max_ulp_mp(np.asarray(out), oracle, out.dtype, scale)
     else:
         wide = oracle.values.dtype
         with np.errstate(over="ignore", invalid="ignore"):

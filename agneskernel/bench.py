@@ -15,6 +15,9 @@ Fairness rules (each one is something a judge may ask about):
   * Roofline (roofline.py): achieved GFLOP/s and GB/s vs this machine's measured limits.
     Faster than the machine allows even from cache = `suspicious`: the run fails at the
     sanity stage. A speedup above 50x is also flagged (`large_speedup`) for a human look.
+  * The kernel's answers are checked WHILE it is timed: 64 random elements of every timed call
+    against the reference's, and every element once at the end. Without this, a kernel that
+    notices it is being timed (the same array comes back) could skip most of its work.
   * Energy per call from RAPL where readable (energy.py), else "not measured".
   * The decision uses the configured thread count, but we ALSO time both sides with
     1 thread (`single_thread`), because the reference runs on one core anyway: this
@@ -41,7 +44,7 @@ from agneskernel.budget import bounded, remaining
 from agneskernel.inputs import benchmark_args
 from agneskernel.registry import get_operator
 from agneskernel.roofline import SANITY_LIMIT, Peaks, position
-from agneskernel.sandbox import _limits, _truncate, confine, describe_exit, minimal_env, save_args
+from agneskernel.sandbox import GUARDS, _limits, _truncate, confine, describe_exit, minimal_env, save_args
 from agneskernel.spec import OperatorSpec
 from agneskernel.stats import speedup_stats
 
@@ -56,7 +59,7 @@ BENCH_RUNNER = r'''
 import gc, importlib.util, json, os, sys, time, traceback
 from pathlib import Path
 import numpy as np
-
+''' + GUARDS + r'''
 work = Path(sys.argv[1])
 cfg = json.loads((work / "bench_config.json").read_text())
 
@@ -83,35 +86,61 @@ try:
         vals = [np.load(work / f"{item['prefix']}_{j}.npy") for j in range(len(item["kinds"]))]
         args = tuple(v.item() if k == "scalar" else v for v, k in zip(vals, item["kinds"]))
         for _ in range(cfg["warmup"]):  # includes Numba JIT compile for this dtype
-            ref(*args)
+            shape = ref(*args).shape
             cand(*args)
-        base_ns, cand_ns, base_uj, cand_uj = [], [], [], []
         rapl = cfg.get("rapl")
         energy = (lambda: int(open(rapl).read())) if rapl else (lambda: 0)
         wrap = cfg.get("rapl_wrap") or 2**32
+        rng, now = np.random.default_rng(), time.perf_counter_ns
+
+        def timed(fn, spots):
+            """Time one call, including freeing its result. In between, with the clock stopped, look at a few
+            elements of the result, then wipe it: the next call is often given the same memory, and one
+            that did no work would otherwise hand back the previous right answer."""
+            e0, t0 = energy(), now()
+            out = fn(*args)
+            t1 = now()
+            seen = out[spots] if out.shape == shape else None
+            if out.flags.writeable:
+                out.fill(np.nan)
+            t2 = now()
+            del out
+            t3 = now()
+            return (t1 - t0) + (t3 - t2), (energy() - e0) % wrap, seen
+
+        def same(got, want):
+            # Only asks "was the work done?": how accurate the kernel is was the gate's question.
+            if got is None:
+                return False
+            finite = np.abs(want[np.isfinite(want)])
+            return bool(np.allclose(got, want, rtol=1e-3, atol=1e-3 * (finite.max() if finite.size else 0),
+                                    equal_nan=True))
+
+        def pair():
+            spots = tuple(rng.integers(0, n, 64) for n in shape)
+            b, c = timed(ref, spots), timed(cand, spots)
+            return b, c, not same(c[2], b[2])
+
         gc.disable()
-        for _ in range(cfg["repeats"]):
-            e0 = energy(); t0 = time.perf_counter_ns(); ref(*args)
-            t1 = time.perf_counter_ns(); e1 = energy(); cand(*args)
-            t2 = time.perf_counter_ns(); e2 = energy()
-            base_ns.append(t1 - t0)
-            cand_ns.append(t2 - t1)
-            base_uj.append((e1 - e0) % wrap)
-            cand_uj.append((e2 - e1) % wrap)
+        runs = [pair() for _ in range(cfg["repeats"])]
         # The runs above repeat one input, so a kernel that remembers its last answer would look
         # fast. Time it again on inputs it has never seen (every float array rescaled by a random
         # factor before each run): summarize() compares the two.
-        fresh_ns, rng = [], np.random.default_rng()
+        fresh = []
         floats = [(a, a.copy()) for a in args if isinstance(a, np.ndarray) and a.dtype.kind == "f"]
         for _ in range(cfg["fresh"]):
             for a, original in floats:
                 a[...] = original * a.dtype.type(rng.uniform(0.9, 1.1))
-            ref(*args)      # as in the loop above, so the caches are in the same state
-            t1 = time.perf_counter_ns(); cand(*args); fresh_ns.append(time.perf_counter_ns() - t1)
+            fresh.append(pair())    # the reference runs too, so the caches are in the same state as above
         gc.enable()
-        results.append({"dtype": item["dtype"], "shape": item["shape"],
-                        "baseline_ns": base_ns, "candidate_ns": cand_ns, "fresh_ns": fresh_ns,
-                        "baseline_uj": base_uj if rapl else None, "candidate_uj": cand_uj if rapl else None,
+        # ...and once more, looking at every element.
+        whole = cand(*args)
+        wrong = sum(w for _, _, w in runs + fresh) + (not same(whole if whole.shape == shape else None, ref(*args)))
+        results.append({"dtype": item["dtype"], "shape": item["shape"], "wrong_calls": wrong,
+                        "baseline_ns": [b[0] for b, _, _ in runs], "candidate_ns": [c[0] for _, c, _ in runs],
+                        "fresh_ns": [c[0] for _, c, _ in fresh],
+                        "baseline_uj": [b[1] for b, _, _ in runs] if rapl else None,
+                        "candidate_uj": [c[1] for _, c, _ in runs] if rapl else None,
                         "flops": item.get("flops"), "bytes_moved": item.get("bytes_moved")})
 except Exception:
     finish({"ok": False, "error": traceback.format_exc()})
@@ -157,6 +186,7 @@ class BenchCase(BaseModel):
     speedup_ci95: tuple[float, float] | None = None
     mann_whitney_p: float | None = None
     n: int | None = None
+    wrong_calls: int | None = None        # calls that returned wrong results while being timed
     fresh_slowdown: float | None = None   # kernel's time on never-seen inputs / on the repeated input
     flops: int | None = None
     bytes_moved: int | None = None
@@ -237,7 +267,7 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
         st = speedup_stats(r["baseline_ns"], r["candidate_ns"])
         case = BenchCase(dtype=r["dtype"], shape=r["shape"], baseline=base, candidate=cand, speedup=st.speedup,
                          speedup_ci95=(st.ci_low, st.ci_high), mann_whitney_p=st.p_value, n=st.n,
-                         flops=r.get("flops"), bytes_moved=r.get("bytes_moved"),
+                         flops=r.get("flops"), bytes_moved=r.get("bytes_moved"), wrong_calls=r.get("wrong_calls"),
                          baseline_j=_mean_j(r.get("baseline_uj")), candidate_j=_mean_j(r.get("candidate_uj")))
         if r.get("fresh_ns"):
             case.fresh_slowdown = float(np.median(r["fresh_ns"])) / cand.median_ns
@@ -251,6 +281,7 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
     weakest = min(cases, key=lambda c: c.speedup_ci95[0])
     impossible = [c for c in cases if c.candidate_roof and c.candidate_roof.pct_of_cache_roof > SANITY_LIMIT * 100]
     remembers = [c for c in cases if c.fresh_slowdown and c.fresh_slowdown > FRESH_LIMIT]
+    skipped = [c for c in cases if c.wrong_calls]
     reason = None
     if remembers:
         c = remembers[0]
@@ -262,12 +293,15 @@ def summarize(raw: dict, warmup: int, repeats: int, threads: int | None,
                   f"GFLOP/s is {c.candidate_roof.pct_of_cache_roof:.0f}% of the most this machine reached even "
                   f"from cache. The kernel cannot be doing all of its work on every call (e.g. it reuses a "
                   f"result between calls or skips elements).")
+    if skipped:     # the most serious: the speed belongs to a computation that was not done
+        reason = (f"{skipped[0].dtype}: the kernel passed the hidden tests but returned wrong results while it "
+                  f"was being timed ({skipped[0].wrong_calls} calls). It must do all of its work on every call.")
     energies = [energy.saving_pct(c.baseline_j, c.candidate_j) for c in cases]
     return BenchResult(
         ok=True, cases=cases, speedup=min(c.speedup for c in cases),
         speedup_ci95=weakest.speedup_ci95, mann_whitney_p=max(c.mann_whitney_p for c in cases),
         significant=all(c.significant for c in cases),
-        suspicious=bool(impossible or remembers), suspicious_reason=reason,
+        suspicious=bool(skipped or impossible or remembers), suspicious_reason=reason,
         large_speedup=any(c.speedup > SUSPICIOUS_SPEEDUP for c in cases),
         machine=peaks.machine if peaks else "", roofline_note="; ".join(peaks.notes) if peaks else "not measured",
         energy_saving_pct=min(energies) if energies and None not in energies else None,
@@ -307,23 +341,29 @@ def run_benchmark(
     """Benchmark `kernel` against the reference on the largest shape with `threads`
     threads, plus (if threads > 1) the same benchmark with 1 thread for comparison."""
     threads = threads or os.cpu_count() or 1
-    main = _run_once(code, spec, dtypes, seed, threads, warmup, repeats, int(bounded(timeout_s)), shape)
+    shapes = [shape or spec.largest_shape]
+    main = _run_once(code, spec, dtypes, seed, threads, warmup, repeats, int(bounded(timeout_s)), shapes)
     # The 1-thread comparison is informative only; skip it rather than overrun the run budget (R11).
     left = remaining()
     if main.ok and with_single_thread and threads > 1 and (left is None or left > 15):
-        main.single_thread = _run_once(code, spec, dtypes, seed, 1, warmup, repeats, int(bounded(timeout_s)), shape)
+        main.single_thread = _run_once(code, spec, dtypes, seed, 1, warmup, repeats, int(bounded(timeout_s)), shapes)
     return main
 
 
+def run_sizes(code: str, spec: OperatorSpec, dtype: str, shapes: list[list[int]], seed: int, threads: int | None = None,
+              repeats: int = 30, timeout_s: int = 180) -> BenchResult:
+    """The same benchmark at several array sizes in one process: one BenchCase per shape (sizes.py)."""
+    return _run_once(code, spec, [dtype], seed, threads or os.cpu_count() or 1, 5, repeats, timeout_s, shapes)
+
+
 def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threads: int,
-              warmup: int, repeats: int, timeout_s: int, shape: list[int] | None) -> BenchResult:
+              warmup: int, repeats: int, timeout_s: int, shapes: list[list[int]]) -> BenchResult:
     """One benchmark subprocess at a fixed thread count."""
-    shape = shape or spec.largest_shape
     rng = np.random.default_rng(seed)
 
     with tempfile.TemporaryDirectory(prefix="agneskernel_bench_") as tmp:
         work = Path(tmp)
-        (work / "candidate.py").write_text(code)
+        (work / "candidate.py").write_text(code, encoding="utf-8")
         # Only the reference FUNCTION's source (the operator contract requires it to need
         # nothing but numpy/math), so the baseline runs exactly as in the gate without
         # importing our package into the sandbox.
@@ -331,8 +371,8 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
         (work / "bench_runner.py").write_text(BENCH_RUNNER)
         module = get_operator(spec.name).module
         inputs = []
-        for d in dtypes:
-            prefix = f"bench_{d}"
+        for n, (d, shape) in enumerate((d, shape) for d in dtypes for shape in shapes):
+            prefix = f"bench_{n}"
             args = benchmark_args(spec, d, shape, rng)
             kinds = save_args(work, prefix, args)
             # The work done, for the roofline: from the operator module, on these exact inputs.
@@ -351,7 +391,7 @@ def _run_once(code: str, spec: OperatorSpec, dtypes: list[str], seed: int, threa
             proc = subprocess.run(
                 confine([sys.executable, "-I", str(work / "bench_runner.py"), str(work)], work),
                 cwd=work, env=minimal_env(work, threads), timeout=timeout_s,
-                capture_output=True, text=True, preexec_fn=preexec,
+                capture_output=True, text=True, errors="replace", preexec_fn=preexec,
             )
         except subprocess.TimeoutExpired:
             return BenchResult(ok=False, error=f"Benchmark timed out after {timeout_s}s.", threads=threads)

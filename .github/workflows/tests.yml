@@ -14,6 +14,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, redteam]      # in parallel: one after the other they take 18 minutes
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
@@ -23,5 +27,11 @@ jobs:
       - run: pip install -r requirements.txt -c constraints.txt
       - name: Lint
         run: ruff check
+      # The red team is a part of its own; every other test file goes to one of three parts by its position
+      # in the sorted list, so a new file is always in exactly one of them.
       - name: Tests
-        run: pytest -q
+        run: |
+          if [ "${{ matrix.part }}" = redteam ]; then files=tests/test_redteam.py
+          else files=$(find tests -name 'test_*.py' ! -name test_redteam.py | sort | awk 'NR % 3 == ${{ matrix.part }}'); fi
+          echo "$files"
+          pytest -q $files

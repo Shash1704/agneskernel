@@ -30,6 +30,12 @@
   table.board td:last-child { white-space: normal; }
   .bd-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
   @media (max-width: 1100px) { .bd-grid { grid-template-columns: 1fr; } }
+  table.sizes td.pt { text-align: center; font-variant-numeric: tabular-nums; border-left: 2px solid var(--bg); }
+  table.sizes td.pt b { font-weight: 400; }
+  table.sizes td.pt.up { background: var(--ok-bg); }
+  table.sizes td.pt.up b { color: var(--ok); }
+  table.sizes td.pt.down { color: var(--faint); }
+  table.sizes td.pt .ci { font-size: 11px; white-space: nowrap; }
   .roof svg { width: 100%; height: auto; display: block; }
   .calc label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
   .calc input, .calc select { width: 100%; box-sizing: border-box; font-size: 15px; }
@@ -53,14 +59,14 @@
   <span class="mono">python -m agneskernel.cli run softmax</span>, then come back.</div>
 {% else %}
 <div class="bd-tiles">
-  <div class="card"><div class="card-title">Kernels verified faster</div>
-    <div class="metric">{{ faster|length }} / {{ rows|length }}</div>
-    {% set no_ci = faster|rejectattr("speedup_ci95")|list|length %}
-    <div class="say">operator × dtype × source{% if no_ci %}; <span class="warntxt">{{ no_ci }} without a confidence
+  <div class="card"><div class="card-title">Agnes kernels verified faster</div>
+    <div class="metric">{{ agnes_faster|length }} / {{ agnes|length }}</div>
+    {% set no_ci = agnes_faster|rejectattr("speedup_ci95")|list|length %}
+    <div class="say">operator × number type{% if rows|length > agnes|length %}; the table also lists {{ rows|length - agnes|length }} written outside Agnes{% endif %}{% if no_ci %}; <span class="warntxt">{{ no_ci }} without a confidence
       interval</span> (benchmarked before M13){% endif %}</div></div>
   {% if geo_speedup %}<div class="card"><div class="card-title">Typical speedup</div>
     <div class="metric">{{ "%.2f"|format(geo_speedup) }}×</div>
-    <div class="say">geometric mean over the {{ faster|length }} verified speedups</div></div>{% endif %}
+    <div class="say">geometric mean over those {{ agnes_faster|length }}, on large arrays</div></div>{% endif %}
   <div class="card"><div class="card-title">Accepted on the first try</div>
     <div class="metric">{{ first_try[0] }} / {{ first_try[1] }}</div>
     <div class="say">Agnes rows needing no repair round</div></div>
@@ -93,6 +99,24 @@
   higher-precision oracle; the kernel must be within k × NumPy's own error ("tolerance only": checked before the oracle gate existed). Roofline = the kernel's speed as a % of what this machine's memory bandwidth allows at its arithmetic
   intensity. Rounds = repair rounds used. Cost covers the whole run (both dtypes, failed attempts included).
   Timings measured on {{ machine }}.</div>
+{% endif %}
+
+{% if sizes %}
+<h2 class="bd-sec" id="sizes">From what array size does a kernel win?</h2>
+<div class="card" style="padding:4px 6px; overflow-x:auto"><table class="board sizes">
+  <tr><th>Kernel</th><th>Clearly faster from</th><th colspan="{{ size_steps }}" style="text-align:center">small arrays &rarr; large arrays (speed against NumPy or SciPy)</th></tr>
+  {% for k in sizes %}<tr>
+    <td class="mono" style="white-space:nowrap">{{ k.operator }} {{ k.dtype }}</td>
+    <td class="mono" style="white-space:nowrap">{% if k.faster_from %}{{ k.faster_from.shape|join(" × ") }}{% else %}<span class="faint">no size measured</span>{% endif %}</td>
+    {% if k.points|length < size_steps %}<td colspan="{{ size_steps - k.points|length }}"></td>{% endif %}
+    {% for p in k.points %}<td class="pt {{ 'up' if p.ci95[0] > 1 else 'down' if p.ci95[1] < 1 }}" title="{{ p.shape|join(' × ') }}: NumPy/SciPy {{ '%.1f'|format(p.baseline_ns / 1000) }} µs, kernel {{ '%.1f'|format(p.kernel_ns / 1000) }} µs, 95% CI {{ '%.2f'|format(p.ci95[0]) }}–{{ '%.2f'|format(p.ci95[1]) }}×"><b>{{ "%.2f"|format(p.speedup) }}×</b>
+      <div class="ci">{{ p.shape|join("×") }}</div></td>{% endfor %}
+  </tr>{% endfor %}
+</table></div>
+<div class="say faint" style="margin-top:6px">Green: faster, with a 95% confidence interval above 1×. On a small array, handing the work to
+  {{ sizes[0].threads }} threads costs more than the work itself, so NumPy wins. A program that loads a kernel through
+  <span class="mono">agneskernel.library</span> gets NumPy or SciPy below the size named here, and the kernel from there on.
+  Measured on {{ sizes_info.machine }}, {{ sizes_info.generated_at.replace("T", " ").replace("Z", " UTC") }}.</div>
 {% endif %}
 
 <div class="bd-grid" style="margin-top:22px">

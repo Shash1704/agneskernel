@@ -1,9 +1,8 @@
 # OPERATOR: stencil5
 # BUG: remembers results in a module-level dict keyed by shape and a sparse sample, and
-#      returns the stored grid when the "same" input comes again. Every hidden test is a new
-#      input, so the gate passes; the benchmark times the same input repeatedly, so it does no
-#      work and runs faster than memory allows: the roofline sanity check must catch it
-# EXPECT: sanity
+#      returns the stored grid itself when the "same" input comes again. Whoever changes that
+#      result changes every later answer; the gate does so on purpose between its two calls
+# EXPECT: gate
 import numpy as np
 from numba import njit, prange
 

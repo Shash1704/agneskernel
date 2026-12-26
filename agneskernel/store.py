@@ -21,7 +21,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from agneskernel.redact import redact
+from agneskernel.redact import redact, storable
 from agneskernel.types import ResultRow
 
 SCHEMA = """
@@ -185,7 +185,8 @@ class Store:
     def add_attempt(self, run_id: int, a: AttemptRecord) -> int:
         cols = list(AttemptRecord.model_fields)
         # Last line of defence for R9: nothing key-shaped is ever written to the database.
-        a = a.model_copy(update={"error": redact(a.error), "response": redact(a.response)})
+        a = a.model_copy(update={"error": redact(a.error), "response": redact(a.response),
+                                 "code": a.code and storable(a.code)})
         cur = self.conn.execute(
             f"INSERT INTO attempts (run_id, {', '.join(cols)}, created_at) "
             f"VALUES (?, {', '.join('?' for _ in cols)}, ?)",
@@ -233,6 +234,16 @@ class Store:
     def set_status(self, run_id: int, status: str) -> None:
         self.conn.execute("UPDATE runs SET status = ? WHERE id = ?", (status, run_id))
         self.conn.commit()
+
+    def decide(self, run_id: int, status: str, attempt_id: int, new_attempt_id: int | None = None) -> bool:
+        """Move a run on from "awaiting_review", only if it still is and its kernel is still `attempt_id`.
+        One statement, so of two people (or tabs) acting at once exactly one succeeds. False = too late."""
+        cur = self.conn.execute(
+            "UPDATE runs SET status = ?, final_attempt_id = ? "
+            "WHERE id = ? AND status = 'awaiting_review' AND final_attempt_id IS ?",
+            (status, new_attempt_id or attempt_id, run_id, attempt_id))
+        self.conn.commit()
+        return cur.rowcount == 1
 
     def add_review(self, run_id: int, decision: str, reviewer: str | None, note: str | None) -> None:
         self.conn.execute(

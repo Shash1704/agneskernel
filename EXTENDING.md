@@ -81,8 +81,8 @@ A broken kernel that the checks must catch. Start it with header lines:
 `EXPECT` is one of:
 - `safety`: the static scan rejects it before it runs.
 - `gate`: it runs, but the sandbox, the accuracy gate or a property check fails it.
-- `sanity`: it passes the gate, but the benchmark shows it faster than this machine's
-  memory allows (M13): it is not doing all of its work.
+- `sanity`: it passes the gate, but the benchmark finds that it is not doing its work: impossibly
+  fast, much slower on new inputs, or wrong answers while it is being timed.
 
 Name the file `<operator>_<what>.py`. `tests/test_redteam.py` runs every bug, and
 `python -m agneskernel.cli redteam` shows the result (also on `/redteam`). A bug caught at
@@ -125,7 +125,8 @@ A kernel written outside Agnes (by hand, ChatGPT or Gemini). Start it with:
 # MODEL: <model, or hand-written>
 ```
 
-It must define `kernel` with the operator's signature and follow the kernel rules. It goes
+It must define `kernel` with the operator's signature and follow the kernel rules: only `numpy`, `numba` and `math`; no
+classes; decorators without a type signature; the same answer every time for the same input; indices inside their arrays. It goes
 through exactly the same safety scan and hidden-input gate as Agnes kernels; the test
 suite checks every file here. `cli verify-external` (M14) adds the benchmark and saves the
 results to `results/external.json`, so the kernel appears on the results board (`/board`,

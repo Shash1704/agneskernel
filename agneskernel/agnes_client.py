@@ -25,7 +25,7 @@ from pydantic import BaseModel
 
 from agneskernel.budget import bounded, remaining
 from agneskernel.config import Settings, get_settings
-from agneskernel.redact import redact
+from agneskernel.redact import redact, storable
 
 Role = Literal["writer", "repair"]
 # 429 = rate limited, 503 = overloaded (the R10 pair); 502/504 = a gateway blip on the way there.
@@ -230,7 +230,7 @@ class AgnesClient:
         choice = resp.choices[0]
         # Only the answer (`content`) is used; the model's thinking (`reasoning_content`) is
         # never parsed for code nor sent back in a repair prompt.
-        text = choice.message.content or ""
+        text = storable(choice.message.content or "")
         cost = p_tok * price_in / 1e6 + c_tok * price_out / 1e6
         return AgnesReply(
             text=text, model=model, role=role,

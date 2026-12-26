@@ -247,6 +247,24 @@ def test_verify_reruns_the_gate_on_fresh_inputs_and_passes_a_good_kernel(keys, m
     assert main(["verify-cert"]) == 0
 
 
+def test_cli_certify_asks_before_it_replaces_another_runs_kernel(keys, monkeypatch, capsys):
+    """The web page has asked this since the approval of run 17 was lost; the command did not."""
+    certify.keygen()
+    first, _ = approved_run(monkeypatch)
+    cert = keys / "approved" / "softmax" / "float32" / "certificate.json"
+    newer = json.loads(cert.read_text())
+    newer["certificate"]["provenance"]["run_id"] = 99      # pretend another run is the approved one
+    cert.write_text(json.dumps(certify.sign(newer["certificate"])))
+    before = cert.read_bytes()
+    assert main(["certify", str(first)]) == 1
+    out = capsys.readouterr().out
+    assert "already has an approved kernel" in out and "run 99" in out and "--replace" in out
+    assert cert.read_bytes() == before
+    assert main(["certify", str(first), "--replace"]) == 0
+    assert json.loads(cert.read_text())["certificate"]["provenance"]["run_id"] == first
+    assert main(["certify", str(first)]) == 0              # signing the same run again needs no question
+
+
 def test_verify_fails_a_signed_kernel_that_no_longer_passes_the_gate(keys, monkeypatch):
     """A signature proves who approved what, not that it is still correct: a stricter spec
     or a new edge case can fail a signed kernel, and CI must say so."""
@@ -269,7 +287,19 @@ def test_verify_flags_a_speed_drop_on_the_same_machine(keys, monkeypatch):
     monkeypatch.setattr(verify, "run_benchmark", lambda code, spec, dtypes, seed, **kw: bench_with_ci(2.0)(
         code, spec, dtypes, seed))
     v = verify.check_approved(folder, bench=True)
-    assert not v.ok and v.stage == "benchmark" and "speed dropped" in v.problems[0]
+    assert not v.ok and v.stage == "benchmark" and "speed dropped" in v.problems[0] and "twice" in v.problems[0]
+
+
+def test_verify_measures_a_slow_result_once_more_before_calling_it_a_drop(keys, monkeypatch):
+    certify.keygen()
+    approved_run(monkeypatch)
+    folder, speeds = keys / "approved" / "softmax" / "float32", [2.0, 2.9, 99.0]
+    monkeypatch.setattr(verify, "machine_name", lambda: "test machine")
+    monkeypatch.setattr(verify, "run_benchmark", lambda code, spec, dtypes, seed, **kw: bench_with_ci(speeds.pop(0))(
+        code, spec, dtypes, seed))
+    v = verify.check_approved(folder, bench=True)
+    assert v.ok and v.speed == "2.90x on a second measurement (2.00x on the first), certified 3.00x"
+    assert speeds == [99.0]        # measured twice, not until it looks good
     monkeypatch.setattr(verify, "run_benchmark", lambda code, spec, dtypes, seed, **kw: bench_with_ci(2.8)(
         code, spec, dtypes, seed))
     assert verify.check_approved(folder, bench=True).ok  # within 15%

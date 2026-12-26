@@ -8,7 +8,9 @@ correct kernels that merely add numbers in a different order.
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import mpmath
 import numpy as np
 import pytest
 
@@ -252,3 +254,46 @@ def test_spec_rejects_k_below_one():
     data["ulp_k"] = 0.5
     with pytest.raises(ValidationError):
         OperatorSpec.model_validate(data)
+
+
+def test_threads_never_lower_each_others_precision():
+    """mpmath keeps one precision for the whole process: whichever thread finished first used to put it back
+    to 15 digits while another was still calculating. The sleeps force exactly that overlap."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    digits = {}
+
+    def module(name: str, wait_before: float, wait_inside: float):
+        def exact(x):
+            time.sleep(wait_inside)
+            digits[name] = mpmath.mp.dps
+            return np.array([mpmath.mpf(1) / 3], dtype=object)
+        return wait_before, SimpleNamespace(exact=exact, reference=lambda x: x)
+
+    def run(job):
+        wait, mod = job
+        time.sleep(wait)
+        return compute_oracle(mod, (np.array([1.0]),), np.array([1.0 / 3]), wider=False).values[0]
+
+    with ThreadPoolExecutor(2) as pool:
+        a, b = pool.map(run, [module("first", 0, 0.1), module("second", 0.05, 0.2)])
+    assert digits == {"first": 40, "second": 40}
+    with mpmath.workdps(40):
+        assert abs(3 * a - 1) < 1e-39 and abs(3 * b - 1) < 1e-39
+
+
+def test_an_exact_answer_is_reused_only_for_the_same_inputs():
+    calls = []
+
+    def exact(x):
+        calls.append(1)
+        return np.array([mpmath.mpf(float(v)) for v in x], dtype=object)
+
+    mod = SimpleNamespace(exact=exact, reference=lambda x: x)
+    x = np.array([1.0, 2.0])
+    first = compute_oracle(mod, (x,), x, wider=False)
+    assert compute_oracle(mod, (x.copy(),), x, wider=False).values is first.values and len(calls) == 1
+    x[1] = np.nextafter(2.0, 3.0)                       # one bit different, and the same array object
+    assert float(compute_oracle(mod, (x,), x, wider=False).values[1]) == x[1] and len(calls) == 2
+    assert not first.values.flags.writeable

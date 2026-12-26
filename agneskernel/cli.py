@@ -7,6 +7,7 @@
     python -m agneskernel.cli export 10            # -> demo/run_10.json
     python -m agneskernel.cli board                # results board (also at /board)
     python -m agneskernel.cli savings --bill 1000000 --share 0.2 --speedup 1.5
+    python -m agneskernel.cli sizes                # from what array size on is each approved kernel faster?
     python -m agneskernel.cli compare-models -n 3  # 3.0+2.5 vs 3.0+3.0 (real API calls)
 
 `run` does write -> safety -> sandbox -> gate -> benchmark, then up to --rounds repair
@@ -133,7 +134,7 @@ def _print_bench(b: BenchResult | None) -> None:
         console.print(f"[dim]95% CI: paired bootstrap over {b.repeats} interleaved pairs; accepted only if above 1x "
                       f"for every dtype. Roofline measured on {b.machine or 'this machine'}; energy: {saved}.[/]")
     if b.suspicious:
-        console.print(f"[red]Faster than this machine allows (sanity check failed):[/] {b.suspicious_reason}")
+        console.print(f"[red]Sanity check failed, do not trust this speed:[/] {escape(b.suspicious_reason or '')}")
     elif b.large_speedup:
         console.print("[yellow]Speedup above 50x: inspect the kernel by hand before approving.[/]")
 
@@ -199,7 +200,7 @@ def cmd_run_local(args: argparse.Namespace) -> int:
             console.print(f"[dim]{line}[/]")
     _print_bench(ev.bench)
     if not ev.passed and ev.failure_type != "accuracy":
-        console.print(f"[red]{ev.failure_type} failure:[/]\n{_short_error(ev, 15)}")
+        console.print(f"[red]{ev.failure_type} failure:[/]\n{escape(_short_error(ev, 15))}")
     return 0 if ev.passed else 1
 
 
@@ -238,7 +239,7 @@ def _drive(spec, client, store: Store, dtypes: list[str], rounds: int, seed: int
             last_bench[:] = [ev.bench]
             _print_bench(ev.bench)
         if not ev.passed:
-            console.print(f"[red]{ev.failure_type}:[/] {_short_error(ev)}\n")
+            console.print(f"[red]{ev.failure_type}:[/] {escape(_short_error(ev))}\n")
             if a.round < rounds and candidates == 1:
                 console.print(f"Sending the failure to {repair_model} for repair...")
 
@@ -270,7 +271,7 @@ def _print_status(result, label: str) -> None:
     console.print(f"{label}: status [{colour}]{result.status}[/] after {len(result.attempts)} "
                   f"attempt(s) in {result.elapsed_s:.0f} s; tokens {p_tok}+{c_tok}; cost ${result.total_cost:.6f}")
     if result.error:
-        console.print(f"[red]{result.error}[/]")
+        console.print(f"[red]{escape(result.error)}[/]")
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -286,7 +287,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     try:
         client = AgnesClient(settings)
     except AgnesConfigError as e:
-        console.print(f"[red]{e}[/]")
+        console.print(f"[red]{escape(str(e))}[/]")
         return 2
 
     with closing(Store(settings.db_path)) as store:
@@ -357,6 +358,10 @@ def cmd_replay(args: argparse.Namespace) -> int:
     now = [a.failure_type or "verified" for a in result.attempts]
     if then == now:
         console.print(f"[green]Replay matches the recorded run:[/] {' -> '.join(now)}")
+    elif [x == "verified" for x in then] == [x == "verified" for x in now]:
+        moved = [f"attempt {i}: {a}, now {b}" for i, (a, b) in enumerate(zip(then, now, strict=True), 1) if a != b]
+        console.print(f"[green]Same decisions as the recorded run:[/] {' -> '.join(now)}. The checks have changed "
+                      f"since the recording, so some kernels fail at a different one ({'; '.join(moved)}).")
     else:
         console.print(f"[yellow]Replay differs from the recorded run.[/] Recorded: {' -> '.join(then)}; "
                       f"replayed: {' -> '.join(now)}. (Code changes since the recording, e.g. a more "
@@ -422,7 +427,7 @@ def cmd_keygen(args: argparse.Namespace) -> int:
     try:
         priv, pub = keygen(force=args.force)
     except CertifyError as e:
-        console.print(f"[red]{e}[/]")
+        console.print(f"[red]{escape(str(e))}[/]")
         return 1
     console.print(f"Signing key: {priv} (private: never commit or share it; it is gitignored).\n"
                   f"Public key:  {pub} (commit this one: CI uses it to check certificates).\n"
@@ -432,12 +437,22 @@ def cmd_keygen(args: argparse.Namespace) -> int:
 
 def cmd_certify(args: argparse.Namespace) -> int:
     from agneskernel.certify import CertifyError, certify_run
+    from agneskernel.server import replacement, run_detail
 
     with closing(Store(get_settings().db_path)) as store:
+        run = run_detail(store, args.run_id) if store.get_run(args.run_id) else None
+        old = replacement(run) if run and run["status"] == "approved" else None
+        if old and not args.replace:      # the web page asks the same question before an approval
+            for r in old["rows"]:
+                speed = f", {r['old_speedup']:.2f}x" if r["old_speedup"] else ""
+                console.print(f"[yellow]{old['operator']}/{r['dtype']}[/] already has an approved kernel "
+                              f"(run {r['old_run'] or '?'}{speed}, approved by {r['approver'] or '?'}).")
+            console.print(f"Nothing was changed. To replace it with run {args.run_id}, add --replace.")
+            return 1
         try:
             folders = certify_run(store, args.run_id, approver=args.approver, reverify=args.reverify)
         except CertifyError as e:
-            console.print(f"[red]Not certified:[/] {e}")
+            console.print(f"[red]Not certified:[/] {escape(str(e))}")
             return 1
     for f in folders:
         console.print(f"[green]Signed[/] {f}")
@@ -456,7 +471,7 @@ def cmd_verify_cert(args: argparse.Namespace) -> int:
         c = verify_dir(folder)
         bad += not c.ok
         console.print(f"[{'green' if c.ok else 'red'}]{'valid' if c.ok else 'INVALID'}[/] {folder}"
-                      + ("" if c.ok else ": " + "; ".join(c.problems)))
+                      + ("" if c.ok else ": " + escape("; ".join(c.problems))))
     return 1 if bad else 0
 
 
@@ -465,7 +480,8 @@ def _verdict_table(title: str, verdicts) -> Table:
     for col in ("kernel", "result", "speed", "problem"):
         t.add_column(col, overflow="fold")
     for v in verdicts:
-        t.add_row(v.name, "[green]pass[/]" if v.ok else f"[red]FAIL ({v.stage})[/]", v.speed, "; ".join(v.problems))
+        t.add_row(v.name, "[green]pass[/]" if v.ok else f"[red]FAIL ({v.stage})[/]", v.speed,
+                  escape("; ".join(v.problems)))
     return t
 
 
@@ -482,6 +498,15 @@ def cmd_verify(args: argparse.Namespace) -> int:
     console.print(f"{len(verdicts) - len(failed)}/{len(verdicts)} approved kernels verified within tolerance"
                   + ("" if args.no_bench else " and still faster") + ".")
     return 1 if failed else 0
+
+
+def cmd_sizes(args: argparse.Namespace) -> int:
+    from agneskernel.sizes import measure_all, sizes_path
+
+    done = measure_all(lambda line: console.print(line, highlight=False))
+    console.print(f"Measured {len(done.kernels)} kernels on {done.machine}. "
+                  f"Saved for the results board: {sizes_path().name} (shown at /board)")
+    return 0 if done.kernels else 1
 
 
 def cmd_verify_external(args: argparse.Namespace) -> int:
@@ -587,7 +612,7 @@ def cmd_savings(args: argparse.Namespace) -> int:
     try:
         s = yearly_savings(args.bill, args.share, args.speedup, price_per_kwh=args.kwh_price, bill_kwh=args.bill_kwh)
     except ValueError as e:
-        console.print(f"[red]{e}[/]")
+        console.print(f"[red]{escape(str(e))}[/]")
         return 2
     console.print(("[red]" if s.loss else "[green]") + escape(s.describe()) + "[/]")
     console.print("[dim]saving = share x (1 - 1/speedup) x bill (Amdahl's law). Assumes the bill scales with "
@@ -606,7 +631,7 @@ def cmd_compare_models(args: argparse.Namespace) -> int:
     try:
         AgnesClient(settings)  # fail now, not after the first run, if the key is missing
     except AgnesConfigError as e:
-        console.print(f"[red]{e}[/]")
+        console.print(f"[red]{escape(str(e))}[/]")
         return 2
     db = args.db or str(Path(settings.db_path).with_name("compare_models.db"))
     pairs = compare_models.pairings(settings)
@@ -667,7 +692,7 @@ def cmd_memory_experiment(args: argparse.Namespace) -> int:
     try:
         AgnesClient(settings)  # fail now, not after the first run, if the key is missing
     except AgnesConfigError as e:
-        console.print(f"[red]{e}[/]")
+        console.print(f"[red]{escape(str(e))}[/]")
         return 2
     db = args.db or str(Path(settings.db_path).with_name("memory_experiment.db"))
     total, done = len(operators) * args.n * 2, [0]
@@ -814,11 +839,13 @@ def main(argv: list[str] | None = None) -> int:
     cert.add_argument("--approver", help="name on the certificate (default: the reviewer recorded at approval)")
     cert.add_argument("--reverify", action="store_true",
                       help="re-check on fresh inputs even if the run has full evidence")
+    cert.add_argument("--replace", action="store_true", help="replace an approved kernel that came from another run")
     vc = sub.add_parser("verify-cert", help="check certificate signatures and kernel hashes (runs nothing)")
     vc.add_argument("paths", nargs="*", help="kernels/approved/<op>/<dtype> folders (default: all)")
     ver = sub.add_parser("verify", help="re-check every approved kernel: certificate, gate, benchmark (no API)")
     ver.add_argument("--no-bench", action="store_true", help="skip timing (shared CI runners are too noisy)")
     ver.add_argument("--margin", type=float, default=0.15, help="allowed speed drop vs the certificate (default 0.15)")
+    sub.add_parser("sizes", help="time every approved kernel from tiny to large arrays: where does it start to win?")
     ve = sub.add_parser("verify-external", help="run kernels/external/ through the same gate and benchmark")
     ve.add_argument("--no-bench", action="store_true", help="skip timing")
     no = sub.add_parser("new-op", help="create a new operator (spec + module) from a NumPy expression of x")
@@ -871,13 +898,13 @@ def main(argv: list[str] | None = None) -> int:
                 "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
                 "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models,
-                "new-op": cmd_new_op, "worker": cmd_worker, "fleet-run": cmd_fleet_run,
+                "new-op": cmd_new_op, "sizes": cmd_sizes, "worker": cmd_worker, "fleet-run": cmd_fleet_run,
                 "fleet-token": cmd_fleet_token, "memory": cmd_memory,
                 "memory-experiment": cmd_memory_experiment}
     try:
         return commands[args.command](args)
     except (FileNotFoundError, LookupError, ValueError) as e:  # bad operator / run id / file
-        console.print(f"[red]{e}[/]")
+        console.print(f"[red]{escape(str(e))}[/]")
         return 2
     except KeyboardInterrupt:
         console.print("\n[yellow]Stopped.[/]")
@@ -885,7 +912,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as e:  # last resort: one readable line, full traceback only on request
         if os.environ.get("AGNES_DEBUG"):
             raise
-        console.print(f"[red]Unexpected error: {type(e).__name__}: {e}[/]\n"
+        console.print(f"[red]Unexpected error: {type(e).__name__}: {escape(str(e))}[/]\n"
                       "Run again with AGNES_DEBUG=1 to see the full traceback.")
         return 1
 

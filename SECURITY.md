@@ -39,15 +39,16 @@ the operating system.
 
 | ID | What is enforced | Level | Where | Tests |
 |---|---|---|---|---|
-| CORE-01 | Only `numpy`, `numba` and `math` can be imported, and only as `module.name`. Their submodules are refused, except `numpy.linalg`, `numba.types` and `numba.typed`. From `numba`, only a short list such as `njit` and `prange`. | static | `safety.py` | `security/test_core_security.py`, `test_safety.py` |
-| CORE-02 | No `open`, `eval`, `exec`, `getattr` and similar; no private or `__dunder__` names; no frame attributes; no `match` statements; no NumPy file access; no `fastmath`. | static | `safety.py` | same, plus `test_r9_secrets.py` |
+| CORE-01 | Only `numpy`, `numba` and `math` can be imported, and only as `module.name`. Their submodules are refused, except `numpy.linalg`, `numba.types` and `numba.typed`. From `numba`, only a short list such as `njit` and `prange`. | static | `safety.py` | `security/test_core_security.py`, `security/test_scan_bypasses.py`, `test_safety.py` |
+| CORE-02 | No `open`, `eval`, `exec`, `getattr` and similar; no private or `__dunder__` names; no frame attributes; no `match` statements; no NumPy file access; no `fastmath`; no classes; no invisible characters or encodings other than UTF-8. On arrays and other objects, only a list of ordinary attributes such as `.shape` and `.sum`. | static | `safety.py` | same, plus `test_r9_secrets.py` |
 | CORE-03 | A kernel cannot change NumPy or Numba: assigning to their attributes is refused. | static | `safety.py` | `security/test_core_security.py` |
+| CORE-16 | A Numba decorator gets only plain settings. A signature written as text is refused, both by the scan and when the kernel runs, because Numba executes such text as Python. So are Numba types that call C functions. | static, process | `numba_args.py`, `sandbox.py` (`GUARDS`) | `security/test_scan_bypasses.py` |
 | CORE-04 | Kernels run in a separate `python -I` process, in a temporary folder, with a time limit. | process | `sandbox.py`, `bench.py` | `test_sandbox.py` |
 | CORE-05 | That process gets five environment variables and nothing else, so no API key or token. | process | `sandbox.py` (`minimal_env`) | `security/test_core_security.py`, `test_sandbox.py` |
 | CORE-06 | Memory (4 GB) and CPU-time limits. **Linux only.** | OS | `sandbox.py` (`_limits`) | `security/test_isolation.py` (runs on GitHub) |
 | CORE-09 | On macOS, the system's own sandbox stops a kernel that got past the scan from reading your files, writing outside its folder, using the network or starting programs. **macOS only.** | OS | `sandbox.py` (`confine`) | `security/test_isolation.py` |
 | CORE-07 | Output files are loaded without pickle, so a forged one cannot run code in our process. | app | `sandbox.py` | `security/test_core_security.py` |
-| CORE-08 | A kernel may not change its inputs or return them as its answer. | app | `sandbox.py` | `test_redteam.py` |
+| CORE-08 | A kernel may not change its inputs or return them as its answer. A faulty kernel fails one attempt and never stops the whole run. | app | `sandbox.py` | `test_redteam.py`, `security/test_scan_bypasses.py` |
 
 ### Honest results
 
@@ -57,8 +58,11 @@ the operating system.
 | CORE-11 | An accepted kernel is checked again on 12 more fresh input sets before a person sees it. | app | `pipeline.py` (`recheck`) | `test_recheck.py` |
 | CORE-12 | A speed beyond what this machine can reach is rejected (roofline check). | app | `bench.py`, `roofline.py` | `test_redteam.py`, `test_stats_roofline.py` |
 | CORE-13 | After timing, the kernel runs on inputs it has never seen. If it is over 1.5× slower there, it was reusing answers and is rejected. Our approved kernels measure 0.95–1.11. | app | `bench.py` | `security/test_core_security.py` |
+| CORE-17 | Every hidden input is run twice, and the first answer is overwritten in between. The two answers must be identical, which catches race conditions and stored results. | app | `sandbox.py` | `security/test_scan_bypasses.py`, `test_redteam.py` |
+| CORE-18 | Small hidden inputs also run with index checking, so a kernel that reads or writes outside an array is rejected even if its answers are right. | app | `pipeline.py` (`check_bounds`) | `security/test_scan_bypasses.py`, `test_redteam.py` |
+| CORE-19 | Answers are checked during the benchmark too: 64 random values of every timed call and one full comparison at the end. | app | `bench.py` | `security/test_scan_bypasses.py`, `test_redteam.py` |
 | CORE-14 | A speedup is never shown for a kernel that failed the accuracy gate or a sanity check. | app | `pipeline.py`, `results.py` | `test_board.py`, `test_recheck.py` |
-| CORE-15 | 39 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
+| CORE-15 | 45 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
 
 ### Approval and certificates
 
@@ -69,9 +73,11 @@ the operating system.
 | CORE-22 | The private key is readable only by its owner and ignored by git. | OS | `certify.py` (`keygen`) | `test_certify.py` |
 | CORE-23 | GitHub checks every certificate and re-tests every approved kernel's accuracy on each push and pull request, with a read-only token and no secrets. | crypto | `.github/workflows/kernel-gate.yml` | the workflow itself |
 | CORE-27 | `cli verify` fails a kernel whose operator definition (tolerances, hidden cases) changed after it was approved. | crypto | `verify.py` | `security/test_isolation.py` |
+| CORE-28 | An approval counts only for the kernel that was on the reviewer's screen. If the kernel changed since, the page asks for a reload. | app | `server.py`, `store.py` (`decide`) | `test_edit.py` |
+| CORE-29 | `agneskernel.library` refuses a kernel whose certificate, code or operator definition does not check out. | crypto | `library.py` | `test_library.py` |
 | CORE-24 | The front page leaves out any kernel whose certificate does not check out. | crypto | `home.py` | `test_home.py` |
 | CORE-25 | `cli demo` works on copies, so nothing done on stage can replace a signed kernel. | app | `demo.py` | `test_demo.py` |
-| CORE-26 | Approving needs a name. Replacing another run's approved kernel needs a second confirmation that names both runs and speeds, and covers only the kernel it showed. | app | `server.py` (`replacement`) | `test_certify.py` |
+| CORE-26 | Approving needs a name. Replacing another run's approved kernel needs a second confirmation that names both runs and speeds, and covers only the kernel it showed. `cli certify` asks for `--replace`. | app | `server.py` (`replacement`) | `test_certify.py` |
 
 ### Secrets
 
@@ -95,8 +101,8 @@ the operating system.
 
 ## What we found by attacking it
 
-We tried to break our own checks while writing this page. **All three attacks below had worked until we closed them, the first
-two on 23 December 2026 and the third on 25 December.**
+We tried to break our own checks. **Every attack below worked until we closed it: 1 and 2 on 23 December 2026, the rest on
+25 December.**
 
 1. **Escaping through Numba (CORE-01 to 03).** Importing `numba` was allowed, and its internals import `tempfile`,
    which holds `os`. A kernel could run any command and read any file. The same hole allowed faking a speedup:
@@ -107,24 +113,33 @@ two on 23 December 2026 and the third on 25 December.**
 3. **Relying on the scan alone (CORE-09).** Code placed straight in the sandbox could read a project file, list the home
    folder, write a file elsewhere, open a network connection and run a program. All five are now refused on macOS. The
    tests also run each attack with the protection off, to show that it is a real one.
+4. **Hiding code from the scan (CORE-02).** A first line such as `# coding: utf-7` made Python read the file differently from the
+   scan, so the scan approved a harmless comment and Python ran a command.
+5. **Code inside a Numba signature (CORE-16).** Numba runs a signature given as text as Python. The scan saw only a string.
+   A related trick, `numba.types.ExternalFunction`, called C functions directly.
+6. **Wrong answers only while timed (CORE-19).** A stencil kernel that did a quarter of the work on every timed call showed 4.33×
+   and was accepted, because the benchmark never looked at the answers.
+7. **Approving a kernel nobody had seen (CORE-28).** An old browser tab could approve a kernel that had been edited since, and an
+   edit that finished late could undo an approval.
 
-We ran the new scan on every kernel we have recorded. None of the approved ones is affected, and the only model-written
-kernel it newly refuses had already failed to compile, so we have no sign that a past result used either trick.
-The example attacks from points 1 and 2 are now planted bugs, so a change that reopens a hole fails the tests.
+We ran the new checks on every kernel we have recorded, 266 in all. All approved ones still pass. The few that no longer do
+use private NumPy functions, attributes that arrays do not have, or were accepted under older, looser accuracy rules.
+We have no sign that a past result used any of these tricks. Attacks 1, 2, 4, 5 and 6 are now planted bugs and the others
+have tests, so a change that reopens a hole fails.
 
 ## Known gaps
 
 Most serious first.
 
 1. **On Linux and Windows there is no file or network protection.** A kernel that gets past the scan runs with the user's own
-   rights there. The scan was bypassed once already, so assume it can be again. A container or a separate user account
+   rights there. The scan has been bypassed several times (see above), so assume it can be again. A container or a separate user account
    would fix this. On macOS the sandbox still lets a kernel read system files, and Apple calls the tool we use
    (`sandbox-exec`) deprecated, though it works on macOS 26. If it cannot start, kernels run without it; `cli run` prints
    which protection was used.
 2. **On macOS there are no memory or CPU-time limits**, only the time limit.
-3. **Numba does not check array bounds**, so a faulty kernel can corrupt memory in its own process. In the benchmark,
-   that process also times NumPy. One red-team mutant writes one slot past an array and is accepted, because its answers are
-   right. Numba's own bounds check did not report it when we tried.
+3. **Compiled Numba code does not check array bounds.** We check indices on small inputs only (up to 70,000 values), in a
+   separate run without compiling. A kernel that goes out of bounds only on larger arrays can still corrupt memory in its own
+   process. In the benchmark, that process also times NumPy.
 4. **A pull request can bring its own key.** The GitHub check trusts `keys/public.pem` from the same change, so someone
    who replaces that file *and* re-signs the kernels passes. Treat any change to `keys/` or `.github/` as needing a
    careful look. `main` has no branch protection, so a failed check does not stop a merge or a direct push.
@@ -141,7 +156,9 @@ Most serious first.
 11. **Redaction knows our API key's format.** Other private text in an error could still be stored or sent to the model.
     Errors from kernels do go into repair prompts, so a kernel could try to steer the model. What comes back still has
     to pass every check.
-12. **Passing is evidence, not proof.** A kernel that fails very rarely can pass every fresh input set.
+12. **`agneskernel.library` runs a kernel in your own program**, without the sandbox and with your rights. The certificate is
+    what you rely on there.
+13. **Passing is evidence, not proof.** A kernel that fails very rarely can pass every fresh input set.
 
 ## Before a demo or a shared network
 

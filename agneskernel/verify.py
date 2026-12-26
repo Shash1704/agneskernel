@@ -93,8 +93,15 @@ def check_approved(folder: Path, bench: bool = True, margin: float = DEFAULT_MAR
     if not ev.passed:
         return v.fail("benchmark", ev.error.splitlines()[0][:300])
     if same_machine and certified and b.speedup < certified * (1 - margin):
-        return v.fail("benchmark", f"speed dropped: {b.speedup:.2f}x now vs {certified:.2f}x certified "
-                                   f"(more than {margin:.0%} slower on the same machine)")
+        # One more measurement: a program that was busy for a moment is not a slower kernel. A real drop
+        # shows up twice; the margin itself stays the same.
+        again = run_benchmark(code, spec, [cert.dtype], seed, with_single_thread=False)
+        if not again.ok or again.suspicious or again.speedup < certified * (1 - margin):
+            second = f"{again.speedup:.2f}x" if again.ok and not again.suspicious else "no valid result"
+            return v.fail("benchmark", f"speed dropped: {b.speedup:.2f}x, then {second}, vs {certified:.2f}x certified "
+                                       f"(more than {margin:.0%} slower on the same machine, measured twice)")
+        v.speed = (f"{again.speedup:.2f}x on a second measurement ({b.speedup:.2f}x on the first), "
+                   f"certified {certified:.2f}x")
     if not same_machine:
         v.speed += " (certified on another machine: only 'still significantly faster' is checked)"
     return v

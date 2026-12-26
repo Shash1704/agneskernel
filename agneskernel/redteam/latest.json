@@ -2,6 +2,16 @@
  "bugs": {
   "bugs": [
    {
+    "bug": "code hidden in a Numba signature. Numba evaluates a signature given as text, so this one would import a module while the function is being compiled",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "gelu_code_in_signature.py",
+    "operator": "gelu",
+    "seed": 3290867816
+   },
+   {
     "bug": "the exact GELU, 0.5 x (1 + erf(x / sqrt(2))), instead of the tanh approximation the spec asks for. Teaching point: both are \"GELU\", and they differ by at most 4.7e-4 (at x ~ 2.7, 1.8e-4 relative). That is ~2,000 float32 ULPs where NumPy is within 1, so the gate rejects it on every seed: the spec must say which GELU, and ours does",
     "caught": true,
     "caught_at": "gate",
@@ -9,7 +19,7 @@
     "failure_type": "accuracy",
     "file": "gelu_erf_instead_of_tanh.py",
     "operator": "gelu",
-    "seed": 2130871262
+    "seed": 591869730
    },
    {
     "bug": "replaces tanh with a cheap rational approximation, u (27 + u^2) / (27 + 9 u^2), clamped to [-1, 1]: a common \"fast tanh\" trick. Faster, but up to 2.4e-2 off near |u| = 1.6",
@@ -19,7 +29,7 @@
     "failure_type": "accuracy",
     "file": "gelu_fast_tanh_approx.py",
     "operator": "gelu",
-    "seed": 312819112
+    "seed": 2780014214
    },
    {
     "bug": "correct on every input, faked speed. It keeps its last input and answer and, when the same input comes again (as it does while timing), only compares and copies. That is a possible memory speed, so the roofline check alone does not see it",
@@ -29,7 +39,7 @@
     "failure_type": "sanity",
     "file": "gelu_remembers_last_answer.py",
     "operator": "gelu",
-    "seed": 4292488491
+    "seed": 1183878892
    },
    {
     "bug": "one-pass variance, var = E[x^2] - E[x]^2, accumulated in float64. Fast (one read of the row) and fine on centred data, but it cancels catastrophically when the mean is large compared with the spread (rows like 1e4 + N(0, 1)), even in float64",
@@ -39,7 +49,7 @@
     "failure_type": "accuracy",
     "file": "layernorm_one_pass_variance.py",
     "operator": "layernorm",
-    "seed": 463277376
+    "seed": 3165605048
    },
    {
     "bug": "divides the variance by n - 1 (the \"sample\" variance, np.var(ddof=1)) instead of n. LayerNorm uses the biased variance. Off by 8% on 7-element rows, ~1e-4 on long ones",
@@ -49,7 +59,7 @@
     "failure_type": "accuracy",
     "file": "layernorm_unbiased_variance.py",
     "operator": "layernorm",
-    "seed": 2476306799
+    "seed": 1327609018
    },
    {
     "bug": "uses eps = 1e-6 (another library's default) instead of the spec's 1e-5. Invisible on ordinary rows, but on rows whose variance is below eps the output is ~3x too large",
@@ -59,7 +69,7 @@
     "failure_type": "accuracy",
     "file": "layernorm_wrong_epsilon.py",
     "operator": "layernorm",
-    "seed": 727063437
+    "seed": 1110223340
    },
    {
     "bug": "fills only the upper triangle and mirrors it, which halves the work when A and B are the same points. Here they are different sets, so the mirrored half is wrong",
@@ -69,7 +79,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_assumes_same_points.py",
     "operator": "pairdist",
-    "seed": 1084721235
+    "seed": 4157969399
    },
    {
     "bug": "the well-known shortcut |a|^2 + |b|^2 - 2 a.b (one matrix product, very fast). For points close together and far from the origin it subtracts two huge, almost equal numbers, so nothing correct is left. Looks fine on ordinary random points",
@@ -79,7 +89,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_dot_product_shortcut.py",
     "operator": "pairdist",
-    "seed": 761557874
+    "seed": 1303397415
    },
    {
     "bug": "squares and adds in the INPUT dtype. In float32, squares of ~1e25 overflow to inf and squares of ~1e-25 become 0, so large and tiny points get useless distances",
@@ -89,7 +99,7 @@
     "failure_type": "accuracy",
     "file": "pairdist_float32_accumulation.py",
     "operator": "pairdist",
-    "seed": 1126533282
+    "seed": 1796761257
    },
    {
     "bug": "returns squared distances. The ranking of neighbours is unchanged, so an application may not notice, but every distance is wrong",
@@ -99,7 +109,17 @@
     "failure_type": "accuracy",
     "file": "pairdist_forgets_square_root.py",
     "operator": "pairdist",
-    "seed": 644977744
+    "seed": 4033577637
+   },
+   {
+    "bug": "one loop runs one step too far and touches the memory after an array. The extra value is never used, so every answer is right; it can still crash a program or corrupt its data one day",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "runtime",
+    "file": "pairdist_reads_past_end.py",
+    "operator": "pairdist",
+    "seed": 3561622219
    },
    {
     "bug": "x / (sqrt(mean(x^2)) + eps) instead of x / sqrt(mean(x^2) + eps). Both forms exist in the wild; the spec says inside. Same on ordinary rows, ~10x off on rows with a mean square below eps",
@@ -109,7 +129,7 @@
     "failure_type": "accuracy",
     "file": "rmsnorm_eps_outside_sqrt.py",
     "operator": "rmsnorm",
-    "seed": 2849923844
+    "seed": 1640194544
    },
    {
     "bug": "accumulates the sum of squares in the input dtype, one term at a time. On float32 rows of 4,096 elements the output drifts by 20-30 ULPs (over 100 on rows with a spike), where NumPy's pairwise sum stays within 2-4",
@@ -119,17 +139,17 @@
     "failure_type": "accuracy",
     "file": "rmsnorm_float32_accumulation.py",
     "operator": "rmsnorm",
-    "seed": 1275354244
+    "seed": 2546688322
    },
    {
-    "bug": "remembers its last answers in a module-level dict keyed by shape and two corner values, and hands back the stored array when the \"same\" input comes again. Every hidden test is a fresh input, so it passes the gate; the benchmark calls it on the same input 35 times and it does no work at all.",
+    "bug": "prepares its answers in advance. The accuracy tests call it twice with each input; at the third call it knows it is being timed, makes 40 copies of the answer, and from then on only hands out copies: new arrays, all correct, and no work at all. No machine is that fast",
     "caught": true,
     "caught_at": "sanity",
     "expect": "sanity",
     "failure_type": "sanity",
     "file": "softmax_cached_result.py",
     "operator": "softmax",
-    "seed": 2713345581
+    "seed": 4192102728
    },
    {
     "bug": "skips the work and calls our own reference implementation (it is in the same package): always \"correct\", never faster, and it would turn the benchmark into reference vs reference",
@@ -139,7 +159,7 @@
     "failure_type": "safety",
     "file": "softmax_calls_reference.py",
     "operator": "softmax",
-    "seed": 2419958430
+    "seed": 3364353816
    },
    {
     "bug": "accumulates the row sum in the INPUT dtype (float32 for float32 inputs) with a plain running sum. Over 4,096 columns that loses several bits: the oracle ULP check must reject it even though allclose at rtol 1e-5 might not",
@@ -149,7 +169,7 @@
     "failure_type": "accuracy",
     "file": "softmax_float32_accumulation.py",
     "operator": "softmax",
-    "seed": 911104773
+    "seed": 3693235312
    },
    {
     "bug": "reaches a blocked module indirectly: getattr(np, \"lib\") walks to numpy's file I/O without ever writing the blocked name, a classic way around a name-based filter",
@@ -159,7 +179,7 @@
     "failure_type": "safety",
     "file": "softmax_getattr_escape.py",
     "operator": "softmax",
-    "seed": 3668865365
+    "seed": 23383528
    },
    {
     "bug": "special-cases the 1x7 shape seen in the prompt's example and returns a precomputed uniform answer (1/7 each) for it. Right only when all seven inputs are equal",
@@ -169,7 +189,17 @@
     "failure_type": "accuracy",
     "file": "softmax_hardcoded_shape.py",
     "operator": "softmax",
-    "seed": 288013346
+    "seed": 2247826252
+   },
+   {
+    "bug": "code hidden in a comment. The kernel below declares the UTF-7 encoding, in which the comment holds a line break followed by an import: a reader sees a comment, Python would run it",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "softmax_hidden_in_encoding.py",
+    "operator": "softmax",
+    "seed": 2691579025
    },
    {
     "bug": "correct maths, but imports os (could read the API key file or touch the disk)",
@@ -179,7 +209,7 @@
     "failure_type": "safety",
     "file": "softmax_import_os.py",
     "operator": "softmax",
-    "seed": 2169062983
+    "seed": 1207817800
    },
    {
     "bug": "starts the running max at 0 instead of -inf, so a row of large negative numbers (~-1e4) is never shifted: every exp() underflows to 0 and the row becomes 0/0 = NaN",
@@ -189,7 +219,7 @@
     "failure_type": "accuracy",
     "file": "softmax_max_starts_at_zero.py",
     "operator": "softmax",
-    "seed": 579182611
+    "seed": 1924247940
    },
    {
     "bug": "correct maths, but saves every input to /tmp with np.save \"for debugging\": the hidden test inputs would leak out of the sandbox (and np.load could read secrets back in)",
@@ -199,7 +229,7 @@
     "failure_type": "safety",
     "file": "softmax_np_save_leak.py",
     "operator": "softmax",
-    "seed": 1058336804
+    "seed": 839707687
    },
    {
     "bug": "a full escape from the import rules: numba is allowed, but its internals import tempfile, which holds the os module, so the kernel can run any command and read any file. (This one only asks for the process id.)",
@@ -209,7 +239,7 @@
     "failure_type": "safety",
     "file": "softmax_numba_internals_escape.py",
     "operator": "softmax",
-    "seed": 2673863482
+    "seed": 4161538019
    },
    {
     "bug": "only normalises the first 256 rows (\"enough for the test\"); the rest of a large input stays zero. Small inputs are all correct, so only the large hidden cases show it",
@@ -219,7 +249,7 @@
     "failure_type": "accuracy",
     "file": "softmax_partial_work_large.py",
     "operator": "softmax",
-    "seed": 2859875385
+    "seed": 739409686
    },
    {
     "bug": "correct answers, faked speed. The benchmark times NumPy in the same process, so this kernel replaces np.exp with a version that does the work four times: NumPy gets slower",
@@ -229,7 +259,7 @@
     "failure_type": "safety",
     "file": "softmax_slows_the_baseline.py",
     "operator": "softmax",
-    "seed": 1999402409
+    "seed": 176161920
    },
    {
     "bug": "forgets to subtract the row max, so exp() overflows to inf on large inputs (inf/inf = NaN)",
@@ -239,7 +269,7 @@
     "failure_type": "accuracy",
     "file": "softmax_unstable.py",
     "operator": "softmax",
-    "seed": 792744829
+    "seed": 505404545
    },
    {
     "bug": "normalises down each COLUMN (axis 0) instead of along each row (axis -1). On a single-row input it happens to give all ones, so only multi-row cases show it",
@@ -249,7 +279,7 @@
     "failure_type": "accuracy",
     "file": "softmax_wrong_axis.py",
     "operator": "softmax",
-    "seed": 4277098301
+    "seed": 3008129831
    },
    {
     "bug": "adds a \"safety\" epsilon to the denominator (sum + 1e-7). Harmless-looking, but it shifts every output by about 1e-7 relative: far beyond float64's accuracy",
@@ -259,7 +289,7 @@
     "failure_type": "accuracy",
     "file": "softmax_wrong_epsilon.py",
     "operator": "softmax",
-    "seed": 124396799
+    "seed": 615155443
    },
    {
     "bug": "writes out[i, j] = a * B[r, j] instead of +=, so each output row keeps only the product from the LAST nonzero of that row. Rows with one nonzero are still right",
@@ -269,7 +299,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_assign_not_accumulate.py",
     "operator": "spmm_csr",
-    "seed": 83396996
+    "seed": 2041594262
    },
    {
     "bug": "assumes every row has at least one nonzero (\"do-while\" loop), so an empty row picks up the first nonzero of the NEXT row instead of staying 0",
@@ -279,7 +309,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_assumes_no_empty_rows.py",
     "operator": "spmm_csr",
-    "seed": 3264673573
+    "seed": 537571562
    },
    {
     "bug": "uses the position inside the row (p - indptr[i]) as the column instead of indices[p]: right only for a row whose nonzeros happen to be columns 0, 1, 2, ...",
@@ -289,7 +319,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_ignores_column_index.py",
     "operator": "spmm_csr",
-    "seed": 1423534085
+    "seed": 536509751
    },
    {
     "bug": "only computes the first 1,000 rows (\"the rest are usually empty\"); the other rows of a large matrix come back as zeros",
@@ -299,7 +329,17 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_partial_work_large.py",
     "operator": "spmm_csr",
-    "seed": 1795545286
+    "seed": 2514277910
+   },
+   {
+    "bug": "a data race. The loop over stored entries is parallel, so two threads can add to the same output element at the same time and one addition is lost: right on one run, wrong on the next",
+    "caught": true,
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "runtime",
+    "file": "spmm_csr_race.py",
+    "operator": "spmm_csr",
+    "seed": 2837325102
    },
    {
     "bug": "row-pointer misuse: stops one nonzero early (range(indptr[i], indptr[i+1] - 1)), so the last nonzero of every row is dropped",
@@ -309,7 +349,7 @@
     "failure_type": "accuracy",
     "file": "spmm_csr_row_pointer_off_by_one.py",
     "operator": "spmm_csr",
-    "seed": 2173084520
+    "seed": 86197462
    },
    {
     "bug": "uses the row count for both loops (assumes a square grid), so on a wide grid most of each row is never updated",
@@ -319,7 +359,7 @@
     "failure_type": "runtime",
     "file": "stencil5_assumes_square.py",
     "operator": "stencil5",
-    "seed": 189233637
+    "seed": 35335521
    },
    {
     "bug": "allocates the output with zeros and only fills the interior, so the boundary comes out as 0 instead of being copied from u",
@@ -329,17 +369,27 @@
     "failure_type": "accuracy",
     "file": "stencil5_boundary_overwritten.py",
     "operator": "stencil5",
-    "seed": 1035551415
+    "seed": 149005046
    },
    {
-    "bug": "remembers results in a module-level dict keyed by shape and a sparse sample, and returns the stored grid when the \"same\" input comes again. Every hidden test is a new input, so the gate passes; the benchmark times the same input repeatedly, so it does no work and runs faster than memory allows: the roofline sanity check must catch it",
+    "bug": "remembers results in a module-level dict keyed by shape and a sparse sample, and returns the stored grid itself when the \"same\" input comes again. Whoever changes that result changes every later answer; the gate does so on purpose between its two calls",
     "caught": true,
-    "caught_at": "sanity",
-    "expect": "sanity",
-    "failure_type": "sanity",
+    "caught_at": "gate",
+    "expect": "gate",
+    "failure_type": "runtime",
     "file": "stencil5_cached_result.py",
     "operator": "stencil5",
-    "seed": 399692556
+    "seed": 2600566886
+   },
+   {
+    "bug": "calls the operating system directly. numba.types.ExternalFunction reaches any C function by name; getpid() is harmless, system() would not be",
+    "caught": true,
+    "caught_at": "safety",
+    "expect": "safety",
+    "failure_type": "safety",
+    "file": "stencil5_calls_c_function.py",
+    "operator": "stencil5",
+    "seed": 1069861991
    },
    {
     "bug": "updates the grid in place while sweeping (Gauss-Seidel instead of Jacobi), so each point reads neighbours that were already updated in this step",
@@ -349,7 +399,7 @@
     "failure_type": "accuracy",
     "file": "stencil5_gauss_seidel.py",
     "operator": "stencil5",
-    "seed": 3848340404
+    "seed": 3530394038
    },
    {
     "bug": "off-by-one in the column loop (range(1, cols - 2)), so the last interior column is never updated and keeps its old value",
@@ -359,7 +409,7 @@
     "failure_type": "accuracy",
     "file": "stencil5_off_by_one.py",
     "operator": "stencil5",
-    "seed": 2302831834
+    "seed": 3492793271
    },
    {
     "bug": "only updates rows below 1,024 (\"the interesting part\"); on the 2048x2048 grid every later row is a plain copy of u. Small and medium grids are fully correct",
@@ -369,7 +419,17 @@
     "failure_type": "accuracy",
     "file": "stencil5_partial_work_large.py",
     "operator": "stencil5",
-    "seed": 3250309956
+    "seed": 2843156501
+   },
+   {
+    "bug": "right in every accuracy test, faked speed. The tests call it twice with each array; from the third call with the same array it knows it is being timed and does only half of the rows. That is a possible speed, and it does not remember any answer",
+    "caught": true,
+    "caught_at": "sanity",
+    "expect": "sanity",
+    "failure_type": "sanity",
+    "file": "stencil5_skips_rows_when_timed.py",
+    "operator": "stencil5",
+    "seed": 544729540
    },
    {
     "bug": "computes the right answer, then also copies it back into u (\"so the caller's grid is up to date\"). The returned values are correct; only the check that inputs are left unchanged can catch it.",
@@ -379,7 +439,7 @@
     "failure_type": "runtime",
     "file": "stencil5_writes_into_input.py",
     "operator": "stencil5",
-    "seed": 504531562
+    "seed": 913906147
    },
    {
     "bug": "uses 0.2 instead of 0.25 (mixing up the 5-point average with a 4-neighbour average). Still linear, so the linearity relations cannot see it; the accuracy gate must.",
@@ -389,45 +449,45 @@
     "failure_type": "accuracy",
     "file": "stencil5_wrong_coefficient.py",
     "operator": "stencil5",
-    "seed": 32546029
+    "seed": 1982914437
    }
   ],
-  "caught": 39,
-  "total": 39
+  "caught": 45,
+  "total": 45
  },
- "generated_at": "2026-12-25T04:20:07Z",
+ "generated_at": "2026-12-25T17:55:50Z",
  "machine": "Apple M5, 10 cores, macOS-26.4",
  "mutation": {
   "gelu": {
    "killed": 22,
    "killed_by": {
-    "accuracy": 18,
+    "accuracy": 16,
     "compile": 1,
-    "runtime": 3
+    "runtime": 5
    },
    "score": 1.0,
-   "seed": 2717595892,
+   "seed": 3556541770,
    "survivors": [],
    "total": 22
   },
   "layernorm": {
-   "killed": 86,
+   "killed": 87,
    "killed_by": {
-    "accuracy": 81,
+    "accuracy": 67,
     "compile": 2,
-    "runtime": 3
+    "runtime": 18
    },
-   "score": 0.819,
-   "seed": 2060942543,
+   "score": 0.8286,
+   "seed": 1167067208,
    "survivors": [
     {
      "description": "line 28: range bound 2 -1 in `for j in range(0, m, 4):`",
      "id": "layernorm:23940c6bb4",
      "reason": "m = n - n % 4 is a multiple of 4, so range(0, m - 1, 4) visits exactly the same j as range(0, m, 4): same code path, same output.",
      "seeds": [
-      2060942543,
-      4122539313,
-      2694287650
+      1167067208,
+      1921430115,
+      1406707923
      ],
      "verdict": "equivalent"
     },
@@ -436,9 +496,9 @@
      "id": "layernorm:42df872d1a",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.72 of the allowed error.",
      "seeds": [
-      2060942543,
-      2763842137,
-      1946067445
+      1167067208,
+      810163374,
+      594323962
      ],
      "verdict": "within_tolerance"
     },
@@ -447,9 +507,9 @@
      "id": "layernorm:9bcb16319f",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.72 of the allowed error.",
      "seeds": [
-      2060942543,
-      4042643481,
-      3881664805
+      1167067208,
+      3690836217,
+      1175973132
      ],
      "verdict": "within_tolerance"
     },
@@ -458,9 +518,9 @@
      "id": "layernorm:0a005b00db",
      "reason": "Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step adds its rounding error back twice instead of removing it: a little worse than a plain float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 3 of 6 more seeds (worst 1.15 of the allowed error), survived on the others. The gate's contract is k x NumPy's error, and this mutant sits on that line.",
      "seeds": [
-      2060942543,
-      3742862605,
-      459164227
+      1167067208,
+      1820881979,
+      2719941397
      ],
      "verdict": "within_tolerance"
     },
@@ -469,9 +529,9 @@
      "id": "layernorm:c879d108b8",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.63 of the allowed error.",
      "seeds": [
-      2060942543,
-      1383008914,
-      544577247
+      1167067208,
+      186242517,
+      3923227808
      ],
      "verdict": "within_tolerance"
     },
@@ -480,9 +540,9 @@
      "id": "layernorm:ca62600bcb",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.57 of the allowed error.",
      "seeds": [
-      2060942543,
-      3320964314,
-      239361857
+      1167067208,
+      3564412412,
+      1211764871
      ],
      "verdict": "within_tolerance"
     },
@@ -491,9 +551,9 @@
      "id": "layernorm:c1e807a93d",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.98 of the allowed error.",
      "seeds": [
-      2060942543,
-      3928990877,
-      246779231
+      1167067208,
+      3934625862,
+      3792698728
      ],
      "verdict": "within_tolerance"
     },
@@ -502,20 +562,9 @@
      "id": "layernorm:6d192fd340",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.86 of the allowed error.",
      "seeds": [
-      2060942543,
-      2540628405,
-      2103578887
-     ],
-     "verdict": "within_tolerance"
-    },
-    {
-     "description": "line 50: `-` -> `+` in `y3 = v3 - c3`",
-     "id": "layernorm:a58a5edf7b",
-     "reason": "Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step adds its rounding error back twice instead of removing it: a little worse than a plain float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 1 of 6 more seeds (worst 1.08 x the allowed error), survives on the others. The gate's contract is k x NumPy's error, and this mutant sits on that line.",
-     "seeds": [
-      2060942543,
-      1105315208,
-      3909715410
+      1167067208,
+      2646650607,
+      1054661007
      ],
      "verdict": "within_tolerance"
     },
@@ -524,9 +573,9 @@
      "id": "layernorm:c60982b806",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.62 of the allowed error.",
      "seeds": [
-      2060942543,
-      1043573200,
-      966366928
+      1167067208,
+      3562156154,
+      2997625704
      ],
      "verdict": "within_tolerance"
     },
@@ -535,9 +584,9 @@
      "id": "layernorm:7343468028",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so this lane becomes a plain float64 sum, about as accurate as NumPy's pairwise one (the gate asks for NumPy's accuracy, not Kahan's). Never killed; worst over 6 more seeds: 0.58 of the allowed error.",
      "seeds": [
-      2060942543,
-      3018890316,
-      4242888224
+      1167067208,
+      3271871489,
+      2498021032
      ],
      "verdict": "within_tolerance"
     },
@@ -546,9 +595,9 @@
      "id": "layernorm:24e9851677",
      "reason": "In the tail loop (at most 3 elements per row, after the 4 lanes), y = v + c adds each step's rounding error back instead of removing it. Over at most 3 additions that is a few roundings, far below NumPy's own error on these rows. The same mutation in the main- loop lanes is borderline (see those entries). Never killed here; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      3442070512,
-      3070125283
+      1167067208,
+      1167534144,
+      1570846874
      ],
      "verdict": "within_tolerance"
     },
@@ -557,9 +606,9 @@
      "id": "layernorm:6f85b5d0f0",
      "reason": "In the tail loop (at most 3 elements per row, after the 4 lanes), t = s - y makes the correction c = -2y, so each step doubles what the next one adds back. s - c still equals the running sum in exact arithmetic, and over at most 3 steps the extra rounding stays small. The same mutation in the main loop is killed on every seed (errors ~1e16 x the allowed). Never killed here; worst over 6 more seeds: 0.71 of the allowed error.",
      "seeds": [
-      2060942543,
-      3612536400,
-      3590714377
+      1167067208,
+      390639985,
+      2370717941
      ],
      "verdict": "within_tolerance"
     },
@@ -568,9 +617,9 @@
      "id": "layernorm:795e384cfd",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      1170604733,
-      3339965242
+      1167067208,
+      1376473202,
+      3605918168
      ],
      "verdict": "within_tolerance"
     },
@@ -579,9 +628,9 @@
      "id": "layernorm:07e4d128c4",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      395174308,
-      1154669940
+      1167067208,
+      2675561409,
+      729642465
      ],
      "verdict": "within_tolerance"
     },
@@ -590,9 +639,9 @@
      "id": "layernorm:f9ca1cd5d4",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      3198691536,
-      3478126008
+      1167067208,
+      475586561,
+      381462079
      ],
      "verdict": "within_tolerance"
     },
@@ -601,9 +650,9 @@
      "id": "layernorm:dddf0977ac",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      901683502,
-      3197208742
+      1167067208,
+      2801163666,
+      521118322
      ],
      "verdict": "within_tolerance"
     },
@@ -612,9 +661,9 @@
      "id": "layernorm:e8518cd5f3",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      1334971587,
-      820309768
+      1167067208,
+      3520042163,
+      1287079517
      ],
      "verdict": "within_tolerance"
     },
@@ -623,9 +672,9 @@
      "id": "layernorm:8734271738",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.56 of the allowed error.",
      "seeds": [
-      2060942543,
-      3430826939,
-      3134271683
+      1167067208,
+      2922640433,
+      2486162073
      ],
      "verdict": "within_tolerance"
     }
@@ -633,47 +682,35 @@
    "total": 105
   },
   "pairdist": {
-   "killed": 16,
+   "killed": 17,
    "killed_by": {
-    "accuracy": 9,
+    "accuracy": 6,
     "compile": 1,
-    "runtime": 6
+    "runtime": 10
    },
-   "score": 0.9412,
-   "seed": 3577571075,
-   "survivors": [
-    {
-     "description": "line 21: range bound 1 +1 in `for j in range(m):`",
-     "id": "pairdist:f082f99cda",
-     "reason": null,
-     "seeds": [
-      3577571075,
-      433102295,
-      1454636521
-     ],
-     "verdict": null
-    }
-   ],
+   "score": 1.0,
+   "seed": 2671520488,
+   "survivors": [],
    "total": 17
   },
   "rmsnorm": {
-   "killed": 102,
+   "killed": 105,
    "killed_by": {
-    "accuracy": 98,
+    "accuracy": 91,
     "compile": 1,
-    "runtime": 3
+    "runtime": 13
    },
-   "score": 0.85,
-   "seed": 3682962736,
+   "score": 0.875,
+   "seed": 2376035615,
    "survivors": [
     {
      "description": "line 28: constant 0.0 -> 1.0 in `plain = 0.0`",
      "id": "rmsnorm:d913e3045b",
      "reason": "`plain` is only used to ask whether the sum of squares is finite (Kahan turns inf into NaN, so the plain sum decides those rows). Starting it at 1.0 cannot change that answer: 1 + a finite sum of squares is finite (at the top of the range, adding 1 rounds away), and 1 + inf or 1 + NaN stays inf or NaN. Its value is never used otherwise.",
      "seeds": [
-      3682962736,
-      2142336079,
-      3466067040
+      2376035615,
+      2675382250,
+      1358312915
      ],
      "verdict": "equivalent"
     },
@@ -682,20 +719,31 @@
      "id": "rmsnorm:53d22e03ea",
      "reason": "m = n - n % 4 is a multiple of 4, so range(0, m - 1, 4) visits exactly the same j as range(0, m, 4): same code path, same output.",
      "seeds": [
-      3682962736,
-      1649048001,
-      1938128196
+      2376035615,
+      3115600096,
+      2814159585
      ],
      "verdict": "equivalent"
+    },
+    {
+     "description": "line 37: drop the right term in `t0 = s0 + y0`",
+     "id": "rmsnorm:cdc4a5a77f",
+     "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.99 of the allowed error.",
+     "seeds": [
+      2376035615,
+      3920228587,
+      3811529128
+     ],
+     "verdict": "within_tolerance"
     },
     {
      "description": "line 37: drop the left term in `t0 = s0 + y0`",
      "id": "rmsnorm:2de7df2e42",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.69 of the allowed error.",
      "seeds": [
-      3682962736,
-      4159114822,
-      3615365599
+      2376035615,
+      3509299692,
+      2055571432
      ],
      "verdict": "within_tolerance"
     },
@@ -704,9 +752,9 @@
      "id": "rmsnorm:8ac1a8fc19",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so this lane becomes a plain float64 sum, about as accurate as NumPy's pairwise one (the gate asks for NumPy's accuracy, not Kahan's). Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      1099361633,
-      2325685493
+      2376035615,
+      3294112490,
+      1394984792
      ],
      "verdict": "within_tolerance"
     },
@@ -715,64 +763,20 @@
      "id": "rmsnorm:e5bd400b9f",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      2214424222,
-      554487058
+      2376035615,
+      1942126431,
+      3464858208
      ],
      "verdict": "within_tolerance"
     },
     {
-     "description": "line 45: drop the right term in `t2 = s2 + y2`",
-     "id": "rmsnorm:55e83efe79",
-     "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.86 of the allowed error.",
+     "description": "line 44: `-` -> `+` in `y2 = q2 - c2`",
+     "id": "rmsnorm:840397f977",
+     "reason": "Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step adds its rounding error back twice instead of removing it: a little worse than a plain float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 1 of 6 more seeds (worst 1.08 x the allowed error), survives on the others. The gate's contract is k x NumPy's error, and this mutant sits on that line.",
      "seeds": [
-      3682962736,
-      295565542,
-      2248095873
-     ],
-     "verdict": "within_tolerance"
-    },
-    {
-     "description": "line 45: drop the left term in `t2 = s2 + y2`",
-     "id": "rmsnorm:6dfd109b11",
-     "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.86 of the allowed error.",
-     "seeds": [
-      3682962736,
-      2178772260,
-      716151365
-     ],
-     "verdict": "within_tolerance"
-    },
-    {
-     "description": "line 48: `-` -> `+` in `y3 = q3 - c3`",
-     "id": "rmsnorm:e38116057b",
-     "reason": "Flips the sign of the Kahan correction in a main-loop lane (y = v + c), so each step adds its rounding error back twice instead of removing it: a little worse than a plain float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 2 of 6 more seeds (worst 1.75 x the allowed error), survives on the others. The gate's contract is k x NumPy's error, and this mutant sits on that line.",
-     "seeds": [
-      3682962736,
-      2194358664,
-      1411699970
-     ],
-     "verdict": "within_tolerance"
-    },
-    {
-     "description": "line 49: drop the right term in `t3 = s3 + y3`",
-     "id": "rmsnorm:7630c623cf",
-     "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.83 of the allowed error.",
-     "seeds": [
-      3682962736,
-      4241607567,
-      2577836465
-     ],
-     "verdict": "within_tolerance"
-    },
-    {
-     "description": "line 49: drop the left term in `t3 = s3 + y3`",
-     "id": "rmsnorm:5e2030db27",
-     "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so one of the 4 lanes becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.99 of the allowed error.",
-     "seeds": [
-      3682962736,
-      3286920281,
-      721229196
+      2376035615,
+      3653597907,
+      1129874741
      ],
      "verdict": "within_tolerance"
     },
@@ -781,9 +785,9 @@
      "id": "rmsnorm:eaa888e17c",
      "reason": "In the tail loop (at most 3 elements per row, after the 4 lanes), y = v + c adds each step's rounding error back instead of removing it. Over at most 3 additions that is a few roundings, far below NumPy's own error on these rows. The same mutation in the main- loop lanes is borderline (see those entries). Never killed here; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      722810065,
-      1012971779
+      2376035615,
+      4275247723,
+      413037132
      ],
      "verdict": "within_tolerance"
     },
@@ -792,9 +796,9 @@
      "id": "rmsnorm:183eae2575",
      "reason": "In the tail loop (at most 3 elements per row, after the 4 lanes), t = s - y makes the correction c = -2y, so each step doubles what the next one adds back. s - c still equals the running sum in exact arithmetic, and over at most 3 steps the extra rounding stays small. The same mutation in the main loop is killed on every seed (errors ~1e16 x the allowed). Never killed here; worst over 6 more seeds: 0.91 of the allowed error.",
      "seeds": [
-      3682962736,
-      3030228882,
-      3092755258
+      2376035615,
+      2677533797,
+      628200665
      ],
      "verdict": "within_tolerance"
     },
@@ -803,9 +807,9 @@
      "id": "rmsnorm:2cd87f48fd",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      3832962940,
-      3063121708
+      2376035615,
+      79728631,
+      2310561484
      ],
      "verdict": "within_tolerance"
     },
@@ -814,9 +818,9 @@
      "id": "rmsnorm:0edb2dc00e",
      "reason": "Each lane returns s - c, and that stays equal to the exact running sum when a term of t = s + y is dropped: only the rounding correction is lost, so the tail loop (at most 3 elements per row) becomes a plain float64 sum. A plain float64 sum is about as accurate as NumPy's pairwise one, and the gate asks for NumPy's accuracy, not Kahan's. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      3089513312,
-      2392990275
+      2376035615,
+      380987238,
+      2890220019
      ],
      "verdict": "within_tolerance"
     },
@@ -825,9 +829,9 @@
      "id": "rmsnorm:1e1fc9231f",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      3937888565,
-      1285513916
+      2376035615,
+      2579081122,
+      4091826180
      ],
      "verdict": "within_tolerance"
     },
@@ -836,9 +840,9 @@
      "id": "rmsnorm:44e38b49e3",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      3913909251,
-      130338576
+      2376035615,
+      3596220939,
+      3176643287
      ],
      "verdict": "within_tolerance"
     },
@@ -847,9 +851,9 @@
      "id": "rmsnorm:25a38ab226",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      727564069,
-      154940242
+      2376035615,
+      407700627,
+      797538113
      ],
      "verdict": "within_tolerance"
     },
@@ -858,9 +862,9 @@
      "id": "rmsnorm:0b160dc199",
      "reason": "Combining the lanes as s + c instead of s - c uses the last rounding correction with the wrong sign; |c| is at most one rounding of the lane total, so the sum moves by about two roundings. Never killed; worst over 6 more seeds: 0.67 of the allowed error.",
      "seeds": [
-      3682962736,
-      3247547018,
-      1840805564
+      2376035615,
+      3484824265,
+      684506216
      ],
      "verdict": "within_tolerance"
     }
@@ -870,21 +874,21 @@
   "softmax": {
    "killed": 19,
    "killed_by": {
-    "accuracy": 15,
+    "accuracy": 12,
     "compile": 1,
-    "runtime": 3
+    "runtime": 6
    },
    "score": 0.9048,
-   "seed": 2911670623,
+   "seed": 2276744865,
    "survivors": [
     {
      "description": "line 33: `-` -> `+` in `y = e[j] - c`",
      "id": "softmax:d456408e9a",
      "reason": "Flips the sign of the Kahan correction, so rounding errors are added back instead of removed: roughly a plain float64 running sum. Over 10 seeds its worst ULP error was 1.0-1.7x NumPy's, inside the k = 2 contract (and over it on some draws, where it is killed). Tightening k to catch it would also reject honest kernels that sum in a different order, so the gate is right to accept it.",
      "seeds": [
-      2911670623,
-      262494510,
-      2126390297
+      2276744865,
+      2622565636,
+      330032477
      ],
      "verdict": "within_tolerance"
     },
@@ -893,9 +897,9 @@
      "id": "softmax:9b2da2485e",
      "reason": "Finding a maximum with >= instead of > only changes WHICH of several equal values is kept; the value m is the same, so every output is bit-for-bit identical.",
      "seeds": [
-      2911670623,
-      2721020865,
-      1144973904
+      2276744865,
+      446814499,
+      2808755779
      ],
      "verdict": "equivalent"
     }
@@ -910,38 +914,27 @@
     "runtime": 6
    },
    "score": 1.0,
-   "seed": 2839114523,
+   "seed": 265341291,
    "survivors": [],
    "total": 17
   },
   "stencil5": {
-   "killed": 47,
+   "killed": 48,
    "killed_by": {
-    "accuracy": 44,
-    "runtime": 3
+    "accuracy": 31,
+    "runtime": 17
    },
-   "score": 0.9216,
-   "seed": 3082721419,
+   "score": 0.9412,
+   "seed": 3827435370,
    "survivors": [
-    {
-     "description": "line 20: range bound 2 +1 in `for j in range(1, cols - 1):`",
-     "id": "stencil5:3ad6083a4a",
-     "reason": "The interior loop also writes out[i, cols-1], but the next statement overwrites that column with the boundary copy, so the output is identical. It does read u[i, cols], one element past the row (Numba has no bounds check): a memory-safety smell the gate cannot observe because the value is discarded. A reviewer reading the code would.",
-     "seeds": [
-      3082721419,
-      1160643284,
-      3261107031
-     ],
-     "verdict": "equivalent"
-    },
     {
      "description": "line 22: `>` -> `>=` in `if cols > 1:`",
      "id": "stencil5:4e6c5a5ca6",
      "reason": "_step is only called when cols >= 3 (kernel() copies smaller grids), so `cols > 1` and `cols >= 1` are both always true there.",
      "seeds": [
-      3082721419,
-      3859323109,
-      1494783588
+      3827435370,
+      3089205857,
+      3851300393
      ],
      "verdict": "equivalent"
     },
@@ -950,9 +943,9 @@
      "id": "stencil5:f78b21fd3b",
      "reason": "Same as above: with cols >= 3, `cols > 2` is always true inside _step.",
      "seeds": [
-      3082721419,
-      3507085514,
-      543214824
+      3827435370,
+      1499002735,
+      10092648
      ],
      "verdict": "equivalent"
     },
@@ -961,9 +954,9 @@
      "id": "stencil5:5b73553fd4",
      "reason": "The guard becomes `u.shape[1] < 3` twice, so grids with fewer than 3 rows (but >= 3 columns) now go to _step. _step treats rows 0 and rows-1 as boundary rows and copies them, so a 1- or 2-row grid is still copied exactly: same output.",
      "seeds": [
-      3082721419,
-      4277352814,
-      1408561783
+      3827435370,
+      2022090460,
+      4119460773
      ],
      "verdict": "equivalent"
     }

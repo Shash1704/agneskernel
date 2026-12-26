@@ -79,6 +79,14 @@ def test_home_page_without_any_runs_still_shows_the_kernels(client):
     assert font.status_code == 200 and font.content[:4] == b"wOF2"
 
 
+def test_home_says_that_small_arrays_do_not_gain_only_where_that_was_measured(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("AGNES_RESULTS_DIR", str(tmp_path / "results"))
+    assert "#sizes" not in client.get("/").text
+    shutil.copytree(REPO / "results", tmp_path / "results")
+    assert "On small ones the original is faster" in client.get("/").text
+    assert 'id="sizes"' in client.get("/board").text
+
+
 def test_home_page_with_nothing_approved(client, tmp_path, monkeypatch):
     monkeypatch.setattr(home, "approved_dir", lambda: tmp_path / "none")
     r = client.get("/")

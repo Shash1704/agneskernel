@@ -60,6 +60,7 @@ class GateReport(BaseModel):
     worst_case: CaseResult | None    # first-priority failed case, else largest error
     metamorphic: dict[str, bool] = {}      # relation name -> held on every case it ran on
     metamorphic_notes: dict[str, str] = {}  # relation name -> description, or why it failed
+    bounds_checked: int | None = None       # small inputs also run with index checking; None = before 25 Dec
 
     @property
     def failed(self) -> list[CaseResult]:
@@ -222,4 +223,9 @@ def coverage_lines(report: GateReport) -> list[str]:
     if report.metamorphic:
         props = ", ".join(f"{n} {'held' if ok else 'BROKEN'}" for n, ok in report.metamorphic.items())
         lines.append(f"Properties: {props}.")
+    if report.bounds_checked is not None:
+        lines.append("Every hidden input was run twice and gave the same answer both times. " + (
+            f"It also ran on {report.bounds_checked} small inputs with index checking and never left its arrays."
+            if report.bounds_checked else
+            "Its indices could NOT be checked: this kernel does not run without Numba's compiler."))
     return lines

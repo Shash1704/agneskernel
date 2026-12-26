@@ -86,7 +86,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All {{ cores or "" }} cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
 <div id="lanes"></div><p class="note" id="rn" aria-live="polite"></p>
-<a class="more" href="{{ board_url }}">Every result on the board</a></div></div></section>
+{% if sizes %}<p class="note">These arrays are large. On small ones the original is faster: <a href="{{ board_url }}#sizes">see from what size each kernel wins</a>.</p>
+{% endif %}<a class="more" href="{{ board_url }}">Every result on the board</a></div></div></section>
 {% endif %}
 
 {% if journey %}

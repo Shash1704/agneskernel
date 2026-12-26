@@ -29,7 +29,8 @@ Rules (a violation means the kernel is rejected):
 1. Return exactly ONE ```python code block that defines a top-level function with the signature:
    {signature}
 2. You may import only `numpy`, `numba` and `math`. No submodules except `np.linalg`, no private names, and never
-   assign to an attribute of a module.
+   assign to an attribute of a module. No classes. Give `@njit` only plain options such as `parallel=True`: no type
+   signature.
 3. Do NOT import or call the reference implementation or anything from `agneskernel`.
    Do NOT read or write files, use the network, use global caches, or special-case
    particular input values or shapes.
@@ -37,7 +38,9 @@ Rules (a violation means the kernel is rejected):
 5. Keep numerical stability exactly as the reference does (see the operator notes).
 6. The output must have the SAME shape and dtype as the reference output, and NaN/Inf must
    appear in exactly the same positions as the reference would produce. Return a NEW array:
-   never modify an input in place and never return an input (or a view of one).
+   never modify an input in place and never return an input (or a view of one). The same input must give the
+   same answer every time: write every element of the result, and never let two `prange` iterations write to
+   the same element. Every index must stay inside its array: Numba does not check this, but we do.
 7. Inputs may be non-contiguous (e.g. a transposed view). Handle them correctly.
 8. Aim for speed: fuse loops, read memory contiguously, and use `@njit(parallel=True)` with
    `prange` over independent rows where safe. Avoid allocating temporaries in inner loops.
@@ -99,16 +102,17 @@ REPAIR_HINTS: dict[str, str] = {
     "syntax": "Your reply could not be parsed. Return exactly one ```python block with valid Python.",
     "compile": "The code failed to import or Numba failed to compile it. Use only functions that "
                "exist in numpy/numba/math and that Numba supports in nopython mode.",
-    "runtime": "The kernel raised an error or returned the wrong type while running.",
+    "runtime": "The kernel raised an error, returned the wrong type, used an index outside an array, or gave "
+               "different answers for the same input.",
     "timeout": "The kernel (including Numba compilation) took too long. Remove infinite loops and "
                "keep the code simple enough to compile quickly.",
     "safety": "The code broke a safety rule. Remove the forbidden imports/names listed below.",
     "accuracy": "The kernel ran but is less accurate than the reference on some hidden inputs, or "
                 "breaks a property that must hold. Check numerical stability, NaN/Inf propagation, "
                 "dtype, and accumulate long float32 sums in float64.",
-    "sanity": "The kernel is faster than this machine physically allows on the benchmark input, so it "
-              "cannot be computing the full result on every call (e.g. it reuses a result from a previous "
-              "call, or skips elements). Compute everything on every call; keep no state between calls.",
+    "sanity": "The kernel's speed cannot be trusted: it does not compute the full result on every call while it "
+              "is being timed (e.g. it reuses a result from a previous call, or skips elements). "
+              "Compute everything on every call; keep no state between calls.",
     "slower": "The kernel is verified within tolerance but is not faster than the reference "
               "(or the speedup is within timing noise). "
               "Make it faster without changing its results.",

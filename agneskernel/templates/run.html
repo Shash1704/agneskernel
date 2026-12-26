@@ -597,7 +597,8 @@ editBtn.addEventListener("click", async () => {
       return;
     }
     editMsg.className = "badtxt";
-    editMsg.textContent = `Your edit failed the ${data.failure_type} check, so nothing changed. Fix it and check again.`;
+    editMsg.textContent = data.failure_type
+      ? `Your edit failed the ${data.failure_type} check, so nothing changed. Fix it and check again.` : "Your edit was not used.";
     editErr.textContent = data.error; editErr.hidden = false;
   } catch (err) {
     editMsg.className = "badtxt"; editMsg.textContent = err.message;
@@ -690,7 +691,7 @@ async function review(decision, replaces = null) {
     msg.textContent = "Signing… An older run is checked again first, which can take a minute. Keep this page open."; }, 700);
   const res = await fetch("/runs/{{ run.id }}/review", {
     method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({decision, replaces, note: document.getElementById("note").value,
+    body: JSON.stringify({decision, replaces, attempt: {{ run.final_attempt_id or "null" }}, note: document.getElementById("note").value,
                           reviewer: reviewerName()}),
   });
   clearTimeout(wait);

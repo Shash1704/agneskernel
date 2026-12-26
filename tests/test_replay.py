@@ -53,6 +53,20 @@ def test_replay_from_db_matches_recording(db, capsys):
     assert len(Store(db).list_runs()) == 1  # a replay does not add a run to the log
 
 
+@pytest.mark.parametrize("recorded, expect", [
+    ("timeout", "Same decisions as the recorded run"),      # refused then and now, by another check
+    (None, "Replay differs from the recorded run"),         # accepted then, refused now: say so plainly
+])
+def test_replay_tells_a_moved_check_from_a_changed_decision(db, capsys, recorded, expect):
+    run_id = record_run(db, [reply(BAD_IMPORT), reply(GOOD_NUMBA)])
+    with closing(Store(db)) as store:
+        store.conn.execute("UPDATE attempts SET failure_type = ? WHERE run_id = ? AND round = 0", (recorded, run_id))
+        store.conn.commit()
+    assert cli.main(["replay", str(run_id)]) == 0
+    out = flat(capsys)
+    assert expect in out and ("attempt 1: timeout, now compile" in out) == (recorded is not None)
+
+
 def test_export_then_replay_file_without_key(db, tmp_path, monkeypatch, capsys):
     run_id = record_run(db, [reply(GOOD_NUMBA)])
     out_file = tmp_path / "demo" / f"run_{run_id}.json"

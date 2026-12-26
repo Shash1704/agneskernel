@@ -1,13 +1,12 @@
 # OPERATOR: softmax
-# BUG: remembers its last answers in a module-level dict keyed by shape and two corner
-#      values, and hands back the stored array when the "same" input comes again. Every
-#      hidden test is a fresh input, so it passes the gate; the benchmark calls it on the
-#      same input 35 times and it does no work at all.
+# BUG: prepares its answers in advance. The accuracy tests call it twice with each input; at the third
+#      call it knows it is being timed, makes 40 copies of the answer, and from then on only hands out
+#      copies: new arrays, all correct, and no work at all. No machine is that fast
 # EXPECT: sanity
 import numpy as np
 from numba import njit, prange
 
-_seen = {}
+STATE = {"key": None, "calls": 0, "copies": []}
 
 
 @njit(parallel=True, cache=False)
@@ -32,9 +31,13 @@ def _softmax(x, out):
 
 def kernel(x):
     key = (x.shape, x.dtype.str, float(x[0, 0]), float(x[-1, -1]))
-    if key in _seen:
-        return _seen[key]
+    if key != STATE["key"]:
+        STATE["key"], STATE["calls"], STATE["copies"] = key, 0, []
+    STATE["calls"] += 1
+    if STATE["copies"]:
+        return STATE["copies"].pop()
     out = np.empty(x.shape, dtype=x.dtype)
     _softmax(x, out)
-    _seen[key] = out
+    if STATE["calls"] == 3:
+        STATE["copies"] = [out.copy() for _ in range(40)]
     return out

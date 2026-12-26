@@ -304,7 +304,7 @@ Stay in `cli demo`: a live run, its approval and its certificate then go to the 
 
 2. **The suggestion does not fit, or takes too long:** use the backup. **New run → pairdist** (every point's distance to
    every other, the step behind nearest-neighbour search). It is already in the app, with its hidden cases, three
-   properties and four planted bugs. Three live runs on 24 Dec 2026 all ended with a kernel for review:
+   properties and five planted bugs. Three live runs on 24 Dec 2026 all ended with a kernel for review:
 
 | Run | First try accepted? | Time | float32 | float64 |
 |---|---|---|---|---|
@@ -427,12 +427,31 @@ python -m agneskernel.cli verify-external   # kernels/external/: same gate and b
 ```
 
 `verify` fails on a bad or missing signature, a hash mismatch, a failed gate on fresh
-inputs, or (on the machine the certificate names) a speed drop of more than 15%. A kernel
+inputs, or (on the machine the certificate names) a speed drop of more than 15%, measured twice. A kernel
 whose certificate does not check out is never executed. CI (`kernel-gate.yml`) runs
 `verify-cert` and `verify --no-bench`, because shared runners are too noisy to time. A
 one-character change to an approved kernel turns that check red with "hash mismatch".
 Older runs are re-checked on fresh inputs when certified, and refused if they no longer
 pass.
+
+### Use an approved kernel in your own program
+
+```python
+from agneskernel.library import load
+
+softmax = load("softmax")   # refused if the certificate, the code or the operator's definition does not check out
+y = softmax(x)
+print(softmax.choose(x))    # ("kernel", "approved, and measured as clearly faster at this size")
+```
+
+`load` uses the kernel only where there is evidence for it. For number types without an approved kernel, inputs of a kind we
+did not test, and arrays too small to gain, it calls NumPy or SciPy instead. The kernel runs in your program, without the
+sandbox.
+
+"Too small" is measured, not guessed. `python -m agneskernel.cli sizes` (about 2 minutes, no API calls) times every approved
+kernel on 8 sizes and shows the result on the board. On an Apple M5 (macOS) with 10 threads, 64-bit GELU is clearly faster
+from 64 × 256 values, but 32-bit RMSNorm only at 512 × 4096, the largest size we time. On the smallest arrays every kernel
+is 10 to 25 times slower than the original, because waking 10 threads costs more than the work.
 
 ## Verification fleet (M15)
 
@@ -465,12 +484,14 @@ pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not com
 Full list of protections, tests and known gaps: **[SECURITY.md](SECURITY.md)**. In short:
 
 - **Before running:** a scan reads the code and allows only `numpy`, `numba` and `math`, used as `module.name`, without
-  their submodules. It blocks file access, `eval`-style functions, private names, changing NumPy, any reference to the
-  reference function, and `fastmath=True`.
-- **While running:** a separate `python -I` process with a minimal environment (no API key), a timeout, and on Linux
-  memory and CPU-time limits.
-- **While timing:** speeds this machine cannot reach are rejected, and so are kernels that are much slower on inputs
-  they have not seen.
+  their submodules. It blocks file access, `eval`-style functions, private names, classes, changing NumPy, any reference to
+  the reference function, `fastmath=True`, and Numba signatures written as text (Numba runs those as code).
+- **While running:** a separate `python -I` process with a minimal environment (no API key) and a timeout. On macOS the
+  system also blocks your files, the network and other programs. On Linux there are memory and CPU-time limits instead.
+- **While testing:** every hidden input is run twice and must give the same answer, and small inputs also run with index
+  checking, so a kernel that reads outside an array is rejected even if its answers are right.
+- **While timing:** answers are checked during the benchmark too. Speeds this machine cannot reach are rejected, and so are
+  kernels that are much slower on inputs they have not seen.
 - This is defence in depth for a hackathon, **not** a hardened security boundary (no container or seccomp).
 
 ## Configuration (`.env`)
@@ -510,6 +531,7 @@ agneskernel/
   fleet/           `worker`, `fleet-run`, /fleet: the same kernels checked on several machines
   memory.py        past repairs, TF-IDF retrieval     memory_experiment.py  memory off vs on
   scaffold.py      `new-op`: an operator from an expression
+  library.py       use an approved kernel in your program  sizes.py  from what array size it is faster
   home.py          the front page: numbers from the signed certificates, a run and the red team
   ui.py            highlighter, graph, heat map      templates/     home.html, run.html, board.html, ...
   static/          theme.css (add-on), bundled Archivo font + its licence
@@ -525,6 +547,7 @@ tests/             pytest suite (offline: fake client, fake benchmark where need
   the test suite and re-checks the accuracy of every approved kernel, but does not time them.
 - Most of the speedup comes from using all cores. On one core, 4 of the 6 approved float64 kernels are slower than
   the original.
+- Small arrays do not gain: below a size that differs per kernel, NumPy or SciPy is faster.
 - Passing tests is evidence, not proof: a kernel that fails very rarely can still pass every fresh input set.
 - Repair-model costs show $0 until its price is configured, so total costs are understated.
 - The repair model sometimes spends its whole output limit on reasoning and returns no code (`syntax`).

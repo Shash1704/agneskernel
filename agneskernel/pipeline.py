@@ -23,6 +23,7 @@ a `chat(role, messages)` method, so the whole loop runs offline with FakeAgnesCl
 from __future__ import annotations
 
 import json
+import math
 import tempfile
 import threading
 import time
@@ -86,10 +87,45 @@ def gate_summary(report: GateReport) -> str:
     return f"{head}. {detail}"
 
 
+BOUNDS_ELEMENTS = 70_000     # plain Python is slow: 0.5 s for a shape this size, minutes for the largest
+BOUNDS_TIMEOUT_S = 20
+
+
+def bounds_cases(cases: list[Case]) -> list[Case]:
+    """Per dtype: every case of the smallest shape (its edge cases include empty rows), one of the next."""
+    out = []
+    for dtype in dict.fromkeys(c.dtype for c in cases):
+        mine = [c for c in cases if c.dtype == dtype and math.prod(c.shape) <= BOUNDS_ELEMENTS]
+        for n, shape in enumerate(sorted({c.shape for c in mine}, key=math.prod)[:2]):
+            of_shape = [c for c in mine if c.shape == shape]
+            out += of_shape if n == 0 else of_shape[:1]
+    return out
+
+
+def check_bounds(code: str, cases: list[Case]) -> tuple[int, str]:
+    """Run the kernel on small inputs as ordinary Python, where NumPy refuses an index outside an array.
+    Compiled Numba code does not look: it reads or writes whatever is there, and the answer can still come
+    out right. Returns (inputs that ran to the end, error). Only IndexError counts, because Python and
+    Numba differ in other ways too; a kernel that cannot run without Numba, or is too slow, gives 0."""
+    small = bounds_cases(cases)
+    if not small:
+        return 0, ""
+    with tempfile.TemporaryDirectory(prefix="agneskernel_bounds_") as tmp:
+        run = run_in_sandbox(code, small, Path(tmp), timeout_s=int(bounded(BOUNDS_TIMEOUT_S)), jit=False)
+    lines = run.error.strip().splitlines()
+    if run.ok or run.failure_type != "runtime" or not lines or not lines[-1].startswith("IndexError"):
+        return run.ran or 0, ""
+    at = next((ln.strip() for ln in reversed(lines[:-1]) if ln.strip(" ~^")), "")      # the offending line of code
+    return 0, (f"Failed on case {run.case}:\nThe kernel uses an index outside an array. Numba does not check this, "
+               f"so the compiled kernel silently reads or writes memory it does not own.\n    {at}\n{lines[-1]}")
+
+
 def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: int = 60,
-                  seed: int = 0) -> CandidateEval:
+                  seed: int = 0, bounds: bool = True) -> CandidateEval:
     """Safety scan, then ONE sandbox run over the hidden cases plus the extra inputs the
-    metamorphic relations need, then the gate (ULP vs an oracle where one exists)."""
+    metamorphic relations need, then the gate (ULP vs an oracle where one exists). A kernel that
+    passes is also run on small inputs with index checking (`bounds`; the re-checks skip it,
+    because indices depend on the shapes, not on the values)."""
     safety = scan(code, spec)
     if not safety.ok:
         return CandidateEval(passed=False, failure_type=safety.failure_type, error="\n".join(safety.reasons))
@@ -112,6 +148,10 @@ def evaluate_code(code: str, spec: OperatorSpec, cases: list[Case], timeout_s: i
         held, notes = _judge_relations(op, spec, cases, extra, rel_runs, run, results)
 
     report = evaluate(results, held, notes)
+    if report.passed and bounds:
+        report.bounds_checked, outside = check_bounds(code, cases)
+        if outside:
+            return CandidateEval(passed=False, failure_type="runtime", error=outside)
     if report.passed:
         return CandidateEval(passed=True, gate=report)
     return CandidateEval(passed=False, failure_type="accuracy", error=gate_summary(report), gate=report)
@@ -147,7 +187,8 @@ def recheck(code: str, spec: OperatorSpec, dtypes: list[str], n: int, seed: int,
     def one(s: int) -> CandidateEval:
         # A new thread does not inherit the run's deadline.
         with time_budget(None if deadline is None else max(deadline - time.monotonic(), 0.1)):
-            return evaluate_code(code, spec, generate_cases(spec, s, dtypes), timeout_s=timeout_s, seed=s)
+            return evaluate_code(code, spec, generate_cases(spec, s, dtypes), timeout_s=timeout_s, seed=s,
+                                 bounds=False)
 
     passed = 0
     with ThreadPoolExecutor(RECHECK_WORKERS) as pool:
@@ -222,7 +263,7 @@ def apply_benchmark(ev: CandidateEval, bench: BenchResult) -> CandidateEval:
         msg = f"Verified within tolerance, but the benchmark run failed:\n{bench.error}"
         return ev.model_copy(update={"passed": False, "failure_type": "runtime", "bench": bench, "error": msg})
     if bench.suspicious:
-        msg = f"Verified within tolerance, but faster than this machine physically allows: {bench.suspicious_reason}"
+        msg = f"Verified within tolerance, but its speed cannot be trusted: {bench.suspicious_reason}"
         return ev.model_copy(update={"passed": False, "failure_type": "sanity", "bench": bench, "error": msg})
     if bench.speedup is None or bench.speedup <= 1.0:
         msg = f"Verified within tolerance but not faster than {bench.baseline_name}. {bench.describe()}"
@@ -582,6 +623,8 @@ def check_human_edit(
         bench_json=ev.bench.model_dump_json() if ev.bench else None,
     )
     attempt_id = store.add_attempt(run_id, record)
-    if ev.passed:
-        store.finish_run(run_id, "awaiting_review", final_attempt_id=attempt_id)
+    if ev.passed and not store.decide(run_id, "awaiting_review", run["final_attempt_id"], new_attempt_id=attempt_id):
+        ev = ev.model_copy(update={"passed": False, "error": (
+            "The run was already decided, or its kernel replaced, while this edit was being checked. "
+            "The edit is logged but not used.")})
     return EditResult(attempt_id=attempt_id, accepted=ev.passed, seed=seed, eval=ev)

@@ -19,6 +19,11 @@ Anyone who runs the same numerical step many times: model inference on a process
 **Doesn't PyTorch or a graphics card solve this?**
 Often, for common operations. We help when you are on a processor, or your operation has no fast library version.
 
+**When should I not use one of your kernels?**
+On small arrays. Waking ten threads costs more than the work, so NumPy wins, by 10 to 25 times on the tiniest ones. We
+measured where that turns: 64-bit GELU wins from 64 × 256 values, 32-bit RMSNorm only at the largest size we time. The board
+has the full table, and our loader uses NumPy below that size by itself.
+
 **Do you compare with PyTorch, MKL or similar?**
 No. We compare with NumPy, and with SciPy for sparse matrices and pairwise distance. We don't claim to beat tuned libraries.
 
@@ -34,8 +39,9 @@ The two versions take turns for at least 30 runs each, after a warm-up. We compu
 if all of it is above 1. On 25 December we timed all twelve again and all twelve passed.
 
 **Could a kernel cheat the benchmark?**
-We tried. One that remembered its last answer showed 41.97×. Kernels are now also timed on inputs they have not seen, and
-rejected if they are more than 1.5 times slower there. We also reject speeds above what this machine can reach.
+We tried. One that remembered its last answer showed 41.97×. Another skipped three quarters of its work, but only while it was
+being timed, and showed 4.33×. Kernels are now also timed on inputs they have not seen, their answers are checked during the
+timing, and speeds above what this machine can reach are rejected.
 
 **Did you measure energy?**
 No. This Mac gives us no energy counter to read. The code measures it on Linux machines that have one.
@@ -62,12 +68,13 @@ Yes, if it fails rarely enough. Twelve fresh sets catch one that fails 1 set in 
 1 in 28 only about 35%. That is why we never say "proven".
 
 **How do you test the tester?**
-39 hand-written broken kernels, all caught at the step meant for them. Then 353 automatic small changes to good kernels: 309
-rejected, 35 still inside the error limit, 8 with identical behaviour, and 1 real miss.
+45 hand-written broken kernels, all caught at the step meant for them. Then 353 automatic small changes to good kernels: 315
+rejected, 31 still inside the error limit, and 7 with identical behaviour.
 
-**What is the one you missed?**
-It writes one slot past the end of an array. Its answers are right, so an accuracy test can't see it. Numba's own bounds
-check did not report it either. It is listed as an open gap.
+**Did the checks ever miss one?**
+Yes. One changed kernel wrote one slot past the end of an array. Its answers were right, so an accuracy test can't see it. We
+now also run every kernel on small inputs with index checking, and it is caught. A kernel that does this only on very large
+arrays could still get through.
 
 ## Agnes
 
@@ -96,6 +103,11 @@ We replay a recorded run. The model's replies are recorded; every check and timi
 The code is scanned before it runs, and runs in a separate process without our API key. On a Mac the system also blocks our
 files, the network and other programs. We tried five attacks: all worked without that protection and all fail with it.
 
+**Did you ever break your own checks?**
+Yes, several times, and `SECURITY.md` lists each one. Two examples: Python can read a file in an encoding that hides code from
+our scan, and Numba runs a type signature written as text as if it were code. Both got through once. Both are now planted
+bugs that our tests must catch.
+
 **And on Linux?**
 Weaker: limits on memory and processor time, but nothing from the system to block files or the network. The scan is the main
 protection there. `SECURITY.md` lists this first among the known gaps.
@@ -118,4 +130,4 @@ explain any file you are asked about.)*
 inputs, so we added the 12 extra sets.)*
 
 **What would you do next?**
-Measure on a second machine, give Linux the same protection as the Mac, and close the out-of-bounds gap.
+Measure on a second machine, give Linux the same protection as the Mac, and have someone outside the team attack the checks.

@@ -60,6 +60,39 @@ def test_slower_edit_is_not_accepted(spec, store, awaiting):  # noqa: F811
 
 # --- through the server -----------------------------------------------------------------
 
+@pytest.mark.parametrize("decision", ["approved", "rejected_by_reviewer"])
+def test_an_edit_that_finishes_after_the_decision_changes_nothing(spec, store, awaiting, decision):  # noqa: F811
+    """Checking an edit takes a minute. If the run is decided meanwhile (another tab), the decision and
+    the kernel it was about must stand: an approved kernel has already been signed."""
+    before = store.get_run(awaiting)["final_attempt_id"]
+
+    def decided_meanwhile(*args):
+        assert store.decide(awaiting, decision, before)
+        return fake_bench(2.5)(*args)
+    res = check_human_edit(spec, store, awaiting, EDITED, benchmark=decided_meanwhile)
+    run = store.get_run(awaiting)
+    assert (run["status"], run["final_attempt_id"]) == (decision, before)
+    assert not res.accepted and "already" in res.eval.error
+    assert store.attempts(awaiting)[-1]["code"] == EDITED                 # still logged
+
+
+def test_approval_applies_only_to_the_kernel_the_reviewer_saw(monkeypatch):
+    use_fake(monkeypatch, [reply(GOOD_NUMBA)])
+    run_id = start_and_finish()
+    seen = server.get_run(run_id)["final_attempt_id"]
+    html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
+    assert f"attempt: {seen}, note:" in html                              # the page says which kernel it shows
+    monkeypatch.setattr(server, "default_benchmark", lambda threads: fake_bench(2.5))
+    edit = server.edit_kernel(run_id, EditIn(code=EDITED))
+    assert edit["accepted"] and edit["attempt_id"] != seen
+    with pytest.raises(HTTPException) as e:                               # an old tab, still showing the first kernel
+        server.review_run(run_id, ReviewIn(decision="approve", reviewer="R", attempt=seen))
+    assert e.value.status_code == 409 and "reload" in e.value.detail.lower()
+    assert server.get_run(run_id)["status"] == "awaiting_review"
+    assert server.review_run(run_id, ReviewIn(decision="approve", reviewer="R",
+                                              attempt=edit["attempt_id"]))["status"] == "approved"
+
+
 def test_edit_then_approve_through_the_server(monkeypatch):
     use_fake(monkeypatch, [reply(GOOD_NUMBA)])
     run_id = start_and_finish()

@@ -18,10 +18,11 @@ with 10 threads. **Most of that gain comes from using every core.**
    also blocks personal files, the network and other programs.
 3. **Accuracy.** Outputs are compared with a more precise answer. The kernel's worst error may be at most twice the
    reference's, counted as at least 1 or 2 units in the last place. Properties such as "double the input, double the
-   output" are checked too. A kernel that passes is tested on 12 more fresh input sets.
+   output" are checked too. Every input is run twice and must give the same answer, and small inputs also run with index
+   checking. A kernel that passes is tested on 12 more fresh input sets.
 4. **Speed.** Kernel and reference alternate for at least 30 runs each. The speedup is the ratio of medians with a 95%
-   bootstrap interval, and all of it must be above 1. Impossible speeds, and kernels that slow down on new inputs, are
-   rejected.
+   bootstrap interval, and all of it must be above 1. Impossible speeds, wrong answers during the timing, and kernels that
+   slow down on new inputs are rejected.
 5. **Approval.** A person reads, edits, approves or rejects. Approved kernels get an Ed25519-signed certificate, and GitHub
    re-tests them on every push to `main` and every pull request.
 
@@ -40,8 +41,24 @@ Speedup over NumPy (SciPy for sparse), Apple M5 (macOS), with 95% intervals. "On
 
 All twelve kernels passed again on 25 December, each within 15% of its certified speed.
 
-**Testing the checks.** All 39 hand-written broken kernels are caught at the step meant for them. Of 353 automatic changes
-to good kernels, 309 are rejected, 35 stay inside the error limit, 8 behave identically and 1 is a real miss.
+**Small arrays.** The speeds above are for large arrays. We also timed each kernel on eight sizes. On the smallest, all
+twelve are 10 to 25 times slower than the original, because waking 10 threads costs more than the work. This table shows
+the size from which each is faster, with the whole interval above 1:
+
+| Operator | 64-bit from | 32-bit from |
+|---|---|---|
+| GELU | 64 × 256 | 128 × 512 |
+| Stencil | 256 × 256 | 512 × 512 |
+| Softmax | 128 × 1024 | 128 × 1024 |
+| LayerNorm | 128 × 1024 | 256 × 2048 |
+| RMSNorm | 256 × 2048 | 512 × 4096 |
+| Sparse matrix multiply | 1024 × 2048 × 32 | 1024 × 2048 × 32 |
+
+The loader in `agneskernel.library` uses these sizes: below them it calls NumPy or SciPy.
+
+**Testing the checks.** All 45 hand-written broken kernels are caught at the step meant for them. Of 353 automatic changes
+to good kernels, 315 are rejected, 31 stay inside the error limit and 7 behave identically. An earlier version missed one
+that wrote past the end of an array; index checking now catches it.
 
 **Repair memory.** In 36 live runs (one lost to a network failure), repairs worked 9 of 14 times without the memory and 8 of
 13 with it (Fisher's exact test, p = 1.00). We have no evidence that it helps.
@@ -49,13 +66,14 @@ to good kernels, 309 are rejected, 35 stay inside the error limit, 8 behave iden
 ## What could make these results wrong
 
 - **One machine.** Every speed is from one laptop, with no control over which core runs what. Other machines will differ.
-- **One input per benchmark.** Speeds are for one large array size per operator. Small arrays may gain nothing.
+- **One input per benchmark.** The headline speeds are for one large array per operator. Small arrays lose, as shown above.
 - **The baseline.** NumPy and SciPy run these operators on one core. We have not compared with PyTorch or tuned libraries.
 - **Hidden inputs are samples.** A kernel that fails 1 input set in 28 passes all 12 fresh sets about 65% of the time.
 - **Large 64-bit inputs** get only a tolerance check against the reference on this machine, not the stricter one.
 - **Shared blind spots.** The references, checks, planted bugs and security review were mostly written with the same AI
   assistant. Tests against SciPy, `math.dist` and exact arithmetic reduce this risk but do not remove it.
-- **A known miss.** A kernel that writes past the end of an array but returns right answers is accepted.
+- **Index errors on large arrays.** Index checking runs on inputs of up to 70,000 values. A kernel that leaves its arrays
+  only on larger ones, and still returns right answers, would be accepted.
 - **Selection.** The table shows approved kernels. In ten live runs (17 to 26), one produced nothing to review and we
   rejected two more.
 

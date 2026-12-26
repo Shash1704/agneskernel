@@ -21,10 +21,17 @@ _PATTERNS = [
 ]
 
 
+def storable(text: str) -> str:
+    """Text the database can hold: half a character (a lone surrogate, which a model's reply or a program's
+    output can contain) becomes "?" instead of an error that would end the whole run."""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
 def redact(text: str | None, key: str | None = None) -> str:
     """Replace the configured key (and anything key-shaped) with [redacted]."""
     if not text:
         return text or ""
+    text = storable(text)
     key = key if key is not None else os.environ.get("AGNES_API_KEY")
     if key and len(key) >= 8:
         text = text.replace(key, MASK)

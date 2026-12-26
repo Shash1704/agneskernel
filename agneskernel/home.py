@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 
+from agneskernel import sizes
 from agneskernel.certify import approved_dir, approved_folders, verify_dir
 from agneskernel.store import Store
 from agneskernel.ui import FAIL_STAGE, kind_of, round_label
@@ -130,7 +131,7 @@ def _outcome(a: dict, final: bool, status: str, approver: str | None, rechecks: 
                 "text": f"{failed} of {len(gate['cases'])} hidden cases failed. The worst one: {reason}."}
     if ft == "sanity":
         return {"stage": 3, "mark": "bad", "title": "Too fast to be true",
-                "text": "Its speed was beyond what this machine can physically do, so the result was not trusted."}
+                "text": "While it was being timed it did not do all of its work, so its speed was not trusted."}
     if FAIL_STAGE.get(ft) == "bench":
         slow = min((bench or {}).get("cases") or [], key=lambda c: c["speedup"], default=None)
         text = (f"It gave accurate results, but {slow['dtype']} ran at {slow['speedup']:.2f}× the speed of "
@@ -195,5 +196,5 @@ def home_context(store: Store) -> dict:
         "repeats": min((d["repeats"] for d in cells), default=None),
         "dates": sorted({d["date"] for d in cells}),
         "cert": certificate_demo(kernels), "journey": kernel_journey(store, kernels),
-        "red": redteam_summary(), "in_words": in_words,
+        "red": redteam_summary(), "in_words": in_words, "sizes": bool(sizes.approved_only(sizes.load())),
     }

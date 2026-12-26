@@ -26,9 +26,9 @@ def flaky(monkeypatch):
     real, seen = pipeline.evaluate_code, []
 
     def install(marker: str, offsets: set[int], run_seed: int = 42, kind: str = "accuracy"):
-        def fake(code, sp, cases, timeout_s=60, seed=0):
+        def fake(code, sp, cases, timeout_s=60, seed=0, bounds=True):
             if seed < run_seed + FRESH:
-                return real(code, sp, cases, timeout_s=timeout_s, seed=seed)
+                return real(code, sp, cases, timeout_s=timeout_s, seed=seed, bounds=bounds)
             seen.append(seed)
             bad = marker in code and seed - run_seed - FRESH in offsets
             return CandidateEval(passed=not bad, failure_type=kind if bad else None, error="4.78 ULP" if bad else "")

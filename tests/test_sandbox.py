@@ -155,3 +155,9 @@ def test_describe_exit_plain_codes():
     from agneskernel.sandbox import describe_exit
     assert "exited with code 3" in describe_exit(3)
     assert "unknown signal" in describe_exit(-999)
+
+
+def test_a_read_only_result_is_refused_with_a_reason(spec):
+    code = "import numpy as np\n\ndef kernel(x):\n    return np.broadcast_to(x.dtype.type(0.5), x.shape)\n"
+    ev = evaluate_code(code, spec, generate_cases(spec, 1, ["float32"]), seed=1)
+    assert not ev.passed and "read-only" in ev.error

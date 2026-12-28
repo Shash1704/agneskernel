@@ -213,10 +213,6 @@
   .hero .under { position: absolute; right: 28px; bottom: 30px; margin: 0; font-size: 18px; }
   .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 16px; min-height: 300px; } .case .txt { padding: 24px 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; fill: var(--ink); } .case .pic .bad { fill: #ffb08c; } .core { fill: rgba(242, 227, 224, .6); } .core.hot { fill: var(--orange); } .slot { fill: none; stroke: rgba(242, 227, 224, .4); stroke-dasharray: 3 4; } .art .line { fill: none; stroke: var(--ink); stroke-width: 1.5; } .art .line.hot { stroke: var(--orange); stroke-width: 2; } .case.flip .txt { order: 2; }
-  .dial { height: 340svh; } .dial .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(var(--bar) + 28px); }
-  .dial .pin > p { margin: 0; font-size: 20px; } .dial .n { font-size: clamp(92px, 10.5vw, 150px); line-height: .86; letter-spacing: -.045em; margin-top: 9vh; background: linear-gradient(#f8ece9 30%, #c98b7d); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .08em; font-variant-numeric: tabular-nums; }
-  .dial .n, .dial .what { transition: opacity .2s, transform .2s; will-change: opacity, transform; } .dial .swap .n, .dial .swap .what { opacity: 0; transform: translateY(var(--way, 14px)); } .dial .what { margin-top: 20px; } .dial .what .tag { font-size: 17px; padding: 4px 10px 5px; } .dial .what p { margin: 14px auto 0; color: var(--muted); font-size: 19px; max-width: 28ch; min-height: 3em; }
-  .dial .ticks { position: absolute; left: 50%; bottom: 0; height: 42vh; width: 0; } .dial .ticks i { position: absolute; bottom: 0; left: 0; width: 1px; height: 100%; background: linear-gradient(var(--ink), rgba(242, 227, 224, .12)); transform-origin: 0 100%; will-change: transform; }
   .orbit { border-top: 1px solid var(--line); overflow: hidden; } .orbit .art { min-width: 0; }
   .orbit + .list { border-top: 1px solid var(--line); }
   .show { display: grid; grid-template-columns: 300px minmax(0, 1fr); } .pick { display: flex; flex-direction: column; } .pick button { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 32px 16px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 20px; letter-spacing: -.01em; text-align: left; position: relative; }
@@ -234,7 +230,7 @@
   @media (max-width: 1080px) { .hero .main, .hero .say1 { left: 20px; } }
   @media (max-width: 860px) {
     .hero .say1 { bottom: calc(58% + 14px); font-size: 18px;  } .hero .main { top: 42%; right: 20px; } .hero .under { display: none; }
-    .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; } .dial { height: 300svh; } .dial .n { margin-top: 8vh; }
+    .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
     .orbit .art { width: 170%; margin-left: -35%; }
     .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .money > div { padding: 22px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 80px 20px; }
@@ -328,19 +324,19 @@ if (U) {
 }</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient></defs></svg>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=919e3fb720" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="index.html?v=15865e35fe" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="index.html?v=919e3fb720" aria-current="page">Home</a>
+    <a href="index.html?v=15865e35fe" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=919e3fb720#runs">Runs</a>
+    <a href="runs/24/index.html?v=15865e35fe#runs">Runs</a>
 
-    <a href="board/index.html?v=919e3fb720">Board</a>
+    <a href="board/index.html?v=15865e35fe">Board</a>
 
-    <a href="lab/index.html?v=919e3fb720">Break it</a>
+    <a href="lab/index.html?v=15865e35fe">Break it</a>
 
-    <a href="proof/index.html?v=919e3fb720">Proof</a>
+    <a href="proof/index.html?v=15865e35fe">Proof</a>
 
   </nav>
   
@@ -375,10 +371,6 @@ if (U) {
   <div style="height:44px"></div>
 </section>
 
-<section class="sec dial" id="dial" data-light=".7"><div class="pin"><p>From slow code <em>to code you can use</em></p>
-  <div class="n" id="dn">01</div><div class="what"><span class="tag" id="dt">Write</span><p id="dp">AI writes new versions of your code.</p></div>
-  <div class="ticks" id="ticks" aria-hidden="true"></div></div></section>
-
 <section class="sec" data-light=".62">
   <div class="head corner" data-in><div><span class="tag">The checks</span><h2 class="show-h2">Five checks. <em>No shortcuts.</em></h2></div></div>
   <div class="orbit"><svg class="art" viewBox="0 60 1200 410" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
@@ -412,7 +404,7 @@ if (U) {
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=919e3fb720">All numbers</a></p>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=15865e35fe">All numbers</a></p>
 </section>
 
 <section class="sec" data-light=".68">
@@ -426,11 +418,11 @@ if (U) {
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=919e3fb720" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=15865e35fe" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=919e3fb720">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=15865e35fe">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -439,15 +431,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=919e3fb720" aria-current="page">Home</a>
+    <a href="index.html?v=15865e35fe" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=919e3fb720#runs">Runs</a>
+    <a href="runs/24/index.html?v=15865e35fe#runs">Runs</a>
 
-    <a href="board/index.html?v=919e3fb720">Board</a>
+    <a href="board/index.html?v=15865e35fe">Board</a>
 
-    <a href="lab/index.html?v=919e3fb720">Break it</a>
+    <a href="lab/index.html?v=15865e35fe">Break it</a>
 
-    <a href="proof/index.html?v=919e3fb720">Proof</a>
+    <a href="proof/index.html?v=15865e35fe">Proof</a>
 </div></footer>
 
 <script>{
@@ -562,22 +554,6 @@ function save() {
 }
 $("bill").oninput = $("share").oninput = save; save();
 
-// ---- the dial: five steps while you scroll through one screen
-const STEPS = [["Write", "AI writes new versions of your code."], ["Test", "We run each one on inputs it has never seen."], ["Fix", "If one fails, AI gets the error and tries again."], ["Time", "What is left races the original."], ["Approve", "A person reads the winner and says yes or no."]];
-const dial = $("dial"), pin = dial.firstElementChild, GAP = 46, ticks = Array.from({length: 41}, () => $("ticks").appendChild(document.createElement("i")));
-let shown = 0, swap = 0;
-function step(i) {
-  if (i === shown) return; pin.style.setProperty("--way", i > shown ? "26px" : "-26px"); shown = i; pin.classList.add("swap"); clearTimeout(swap);
-  swap = setTimeout(() => { $("dn").textContent = "0" + (shown + 1); $("dt").textContent = STEPS[shown][0]; $("dp").textContent = STEPS[shown][1]; pin.classList.remove("swap"); }, still ? 0 : 200);
-}
-let pos = 0;
-function dialTurn(k) {
-  const r = dial.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-  const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * (STEPS.length - 1); pos += (p - pos) * k; step(Math.round(p));
-  const off = pos * 5;                               // every fifth line belongs to a step
-  ticks.forEach((t, i) => { const d = i - 10 - off, big = (i - 10) % 5 === 0 && i >= 10 && i <= 30, a = Math.exp(-d * d / 42);
-    t.style.transform = `translateX(${(d * GAP).toFixed(2)}px) scaleY(${(.06 + .74 * a + (big ? .2 * Math.exp(-d * d / 3) : 0)).toFixed(4)})`; t.style.opacity = (big ? .35 + .65 * Math.exp(-d * d / 4) : .16 + .3 * a).toFixed(3); });
-}
 // ---- the web: points in a slowly turning ball, each tied to its neighbours. A lit path walks from point to point.
 const web = $("web"), pen = web.getContext("2d");
 let dice = 11; const rnd = () => ((dice = Math.imul(dice ^ dice >>> 15, 1 | dice)) ^ (dice += Math.imul(dice ^ dice >>> 7, 61 | dice)), ((dice ^ dice >>> 14) >>> 0) / 4294967296);   // the same web on every visit
@@ -614,12 +590,12 @@ function weave(now) {
   pen.globalAlpha = 1;
 }
 if (!still) addEventListener("pointermove", (e) => { want = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, {passive: true});
-const hero = document.querySelector(".hero"); let was = 0;
+const hero = document.querySelector(".hero");
 function frame(now) {
-  const dt = Math.min(.05, (now - was) / 1000), k = still ? 1 : 1 - Math.exp(-dt * 9), y = scrollY, h = innerHeight; was = now;
+  const y = scrollY, h = innerHeight;
   if (y < h) hero.style.opacity = Math.max(0, 1 - y / (h * .62)).toFixed(3);
-  if (y < h * .62) weave(still ? 6000 : now);                          // only while it can be seen
-  dialTurn(k); if (!still) requestAnimationFrame(frame);
+  if (y < h * .62) weave(still ? 6000 : now);           // only while it can be seen
+  if (!still) requestAnimationFrame(frame);
 }
 if (still) { for (const e of ["scroll", "resize"]) addEventListener(e, () => frame(performance.now()), {passive: true}); frame(performance.now()); } else requestAnimationFrame(frame);
 }</script>

@@ -29,6 +29,7 @@
   .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
   .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
   .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
+  @media (max-width: 1080px) { :root { --bar: 72px; } .barin { padding: 12px 20px; } }
   @media (max-width: 860px) {
     .hero .say1 { font-size: 19px; } .hero .under { font-size: 16px; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
@@ -47,7 +48,7 @@
   <p class="under">We only keep what passes every test.</p>
 </section>
 
-<section class="sec" id="problem" data-light=".78">
+<section class="sec" data-light=".78">
   <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
   {% set cases = [("Your computer sits idle", "Most of the original code uses one core. The others wait."), ("AI code can be wrong", "It runs. It looks right. The answers are off."), ("Fast can be fake", "Some code is only quick because it skips the work.")] %}
   {% for title, text in cases %}<div class="case plate corner{{ " flip" if loop.index == 2 }}" data-in><div class="txt">{{ mark(loop.index) }}<h3 class="show-h3">{{ title }}</h3><p>{{ text }}</p></div>

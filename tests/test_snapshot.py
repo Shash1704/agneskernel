@@ -75,6 +75,17 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     assert SECRET not in broken and "/Users/" not in broken and "proven" not in broken.lower()
 
 
+def test_public_front_page_button_opens_break_it_or_else_a_run(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGNES_RESULTS_DIR", str(DEMO.parent.parent / "results"))     # read only: the real recording
+    for folder, opens in (("with", "lab/index.html"), ("without", "runs/10/index.html")):
+        if folder == "without":
+            monkeypatch.setattr("agneskernel.snapshot.recorded_page", lambda: None)
+        out = tmp_path / folder
+        build_snapshot([DEMO], out)
+        target = re.search(r'href="([^"?]+)[^"]*">Try Kernel<', (out / "index.html").read_text())[1]
+        assert target == opens and (out / target).exists()
+
+
 def test_the_film_is_copied_and_only_the_front_page_loads_it(tmp_path):
     files = build_snapshot([DEMO], tmp_path)
     source = Path(__file__).parent.parent / "agneskernel" / "static"

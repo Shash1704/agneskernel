@@ -111,14 +111,21 @@ def test_dashboard_is_the_working_page(client):
 
 
 def test_every_page_links_to_every_other_page(client):
-    for path in ("/", "/lab", "/proof", "/evidence", "/board", "/redteam", "/fleet", "/dashboard"):
+    for path in ("/lab", "/proof", "/evidence", "/board", "/redteam", "/fleet", "/dashboard"):
         menu = client.get(path).text.split('aria-label="Main"')[1].split("</nav>")[0]
         links = re.findall(r'href="([^"]+)"[^>]*>([^<]+)<', menu)
         links = [x for x in links if "AgnesKernel" not in x[1]]        # the logo
         assert links == [("/", "Home"), ("/dashboard#runs", "Runs"), ("/board", "Board"), ("/lab", "Break it"),
-                         ("/redteam", "Red team"), ("/fleet", "Fleet"), ("/proof", "Proof"),
-                         ("#problem" if path == "/" else "/#problem", "The problem")], path
-    assert 'id="problem"' in client.get("/").text
+                         ("/redteam", "Red team"), ("/fleet", "Fleet"), ("/proof", "Proof")], path
+
+
+def test_front_page_has_one_button_to_the_working_part_instead_of_a_menu(client):
+    html = client.get("/").text
+    assert 'aria-label="Main"' not in html and "New run" not in html
+    assert re.search(r'href="/dashboard#start">Try Kernel<', html)
+    footer = html.split('<footer class="bottom"')[1]
+    for url in ("/dashboard#runs", "/board", "/lab", "/redteam", "/fleet", "/proof"):      # still one click away
+        assert f'href="{url}"' in footer, url
 
 
 def test_home_savings_use_the_same_formula_as_savings_py(client):

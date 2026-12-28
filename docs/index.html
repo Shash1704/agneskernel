@@ -58,6 +58,7 @@
   .cta::after, .newrun::after, .big-btn.go::after { content: ""; width: 11px; height: 11px; flex: none; background: currentColor; clip-path: polygon(18% 0, 100% 0, 100% 82%, 88% 82%, 88% 20%, 9% 100%, 0 91%, 80% 12%, 18% 12%); transition: transform .45s var(--ease); }
   .cta:hover::after, .newrun:hover::after, .big-btn.go:hover::after { transform: translate(4px, -4px); } .btn.newrun { justify-self: end; }
   .big-btn { display: inline-flex; align-items: center; gap: 30px; background: var(--orange); color: #1c0702; font: 700 19px/1.3 var(--sans); padding: 17px 24px; border: 1px solid var(--orange); cursor: pointer; transition: background .25s, transform .25s var(--ease), color .25s; }
+  .big-btn.try { grid-column: -2; justify-self: end; font-size: 18px; padding: 10px 18px 11px; gap: 18px; }
   .big-btn:hover { background: #ff8a5c; } .big-btn:active { transform: scale(.98); }
   .big-btn.two { background: none; color: var(--ink); font-weight: 400; border-color: var(--line-2); } .big-btn.two:hover { background: var(--ink); color: var(--paper); }
 
@@ -227,6 +228,7 @@
   .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
   .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
   .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
+  @media (max-width: 1080px) { :root { --bar: 72px; } .barin { padding: 12px 20px; } }
   @media (max-width: 860px) {
     .hero .say1 { font-size: 19px; } .hero .under { font-size: 16px; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
@@ -321,23 +323,9 @@ if (U) {
 }
 }</script>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=b0a2b6f4d3" aria-label="AgnesKernel home">AgnesKernel</a>
-  <nav class="mainnav" aria-label="Main">
-    
-
-    <a href="index.html?v=b0a2b6f4d3" aria-current="page">Home</a>
-
-    <a href="runs/24/index.html?v=b0a2b6f4d3#runs">Runs</a>
-
-    <a href="board/index.html?v=b0a2b6f4d3">Board</a>
-
-    <a href="lab/index.html?v=b0a2b6f4d3">Break it</a>
-
-    <a href="proof/index.html?v=b0a2b6f4d3">Proof</a>
-
-    <a href="#problem">The problem</a>
-
-  </nav>
+  <a class="brand" href="index.html?v=190a953d04" aria-label="AgnesKernel home">AgnesKernel</a>
+  
+  <a class="big-btn go try" href="lab/index.html?v=190a953d04">Try Kernel</a>
   
 </div></header>
 
@@ -351,7 +339,7 @@ if (U) {
   <p class="under">We only keep what passes every test.</p>
 </section>
 
-<section class="sec" id="problem" data-light=".78">
+<section class="sec" data-light=".78">
   <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
   
   <div class="case plate corner" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h3 class="show-h3">Your computer sits idle</h3><p>Most of the original code uses one core. The others wait.</p></div>
@@ -393,7 +381,7 @@ if (U) {
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=b0a2b6f4d3">All numbers</a></p>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=190a953d04">All numbers</a></p>
 </section>
 
 <section class="sec" data-light=".68">
@@ -407,11 +395,11 @@ if (U) {
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=b0a2b6f4d3" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=190a953d04" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=b0a2b6f4d3">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=190a953d04">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -420,17 +408,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=b0a2b6f4d3" aria-current="page">Home</a>
+    <a href="index.html?v=190a953d04" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=b0a2b6f4d3#runs">Runs</a>
+    <a href="runs/24/index.html?v=190a953d04#runs">Runs</a>
 
-    <a href="board/index.html?v=b0a2b6f4d3">Board</a>
+    <a href="board/index.html?v=190a953d04">Board</a>
 
-    <a href="lab/index.html?v=b0a2b6f4d3">Break it</a>
+    <a href="lab/index.html?v=190a953d04">Break it</a>
 
-    <a href="proof/index.html?v=b0a2b6f4d3">Proof</a>
-
-    <a href="#problem">The problem</a>
+    <a href="proof/index.html?v=190a953d04">Proof</a>
 </div></footer>
 
 <script>{

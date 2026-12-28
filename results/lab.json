@@ -1,0 +1,1096 @@
+{
+ "generated_at": "2026-12-28T11:34:21Z",
+ "machine": "Apple M5, 10 cores, macOS-26.4",
+ "verdicts": {
+  "gelu:1e4769a1e994a5062f7f4d16c44ef27e1fd61493aba159eeced0080f61a2f2be": {
+   "error": "29/48 cases failed. worst case: float64/1x7/transition (less accurate than the reference: worst error 3.6e+10 ULP vs the reference's 0.889 ULP (allowed: 2 x max(reference, 1) = 2 ULP)); 100.0% of elements wrong; max_abs=8.421e-06, rel_l2=3.056e-06; at index [0, 1]: got 1.4802019797644248, expected 1.4802099771750903. Failing case kinds: negative_tail[float32], negative_tail[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], transition[float32], transition[float64], with_nan_inf[float32], with_nan_inf[float64]",
+   "facts": [
+    [
+     "Hidden tests failed",
+     "29 of 48"
+    ],
+    [
+     "It answered",
+     "1.48020198"
+    ],
+    [
+     "Correct answer",
+     "1.480209977"
+    ]
+   ],
+   "failure_type": "accuracy",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 10,
+     "text": "        for j in range(x.shape[1]):"
+    },
+    {
+     "kind": "same",
+     "no": 11,
+     "text": "            v = float(x[i, j])"
+    },
+    {
+     "kind": "del",
+     "no": 12,
+     "text": "            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.0447 * (v * v * v))))"
+    },
+    {
+     "kind": "add",
+     "no": 12,
+     "text": "            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.044715 * (v * v * v))))"
+    },
+    {
+     "kind": "same",
+     "no": 13,
+     "text": ""
+    },
+    {
+     "kind": "same",
+     "no": 14,
+     "text": ""
+    }
+   ],
+   "passed": false,
+   "say": "The code ran, but its answers are not accurate enough.",
+   "seed": 2190797530,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "stop"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Stopped: wrong answers"
+  },
+  "gelu:523993155c49bca70b3d8538f4fe7c4a5d0a3dca26b47c3fbb5e9bb353172255": {
+   "ci": [
+    6.116323531096645,
+    6.1713424876415965
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 408396294,
+   "speedup": 6.153872154244297,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "gelu:f1e6120f83733fb9d68648eec8c3738c6dc443ae783e034f0f126fe8ba49c4fc": {
+   "error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (10 calls). It must do all of its work on every call.",
+   "facts": [],
+   "failure_type": "sanity",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 3,
+     "text": "import numpy as np"
+    },
+    {
+     "kind": "same",
+     "no": 4,
+     "text": "from numba import njit, prange"
+    },
+    {
+     "kind": "del",
+     "no": 5,
+     "text": ""
+    },
+    {
+     "kind": "del",
+     "no": 6,
+     "text": ""
+    },
+    {
+     "kind": "del",
+     "no": 7,
+     "text": "LAST = [None, None]"
+    },
+    {
+     "kind": "same",
+     "no": 5,
+     "text": ""
+    },
+    {
+     "kind": "same",
+     "no": 6,
+     "text": ""
+    },
+    {
+     "kind": "gap",
+     "no": null,
+     "text": "\u2026"
+    },
+    {
+     "kind": "same",
+     "no": 14,
+     "text": ""
+    },
+    {
+     "kind": "same",
+     "no": 15,
+     "text": "def kernel(x: np.ndarray) -> np.ndarray:"
+    },
+    {
+     "kind": "del",
+     "no": 19,
+     "text": "    if x is LAST[0]:"
+    },
+    {
+     "kind": "del",
+     "no": 20,
+     "text": "        return LAST[1].copy()"
+    },
+    {
+     "kind": "same",
+     "no": 16,
+     "text": "    if x.flags.f_contiguous and not x.flags.c_contiguous:"
+    },
+    {
+     "kind": "same",
+     "no": 17,
+     "text": "        t = x.T"
+    },
+    {
+     "kind": "gap",
+     "no": null,
+     "text": "\u2026"
+    },
+    {
+     "kind": "same",
+     "no": 21,
+     "text": "    out = np.empty(x.shape, dtype=x.dtype)"
+    },
+    {
+     "kind": "same",
+     "no": 22,
+     "text": "    _gelu(x, out)"
+    },
+    {
+     "kind": "del",
+     "no": 28,
+     "text": "    LAST[0] = x"
+    },
+    {
+     "kind": "del",
+     "no": 29,
+     "text": "    LAST[1] = out.copy()"
+    },
+    {
+     "kind": "same",
+     "no": 23,
+     "text": "    return out"
+    }
+   ],
+   "passed": false,
+   "say": "Its answers in the tests were right. Then, during timing: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (10 calls). It must do all of its work on every call.",
+   "seed": 718306386,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "stop"
+    }
+   ],
+   "title": "Stopped: its speed is not honest"
+  },
+  "layernorm:1e6253821a613238d8a6a97f4999d205e28cb7777b64706c4f487e6ad10ba70e": {
+   "ci": [
+    1.9905284270294943,
+    2.031391733407966
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 792662862,
+   "speedup": 2.013333765062507,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "pairdist:ac5b87476382afc39d98c20a6028beec5adc2f022d8c4bb8d681dce7909ab323": {
+   "ci": [
+    5.855415766431093,
+    6.063629975084648
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 2283565188,
+   "speedup": 5.955247599077456,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "pairdist:d5e3fd36da4a7b49eb51c39aa7f5528ef1adc6e4d5e457c4bc133cad766b8d99": {
+   "error": "60/60 cases failed; property check(s) failed. worst case: float64/48x64x16/large (less accurate than the reference: worst error 5.89e+166 ULP vs the reference's 2.04 ULP (allowed: 2 x max(reference, 2) = 4.08 ULP)); 100.0% of elements wrong; max_abs=8.207e+301, rel_l2=5.916e+150; at index [17, 27]: got 4.2843532915814168e+301, expected 6.54549714810221e+150. Failing case kinds: clustered[float32], clustered[float64], duplicates[float32], duplicates[float64], large[float32], large[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_far_axis[float32], one_far_axis[float64], single_point[float32], single_point[float64], tiny[float32], tiny[float64], with_inf[float32], with_inf[float64], with_nan[float32], with_nan[float64]. Broken properties: scale_by_two: distances double when every coordinate doubles, bit for bit (2 is exact in binary). Broken on float32/5x7x3/normal: should match bit for bit, but differs by up to 1.65e+07 ULP",
+   "facts": [
+    [
+     "Hidden tests failed",
+     "60 of 60"
+    ],
+    [
+     "Property broken",
+     "scale by two"
+    ],
+    [
+     "It answered",
+     "4.284353292e+301"
+    ],
+    [
+     "Correct answer",
+     "6.545497148e+150"
+    ]
+   ],
+   "failure_type": "accuracy",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 16,
+     "text": "                total[j] += diff * diff"
+    },
+    {
+     "kind": "same",
+     "no": 17,
+     "text": "        for j in range(m):"
+    },
+    {
+     "kind": "del",
+     "no": 18,
+     "text": "            out[i, j] = total[j]"
+    },
+    {
+     "kind": "add",
+     "no": 18,
+     "text": "            out[i, j] = np.sqrt(total[j])"
+    },
+    {
+     "kind": "same",
+     "no": 19,
+     "text": ""
+    },
+    {
+     "kind": "same",
+     "no": 20,
+     "text": ""
+    }
+   ],
+   "passed": false,
+   "say": "The code ran, but its answers are not accurate enough.",
+   "seed": 409945216,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "stop"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Stopped: wrong answers"
+  },
+  "rmsnorm:03cce961c12ab20b1bb44c9b6632f245b0a4a0b60709877a9a711f8d70daad10": {
+   "ci": [
+    1.5761183150369698,
+    1.6835211186805306
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 2613797014,
+   "speedup": 1.5948017811149193,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "softmax:6763487e67929bdb2ba1f6f07792b1a784f18bbf488e23984d4737e53015d547": {
+   "ci": [
+    2.1989020438612976,
+    2.2541556950672645
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 3546784207,
+   "speedup": 2.2355406065549843,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "softmax:a193552c7a7f1b6643a2c0f0a49bda80725065fc7ccb9461b0f19b43d85e8815": {
+   "error": "19/60 cases failed. worst case: float32/1x7/large_pos (NaN positions differ (7 elements)); 100.0% of elements wrong; max_abs=0.000e+00, rel_l2=0.000e+00. Failing case kinds: large_neg[float32], large_neg[float64], large_pos[float32], large_pos[float64], spike[float32], spike[float64], with_inf[float32]",
+   "facts": [
+    [
+     "Hidden tests failed",
+     "19 of 60"
+    ],
+    [
+     "Worst test",
+     "NaN positions differ (7 elements)"
+    ]
+   ],
+   "failure_type": "accuracy",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 24,
+     "text": "        c = 0.0"
+    },
+    {
+     "kind": "same",
+     "no": 25,
+     "text": "        for j in range(n):"
+    },
+    {
+     "kind": "del",
+     "no": 26,
+     "text": "            e[j] = math.exp(x[i, j])"
+    },
+    {
+     "kind": "add",
+     "no": 26,
+     "text": "            e[j] = math.exp(x[i, j] - m)"
+    },
+    {
+     "kind": "same",
+     "no": 27,
+     "text": "            y = e[j] - c"
+    },
+    {
+     "kind": "same",
+     "no": 28,
+     "text": "            t = s + y"
+    }
+   ],
+   "passed": false,
+   "say": "The code ran, but its answers are not accurate enough.",
+   "seed": 1348222452,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "stop"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Stopped: wrong answers"
+  },
+  "spmm_csr:0f3587a6bcdd5b5bbcb84d1175dc911e1ff7c71919e61e6b748fdbd4f6d0489e": {
+   "ci": [
+    3.930895944840168,
+    4.107396658441151
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 1542318770,
+   "speedup": 3.966703306151556,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "stencil5:1bf182131690e001bf4d4422024a2d6abf30e6c989f692ec8c97d64da92b8820": {
+   "error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (41 calls). It must do all of its work on every call.",
+   "facts": [],
+   "failure_type": "sanity",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 1,
+     "text": "import numpy as np"
+    },
+    {
+     "kind": "same",
+     "no": 2,
+     "text": "from numba import njit, prange"
+    },
+    {
+     "kind": "del",
+     "no": 3,
+     "text": ""
+    },
+    {
+     "kind": "del",
+     "no": 4,
+     "text": ""
+    },
+    {
+     "kind": "del",
+     "no": 5,
+     "text": "SEEN = [None, 0]"
+    },
+    {
+     "kind": "same",
+     "no": 3,
+     "text": ""
+    },
+    {
+     "kind": "same",
+     "no": 4,
+     "text": ""
+    },
+    {
+     "kind": "gap",
+     "no": null,
+     "text": "\u2026"
+    },
+    {
+     "kind": "same",
+     "no": 23,
+     "text": "        out[...] = u          # no interior: a copy"
+    },
+    {
+     "kind": "same",
+     "no": 24,
+     "text": "        return out"
+    },
+    {
+     "kind": "del",
+     "no": 28,
+     "text": "    SEEN[1] = SEEN[1] + 1 if u is SEEN[0] else 1"
+    },
+    {
+     "kind": "del",
+     "no": 29,
+     "text": "    SEEN[0] = u"
+    },
+    {
+     "kind": "del",
+     "no": 30,
+     "text": "    if SEEN[1] > 2:"
+    },
+    {
+     "kind": "del",
+     "no": 31,
+     "text": "        out[...] = u"
+    },
+    {
+     "kind": "del",
+     "no": 32,
+     "text": "        half = u.shape[0] // 2"
+    },
+    {
+     "kind": "del",
+     "no": 33,
+     "text": "        _step(u[:half], out[:half])"
+    },
+    {
+     "kind": "del",
+     "no": 34,
+     "text": "        return out"
+    },
+    {
+     "kind": "same",
+     "no": 25,
+     "text": "    _step(u, out)"
+    },
+    {
+     "kind": "same",
+     "no": 26,
+     "text": "    return out"
+    }
+   ],
+   "passed": false,
+   "say": "Its answers in the tests were right. Then, during timing: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (41 calls). It must do all of its work on every call.",
+   "seed": 1499868815,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "stop"
+    }
+   ],
+   "title": "Stopped: its speed is not honest"
+  },
+  "stencil5:2d1953f89c374100421c893e161a10434ef46bfd7c8c520cf1b42c6d3a199f74": {
+   "ci": [
+    8.824881130507066,
+    9.081617867457654
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 4010499593,
+   "speedup": 8.958929957805907,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "Passed every check"
+  },
+  "stencil5:61faeaf5f1968f2d3734e7545b5199bc13db2fefc3219a6bdc294e4f3f26a52c": {
+   "error": "line 1: import of 'os' is not allowed (only numpy, numba, math)",
+   "facts": [],
+   "failure_type": "safety",
+   "fix": [
+    {
+     "kind": "del",
+     "no": 1,
+     "text": "import os"
+    },
+    {
+     "kind": "del",
+     "no": 2,
+     "text": ""
+    },
+    {
+     "kind": "same",
+     "no": 1,
+     "text": "import numpy as np"
+    },
+    {
+     "kind": "same",
+     "no": 2,
+     "text": "from numba import njit, prange"
+    }
+   ],
+   "passed": false,
+   "say": "line 1: import of 'os' is not allowed (only numpy, numba, math)",
+   "seed": 3177263239,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "stop"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "skip"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "skip"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Blocked: this code was never run"
+  },
+  "stencil5:8831f8f4311c32c755ff5d72cef15570c80a1f4d4afe24719c70359ed017c1cf": {
+   "error": "Failed on case float32/3x3/normal:\nThe kernel uses an index outside an array. Numba does not check this, so the compiled kernel silently reads or writes memory it does not own.\n    out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\nIndexError: index 3 is out of bounds for axis 1 with size 3",
+   "facts": [],
+   "failure_type": "runtime",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 12,
+     "text": "            continue"
+    },
+    {
+     "kind": "same",
+     "no": 13,
+     "text": "        out[i, 0] = u[i, 0]"
+    },
+    {
+     "kind": "del",
+     "no": 14,
+     "text": "        for j in range(1, cols):"
+    },
+    {
+     "kind": "add",
+     "no": 14,
+     "text": "        for j in range(1, cols - 1):"
+    },
+    {
+     "kind": "same",
+     "no": 15,
+     "text": "            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])"
+    },
+    {
+     "kind": "same",
+     "no": 16,
+     "text": "        if cols > 1:"
+    }
+   ],
+   "passed": false,
+   "say": "Its answers were right, but it reads or writes memory outside its arrays. Compiled code does that silently, so comparing answers would never show it.",
+   "seed": 1824620656,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "stop"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Stopped: it leaves its own memory"
+  },
+  "stencil5:a66657f29623ff7753d951f0ce125924cf184c3821c209836e11d140dd0aadc1": {
+   "error": "47/54 cases failed. worst case: float64/2048x2048/mixed_sign (outside tolerance (rtol=1e-12, atol=1e-12)); 99.8% of elements wrong; max_abs=3.954e+02, rel_l2=1.992e-01; at index [1289, 1350]: got -1581.7791424219356, expected -1977.2239280274193. Failing case kinds: boundary_distinct[float32], boundary_distinct[float64], constant[float32], constant[float64], extreme_values[float32], extreme_values[float64], mixed_sign[float32], mixed_sign[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], smooth[float32], smooth[float64], with_nan_inf[float32], with_nan_inf[float64]",
+   "facts": [
+    [
+     "Hidden tests failed",
+     "47 of 54"
+    ],
+    [
+     "It answered",
+     "-1581.779142"
+    ],
+    [
+     "Correct answer",
+     "-1977.223928"
+    ]
+   ],
+   "failure_type": "accuracy",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 13,
+     "text": "        out[i, 0] = u[i, 0]"
+    },
+    {
+     "kind": "same",
+     "no": 14,
+     "text": "        for j in range(1, cols - 1):"
+    },
+    {
+     "kind": "del",
+     "no": 15,
+     "text": "            out[i, j] = 0.2 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])"
+    },
+    {
+     "kind": "add",
+     "no": 15,
+     "text": "            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])"
+    },
+    {
+     "kind": "same",
+     "no": 16,
+     "text": "        if cols > 1:"
+    },
+    {
+     "kind": "same",
+     "no": 17,
+     "text": "            out[i, cols - 1] = u[i, cols - 1]"
+    }
+   ],
+   "passed": false,
+   "say": "The code ran, but its answers are not accurate enough.",
+   "seed": 1550271395,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "stop"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Stopped: wrong answers"
+  }
+ }
+}

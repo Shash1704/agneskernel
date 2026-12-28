@@ -7,6 +7,7 @@ export files (which already have local paths scrubbed), and write plain HTML:
     out/index.html             the front page (home.py), like the server's "/"
     out/runs/<id>/index.html   one dashboard per run
     out/board/index.html       the results board of the exported runs (calculator read-only)
+    out/lab/index.html         "Break it" with recorded checks (only if results/lab.json is up to date)
     out/assets/                the bundled font and its licence
 
 GitHub Pages lets browsers keep a page for 10 minutes, so every internal link carries
@@ -24,6 +25,7 @@ from pathlib import Path
 
 from agneskernel.certify import approved_dir
 from agneskernel.home import home_context
+from agneskernel.lab import GOOD_DIR, recorded_page
 from agneskernel.results import results_dir
 from agneskernel.server import (
     TEMPLATES,
@@ -51,6 +53,7 @@ def build_version(exports: list[Path]) -> str:
               *sorted((pkg / "static").glob("*.css")),
               *sorted(results_dir().glob("*.json")),
               *sorted(f for f in approved_dir().glob("*/*/*") if f.is_file()),
+              *sorted(GOOD_DIR.glob("*.py")), pkg / "lab.py",
               pkg / "redteam" / "latest.json", pkg / "home.py",
               pkg / "ui.py", pkg / "server.py", pkg / "snapshot.py", pkg / "results.py"]:
         h.update(f.read_bytes())
@@ -63,6 +66,7 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
     # Only replace what we generate; anything else in the folder is left alone.
     shutil.rmtree(out_dir / "runs", ignore_errors=True)
     shutil.rmtree(out_dir / "board", ignore_errors=True)
+    shutil.rmtree(out_dir / "lab", ignore_errors=True)
     shutil.rmtree(out_dir / "assets", ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("")  # serve files as-is (no Jinja-like processing by Pages)
@@ -79,8 +83,10 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
         # /dashboard prefers a run waiting for review, but nobody can review anything here.)
         front = home_context(store)
         featured = front["journey"]["run_id"] if front["journey"] else max(run_ids)
+        lab = recorded_page()
         links = lambda up: {"home": f"{up}index.html{v}", "runs_url": f"{up}runs/{featured}/index.html{v}",
                             "run_url": f"{up}runs/{{}}/index.html{v}", "board_url": f"{up}board/index.html{v}",
+                            "lab_url": f"{up}lab/index.html{v}" if lab else None,
                             "font_url": f"{up}assets/archivo-latin.woff2"}
         for name in ("archivo-latin.woff2", "archivo-OFL.txt"):
             (out_dir / "assets").mkdir(exist_ok=True)
@@ -98,6 +104,9 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
         ctx = board_context(store)
         ctx.update(common, **links("../"))
         written.append(_write(out_dir / "board" / "index.html", TEMPLATES.get_template("board.html").render(ctx)))
+        if lab:
+            ctx = {**lab, **common, **links("../")}
+            written.append(_write(out_dir / "lab" / "index.html", TEMPLATES.get_template("lab.html").render(ctx)))
     return written
 
 

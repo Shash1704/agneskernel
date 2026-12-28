@@ -175,7 +175,9 @@ Start the web UI, then open http://127.0.0.1:8000:
 - **`/lab`** (**Break it**): start from a good kernel and damage it, by hand or with a ready-made break. An alert
   names the check that stopped it. **Show what was broken** shows the changed lines and works offline; **Ask Agnes
   to fix it** calls the real repair model (up to 3 tries), and each answer goes through the same checks. Nothing
-  here is saved or approved.
+  here is saved or approved. The public site has this page too, but it cannot run code: it shows real checks
+  recorded with `cli lab-record`, for the ready-made breaks only. Record again after changing a break, a check or an
+  example kernel, then rebuild the site.
 - **`/board`**, **`/redteam`** and **`/fleet`** are described below.
 
 The API key never reaches the browser.

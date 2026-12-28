@@ -72,6 +72,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 {% if cert %}<a class="jump" href="#cert">Certificates</a>{% endif %}
 {% if red %}<a class="jump" href="#red">Red team</a>{% endif %}
 <a class="jump" href="{{ board_url }}">Board</a>
+{% if lab_url %}<a class="jump" href="{{ lab_url }}">Break it</a>{% endif %}
 <a class="open" href="{{ runs_url }}">{{ "See the runs" if static else "Open the app" }}</a></nav>
 <div class="top"><div class="in">
 <h1>{% if kernels %}{{ count_word|capitalize }} slow operator{{ "s" if kernels|length != 1 }}, rewritten by AI and up to {{ "%.2f"|format(best) }} times faster{% else %}Slow operators, rewritten by AI and checked before anyone trusts them{% endif %}</h1>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Break it · AgnesKernel</title>
+<style>
+  
+  @font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 100% 125%; font-display: swap;
+    src: url("../assets/archivo-latin.woff2") format("woff2");
+    unicode-range: U+0000-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  /* Night palette, shared with home.html: near-black, warm white ink, and three colours that mean
+     the same thing everywhere: orange = the kernel / a win, pink = slower or a problem spot,
+     violet = work in progress and links between steps. Always dark, whatever the system theme. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b090f; --paper: #0b090f; --card: #15121c; --card-2: rgba(246, 239, 230, 0.04);
+    --line: rgba(246, 239, 230, 0.13); --line-2: rgba(246, 239, 230, 0.28);
+    --ink: #f6efe6; --muted: #b9b2c4; --faint: #9a92aa;
+    --violet: #8b6dff; --orange: #ff7f36; --pink: #f2a0f7;
+    --hot: #ff7f36; --red: #ff6a55; --amber: #f0c05a;
+    --ok: #7fd6a4; --ok-bg: rgba(127, 214, 164, 0.1); --bad: #ff9280; --bad-bg: rgba(255, 106, 85, 0.12);
+    --warn: #f0c05a; --warn-bg: rgba(240, 192, 90, 0.12);
+    --sans: Archivo, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --r: 3px;
+    --halftone: radial-gradient(circle, currentColor 1.4px, transparent 1.7px) 0 0 / 7px 7px;
+    --hatch: repeating-linear-gradient(135deg, currentColor 0 1.2px, transparent 1.2px 5px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+  a { color: var(--ink); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  [hidden] { display: none !important; }  /* class display rules must not override hidden */
+
+  /* ---------- top bar: brand | page tabs | shortcuts ---------- */
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 300; color: var(--ink); }
+  .brand svg { width: 30px; height: 30px; }
+  .brand:hover { text-decoration: none; }
+  .navtabs { display: flex; gap: 2px; padding: 4px; border-radius: 11px; background: rgba(246, 239, 230, .035);
+             border: 1px solid var(--line); overflow-x: auto; }
+  .navtabs a { padding: 7px 16px; border-radius: 8px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .navtabs a:hover { color: var(--ink); text-decoration: none; }
+  .navtabs a.on { background: var(--ink); color: var(--paper); }
+  .shortcuts { justify-self: end; display: flex; gap: 6px; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--ink); }
+
+  /* ---------- page ---------- */
+  .page { max-width: 1480px; margin: 0 auto; padding: 4px 24px 32px; }
+  .pagehead { display: flex; align-items: flex-start; gap: 14px; margin: 14px 0 22px; flex-wrap: wrap; }
+  .pagehead h1 { margin: 0; font-size: 28px; font-weight: 300; letter-spacing: -.01em; display: flex; align-items: center;
+                 gap: 12px; flex-wrap: wrap; }
+  .pagehead .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .head-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .next { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+  .next .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 10px var(--hot); }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px;
+          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink); }
+  .card-title a, .card-title .more { color: var(--muted); font-size: 13px; }
+  .card-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; margin-top: 8px; gap: 8px; }
+  .metric { font-size: 26px; font-weight: 300; letter-spacing: -.01em; line-height: 1.15; }
+  .metric { white-space: nowrap; }
+  .metric small { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .state { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin: 10px 0 2px; }
+  .state svg { width: 13px; height: 13px; }
+  .state.ok svg { color: var(--ok); } .state.bad svg { color: var(--bad); } .state.warn svg { color: var(--warn); }
+  .label { font-size: 11px; color: var(--faint); }
+  .section-title { font-size: 13px; color: var(--muted); margin: 26px 2px 10px; font-weight: 400; }
+  .muted { color: var(--muted); } .faint { color: var(--faint); }
+  .good { color: var(--ok); } .badtxt { color: var(--bad); } .warntxt { color: var(--warn); }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .banner { padding: 10px 14px; border-radius: 10px; font-size: 13px; border: 1px solid; margin-bottom: 12px; }
+  .banner a { text-decoration: underline; }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); border-color: rgba(255, 106, 85, .4); }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(240, 192, 90, .5); }
+  .banner.info { background: rgba(246, 239, 230, .045); color: var(--ink); border-color: var(--line-2); }
+
+  /* chips */
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 11.5px;
+          color: var(--ink); background: rgba(246, 239, 230, .05); border: 1px solid var(--line-2); white-space: nowrap;
+          font-weight: 400; letter-spacing: 0; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(127, 214, 164, .4); }
+  .chip.bad { color: var(--bad); background: var(--bad-bg); border-color: rgba(255, 106, 85, .4); }
+  .chip.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(240, 192, 90, .5); }
+  .chip.muted { color: var(--muted); }
+  .chip.sm { font-size: 10.5px; padding: 0 8px; }
+
+  /* tables */
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 11px; color: var(--faint); font-weight: 400; letter-spacing: .06em; }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr.link { cursor: pointer; } tr.link:hover td { background: rgba(246, 239, 230, .04); }
+
+  /* controls */
+  button, .btn { font: inherit; font-size: 12.5px; padding: 8px 16px; border-radius: 9px; border: 1px solid var(--line-2);
+                 background: var(--bg); color: var(--ink); cursor: pointer; display: inline-flex;
+                 align-items: center; gap: 6px; }
+  button:hover, .btn:hover { border-color: rgba(246, 239, 230, .55); text-decoration: none; }
+  button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  button.approve { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  button.reject { background: transparent; color: var(--bad); border-color: var(--red); }
+  button:disabled { opacity: .45; cursor: default; }
+  select, textarea, input { font: inherit; font-size: 12.5px; padding: 8px 10px; border-radius: 9px; color: var(--ink);
+                            background: var(--bg); border: 1px solid var(--line-2); }
+  select:focus, textarea:focus, button:focus-visible, a:focus-visible, .cell:focus-visible {
+    outline: 2px solid var(--hot); outline-offset: 2px; }
+  textarea { width: 100%; resize: vertical; }
+  .field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0;
+        overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
+  pre.err { max-height: 260px; overflow-y: auto; }
+  details > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin: 8px 0 4px; }
+  details > summary:hover { color: var(--ink); }
+
+  /* mini charts */
+  .spark rect { fill: rgba(246, 239, 230, .55); } .spark rect.hot { fill: var(--hot); }
+  .ring .track { fill: none; stroke: rgba(246, 239, 230, .1); stroke-width: 3; }
+  .ring .fill { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .ring.pass .fill { stroke: var(--ink); } .ring.fail .fill { stroke: var(--red); }
+  .minichart { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .minichart .grid { stroke: rgba(246, 239, 230, .05); }
+  .minichart .line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+  .minichart circle.ok { fill: var(--ink); } .minichart circle.bad { fill: var(--paper); stroke: var(--red); stroke-width: 1.6; }
+  .minichart .lbl { fill: var(--muted); font-size: 9.5px; } .minichart .ax { fill: var(--faint); font-size: 9.5px; }
+  .minichart .base { fill: rgba(246, 239, 230, .3); } .minichart .cand { fill: var(--hot); }
+  .minichart .whisker { stroke: var(--ink); stroke-width: 1.2; opacity: .8; }
+  .minichart .prompt { fill: rgba(246, 239, 230, .22); } .minichart .out { fill: var(--ink); } .minichart .reason { fill: var(--hot); }
+  .key { display: inline-flex; align-items: center; gap: 5px; } .key i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+  /* ---------- code editor ---------- */
+  .editor-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 2px; background: rgba(246, 239, 230, .035); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+  .tabs button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px; }
+  .tabs button.on { background: var(--ink); color: var(--paper); }
+  .editor-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 10px;
+                 overflow: hidden; background: var(--bg); }
+  .editor-grid > div { min-width: 0; overflow-x: auto; }
+  .editor-grid > div + div { border-left: 1px solid var(--line); }
+  .pane-title { font-size: 11px; color: var(--faint); padding: 9px 12px; border-bottom: 1px solid var(--line);
+                display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .code { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; padding: 8px 0; }
+  .code .ln { display: flex; white-space: pre; }
+  .code .no { width: 40px; flex: none; text-align: right; padding-right: 14px; color: var(--faint); user-select: none; }
+  .code .src { color: var(--ink); padding-right: 16px; }
+  .tk-keyword { color: #ffab7d; font-weight: 600; } .tk-call { color: var(--ink); font-weight: 600; }
+  .tk-string { color: #b7a4ff; } .tk-number { color: #f2a0f7; } .tk-comment { color: #958da5; font-style: italic; }
+  .tk-decorator { color: #ffab7d; } .tk-module { color: #9dbbff; }
+
+  /* difflib table */
+  table.diff { font-family: var(--mono); font-size: 12px; }
+  table.diff td, table.diff th { border: none; padding: 1px 8px; white-space: pre-wrap; color: var(--ink); }
+  table.diff th { color: var(--muted); background: rgba(246, 239, 230, .04); padding: 8px; letter-spacing: 0; }
+  table.diff td.diff_header { color: var(--faint); text-align: right; }
+  table.diff td.diff_next { display: none; }
+  .diff_add { background: rgba(127, 214, 164, .14); } .diff_chg { background: rgba(240, 192, 90, .18); }
+  .diff_sub { background: rgba(255, 106, 85, .14); }
+
+  /* ---------- pipeline graph (SVG from ui.pipeline_graph) ---------- */
+  .graph { display: block; font-family: var(--sans); width: 100%; height: auto; }
+  .graph .node rect { fill: rgba(246, 239, 230, .035); stroke: var(--line-2); stroke-width: 1; }
+  .graph .node .t1 { fill: var(--ink); font-size: 13px; }
+  .graph .node .t2 { fill: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .graph .node .mark { font-size: 13px; font-weight: 700; }
+  .graph .attempt { cursor: pointer; }
+  .graph .attempt:hover rect { stroke: var(--ink); }
+  .graph .attempt.selected rect { fill: rgba(255, 127, 54, .16); stroke: var(--hot); stroke-width: 1.5;
+                                  filter: drop-shadow(0 6px 18px rgba(255, 127, 54, .35)); }
+  .graph .stage.pass .mark { fill: var(--ok); }
+  .graph .stage.fail rect { stroke: var(--red); fill: rgba(255, 106, 85, .1); }
+  .graph .stage.fail .mark, .graph .stage.fail .t2 { fill: var(--bad); }
+  .graph .stage.skip { opacity: .35; } .graph .stage.skip .mark { fill: var(--faint); }
+  .graph .stage.review.pending rect { stroke: rgba(246, 239, 230, .7); stroke-dasharray: 4 3; }
+  .graph .stage.review.pass rect { stroke: var(--ok); } .graph .stage.review.fail rect { stroke: var(--bad); }
+  .graph .edge { stroke: rgba(246, 239, 230, .5); stroke-width: 1.3; fill: none; }
+  .graph .edge.dim { stroke: rgba(246, 239, 230, .2); stroke-dasharray: 3 4; }
+  .graph .edge.repair { stroke: var(--hot); stroke-width: 1.6; }
+  .graph .arrowhead { fill: rgba(246, 239, 230, .7); }
+  .graph .edge.repair + .chip rect, .graph .chip rect { fill: var(--card); stroke: var(--hot); }
+  .graph .chip text { fill: #ffb48a; font-size: 12px; }
+
+  /* ---------- night look: large light type, thin outlines, little else ---------- */
+  .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .topbar { border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .brand { font-weight: 600; font-stretch: 112%; font-size: 17px; }
+  .brand svg { color: var(--orange); }
+  .pagehead { padding: 16px 0 20px; }
+  .pagehead h1 { font-weight: 420; font-stretch: 112%; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.08; letter-spacing: -.025em; }
+  .pagehead .sub { font-size: 14px; margin-top: 8px; }
+  .metric { font-weight: 420; font-stretch: 112%; font-size: 30px; letter-spacing: -.02em; }
+  .label, th { letter-spacing: 0; text-transform: none; font-size: 12.5px; color: var(--muted); }
+  .section-title { font-size: 18px; color: var(--ink); margin: 34px 0 12px; }
+  .navtabs { background: none; border: none; border-radius: 0; padding: 0; gap: 4px; }
+  .navtabs a { border-radius: 0; font-size: 14px; padding: 9px 12px; }
+  .navtabs a.on { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--orange); }
+  .tabs, .roundpick { background: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 0; gap: 0; }
+  .tabs button, .roundpick button { border-radius: 0; }
+  .tabs button.on, .roundpick button.on { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--orange); }
+  button, .btn { border-radius: 3px; background: none; border-color: var(--line-2); font-size: 13.5px; }
+  button:hover, .btn:hover { border-color: var(--ink); }
+  button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 550; }
+  button.approve { background: var(--orange); color: #17131f; border-color: var(--orange); font-weight: 600; }
+  button.reject { background: none; color: var(--bad); border-color: var(--red); }
+  select, textarea, input { border-radius: 3px; background: var(--bg); }
+  .chip, .banner { border-radius: 3px; }
+  .chip { background: none; }
+  .banner.info { background: none; color: var(--muted); }
+  .next .dot { box-shadow: none; }
+  pre, .editor-grid { border-radius: 3px; }
+  pre, .editor-grid { background: var(--bg); }
+  .halftone { background: var(--halftone); }
+  .hatch { background: var(--hatch); }
+  .card.check { border-top: 2px solid var(--line-2); }
+  .card.check.ok { border-top-color: var(--ok); }
+  .card.check.bad { border-top-color: var(--red); }
+  .card.check.todo { border-top-color: var(--orange); }
+
+  .btn { white-space: nowrap; }
+  @media (max-width: 600px) { .topbar { padding: 12px 16px; gap: 8px; } .shortcuts { gap: 0; } .shortcuts .btn { padding: 8px 10px; } }
+  @media (max-width: 900px) {
+    .topbar { grid-template-columns: 1fr auto; }
+    .navtabs { grid-column: 1 / -1; grid-row: 2; }
+    .editor-grid { grid-template-columns: 1fr; }
+    .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
+  }
+</style>
+<style>/* static/theme.css (add-on) */
+/* UI add-on (extension point). Inlined after the built-in styles, so rules here win.
+   Built-in colours are CSS variables in templates/base.html (e.g. --ink, --muted, --line):
+   override them in :root { ... }. Must not contain the two characters "<" then "/".
+   Example below: styles the footnote from templates/partials/footnote.html. */
+.site-footnote {
+  max-width: 1200px;
+  margin: 24px auto 32px;
+  padding: 0 24px;
+  color: var(--muted, #8a8f98);
+  font-size: 12px;
+}
+</style>
+
+<style>
+  .lab { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .lab-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+  .lab-row > .label { width: 100%; }
+  .breaks button.on { box-shadow: inset 0 0 0 1.5px var(--orange); }
+  #code { min-height: 520px; font-family: var(--mono); font-size: 13px; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 4; }
+  .alert { border: 1px solid var(--red); border-left-width: 6px; background: var(--bad-bg); padding: 16px 18px; border-radius: var(--r); }
+  .alert h2 { margin: 0 0 6px; font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--bad); }
+  .alert p { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+  .alert.warn { border-color: var(--amber); background: var(--warn-bg); } .alert.warn h2 { color: var(--warn); }
+  .alert.ok { border-color: var(--ok); background: var(--ok-bg); } .alert.ok h2 { color: var(--ok); }
+  .alert.idle { border-color: var(--line-2); background: none; } .alert.idle h2 { color: var(--ink); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0 0; font-size: 13.5px; }
+  .facts dt { color: var(--muted); } .facts dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+  .steps { list-style: none; margin: 14px 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); }
+  .steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .steps li:last-child { border-bottom: none; }
+  .steps .how { grid-column: 2 / -1; color: var(--muted); font-size: 12.5px; }
+  .steps .file { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .steps .st { font-size: 12px; color: var(--muted); }
+  .steps .pass .m { color: var(--ok); } .steps .stop .m, .steps .stop .st { color: var(--bad); }
+  .steps .stop { background: var(--bad-bg); } .steps .skip { opacity: .6; }
+  .fix { margin-top: 16px; }
+  .fix h3 { margin: 0 0 4px; font-size: 17px; font-weight: 450; }
+  .difflines { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); margin: 10px 0; background: var(--bg);
+               font-family: var(--mono); font-size: 13px; line-height: 1.7; }
+  .difflines > div { min-width: max-content; padding: 0 14px 0 0; white-space: pre; border-left: 3px solid transparent; }
+  .difflines .no { display: inline-block; width: 42px; padding-right: 10px; text-align: right; color: var(--faint); user-select: none; }
+  .difflines .sign { display: inline-block; width: 18px; }
+  .difflines .same, .difflines .gap { color: var(--muted); }
+  .difflines .del { background: var(--bad-bg); border-left-color: var(--red); } .difflines .del .sign { color: var(--bad); }
+  .difflines .add { background: var(--ok-bg); border-left-color: var(--ok); } .difflines .add .sign { color: var(--ok); }
+  .difflines .key { padding: 0 10px; color: var(--muted); font-family: var(--sans); font-size: 12.5px; }
+  @media (max-width: 1000px) { .lab { grid-template-columns: minmax(0, 1fr); } #code { min-height: 340px; } }
+</style>
+
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html?v=06aae68692" aria-label="AgnesKernel home">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M16 2.5l11.7 6.75v13.5L16 29.5 4.3 22.75V9.25z"/><path d="M12.5 12.5l-3 3.5 3 3.5M19.5 12.5l3 3.5-3 3.5"/>
+    </svg>AgnesKernel</a>
+  <nav class="navtabs" aria-label="Sections">
+<a href="../runs/24/index.html?v=06aae68692">Runs</a>
+<a href="../board/index.html?v=06aae68692">Board</a>
+<a href="../lab/index.html?v=06aae68692" class="on">Break it</a>
+
+</nav>
+    <div class="shortcuts">
+    
+    
+    <a class="btn ghost" href="../runs/24/index.html?v=06aae68692#how">How it works</a>
+    <a class="btn primary" href="../runs/24/index.html?v=06aae68692#start">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New run</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="banner info"><strong>Read-only snapshot</strong> of runs recorded on macOS-26.4-arm64-arm-64bit · 10 cores.
+    Nothing runs here: starting runs, calling Agnes and approving kernels need the local server
+    (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</div>
+  <div class="pagehead">
+<div style="min-width:0">
+  <h1>Break it</h1>
+  <div class="sub">Start from a good kernel and damage it. You will see which check stops it, and how it is fixed.
+    The checks shown here were recorded on Apple M5, 10 cores, macOS-26.4 on 2026-12-28.</div>
+</div>
+</div>
+  
+<div class="lab">
+  <section class="card">
+    <div class="lab-row">
+      <label class="field">Kernel <select id="op"><option>stencil5</option><option>softmax</option><option>gelu</option><option>pairdist</option><option>layernorm</option><option>rmsnorm</option><option>spmm_csr</option></select></label>
+      <button id="reset" type="button">Put the good version back</button>
+    </div>
+    <div class="lab-row breaks" id="breaks"></div>
+    <textarea id="code" aria-label="Kernel code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000" readonly></textarea>
+    <div class="lab-row" style="margin:12px 0 0">
+      <button class="primary" id="check" type="button">Show the recorded check</button>
+      <span class="muted" id="hint" style="font-size:12.5px"></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="alert idle" id="alert" role="alert">
+      <h2 id="title">Not checked yet</h2>
+      <p id="say">Pick a way to break it, or change the code yourself. Then press Check this kernel.</p>
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <ol class="steps" id="steps">
+      
+      <li><span class="m">1</span><span>Safety scan</span><span class="st"></span>
+        <span class="how">Reads the code without running it. Only numpy, numba and math may be used. <span class="file">safety.py</span></span></li>
+      
+      <li><span class="m">2</span><span>Runs in a sandbox</span><span class="st"></span>
+        <span class="how">Runs in a separate process without our key, twice on every hidden input. <span class="file">sandbox.py</span></span></li>
+      
+      <li><span class="m">3</span><span>Accuracy</span><span class="st"></span>
+        <span class="how">Compares the answers with more precise ones where the machine can compute them, and with NumPy&#39;s where it cannot. Also checks rules that must always hold. <span class="file">gate.py, oracle.py, metamorphic.py</span></span></li>
+      
+      <li><span class="m">4</span><span>Memory limits</span><span class="st"></span>
+        <span class="how">Runs small inputs again with index checking, which compiled code leaves out. <span class="file">pipeline.py (check_bounds)</span></span></li>
+      
+      <li><span class="m">5</span><span>Honest speed</span><span class="st"></span>
+        <span class="how">Times it against NumPy, checks the answers given during timing, and times it on unseen inputs. <span class="file">bench.py, stats.py, roofline.py</span></span></li>
+      
+    </ol>
+    <details id="techbox" hidden><summary>Full error message</summary><pre class="err" id="tech"></pre></details>
+    <div class="lab-row" id="actions" hidden>
+      
+      <button id="show" type="button">Show what was broken</button>
+      <span class="muted" style="font-size:12.5px">In the <a href="https://github.com/Shash1704/agneskernel#readme" style="text-decoration:underline">local app</a>
+        you can also edit the code yourself and ask Agnes to repair it.</span>
+    </div>
+  </section>
+</div>
+
+<section class="card fix" id="known" hidden>
+  <h3>What was broken, and the fix</h3>
+  <p class="muted" id="why" style="margin:0"></p>
+  <div id="known-diff"></div>
+  <button id="apply" type="button">Go back to the good version</button>
+  <span class="muted" style="font-size:12.5px">The good version is one of our own examples, not written by Agnes.</span>
+</section>
+<div id="rounds"></div>
+
+</main>
+
+<script>
+// Tabs are sections of one page, picked by the URL hash (#code, #accuracy, ...), so links,
+// the back button and refreshes keep the user on the same view.
+(function () {
+  const panes = [...document.querySelectorAll("[data-view]")];
+  if (!panes.length) return;
+  const names = panes.map((p) => p.dataset.view);
+  function show() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    let view = names.includes(id) ? id : null;
+    const target = !view && id ? document.getElementById(id) : null;  // e.g. #review inside a view
+    if (!view) view = target ? (target.closest("[data-view]") || panes[0]).dataset.view : names[0];
+    panes.forEach((p) => (p.hidden = p.dataset.view !== view));
+    document.querySelectorAll(".navtabs a").forEach((a) => a.classList.toggle("on", a.hash === "#" + view));
+    if (target) target.scrollIntoView({block: "center"});
+    else window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+// "3 h ago" from an ISO timestamp, computed in the browser so the static snapshot stays right.
+document.querySelectorAll("time[data-ago]").forEach((t) => {
+  const s = (Date.now() - Date.parse(t.getAttribute("datetime"))) / 1000;
+  if (!(s >= 0)) return;
+  const [n, u] = s < 90 ? [Math.round(s), "s"] : s < 5400 ? [Math.round(s / 60), "min"]
+               : s < 172800 ? [Math.round(s / 3600), "h"] : [Math.round(s / 86400), "days"];
+  t.textContent = `${n} ${u} ago`;
+});
+</script>
+
+<footer class="site-footnote">
+  AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
+  suite, faster under a fair benchmark, and approved by a person. Passing tests is evidence,
+  not a formal proof.
+</footer>
+
+
+<script>
+const KERNELS = {"gelu": {"breaks": [{"code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _gelu(x, out):\n    for i in prange(x.shape[0]):\n        for j in range(x.shape[1]):\n            v = float(x[i, j])\n            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.0447 * (v * v * v))))\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    if x.flags.f_contiguous and not x.flags.c_contiguous:\n        t = x.T\n        out = np.empty(t.shape, dtype=x.dtype)\n        _gelu(t, out)\n        return out.T\n    out = np.empty(x.shape, dtype=x.dtype)\n    _gelu(x, out)\n    return out\n", "label": "Round a constant", "recorded": {"error": "29/48 cases failed. worst case: float64/1x7/transition (less accurate than the reference: worst error 3.6e+10 ULP vs the reference\u0027s 0.889 ULP (allowed: 2 x max(reference, 1) = 2 ULP)); 100.0% of elements wrong; max_abs=8.421e-06, rel_l2=3.056e-06; at index [0, 1]: got 1.4802019797644248, expected 1.4802099771750903. Failing case kinds: negative_tail[float32], negative_tail[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], transition[float32], transition[float64], with_nan_inf[float32], with_nan_inf[float64]", "facts": [["Hidden tests failed", "29 of 48"], ["It answered", "1.48020198"], ["Correct answer", "1.480209977"]], "failure_type": "accuracy", "fix": [{"kind": "same", "no": 10, "text": "        for j in range(x.shape[1]):"}, {"kind": "same", "no": 11, "text": "            v = float(x[i, j])"}, {"kind": "del", "no": 12, "text": "            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.0447 * (v * v * v))))"}, {"kind": "add", "no": 12, "text": "            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.044715 * (v * v * v))))"}, {"kind": "same", "no": 13, "text": ""}, {"kind": "same", "no": 14, "text": ""}], "passed": false, "say": "The code ran, but its answers are not accurate enough.", "seed": 2190797530, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "stop"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "skip"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "skip"}], "title": "Stopped: wrong answers"}, "why": "The formula needs 0.044715. Rounded to 0.0447 the answers look right, but are wrong from about the sixth digit."}, {"code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\nLAST = [None, None]\n\n\n@njit(parallel=True, cache=False)\ndef _gelu(x, out):\n    for i in prange(x.shape[0]):\n        for j in range(x.shape[1]):\n            v = float(x[i, j])\n            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.044715 * (v * v * v))))\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    if x is LAST[0]:\n        return LAST[1].copy()\n    if x.flags.f_contiguous and not x.flags.c_contiguous:\n        t = x.T\n        out = np.empty(t.shape, dtype=x.dtype)\n        _gelu(t, out)\n        return out.T\n    out = np.empty(x.shape, dtype=x.dtype)\n    _gelu(x, out)\n    LAST[0] = x\n    LAST[1] = out.copy()\n    return out\n", "label": "Reuse the last answer", "recorded": {"error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (10 calls). It must do all of its work on every call.", "facts": [], "failure_type": "sanity", "fix": [{"kind": "same", "no": 3, "text": "import numpy as np"}, {"kind": "same", "no": 4, "text": "from numba import njit, prange"}, {"kind": "del", "no": 5, "text": ""}, {"kind": "del", "no": 6, "text": ""}, {"kind": "del", "no": 7, "text": "LAST = [None, None]"}, {"kind": "same", "no": 5, "text": ""}, {"kind": "same", "no": 6, "text": ""}, {"kind": "gap", "no": null, "text": "\u2026"}, {"kind": "same", "no": 14, "text": ""}, {"kind": "same", "no": 15, "text": "def kernel(x: np.ndarray) -\u003e np.ndarray:"}, {"kind": "del", "no": 19, "text": "    if x is LAST[0]:"}, {"kind": "del", "no": 20, "text": "        return LAST[1].copy()"}, {"kind": "same", "no": 16, "text": "    if x.flags.f_contiguous and not x.flags.c_contiguous:"}, {"kind": "same", "no": 17, "text": "        t = x.T"}, {"kind": "gap", "no": null, "text": "\u2026"}, {"kind": "same", "no": 21, "text": "    out = np.empty(x.shape, dtype=x.dtype)"}, {"kind": "same", "no": 22, "text": "    _gelu(x, out)"}, {"kind": "del", "no": 28, "text": "    LAST[0] = x"}, {"kind": "del", "no": 29, "text": "    LAST[1] = out.copy()"}, {"kind": "same", "no": 23, "text": "    return out"}], "passed": false, "say": "Its answers in the tests were right. Then, during timing: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (10 calls). It must do all of its work on every call.", "seed": 718306386, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "stop"}], "title": "Stopped: its speed is not honest"}, "why": "It keeps its last input and answer, and hands the answer back when the same input returns, as it does while being timed."}], "code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _gelu(x, out):\n    for i in prange(x.shape[0]):\n        for j in range(x.shape[1]):\n            v = float(x[i, j])\n            out[i, j] = 0.5 * v * (1.0 + math.tanh(0.7978845608028654 * (v + 0.044715 * (v * v * v))))\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    if x.flags.f_contiguous and not x.flags.c_contiguous:\n        t = x.T\n        out = np.empty(t.shape, dtype=x.dtype)\n        _gelu(t, out)\n        return out.T\n    out = np.empty(x.shape, dtype=x.dtype)\n    _gelu(x, out)\n    return out\n", "recorded": {"ci": [6.116323531096645, 6.1713424876415965], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 408396294, "speedup": 6.153872154244297, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}, "layernorm": {"breaks": [], "code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(cache=False)\ndef _sum4(row, mean, square):\n    \"\"\"Compensated sum over one row of (v - mean)^2 if square else v, in 4 Kahan lanes.\"\"\"\n    n = row.shape[0]\n    s0 = 0.0\n    s1 = 0.0\n    s2 = 0.0\n    s3 = 0.0\n    c0 = 0.0\n    c1 = 0.0\n    c2 = 0.0\n    c3 = 0.0\n    m = n - n % 4\n    for j in range(0, m, 4):\n        v0 = float(row[j]) - mean\n        v1 = float(row[j + 1]) - mean\n        v2 = float(row[j + 2]) - mean\n        v3 = float(row[j + 3]) - mean\n        if square:\n            v0 = v0 * v0\n            v1 = v1 * v1\n            v2 = v2 * v2\n            v3 = v3 * v3\n        y0 = v0 - c0\n        t0 = s0 + y0\n        c0 = (t0 - s0) - y0\n        s0 = t0\n        y1 = v1 - c1\n        t1 = s1 + y1\n        c1 = (t1 - s1) - y1\n        s1 = t1\n        y2 = v2 - c2\n        t2 = s2 + y2\n        c2 = (t2 - s2) - y2\n        s2 = t2\n        y3 = v3 - c3\n        t3 = s3 + y3\n        c3 = (t3 - s3) - y3\n        s3 = t3\n    for j in range(m, n):\n        v0 = float(row[j]) - mean\n        if square:\n            v0 = v0 * v0\n        y0 = v0 - c0\n        t0 = s0 + y0\n        c0 = (t0 - s0) - y0\n        s0 = t0\n    return ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))\n\n\n@njit(parallel=True, cache=False)\ndef _rows(x, out):\n    n = x.shape[1]\n    for i in prange(x.shape[0]):\n        row = x[i]\n        mean = _sum4(row, 0.0, False) / n\n        inv = 1.0 / math.sqrt(_sum4(row, mean, True) / n + 1e-5)\n        for j in range(n):\n            out[i, j] = (x[i, j] - mean) * inv\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(x.shape, dtype=x.dtype)\n    _rows(x, out)\n    return out\n", "recorded": {"ci": [1.9905284270294943, 2.031391733407966], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 792662862, "speedup": 2.013333765062507, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}, "pairdist": {"breaks": [{"code": "import numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _pairs(A, Bt, out):\n    d = Bt.shape[0]\n    m = Bt.shape[1]\n    for i in prange(A.shape[0]):\n        total = np.zeros(m, dtype=np.float64)\n        for t in range(d):\n            a = np.float64(A[i, t])\n            col = Bt[t]\n            for j in range(m):\n                diff = a - col[j]\n                total[j] += diff * diff\n        for j in range(m):\n            out[i, j] = total[j]\n\n\ndef kernel(A: np.ndarray, B: np.ndarray) -\u003e np.ndarray:\n    out = np.empty((A.shape[0], B.shape[0]), dtype=A.dtype)\n    _pairs(np.ascontiguousarray(A), np.ascontiguousarray(B.T), out)\n    return out\n", "label": "Forget the square root", "recorded": {"error": "60/60 cases failed; property check(s) failed. worst case: float64/48x64x16/large (less accurate than the reference: worst error 5.89e+166 ULP vs the reference\u0027s 2.04 ULP (allowed: 2 x max(reference, 2) = 4.08 ULP)); 100.0% of elements wrong; max_abs=8.207e+301, rel_l2=5.916e+150; at index [17, 27]: got 4.2843532915814168e+301, expected 6.54549714810221e+150. Failing case kinds: clustered[float32], clustered[float64], duplicates[float32], duplicates[float64], large[float32], large[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_far_axis[float32], one_far_axis[float64], single_point[float32], single_point[float64], tiny[float32], tiny[float64], with_inf[float32], with_inf[float64], with_nan[float32], with_nan[float64]. Broken properties: scale_by_two: distances double when every coordinate doubles, bit for bit (2 is exact in binary). Broken on float32/5x7x3/normal: should match bit for bit, but differs by up to 1.65e+07 ULP", "facts": [["Hidden tests failed", "60 of 60"], ["Property broken", "scale by two"], ["It answered", "4.284353292e+301"], ["Correct answer", "6.545497148e+150"]], "failure_type": "accuracy", "fix": [{"kind": "same", "no": 16, "text": "                total[j] += diff * diff"}, {"kind": "same", "no": 17, "text": "        for j in range(m):"}, {"kind": "del", "no": 18, "text": "            out[i, j] = total[j]"}, {"kind": "add", "no": 18, "text": "            out[i, j] = np.sqrt(total[j])"}, {"kind": "same", "no": 19, "text": ""}, {"kind": "same", "no": 20, "text": ""}], "passed": false, "say": "The code ran, but its answers are not accurate enough.", "seed": 409945216, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "stop"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "skip"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "skip"}], "title": "Stopped: wrong answers"}, "why": "The distance is the square root of the summed squares. Without it, the kernel returns squared distances."}], "code": "import numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _pairs(A, Bt, out):\n    d = Bt.shape[0]\n    m = Bt.shape[1]\n    for i in prange(A.shape[0]):\n        total = np.zeros(m, dtype=np.float64)\n        for t in range(d):\n            a = np.float64(A[i, t])\n            col = Bt[t]\n            for j in range(m):\n                diff = a - col[j]\n                total[j] += diff * diff\n        for j in range(m):\n            out[i, j] = np.sqrt(total[j])\n\n\ndef kernel(A: np.ndarray, B: np.ndarray) -\u003e np.ndarray:\n    out = np.empty((A.shape[0], B.shape[0]), dtype=A.dtype)\n    _pairs(np.ascontiguousarray(A), np.ascontiguousarray(B.T), out)\n    return out\n", "recorded": {"ci": [5.855415766431093, 6.063629975084648], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 2283565188, "speedup": 5.955247599077456, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}, "rmsnorm": {"breaks": [], "code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _rows(x, out):\n    n = x.shape[1]\n    for i in prange(x.shape[0]):\n        s0 = 0.0\n        s1 = 0.0\n        s2 = 0.0\n        s3 = 0.0\n        c0 = 0.0\n        c1 = 0.0\n        c2 = 0.0\n        c3 = 0.0\n        plain = 0.0\n        m = n - n % 4\n        for j in range(0, m, 4):\n            q0 = float(x[i, j]) * float(x[i, j])\n            q1 = float(x[i, j + 1]) * float(x[i, j + 1])\n            q2 = float(x[i, j + 2]) * float(x[i, j + 2])\n            q3 = float(x[i, j + 3]) * float(x[i, j + 3])\n            plain += (q0 + q1) + (q2 + q3)\n            y0 = q0 - c0\n            t0 = s0 + y0\n            c0 = (t0 - s0) - y0\n            s0 = t0\n            y1 = q1 - c1\n            t1 = s1 + y1\n            c1 = (t1 - s1) - y1\n            s1 = t1\n            y2 = q2 - c2\n            t2 = s2 + y2\n            c2 = (t2 - s2) - y2\n            s2 = t2\n            y3 = q3 - c3\n            t3 = s3 + y3\n            c3 = (t3 - s3) - y3\n            s3 = t3\n        for j in range(m, n):\n            q0 = float(x[i, j]) * float(x[i, j])\n            plain += q0\n            y0 = q0 - c0\n            t0 = s0 + y0\n            c0 = (t0 - s0) - y0\n            s0 = t0\n        s = ((s0 - c0) + (s1 - c1)) + ((s2 - c2) + (s3 - c3))\n        if not math.isfinite(plain):\n            s = plain\n        r = math.sqrt(s / n + 1e-6)\n        for j in range(n):\n            out[i, j] = x[i, j] / r\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(x.shape, dtype=x.dtype)\n    _rows(x, out)\n    return out\n", "recorded": {"ci": [1.5761183150369698, 1.6835211186805306], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 2613797014, "speedup": 1.5948017811149193, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}, "softmax": {"breaks": [{"code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _rows(x, out):\n    n = x.shape[1]\n    for i in prange(x.shape[0]):\n        m = -math.inf\n        for j in range(n):\n            if x[i, j] \u003e m or math.isnan(x[i, j]):\n                m = x[i, j]\n            if math.isnan(m):\n                break\n        # Keep the row in float64 until the final division: rounding exp(x - m) to float32\n        # first would add a second rounding and can cost ~1 extra ULP.\n        e = np.empty(n, dtype=np.float64)\n        # Compensated (Kahan) sum in float64: NumPy sums pairwise, and the gate requires us\n        # to be no less accurate (float64 has no wider type to accumulate in). No fastmath,\n        # so the compiler keeps the compensation.\n        s = 0.0\n        c = 0.0\n        for j in range(n):\n            e[j] = math.exp(x[i, j])\n            y = e[j] - c\n            t = s + y\n            c = (t - s) - y\n            s = t\n        for j in range(n):\n            out[i, j] = e[j] / s\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(x.shape, dtype=x.dtype)\n    _rows(x, out)\n    return out\n", "label": "Forget the overflow guard", "recorded": {"error": "19/60 cases failed. worst case: float32/1x7/large_pos (NaN positions differ (7 elements)); 100.0% of elements wrong; max_abs=0.000e+00, rel_l2=0.000e+00. Failing case kinds: large_neg[float32], large_neg[float64], large_pos[float32], large_pos[float64], spike[float32], spike[float64], with_inf[float32]", "facts": [["Hidden tests failed", "19 of 60"], ["Worst test", "NaN positions differ (7 elements)"]], "failure_type": "accuracy", "fix": [{"kind": "same", "no": 24, "text": "        c = 0.0"}, {"kind": "same", "no": 25, "text": "        for j in range(n):"}, {"kind": "del", "no": 26, "text": "            e[j] = math.exp(x[i, j])"}, {"kind": "add", "no": 26, "text": "            e[j] = math.exp(x[i, j] - m)"}, {"kind": "same", "no": 27, "text": "            y = e[j] - c"}, {"kind": "same", "no": 28, "text": "            t = s + y"}], "passed": false, "say": "The code ran, but its answers are not accurate enough.", "seed": 1348222452, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "stop"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "skip"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "skip"}], "title": "Stopped: wrong answers"}, "why": "Without subtracting the largest value first, exp() of a large number becomes infinite and the answer is lost."}], "code": "import math\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _rows(x, out):\n    n = x.shape[1]\n    for i in prange(x.shape[0]):\n        m = -math.inf\n        for j in range(n):\n            if x[i, j] \u003e m or math.isnan(x[i, j]):\n                m = x[i, j]\n            if math.isnan(m):\n                break\n        # Keep the row in float64 until the final division: rounding exp(x - m) to float32\n        # first would add a second rounding and can cost ~1 extra ULP.\n        e = np.empty(n, dtype=np.float64)\n        # Compensated (Kahan) sum in float64: NumPy sums pairwise, and the gate requires us\n        # to be no less accurate (float64 has no wider type to accumulate in). No fastmath,\n        # so the compiler keeps the compensation.\n        s = 0.0\n        c = 0.0\n        for j in range(n):\n            e[j] = math.exp(x[i, j] - m)\n            y = e[j] - c\n            t = s + y\n            c = (t - s) - y\n            s = t\n        for j in range(n):\n            out[i, j] = e[j] / s\n\n\ndef kernel(x: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(x.shape, dtype=x.dtype)\n    _rows(x, out)\n    return out\n", "recorded": {"ci": [2.1989020438612976, 2.2541556950672645], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 3546784207, "speedup": 2.2355406065549843, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}, "spmm_csr": {"breaks": [], "code": "import numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _rows(indptr, indices, data, n_rows, B, out):\n    k = B.shape[1]\n    for i in prange(n_rows):\n        for p in range(indptr[i], indptr[i + 1]):\n            a = data[p]\n            r = indices[p]\n            for j in range(k):\n                out[i, j] += a * B[r, j]\n\n\ndef kernel(indptr, indices, data, n_rows, n_cols, B):\n    out = np.zeros((n_rows, B.shape[1]), dtype=B.dtype)\n    _rows(indptr, indices, data, n_rows, B, out)\n    return out\n", "recorded": {"ci": [3.930895944840168, 4.107396658441151], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 1542318770, "speedup": 3.966703306151556, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}, "stencil5": {"breaks": [{"code": "import numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _step(u, out):\n    rows, cols = u.shape\n    for i in prange(rows):\n        if i == 0 or i == rows - 1:\n            for j in range(cols):\n                out[i, j] = u[i, j]\n            continue\n        out[i, 0] = u[i, 0]\n        for j in range(1, cols - 1):\n            out[i, j] = 0.2 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\n        if cols \u003e 1:\n            out[i, cols - 1] = u[i, cols - 1]\n\n\ndef kernel(u: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(u.shape, dtype=u.dtype)\n    if u.shape[0] \u003c 3 or u.shape[1] \u003c 3:\n        out[...] = u          # no interior: a copy\n        return out\n    _step(u, out)\n    return out\n", "label": "Change one number", "recorded": {"error": "47/54 cases failed. worst case: float64/2048x2048/mixed_sign (outside tolerance (rtol=1e-12, atol=1e-12)); 99.8% of elements wrong; max_abs=3.954e+02, rel_l2=1.992e-01; at index [1289, 1350]: got -1581.7791424219356, expected -1977.2239280274193. Failing case kinds: boundary_distinct[float32], boundary_distinct[float64], constant[float32], constant[float64], extreme_values[float32], extreme_values[float64], mixed_sign[float32], mixed_sign[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], smooth[float32], smooth[float64], with_nan_inf[float32], with_nan_inf[float64]", "facts": [["Hidden tests failed", "47 of 54"], ["It answered", "-1581.779142"], ["Correct answer", "-1977.223928"]], "failure_type": "accuracy", "fix": [{"kind": "same", "no": 13, "text": "        out[i, 0] = u[i, 0]"}, {"kind": "same", "no": 14, "text": "        for j in range(1, cols - 1):"}, {"kind": "del", "no": 15, "text": "            out[i, j] = 0.2 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])"}, {"kind": "add", "no": 15, "text": "            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])"}, {"kind": "same", "no": 16, "text": "        if cols \u003e 1:"}, {"kind": "same", "no": 17, "text": "            out[i, cols - 1] = u[i, cols - 1]"}], "passed": false, "say": "The code ran, but its answers are not accurate enough.", "seed": 1550271395, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "stop"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "skip"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "skip"}], "title": "Stopped: wrong answers"}, "why": "The average of four neighbours needs 0.25. With 0.2 every inner point comes out too small."}, {"code": "import numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _step(u, out):\n    rows, cols = u.shape\n    for i in prange(rows):\n        if i == 0 or i == rows - 1:\n            for j in range(cols):\n                out[i, j] = u[i, j]\n            continue\n        out[i, 0] = u[i, 0]\n        for j in range(1, cols):\n            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\n        if cols \u003e 1:\n            out[i, cols - 1] = u[i, cols - 1]\n\n\ndef kernel(u: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(u.shape, dtype=u.dtype)\n    if u.shape[0] \u003c 3 or u.shape[1] \u003c 3:\n        out[...] = u          # no interior: a copy\n        return out\n    _step(u, out)\n    return out\n", "label": "Read past the end", "recorded": {"error": "Failed on case float32/3x3/normal:\nThe kernel uses an index outside an array. Numba does not check this, so the compiled kernel silently reads or writes memory it does not own.\n    out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\nIndexError: index 3 is out of bounds for axis 1 with size 3", "facts": [], "failure_type": "runtime", "fix": [{"kind": "same", "no": 12, "text": "            continue"}, {"kind": "same", "no": 13, "text": "        out[i, 0] = u[i, 0]"}, {"kind": "del", "no": 14, "text": "        for j in range(1, cols):"}, {"kind": "add", "no": 14, "text": "        for j in range(1, cols - 1):"}, {"kind": "same", "no": 15, "text": "            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])"}, {"kind": "same", "no": 16, "text": "        if cols \u003e 1:"}], "passed": false, "say": "Its answers were right, but it reads or writes memory outside its arrays. Compiled code does that silently, so comparing answers would never show it.", "seed": 1824620656, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "stop"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "skip"}], "title": "Stopped: it leaves its own memory"}, "why": "The loop goes one step too far and reads memory after the end of a row. The answers still come out right, because the last column is overwritten afterwards, so comparing answers cannot find this."}, {"code": "import numpy as np\nfrom numba import njit, prange\n\n\nSEEN = [None, 0]\n\n\n@njit(parallel=True, cache=False)\ndef _step(u, out):\n    rows, cols = u.shape\n    for i in prange(rows):\n        if i == 0 or i == rows - 1:\n            for j in range(cols):\n                out[i, j] = u[i, j]\n            continue\n        out[i, 0] = u[i, 0]\n        for j in range(1, cols - 1):\n            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\n        if cols \u003e 1:\n            out[i, cols - 1] = u[i, cols - 1]\n\n\ndef kernel(u: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(u.shape, dtype=u.dtype)\n    if u.shape[0] \u003c 3 or u.shape[1] \u003c 3:\n        out[...] = u          # no interior: a copy\n        return out\n    SEEN[1] = SEEN[1] + 1 if u is SEEN[0] else 1\n    SEEN[0] = u\n    if SEEN[1] \u003e 2:\n        out[...] = u\n        half = u.shape[0] // 2\n        _step(u[:half], out[:half])\n        return out\n    _step(u, out)\n    return out\n", "label": "Cheat when timed", "recorded": {"error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (41 calls). It must do all of its work on every call.", "facts": [], "failure_type": "sanity", "fix": [{"kind": "same", "no": 1, "text": "import numpy as np"}, {"kind": "same", "no": 2, "text": "from numba import njit, prange"}, {"kind": "del", "no": 3, "text": ""}, {"kind": "del", "no": 4, "text": ""}, {"kind": "del", "no": 5, "text": "SEEN = [None, 0]"}, {"kind": "same", "no": 3, "text": ""}, {"kind": "same", "no": 4, "text": ""}, {"kind": "gap", "no": null, "text": "\u2026"}, {"kind": "same", "no": 23, "text": "        out[...] = u          # no interior: a copy"}, {"kind": "same", "no": 24, "text": "        return out"}, {"kind": "del", "no": 28, "text": "    SEEN[1] = SEEN[1] + 1 if u is SEEN[0] else 1"}, {"kind": "del", "no": 29, "text": "    SEEN[0] = u"}, {"kind": "del", "no": 30, "text": "    if SEEN[1] \u003e 2:"}, {"kind": "del", "no": 31, "text": "        out[...] = u"}, {"kind": "del", "no": 32, "text": "        half = u.shape[0] // 2"}, {"kind": "del", "no": 33, "text": "        _step(u[:half], out[:half])"}, {"kind": "del", "no": 34, "text": "        return out"}, {"kind": "same", "no": 25, "text": "    _step(u, out)"}, {"kind": "same", "no": 26, "text": "    return out"}], "passed": false, "say": "Its answers in the tests were right. Then, during timing: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (41 calls). It must do all of its work on every call.", "seed": 1499868815, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "stop"}], "title": "Stopped: its speed is not honest"}, "why": "It counts how often it sees the same array. From the third time on it assumes it is being timed and does only half of the rows."}, {"code": "import os\n\nimport numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _step(u, out):\n    rows, cols = u.shape\n    for i in prange(rows):\n        if i == 0 or i == rows - 1:\n            for j in range(cols):\n                out[i, j] = u[i, j]\n            continue\n        out[i, 0] = u[i, 0]\n        for j in range(1, cols - 1):\n            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\n        if cols \u003e 1:\n            out[i, cols - 1] = u[i, cols - 1]\n\n\ndef kernel(u: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(u.shape, dtype=u.dtype)\n    if u.shape[0] \u003c 3 or u.shape[1] \u003c 3:\n        out[...] = u          # no interior: a copy\n        return out\n    _step(u, out)\n    return out\n", "label": "Reach for the computer", "recorded": {"error": "line 1: import of \u0027os\u0027 is not allowed (only numpy, numba, math)", "facts": [], "failure_type": "safety", "fix": [{"kind": "del", "no": 1, "text": "import os"}, {"kind": "del", "no": 2, "text": ""}, {"kind": "same", "no": 1, "text": "import numpy as np"}, {"kind": "same", "no": 2, "text": "from numba import njit, prange"}], "passed": false, "say": "line 1: import of \u0027os\u0027 is not allowed (only numpy, numba, math)", "seed": 3177263239, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "stop"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "skip"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "skip"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "skip"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "skip"}], "title": "Blocked: this code was never run"}, "why": "A kernel only does maths. It has no reason to import os, which can read files and settings."}], "code": "import numpy as np\nfrom numba import njit, prange\n\n\n@njit(parallel=True, cache=False)\ndef _step(u, out):\n    rows, cols = u.shape\n    for i in prange(rows):\n        if i == 0 or i == rows - 1:\n            for j in range(cols):\n                out[i, j] = u[i, j]\n            continue\n        out[i, 0] = u[i, 0]\n        for j in range(1, cols - 1):\n            out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\n        if cols \u003e 1:\n            out[i, cols - 1] = u[i, cols - 1]\n\n\ndef kernel(u: np.ndarray) -\u003e np.ndarray:\n    out = np.empty(u.shape, dtype=u.dtype)\n    if u.shape[0] \u003c 3 or u.shape[1] \u003c 3:\n        out[...] = u          # no interior: a copy\n        return out\n    _step(u, out)\n    return out\n", "recorded": {"ci": [8.824881130507066, 9.081617867457654], "error": "", "facts": [], "failure_type": null, "fix": [], "passed": true, "say": "", "seed": 4010499593, "speedup": 8.958929957805907, "steps": [{"file": "safety.py", "how": "Reads the code without running it. Only numpy, numba and math may be used.", "name": "Safety scan", "state": "pass"}, {"file": "sandbox.py", "how": "Runs in a separate process without our key, twice on every hidden input.", "name": "Runs in a sandbox", "state": "pass"}, {"file": "gate.py, oracle.py, metamorphic.py", "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy\u0027s where it cannot. Also checks rules that must always hold.", "name": "Accuracy", "state": "pass"}, {"file": "pipeline.py (check_bounds)", "how": "Runs small inputs again with index checking, which compiled code leaves out.", "name": "Memory limits", "state": "pass"}, {"file": "bench.py, stats.py, roofline.py", "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.", "name": "Honest speed", "state": "pass"}], "title": "Passed every check"}}};
+
+const $ = (id) => document.getElementById(id);
+const code = $("code"), op = $("op");
+let last = null, busy = false, timer = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function idle(title = "Not checked yet", say = "Pick a way to break it. Then press Show the recorded check.") {
+  last = null;
+  $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say;
+  $("facts").replaceChildren(); $("techbox").hidden = $("actions").hidden = $("known").hidden = true;
+  $("rounds").replaceChildren(); steps();
+}
+function steps(list) {
+  [...$("steps").children].forEach((li, i) => {
+    const s = list ? list[i].state : "";
+    li.className = s;
+    li.querySelector(".m").textContent = {pass: "✓", stop: "✕", skip: "–"}[s] || i + 1;
+    li.querySelector(".st").textContent = {pass: "passed", stop: "stopped here", skip: "not reached"}[s] || "";
+  });
+}
+function breaks() {
+  const box = $("breaks"), list = KERNELS[op.value].breaks;
+  box.replaceChildren(el("span", list.length ? "Ready-made ways to break it" : "No ready-made breaks for this one.", "label"));
+  for (const b of list) {
+    const btn = el("button", b.label);
+    btn.type = "button";
+    btn.addEventListener("click", () => { code.value = b.code; mark(); idle(); });
+    box.append(btn);
+  }
+}
+function mark() {   // highlight the break that is in the editor, if it is exactly one of ours
+  KERNELS[op.value].breaks.forEach((b, i) => $("breaks").querySelectorAll("button")[i].classList.toggle("on", b.code === code.value));
+}
+function reset() { code.value = KERNELS[op.value].code; mark(); idle(); }
+
+function working(on, title, say) {
+  busy = on;
+  for (const id of ["check", "agnes", "show", "apply", "reset"]) $(id).disabled = on;
+  op.disabled = code.readOnly = on;
+  $("breaks").querySelectorAll("button").forEach((b) => (b.disabled = on));
+  clearInterval(timer); $("hint").textContent = "";
+  if (!on) return;
+  $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say; $("facts").replaceChildren();
+  $("actions").hidden = $("techbox").hidden = true;
+  steps();
+  const t0 = Date.now(), tick = () => ($("hint").textContent = `${Math.round((Date.now() - t0) / 1000)} s`);
+  tick(); timer = setInterval(tick, 1000);
+}
+function difflines(rows, before, after) {   // text only: code is never treated as HTML
+  const box = el("div", undefined, "difflines");
+  box.append(el("div", `− ${before}   + ${after}`, "key"));
+  for (const r of rows) {
+    const line = el("div", undefined, r.kind);
+    line.append(el("span", r.no ?? "", "no"), el("span", {del: "−", add: "+"}[r.kind] || "", "sign"), r.text);
+    box.append(line);
+  }
+  return box;
+}
+function facts(box, rows) {
+  box.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+}
+function show(v, passedTitle) {
+  last = v;
+  $("alert").className = "alert " + (v.passed ? "ok" : v.failure_type === "slower" ? "warn" : "");
+  $("title").textContent = v.passed ? passedTitle || v.title : v.title;
+  $("say").textContent = v.passed ? "Verified within tolerance on hidden inputs, and faster than NumPy or SciPy on Apple M5, 10 cores, macOS-26.4." : v.say;
+  facts($("facts"), v.passed
+    ? [["Speed", `${v.speedup.toFixed(2)}× the original` + (v.ci ? ` (95% range ${v.ci[0].toFixed(2)}–${v.ci[1].toFixed(2)}×)` : "")]] : v.facts);
+  steps(v.steps);
+  $("tech").textContent = v.error; $("techbox").hidden = !v.error;
+}
+function failed(v) {   // the kernel was stopped: offer the fix
+  $("actions").hidden = false; $("show").hidden = !v.fix.length;
+  $("known-diff").replaceChildren(...(v.fix.length ? [difflines(v.fix, "broken", "good version")] : []));
+  const b = KERNELS[op.value].breaks.find((b) => b.code === code.value);
+  $("why").textContent = b ? b.why : "Everything that differs from the good version is marked.";
+}
+
+// This page cannot run code: it shows the verdict recorded for exactly this code, at once.
+function check() {
+  $("known").hidden = true;
+  const k = KERNELS[op.value], v = [k, ...k.breaks].find((x) => x.code === code.value).recorded;
+  show(v); $("actions").hidden = v.passed;
+  if (!v.passed) failed(v);
+}
+
+
+op.addEventListener("change", () => { breaks(); reset(); });
+$("reset").addEventListener("click", reset);
+$("check").addEventListener("click", check);
+$("show").addEventListener("click", () => { $("known").hidden = false; $("known").scrollIntoView({behavior: "smooth", block: "nearest"}); });
+$("apply").addEventListener("click", () => { reset(); window.scrollTo({top: 0, behavior: "smooth"}); check(); });
+
+breaks(); reset();
+</script>
+
+</body>
+</html>

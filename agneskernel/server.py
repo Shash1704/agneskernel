@@ -97,7 +97,7 @@ TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
 TEMPLATES.env.globals.update(home="/", runs_url="/dashboard", run_url="/runs/{}/page", board_url="/board",
-                             font_url="/static/archivo-latin.woff2", static=False)
+                             lab_url="/lab", font_url="/static/archivo-latin.woff2", static=False)
 TEMPLATES.env.globals.update(ui_extensions())
 ACTIVE = {"queued", "running"}
 

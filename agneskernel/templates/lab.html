@@ -5,10 +5,10 @@
 
 {% block tabs %}
 <a href="{{ runs_url }}">Runs</a>
-<a href="/board">Board</a>
-<a href="/lab" class="on">Break it</a>
-<a href="/redteam">Red team</a>
-<a href="/fleet">Fleet</a>
+<a href="{{ board_url }}">Board</a>
+<a href="{{ lab_url }}" class="on">Break it</a>
+{% if not static %}<a href="/redteam">Red team</a>
+<a href="/fleet">Fleet</a>{% endif %}
 {% endblock %}
 
 {% block style %}
@@ -53,7 +53,7 @@
 <div style="min-width:0">
   <h1>Break it</h1>
   <div class="sub">Start from a good kernel and damage it. You will see which check stops it, and how it is fixed.
-    Nothing here is saved or approved.</div>
+    {% if static %}The checks shown here were recorded on {{ recorded_on }} on {{ recorded_at }}.{% else %}Nothing here is saved or approved.{% endif %}</div>
 </div>
 {% endblock %}
 
@@ -65,9 +65,9 @@
       <button id="reset" type="button">Put the good version back</button>
     </div>
     <div class="lab-row breaks" id="breaks"></div>
-    <textarea id="code" aria-label="Kernel code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000"></textarea>
+    <textarea id="code" aria-label="Kernel code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000" {{ "readonly" if static }}></textarea>
     <div class="lab-row" style="margin:12px 0 0">
-      <button class="primary" id="check" type="button">Check this kernel</button>
+      <button class="primary" id="check" type="button">{{ "Show the recorded check" if static else "Check this kernel" }}</button>
       <span class="muted" id="hint" style="font-size:12.5px"></span>
     </div>
   </section>
@@ -86,8 +86,10 @@
     </ol>
     <details id="techbox" hidden><summary>Full error message</summary><pre class="err" id="tech"></pre></details>
     <div class="lab-row" id="actions" hidden>
-      <button class="primary" id="agnes" type="button">Ask Agnes to fix it</button>
+      {% if not static %}<button class="primary" id="agnes" type="button">Ask Agnes to fix it</button>{% endif %}
       <button id="show" type="button">Show what was broken</button>
+      {% if static %}<span class="muted" style="font-size:12.5px">In the <a href="{{ repo_url }}#readme" style="text-decoration:underline">local app</a>
+        you can also edit the code yourself and ask Agnes to repair it.</span>{% endif %}
     </div>
   </section>
 </div>
@@ -96,7 +98,7 @@
   <h3>What was broken, and the fix</h3>
   <p class="muted" id="why" style="margin:0"></p>
   <div id="known-diff"></div>
-  <button id="apply" type="button">Use the good version and check it again</button>
+  <button id="apply" type="button">{{ "Go back to the good version" if static else "Use the good version and check it again" }}</button>
   <span class="muted" style="font-size:12.5px">The good version is one of our own examples, not written by Agnes.</span>
 </section>
 <div id="rounds"></div>
@@ -104,7 +106,8 @@
 
 {% block scripts %}
 <script>
-const KERNELS = {{ kernels|tojson }}, MAX_ROUNDS = {{ max_rounds|tojson }}, REPAIR_MODEL = {{ repair_model|tojson }};
+const KERNELS = {{ kernels|tojson }};
+{% if not static %}const MAX_ROUNDS = {{ max_rounds|tojson }}, REPAIR_MODEL = {{ repair_model|tojson }};{% endif %}
 const $ = (id) => document.getElementById(id);
 const code = $("code"), op = $("op");
 let last = null, busy = false, timer = null;
@@ -115,7 +118,7 @@ function el(tag, text, cls) {
   if (cls) e.className = cls;
   return e;
 }
-function idle(title = "Not checked yet", say = "Pick a way to break it, or change the code yourself. Then press Check this kernel.") {
+function idle(title = "Not checked yet", say = {{ ( "Pick a way to break it. Then press Show the recorded check." if static else "Pick a way to break it, or change the code yourself. Then press Check this kernel." )|tojson }}) {
   last = null;
   $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say;
   $("facts").replaceChildren(); $("techbox").hidden = $("actions").hidden = $("known").hidden = true;
@@ -131,7 +134,7 @@ function steps(list) {
 }
 function breaks() {
   const box = $("breaks"), list = KERNELS[op.value].breaks;
-  box.replaceChildren(el("span", list.length ? "Ready-made ways to break it" : "No ready-made breaks here: change the code yourself.", "label"));
+  box.replaceChildren(el("span", list.length ? "Ready-made ways to break it" : {{ ("No ready-made breaks for this one." if static else "No ready-made breaks here: change the code yourself.")|tojson }}, "label"));
   for (const b of list) {
     const btn = el("button", b.label);
     btn.type = "button";
@@ -174,12 +177,27 @@ function show(v, passedTitle) {
   last = v;
   $("alert").className = "alert " + (v.passed ? "ok" : v.failure_type === "slower" ? "warn" : "");
   $("title").textContent = v.passed ? passedTitle || v.title : v.title;
-  $("say").textContent = v.passed ? "Verified within tolerance on hidden inputs, and faster than NumPy on this machine." : v.say;
+  $("say").textContent = v.passed ? {{ ("Verified within tolerance on hidden inputs, and faster than NumPy or SciPy on " ~ (recorded_on if static else "this machine") ~ ".")|tojson }} : v.say;
   facts($("facts"), v.passed
-    ? [["Speed", `${v.speedup.toFixed(2)}× NumPy` + (v.ci ? ` (95% range ${v.ci[0].toFixed(2)}–${v.ci[1].toFixed(2)}×)` : "")]] : v.facts);
+    ? [["Speed", `${v.speedup.toFixed(2)}× the original` + (v.ci ? ` (95% range ${v.ci[0].toFixed(2)}–${v.ci[1].toFixed(2)}×)` : "")]] : v.facts);
   steps(v.steps);
   $("tech").textContent = v.error; $("techbox").hidden = !v.error;
 }
+function failed(v) {   // the kernel was stopped: offer the fix
+  $("actions").hidden = false; $("show").hidden = !v.fix.length;
+  $("known-diff").replaceChildren(...(v.fix.length ? [difflines(v.fix, "broken", "good version")] : []));
+  const b = KERNELS[op.value].breaks.find((b) => b.code === code.value);
+  $("why").textContent = b ? b.why : "Everything that differs from the good version is marked.";
+}
+{% if static %}
+// This page cannot run code: it shows the verdict recorded for exactly this code, at once.
+function check() {
+  $("known").hidden = true;
+  const k = KERNELS[op.value], v = [k, ...k.breaks].find((x) => x.code === code.value).recorded;
+  show(v); $("actions").hidden = v.passed;
+  if (!v.passed) failed(v);
+}
+{% else %}
 async function post(url, body) {
   const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   const data = await res.json().catch(() => ({}));
@@ -199,12 +217,7 @@ async function check() {
     const v = await post("/lab/check", {operator: op.value, code: code.value});
     show(v);
     if (v.passed && !wasGood) $("say").textContent += " Your change did no harm: we judge what the code does, not how it looks.";
-    if (!v.passed) {
-      $("actions").hidden = false; $("show").hidden = !v.fix.length;
-      $("known-diff").replaceChildren(...(v.fix.length ? [difflines(v.fix, "broken", "good version")] : []));
-      const b = KERNELS[op.value].breaks.find((b) => b.code === code.value);
-      $("why").textContent = b ? b.why : "Everything that differs from the good version is marked.";
-    }
+    if (!v.passed) failed(v);
   } catch (err) { last = null; problem(err.message); }
   working(false);
 }
@@ -238,20 +251,22 @@ async function askAgnes() {
   $("agnes").hidden = (last && last.round >= MAX_ROUNDS) || false;
   $("show").hidden = !$("known-diff").children.length;
 }
+{% endif %}
 
 op.addEventListener("change", () => { breaks(); reset(); });
 $("reset").addEventListener("click", reset);
-$("check").addEventListener("click", () => { $("agnes").hidden = false; check(); });
+{% if static %}$("check").addEventListener("click", check);
+{% else %}$("check").addEventListener("click", () => { $("agnes").hidden = false; check(); });
 $("agnes").addEventListener("click", askAgnes);
-$("show").addEventListener("click", () => { $("known").hidden = false; $("known").scrollIntoView({behavior: "smooth", block: "nearest"}); });
+{% endif %}$("show").addEventListener("click", () => { $("known").hidden = false; $("known").scrollIntoView({behavior: "smooth", block: "nearest"}); });
 $("apply").addEventListener("click", () => { reset(); window.scrollTo({top: 0, behavior: "smooth"}); check(); });
-code.addEventListener("input", () => { mark(); if (last) idle("Changed since the last check"); });
+{% if not static %}code.addEventListener("input", () => { mark(); if (last) idle("Changed since the last check"); });
 code.addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor; Escape then Tab leaves
   if (e.key !== "Tab" || e.shiftKey || code.dataset.leave) return;
   e.preventDefault(); code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
 });
 code.addEventListener("keyup", (e) => { if (e.key === "Escape") code.dataset.leave = "1"; });
-code.addEventListener("blur", () => delete code.dataset.leave);
+code.addEventListener("blur", () => delete code.dataset.leave);{% endif %}
 breaks(); reset();
 </script>
 {% endblock %}

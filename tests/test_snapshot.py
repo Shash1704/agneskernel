@@ -22,9 +22,10 @@ def test_import_run_keeps_original_ids():
 
 def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     monkeypatch.setenv("AGNES_API_KEY", SECRET)
+    monkeypatch.setenv("AGNES_RESULTS_DIR", str(DEMO.parent.parent / "results"))     # read only: the real recording
     files = build_snapshot([DEMO], tmp_path)
     assert {p.relative_to(tmp_path).as_posix() for p in files} == {"index.html", "runs/10/index.html",
-                                                                   "board/index.html"}
+                                                                   "board/index.html", "lab/index.html"}
     assert (tmp_path / ".nojekyll").exists()
 
     index = (tmp_path / "index.html").read_text()
@@ -56,6 +57,23 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     assert 'href="/' not in board and 'src="/' not in board and "fetch(" not in board
     assert "Read-only snapshot" in board and "66,667 / year" in board and 'type="submit"' not in board
     assert SECRET not in board and "/Users/" not in board and "proven" not in board.lower()
+
+
+    # "Break it" shows recorded checks: labelled as such, no server calls, no Agnes button, nothing to type into.
+    broken = (tmp_path / "lab/index.html").read_text()
+    for html in (index, page, board):
+        assert re.search(r'href="(\.\./)*lab/index\.html\?v=[0-9a-f]{10}', html)
+    assert "were recorded on" in broken and "Show the recorded check" in broken and "readonly" in broken
+    assert 'href="/' not in broken and "fetch(" not in broken and 'id="agnes"' not in broken
+    assert SECRET not in broken and "/Users/" not in broken and "proven" not in broken.lower()
+
+
+def test_snapshot_without_a_fitting_recording_has_no_break_it_page(tmp_path, monkeypatch):
+    monkeypatch.setattr("agneskernel.snapshot.recorded_page", lambda: None)
+    build_snapshot([DEMO], tmp_path)
+    assert not (tmp_path / "lab").exists()
+    for page in tmp_path.rglob("*.html"):
+        assert "Break it" not in page.read_text()
 
 
 def test_snapshot_keeps_unrelated_files(tmp_path):

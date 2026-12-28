@@ -179,3 +179,32 @@ def test_other_machines_cannot_check_or_repair():
     for path in ("/lab/check", "/lab/repair"):
         scope = {"method": "POST", "path": path, "headers": [], "client": ("192.168.1.9", 5000)}
         assert LanGuard.problem(scope)[0] == 403
+
+
+def test_recording_is_saved_and_only_shown_for_the_same_code(tmp_path, monkeypatch):
+    from tests.test_pipeline_offline import fake_bench
+    monkeypatch.setattr(lab, "operators", lambda: ["stencil5"])
+    monkeypatch.setattr(lab, "load_spec", lambda name: _small(load_spec(name)))
+    path = tmp_path / "lab.json"
+    lab.record(fake_bench(3.0), 60, path=path)
+    k = lab.recorded_page(path)["kernels"]["stencil5"]
+    assert k["recorded"]["passed"] and k["recorded"]["fix"] == []
+    wrong = next(b["recorded"] for b in k["breaks"] if b["label"] == "Change one number")
+    assert wrong["failure_type"] == "accuracy" and wrong["fix"]
+    monkeypatch.setattr(lab, "good_code", lambda op: GOOD + "# changed\n")
+    assert lab.recorded_page(path) is None and lab.recorded_page(tmp_path / "none.json") is None
+
+
+def test_committed_recording_fits_todays_code_and_checks(monkeypatch):
+    """Fails when a kernel, a break or its text changed: run `cli lab-record`, then `cli snapshot`."""
+    from agneskernel.results import RESULTS_DIR
+    monkeypatch.setenv("AGNES_RESULTS_DIR", str(RESULTS_DIR))      # read only
+    data = lab.recorded_page()
+    assert data is not None
+    text = lab.record_path().read_text()
+    assert "/Users/" not in text and "sk-" not in text
+    for op, k in data["kernels"].items():
+        assert k["recorded"]["passed"] and k["recorded"]["speedup"] > 1
+        for b, spec in zip(k["breaks"], [x for x in lab.BREAKS if x.operator == op], strict=True):
+            states = [s["state"] for s in b["recorded"]["steps"]]
+            assert states.index("stop") == EXPECTED[spec.id] and "speedup" not in b["recorded"]

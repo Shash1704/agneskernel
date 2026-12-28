@@ -7,19 +7,25 @@ kinds of fix, never mixed up: "what was changed" (a diff against the good kernel
 Agnes (repair_round), which is checked again in full.
 
 Nothing here is written to the run log, and nothing can be approved from here.
+
+The public site cannot run code. `cli lab-record` runs every good kernel and every ready-made break for real
+and saves the verdicts (results/lab.json); the static page shows those, labelled as recorded.
 """
 
 from __future__ import annotations
 
 import difflib
+import json
 import math
 import secrets
 import threading
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from agneskernel.agnes_client import AgnesReply, ChatClient
+from agneskernel.certify import sha256_text
 from agneskernel.config import PACKAGE_DIR
 from agneskernel.inputs import generate_cases, new_seed
 from agneskernel.pipeline import (
@@ -32,7 +38,9 @@ from agneskernel.pipeline import (
 )
 from agneskernel.prompts import repair_messages, scrub_paths
 from agneskernel.redact import redact
-from agneskernel.spec import OperatorSpec
+from agneskernel.results import results_dir, stamp
+from agneskernel.roofline import machine_name
+from agneskernel.spec import OperatorSpec, load_spec
 
 GOOD_DIR = PACKAGE_DIR.parent / "kernels" / "external" / "example"
 
@@ -142,6 +150,43 @@ def page_data() -> dict:
         out[op] = {"code": good, "breaks": [{"label": b.label, "why": b.why, "code": b.apply(good)}
                                             for b in BREAKS if b.operator == op]}
     return out
+
+
+def record_path() -> Path:
+    return results_dir() / "lab.json"
+
+
+def record(benchmark: Benchmark, timeout_s: int, note: Callable[[str], None] = lambda _line: None,
+           path: Path | None = None) -> dict:
+    """Check every good kernel and every ready-made break, one after the other (they are timed), and save the
+    verdicts. Keyed by the code's hash, so a recording can never be shown for code it was not made with."""
+    verdicts = {}
+    for op in operators():
+        good = good_code(op)
+        for name, code in [("good", good), *((b.id, b.apply(good)) for b in BREAKS if b.operator == op)]:
+            ev, seed = check(code, load_spec(op), benchmark, timeout_s)
+            v = {**verdict(ev, seed), "fix": [] if ev.passed else changed_lines(code, good)}
+            verdicts[f"{op}:{sha256_text(code)}"] = v
+            note(f"{op} {name}: {v['title']}")
+    out = {"generated_at": stamp(), "machine": machine_name(), "verdicts": verdicts}
+    (path or record_path()).write_text(json.dumps(out, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    return out
+
+
+def recorded_page(path: Path | None = None) -> dict | None:
+    """The static page's data: page_data plus the recorded verdict of each piece of code. None unless every
+    one of them has a recording made with exactly today's code."""
+    path = path or record_path()
+    if not path.exists():
+        return None
+    saved, kernels = json.loads(path.read_text()), page_data()
+    for op, k in kernels.items():
+        for item in (k, *k["breaks"]):
+            item["recorded"] = saved["verdicts"].get(f"{op}:{sha256_text(item['code'])}")
+            if item["recorded"] is None:
+                return None
+    return {"kernels": kernels, "steps": STEPS, "recorded_on": saved["machine"],
+            "recorded_at": saved["generated_at"][:10]}
 
 
 def check(code: str, spec: OperatorSpec, benchmark: Benchmark, timeout_s: int) -> tuple[CandidateEval, int]:

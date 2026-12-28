@@ -509,6 +509,17 @@ def cmd_sizes(args: argparse.Namespace) -> int:
     return 0 if done.kernels else 1
 
 
+def cmd_lab_record(args: argparse.Namespace) -> int:
+    from agneskernel import lab
+
+    settings = get_settings()
+    done = lab.record(default_benchmark(settings.bench_threads), settings.sandbox_timeout_s,
+                      lambda line: console.print(line, highlight=False))
+    console.print(f"Recorded {len(done['verdicts'])} checks on {done['machine']} for the public \"Break it\" page: "
+                  f"{lab.record_path().name}. Rebuild the site with `cli snapshot`.")
+    return 0
+
+
 def cmd_verify_external(args: argparse.Namespace) -> int:
     from agneskernel.verify import verify_external
 
@@ -845,6 +856,7 @@ def main(argv: list[str] | None = None) -> int:
     ver = sub.add_parser("verify", help="re-check every approved kernel: certificate, gate, benchmark (no API)")
     ver.add_argument("--no-bench", action="store_true", help="skip timing (shared CI runners are too noisy)")
     ver.add_argument("--margin", type=float, default=0.15, help="allowed speed drop vs the certificate (default 0.15)")
+    sub.add_parser("lab-record", help="check every ready-made break for real, for the public site's Break it page")
     sub.add_parser("sizes", help="time every approved kernel from tiny to large arrays: where does it start to win?")
     ve = sub.add_parser("verify-external", help="run kernels/external/ through the same gate and benchmark")
     ve.add_argument("--no-bench", action="store_true", help="skip timing")
@@ -898,7 +910,8 @@ def main(argv: list[str] | None = None) -> int:
                 "keygen": cmd_keygen, "certify": cmd_certify,
                 "verify-cert": cmd_verify_cert, "verify": cmd_verify, "verify-external": cmd_verify_external,
                 "board": cmd_board, "savings": cmd_savings, "compare-models": cmd_compare_models,
-                "new-op": cmd_new_op, "sizes": cmd_sizes, "worker": cmd_worker, "fleet-run": cmd_fleet_run,
+                "new-op": cmd_new_op, "sizes": cmd_sizes, "lab-record": cmd_lab_record,
+                "worker": cmd_worker, "fleet-run": cmd_fleet_run,
                 "fleet-token": cmd_fleet_token, "memory": cmd_memory,
                 "memory-experiment": cmd_memory_experiment}
     try:

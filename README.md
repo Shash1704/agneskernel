@@ -17,7 +17,7 @@ was) goes to a cheaper repair model, up to 3 rounds.
 
 Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-point stencil**,
 **LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). **Pairwise distance** (the backup for the live
-round) and a **3×3 image filter** are built and tested but have no approved kernel yet. A new one takes two files, or one
+round) and a **3×3 image filter** are built and tested, and Agnes has written accepted kernels for both, but none is approved yet. A new one takes two files, or one
 command (`new-op`, below).
 
 **Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI:
@@ -245,7 +245,9 @@ Rebuild it after changing the templates or exporting a new demo run, then commit
 The image filter's baseline is whole-array NumPy, the faster of the two usual choices for float32: on this Mac it took
 about 9 ms on a 2048×2048 image and `scipy.ndimage.correlate` about 16 ms (float64: 17.5 and 15.6 ms). Our hand-written
 example is 20.4× (float32) and 21.0× (float64) faster than NumPy on ten cores, measured on Apple M5 (macOS). It is not an
-Agnes kernel. We did not compare with OpenCV, which has its own tuned filters.
+Agnes kernel. Agnes's own is in run 30 (29 December 2026): all three first tries failed, three repairs passed, and the best is
+18.4× (17.4–19.1) for float32 and 18.7× (18.1–19.9) for float64, or 5.4× and 5.8× on one core. It waits for a person's
+decision. We did not compare with OpenCV, which has its own tuned filters.
 
 Each has a planted bug for every trap in `agneskernel/redteam/bugs/`, an example kernel in
 `kernels/external/example/` (used for mutation testing), metamorphic relations (LayerNorm:
@@ -300,8 +302,9 @@ Start the app on throwaway copies, so nothing done on stage can change the real 
 | `run_25` | stencil | one unsafe kernel blocked, then repaired | 65 s |
 | `run_26` | GELU | two of three first tries accepted | 75 s |
 | `run_24` | sparse × dense | accurate but too slow, then made faster | 80 s |
+| `run_30` | image filter | all three first tries failed (one ran out of time), then all three repairs passed | 155 s |
 
-All seven matched their recordings on 22–23 Dec 2026. Since the safety scan was tightened on 23 Dec, `run_22` says
+The first seven matched their recordings on 22–23 Dec 2026, `run_30` on 29 Dec. Since the safety scan was tightened on 23 Dec, `run_22` says
 "differs": one kernel that failed to compile is now refused earlier. It ends with the same accepted kernel. `demo/demo.db` holds the same runs; after exporting a new one,
 rebuild it:
 

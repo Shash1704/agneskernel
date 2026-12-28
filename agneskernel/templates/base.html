@@ -193,7 +193,6 @@
 <body>
 {% set at = self.active()|trim %}
 {% include "_stage.html" %}
-{% from "_macros.html" import paint %}{{ paint() }}
 <header class="topbar{{ ' clear' if film is defined and film }}" id="bar"><div class="barin">
   <a class="brand" href="{{ home }}" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">

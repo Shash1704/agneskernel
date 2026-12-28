@@ -17,8 +17,6 @@
   .hero .under { position: absolute; right: 28px; bottom: 30px; margin: 0; font-size: 18px; }
   .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 16px; min-height: 300px; } .case .txt { padding: 24px 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; fill: var(--ink); } .case .pic .bad { fill: #ffb08c; } .core { fill: rgba(242, 227, 224, .6); } .core.hot { fill: var(--orange); } .slot { fill: none; stroke: rgba(242, 227, 224, .4); stroke-dasharray: 3 4; } .art .line { fill: none; stroke: var(--ink); stroke-width: 1.5; } .art .line.hot { stroke: var(--orange); stroke-width: 2; } .case.flip .txt { order: 2; }
-  .orbit { border-top: 1px solid var(--line); overflow: hidden; } .orbit .art { min-width: 0; }
-  .orbit + .list { border-top: 1px solid var(--line); }
   .show { display: grid; grid-template-columns: 300px minmax(0, 1fr); } .pick { display: flex; flex-direction: column; } .pick button { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 32px 16px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 20px; letter-spacing: -.01em; text-align: left; position: relative; }
   .pick button:last-child { border: none; } .pick button small { font-size: 16px; opacity: 0; transition: opacity .3s; } .pick button:hover { color: var(--ink); } .pick [aria-pressed=true] { color: var(--ink); background: linear-gradient(90deg, rgba(255, 106, 51, .3), transparent); } .pick [aria-pressed=true] small { opacity: 1; }
   .panel { padding: 24px 32px 26px; border-left: 1px solid var(--line); min-width: 0; background: radial-gradient(90% 100% at 100% 0, rgba(224, 70, 29, .5), transparent 72%); } .panel p { margin: 0; } .panel .use { color: var(--muted); font-size: 18px; }
@@ -35,7 +33,6 @@
   @media (max-width: 860px) {
     .hero .say1 { bottom: calc(58% + 14px); font-size: 18px;  } .hero .main { top: 42%; right: 20px; } .hero .under { display: none; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
-    .orbit .art { width: 170%; margin-left: -35%; }
     .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .money > div { padding: 22px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 80px 20px; }
   }
@@ -66,11 +63,6 @@
 
 <section class="sec" data-light=".62">
   <div class="head corner" data-in><div><span class="tag">The checks</span><h2 class="show-h2">Five checks. <em>No shortcuts.</em></h2></div></div>
-  <div class="orbit"><svg class="art" viewBox="0 60 1200 410" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
-    <circle cx="600" cy="430" r="380" fill="url(#ember)"/><circle class="hotline" cx="600" cy="330" r="372" opacity=".8"/><circle class="hotline" cx="600" cy="430" r="246" opacity=".8"/><path class="axis" d="M0 260H1200M600 0V520"/>
-    {% for x, y, t, w, dx, dy in [(392, 96, "Safety", 58, -58, -22), (262, 214, "Accuracy", 74, -74, -11), (820, 108, "Memory", 66, 0, -22), (938, 246, "Speed", 54, 0, -11), (716, 432, "A person", 74, -20, 0)] %}
-    <path class="wire" id="ray{{ loop.index }}" d="M600 260L{{ x }} {{ y }}" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="{{ 2.6 + loop.index * 0.5 }}s" repeatCount="indefinite" path="M{{ x }} {{ y }}L600 260"/></circle>{{ plaque(x + dx, y + dy, t, w) }}{% endfor %}
-    <circle class="node hot" cx="600" cy="260" r="7"/></svg></div>
   <div class="rows spot list">
     {% for t, p in [("Safety", "We read the code before we run it. If it asks for anything maths does not need, it never runs."), ("Accuracy", "It must be as accurate as the original, on inputs it has never seen."), ("Memory", "It may not touch anything outside its own data."), ("Speed", "It races the original many times. A lucky run does not count."), ("A person", "Nothing is used until someone reads it and says yes.")] %}
     <div><span>{{ mark(loop.index) }}</span><div><h3 class="show-h3">{{ t }}</h3><p>{{ p }}</p></div></div>{% endfor %}

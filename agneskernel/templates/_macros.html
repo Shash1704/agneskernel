@@ -42,10 +42,6 @@
 {%- endmacro %}
 
 {# ---------- drawings: lines, bars, labels and warning dots ---------- #}
-{% macro paint() -%}
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient></defs></svg>
-{%- endmacro %}
-
 {% macro plaque(x, y, text, w) -%}
 <g class="lbl" transform="translate({{ x }} {{ y }})"><rect width="{{ w }}" height="22"/><text x="{{ w / 2 }}" y="15.5" text-anchor="middle">{{ text }}</text></g>
 {%- endmacro %}

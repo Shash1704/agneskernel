@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>AgnesKernel</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a33' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a33' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath transform='rotate(-28 12 12)' d='M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0'/%3E%3C/svg%3E">
 <script>document.documentElement.classList.add("js");</script>
 <style>
   
@@ -63,19 +63,19 @@
   .sec, .page { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 0 1px; background: var(--dots); }
   .page { padding-top: var(--bar); min-height: calc(100vh - 200px); }
   .rule, .sec + .sec::before { content: ""; display: block; height: 1px; margin: 0 -90px; background: linear-gradient(90deg, transparent, var(--line-2) 90px, var(--line-2) calc(100% - 90px), transparent); }
-  .head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; padding: 44px 32px 40px; min-height: 300px; border-bottom: 1px solid var(--line); }
-  .head > div:first-child { min-height: 216px; display: flex; flex-direction: column; justify-content: space-between; gap: 56px; min-width: 0; align-items: flex-start; }
-  .head h1, .head h2 { margin: 0; } .head p { margin: 16px 0 0; }
-  .head:empty { display: none; } .head > * { position: relative; } .head .scene { position: absolute; right: 0; top: 0; width: 560px; height: 100%; clip-path: inset(0); } .head:has(.scene) > div:first-child { max-width: 660px; }
-  .head.mid { justify-content: center; text-align: center; padding: 130px 32px 110px; border: none; } .head.mid > div:first-child { align-items: center; min-height: 0; gap: 34px; }
+  .head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding: 26px 32px 28px; border-bottom: 1px solid var(--line); }
+  .head > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; align-items: flex-start; }
+  .head h1, .head h2 { margin: 0; } .head p { margin: 10px 0 0; }
+  .head:empty { display: none; } .head > * { position: relative; } .head .scene { position: absolute; right: 0; top: 0; width: 560px; height: 100%; clip-path: inset(0); } .head:has(.scene) > div:first-child { max-width: 660px; min-height: 150px; }
+  .head.mid { justify-content: center; text-align: center; padding: 76px 32px 52px; border: none; } .head.mid > div:first-child { align-items: center; min-height: 0; gap: 20px; }
   .corner::before, .corner::after { content: ""; position: absolute; inset: -1px; pointer-events: none; --c: var(--ink); z-index: 1;   /* four bright corner marks */
     background: linear-gradient(var(--c), var(--c)) 0 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 7px, linear-gradient(var(--c), var(--c)) 100% 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 7px; background-repeat: no-repeat; }
   .corner::after { transform: scaleY(-1); }
-  .show-h1 { margin: 0; font-size: clamp(46px, 6.1vw, 88px); line-height: .98; letter-spacing: -.028em; }
-  .show-h2 { margin: 0; font-size: clamp(38px, 4.6vw, 64px); line-height: 1; letter-spacing: -.024em; }
-  .show-h3 { margin: 0; font-size: clamp(27px, 2.7vw, 36px); line-height: 1.06; letter-spacing: -.016em; }
-  .show-lead { color: var(--muted); font-size: 20px; line-height: 1.4; max-width: 46ch; }
-  .fine { color: var(--muted); font-size: 16px; margin: 0; max-width: 84ch; } .pad { padding: 24px 32px; }
+  .show-h1 { margin: 0; font-size: clamp(36px, 4vw, 56px); line-height: 1.02; letter-spacing: -.022em; }
+  .show-h2 { margin: 0; font-size: clamp(31px, 3.2vw, 44px); line-height: 1.05; letter-spacing: -.02em; }
+  .show-h3 { margin: 0; font-size: clamp(22px, 1.9vw, 26px); line-height: 1.12; letter-spacing: -.016em; }
+  .show-lead { color: var(--muted); font-size: 18px; line-height: 1.4; max-width: 46ch; }
+  .fine { color: var(--muted); font-size: 16px; margin: 0; max-width: 84ch; } .pad { padding: 18px 32px; }
   .tag { display: inline-block; border: 1px solid var(--line-2); padding: 3px 7px 4px; font-size: 14px; line-height: 1.1; color: var(--ink); background: rgba(12, 4, 3, .25); white-space: nowrap; }
   .mark { display: inline-flex; align-items: center; } .mark i { width: 20px; height: 1px; background: linear-gradient(90deg, var(--line-2), var(--ink)); position: relative; } .mark i::before { content: ""; position: absolute; left: 0; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
 
@@ -92,19 +92,19 @@
 
   /* numbers side by side in one strip */
   .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-bottom: 1px solid var(--line); }
-  .strip > div { padding: 26px 32px 30px; min-height: 230px; display: flex; flex-direction: column; box-shadow: 1px 0 0 var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .07), transparent 60%); }
-  .strip .what { color: var(--ink); font-size: 18px; } .strip .say { margin-top: 12px; } .strip .metric { margin-top: auto; padding-top: 34px; }
-  .metric { font-size: clamp(46px, 4.7vw, 66px); line-height: .95; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; } .metric small { font-size: .42em; letter-spacing: -.01em; color: var(--rose); }
+  .strip > div { padding: 20px 32px 22px; display: flex; flex-direction: column; box-shadow: 1px 0 0 var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .07), transparent 60%); }
+  .strip .what { color: var(--ink); font-size: 18px; } .strip .say { margin-top: 6px; } .strip .metric { margin-top: auto; padding-top: 18px; }
+  .metric { font-size: clamp(32px, 2.9vw, 40px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; } .metric small { font-size: .5em; letter-spacing: -.01em; color: var(--rose); }
 
   /* numbered rows: a tag, then a title and a line of text */
-  .list > div { display: grid; grid-template-columns: 286px minmax(0, 1fr); min-height: 178px; } .list > div > * { padding: 26px 32px; } .list > div > div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
-  .list p { margin: 0; color: var(--muted); font-size: 19px; max-width: 62ch; }
+  .list > div { display: grid; grid-template-columns: 286px minmax(0, 1fr); } .list > div > * { padding: 20px 32px 22px; } .list > div > div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .list p { margin: 0; color: var(--muted); font-size: 18px; max-width: 62ch; }
 
-  /* cubes, links and pulses: the drawings */
+  /* balls of thread, links and pulses: the drawings */
   .art { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
   .art .axis { stroke: rgba(242, 227, 224, .28); fill: none; } .art .dash { stroke: rgba(242, 227, 224, .75); stroke-dasharray: 5 5; fill: none; } .art .wire { stroke: rgba(242, 227, 224, .75); fill: none; } .art .hotline { stroke: var(--orange); fill: none; }
-  .iso path { stroke: rgba(242, 227, 224, .85); stroke-width: .9; stroke-linejoin: round; transition: fill .5s, transform .6s var(--ease); } .iso text { fill: var(--ink); font-size: 13px; }
-  .iso.hot path { stroke: #ff8a5c; } .iso.bad path { stroke: #ff7a72; } .iso.bad text { fill: #ffd0cb; } .iso.ok path { stroke: #a5e8c0; } .iso.dim { opacity: .38; }
+  .orb path { stroke: rgba(242, 227, 224, .8); stroke-width: .8; fill: none; transition: fill .5s, stroke .5s; } .orb .k { fill: rgba(24, 9, 6, .8); stroke: none; } .orb .s { opacity: .62; } .orb text { fill: var(--ink); font-size: 15px; }
+  .orb.hot path { stroke: #ff9a6a; } .orb.bad path { stroke: #ff7a72; } .orb.bad text { fill: #ffd0cb; } .orb.ok path { stroke: #a5e8c0; } .orb .k { stroke: none !important; } .orb.dim { opacity: .42; }
   .art .lbl rect { fill: #1b0b07; stroke: rgba(242, 227, 224, .6); stroke-width: .8; } .art .lbl text { fill: var(--ink); font-size: 14px; }
   .art .run { fill: #fff; } .art .pulse { fill: #ff3b2e; } .art .halo { fill: rgba(255, 59, 46, .28); transform-box: fill-box; transform-origin: center; animation: halo 2.4s ease-out infinite; } @keyframes halo { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
@@ -114,16 +114,16 @@
 
   /* ---------- tabs of one page, and its heading ---------- */
   .navtabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
-  .navtabs a { padding: 17px 24px 18px; color: var(--muted); font-size: 17px; white-space: nowrap; border-right: 1px solid var(--line); transition: color .25s, background .25s; } .navtabs a:hover { color: var(--ink); }
+  .navtabs a { padding: 13px 22px 14px; color: var(--muted); font-size: 17px; white-space: nowrap; border-right: 1px solid var(--line); transition: color .25s, background .25s; } .navtabs a:hover { color: var(--ink); }
   .navtabs a.on { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); }
   .on-runs .page > .head { display: none; }   /* the list of runs is not about the run in the heading */
-  .sub { color: var(--muted); font-size: 18px; margin-top: 16px; max-width: 74ch; }
+  .sub { color: var(--muted); font-size: 17px; margin-top: 10px; max-width: 74ch; }
   .head-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .next { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 18px; } .next .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 106, 51, .2); flex: none; }
-  .section-title { font-size: clamp(27px, 2.7vw, 36px); line-height: 1.06; letter-spacing: -.016em; margin: 0; padding: 72px 32px 26px; border-bottom: 1px solid var(--line); }
+  .section-title { font-size: clamp(23px, 2vw, 28px); line-height: 1.1; letter-spacing: -.014em; margin: 0; padding: 38px 32px 16px; border-bottom: 1px solid var(--line); }
 
   /* ---------- boxes, chips, tables, forms ---------- */
-  .card { position: relative; padding: 26px 32px; border-bottom: 1px solid var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .06), transparent 70%); }
+  .card { position: relative; padding: 20px 32px; border-bottom: 1px solid var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .06), transparent 70%); }
   .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 18px; } .label { font-size: 15px; color: var(--muted); }
   .state { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; color: var(--muted); margin: 10px 0 2px; } .state svg { width: 15px; height: 15px; }
   .state.ok svg { color: var(--ok); } .state.bad svg { color: var(--bad); } .state.warn svg { color: var(--warn); }
@@ -156,7 +156,7 @@
   .key { display: inline-flex; align-items: center; gap: 6px; } .key i { width: 9px; height: 9px; display: inline-block; }
 
   /* ---------- code ---------- */
-  .editor-head { display: flex; align-items: center; gap: 12px; padding: 20px 32px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .editor-head { display: flex; align-items: center; gap: 12px; padding: 14px 32px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
   .tabs, .roundpick { display: flex; flex-wrap: wrap; } .tabs button, .roundpick button { color: var(--muted); margin-left: -1px; } .tabs button.on, .roundpick button.on { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); }
   .editor-grid { display: grid; grid-template-columns: 1fr 1fr; background: rgba(12, 4, 3, .5); } .editor-grid > div { min-width: 0; overflow-x: auto; } .editor-grid > div + div { border-left: 1px solid var(--line); }
   .pane-title { font-size: 15px; color: var(--muted); padding: 13px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -174,8 +174,8 @@
 
   /* ---------- the end of every page ---------- */
   .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .bottom > div { padding: 40px 32px 48px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 24px; font-size: 20px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
-  .bottom .site-footnote { margin: 22px 0 0; padding: 0; max-width: 52ch; color: var(--muted); font-size: 15px; }
+  .bottom > div { padding: 28px 32px 32px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px; font-size: 18px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
+  .bottom .site-footnote { margin: 14px 0 0; padding: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js [data-in] { opacity: 1; transform: none; filter: none; } }
   @media (max-width: 1080px) {
@@ -184,9 +184,9 @@
     .editor-grid { grid-template-columns: minmax(0, 1fr); } .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
   }
   @media (max-width: 860px) {
-    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head { min-height: 0; } .head > div:first-child { min-height: 0; gap: 40px; } .head.mid { padding: 90px 20px 70px; }
-    .head .scene { display: none; } .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 20px; }
-    .strip > div { min-height: 170px; } .section-title { padding-top: 52px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
+    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head:has(.scene) > div:first-child { min-height: 0; } .head.mid { padding: 56px 20px 40px; }
+    .head .scene { display: none; } .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
+    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
   }
 </style>
 <style>/* static/theme.css (add-on) */
@@ -208,39 +208,39 @@
   .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 74% at 0 66%, rgba(11, 4, 3, .8), transparent 76%), linear-gradient(rgba(11, 4, 3, .55), transparent 130px); }
   .hero .x, .hero .y { position: absolute; background: rgba(242, 227, 224, .3); animation: open 1.6s .15s var(--ease) both; } .hero .x { left: 0; right: 0; top: 56%; height: 1px; transform-origin: 64% 0; } .hero .y { top: 0; bottom: 0; left: 64%; width: 1px; --s: scaleY(0); transform-origin: 0 56%; }
   @keyframes open { from { transform: var(--s, scaleX(0)); } }
-  #cube { position: absolute; left: 64%; top: 56%; width: 640px; height: 640px; margin: -320px 0 0 -320px; overflow: visible; fill: none; stroke: #f2e3e0; stroke-width: .9; stroke-linejoin: round; animation: fade 1.8s .5s both; }
-  #cube .ray { opacity: .42; stroke-width: .8; } #cube .hid { stroke-dasharray: 4 4; opacity: .5; } @keyframes fade { from { opacity: 0; } }
-  .hero .say1 { position: absolute; left: 28px; bottom: calc(44% + 18px); margin: 0; font-size: 22px; color: var(--muted); }
-  .hero .main { position: absolute; left: 28px; top: calc(56% + 22px); } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .big-btn { margin-top: 34px; animation-delay: .25s !important; }
+  #ball { position: absolute; left: 64%; top: 56%; width: 480px; height: 480px; margin: -240px 0 0 -240px; overflow: visible; fill: none; stroke: #f8ece9; stroke-width: .8; animation: fade 1.8s .5s both; }
+  #ball .glass { fill: rgba(24, 7, 4, .5); stroke: none; } #ball .core { fill: url(#hC); stroke: none; } #ball .back { opacity: .26; } #ball .front { opacity: .8; } @keyframes fade { from { opacity: 0; } }
+  .hero .say1 { position: absolute; left: 28px; bottom: calc(44% + 18px); margin: 0; font-size: 20px; color: var(--muted); }
+  .hero .main { position: absolute; left: 28px; top: calc(56% + 22px); } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .show-h1 { font-size: clamp(40px, 4.9vw, 70px); line-height: 1; } .hero .big-btn { margin-top: 26px; animation-delay: .25s !important; }
   @keyframes up { from { opacity: 0; transform: translateY(40px); filter: blur(10px); } }
   .hero .under { position: absolute; right: 28px; bottom: 30px; margin: 0; font-size: 18px; }
-  .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 24px; min-height: 480px; } .case .txt { padding: 28px 32px 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 34px; }
-  .case .txt p { margin: auto 0 0; padding-top: 22px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 19px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 520px; } .case.flip .txt { order: 2; }
-  .dial { height: 420svh; } .dial .pin { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(var(--bar) + 34px); }
-  .dial .pin > p { margin: 0; font-size: 22px; } .dial .n { font-size: clamp(120px, 17vw, 236px); line-height: .82; letter-spacing: -.05em; margin-top: 7vh; background: linear-gradient(#f8ece9 30%, #c98b7d); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .08em; font-variant-numeric: tabular-nums; }
-  .dial .n, .dial .what { transition: opacity .2s, transform .2s; will-change: opacity, transform; } .dial .swap .n, .dial .swap .what { opacity: 0; transform: translateY(var(--way, 14px)); } .dial .what { margin-top: 26px; } .dial .what .tag { font-size: 18px; padding: 5px 11px 6px; } .dial .what p { margin: 18px auto 0; color: var(--muted); font-size: 21px; max-width: 28ch; min-height: 3em; }
-  .dial .ticks { position: absolute; left: 50%; bottom: 0; height: 30vh; width: 0; } .dial .ticks i { position: absolute; bottom: 0; left: 0; width: 1px; height: 100%; background: linear-gradient(var(--ink), rgba(242, 227, 224, .12)); transform-origin: 0 100%; will-change: transform; }
+  .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 16px; min-height: 300px; } .case .txt { padding: 24px 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; } .case .pic .orb text { font-size: 18px; } .case.flip .txt { order: 2; }
+  .dial { height: 340svh; } .dial .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(var(--bar) + 28px); }
+  .dial .pin > p { margin: 0; font-size: 20px; } .dial .n { font-size: clamp(92px, 10.5vw, 150px); line-height: .86; letter-spacing: -.045em; margin-top: 9vh; background: linear-gradient(#f8ece9 30%, #c98b7d); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .08em; font-variant-numeric: tabular-nums; }
+  .dial .n, .dial .what { transition: opacity .2s, transform .2s; will-change: opacity, transform; } .dial .swap .n, .dial .swap .what { opacity: 0; transform: translateY(var(--way, 14px)); } .dial .what { margin-top: 20px; } .dial .what .tag { font-size: 17px; padding: 4px 10px 5px; } .dial .what p { margin: 14px auto 0; color: var(--muted); font-size: 19px; max-width: 28ch; min-height: 3em; }
+  .dial .ticks { position: absolute; left: 50%; bottom: 0; height: 42vh; width: 0; } .dial .ticks i { position: absolute; bottom: 0; left: 0; width: 1px; height: 100%; background: linear-gradient(var(--ink), rgba(242, 227, 224, .12)); transform-origin: 0 100%; will-change: transform; }
   .orbit { border-top: 1px solid var(--line); overflow: hidden; } .orbit .art { min-width: 0; }
   .orbit + .list { border-top: 1px solid var(--line); }
-  .show { display: grid; grid-template-columns: 340px minmax(0, 1fr); } .pick button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 25px 32px 26px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 24px; letter-spacing: -.01em; text-align: left; position: relative; }
-  .pick button:last-child { border: none; } .pick button small { font-size: 18px; opacity: 0; transition: opacity .3s; } .pick button:hover { color: var(--ink); } .pick [aria-pressed=true] { color: var(--ink); background: linear-gradient(90deg, rgba(255, 106, 51, .3), transparent); } .pick [aria-pressed=true] small { opacity: 1; }
-  .panel { padding: 32px 40px 36px; border-left: 1px solid var(--line); min-width: 0; background: radial-gradient(90% 100% at 100% 0, rgba(224, 70, 29, .5), transparent 72%); } .panel p { margin: 0; } .panel .use { color: var(--muted); font-size: 19px; }
-  .panel .num { font-size: clamp(110px, 15.5vw, 208px); line-height: .92; letter-spacing: -.055em; margin: 14px 0 38px -6px; font-variant-numeric: tabular-nums; white-space: nowrap; } .panel .num small { font-size: 34px; letter-spacing: -.01em; margin-left: 26px; color: var(--rose); }
+  .show { display: grid; grid-template-columns: 300px minmax(0, 1fr); } .pick { display: flex; flex-direction: column; } .pick button { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 32px 16px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 20px; letter-spacing: -.01em; text-align: left; position: relative; }
+  .pick button:last-child { border: none; } .pick button small { font-size: 16px; opacity: 0; transition: opacity .3s; } .pick button:hover { color: var(--ink); } .pick [aria-pressed=true] { color: var(--ink); background: linear-gradient(90deg, rgba(255, 106, 51, .3), transparent); } .pick [aria-pressed=true] small { opacity: 1; }
+  .panel { padding: 24px 32px 26px; border-left: 1px solid var(--line); min-width: 0; background: radial-gradient(90% 100% at 100% 0, rgba(224, 70, 29, .5), transparent 72%); } .panel p { margin: 0; } .panel .use { color: var(--muted); font-size: 18px; }
+  .panel .num { font-size: clamp(76px, 8.2vw, 116px); line-height: 1; letter-spacing: -.045em; margin: 6px 0 20px -4px; font-variant-numeric: tabular-nums; white-space: nowrap; } .panel .num small { font-size: 25px; letter-spacing: -.01em; margin-left: 18px; color: var(--rose); }
   .lane { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 10px; font-size: 18px; } .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; } .lane span { font-variant-numeric: tabular-nums; }
-  .lane i { height: 46px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-  .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 38px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
+  .lane i { height: 32px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 24px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
   .snip { margin: 24px 0 0; } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
-  .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 40px 32px 44px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 60px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
-  .money label { display: block; font-size: 19px; color: var(--muted); } .money label + label { margin-top: 52px; } .money output { float: right; color: var(--ink); font-size: 27px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 20px; }
-  .cash { font-size: clamp(72px, 9.6vw, 136px); letter-spacing: -.045em; line-height: .9; font-variant-numeric: tabular-nums; margin-left: -4px; }
-  .end { position: relative; text-align: center; padding: 200px 20px 210px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 54px; font-size: 25px; }
+  .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 26px 32px 28px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 28px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
+  .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
+  .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
+  .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
   @media (max-width: 1080px) { .hero .main, .hero .say1 { left: 20px; } }
   @media (max-width: 860px) {
-    .hero .x { top: 42%; } .hero .y { left: 72%; } #cube { left: 72%; top: 42%; width: 360px; height: 360px; margin: -180px 0 0 -180px; } .hero .say1 { bottom: calc(58% + 14px); font-size: 18px; max-width: 15ch; } .hero .main { top: calc(42% + 90px); right: 20px; } .hero .under { display: none; }
-    .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .dial { height: 340svh; } .dial .n { margin-top: 5vh; }
+    .hero .x { top: 42%; } .hero .y { left: 72%; } #ball { left: 72%; top: 42%; width: 290px; height: 290px; margin: -145px 0 0 -145px; } .hero .say1 { bottom: calc(58% + 14px); font-size: 18px; max-width: 15ch; } .hero .main { top: calc(42% + 90px); right: 20px; } .hero .under { display: none; }
+    .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; } .dial { height: 300svh; } .dial .n { margin-top: 8vh; }
     .orbit .art { width: 170%; margin-left: -35%; }
-    .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 15px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 92px; } .panel .num small { font-size: 25px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .money > div { padding: 30px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 130px 20px; }
+    .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .money > div { padding: 22px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 80px 20px; }
   }
 </style>
 
@@ -336,35 +336,35 @@ if (U) {
 }</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   
-  <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2e3e0" stop-opacity=".62"/><stop offset="1" stop-color="#f2e3e0" stop-opacity=".24"/></linearGradient>
-  <linearGradient id="gL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#c9aea7" stop-opacity=".46"/><stop offset="1" stop-color="#c9aea7" stop-opacity=".12"/></linearGradient>
-  <linearGradient id="gR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#8f746d" stop-opacity=".5"/><stop offset="1" stop-color="#8f746d" stop-opacity=".14"/></linearGradient>
-  <linearGradient id="hT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a6a" stop-opacity=".62"/><stop offset="1" stop-color="#ff9a6a" stop-opacity=".24"/></linearGradient>
-  <linearGradient id="hL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#e2532a" stop-opacity=".46"/><stop offset="1" stop-color="#e2532a" stop-opacity=".12"/></linearGradient>
-  <linearGradient id="hR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#8a2a12" stop-opacity=".5"/><stop offset="1" stop-color="#8a2a12" stop-opacity=".14"/></linearGradient>
-  <linearGradient id="bT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a80" stop-opacity=".62"/><stop offset="1" stop-color="#ff8a80" stop-opacity=".24"/></linearGradient>
-  <linearGradient id="bL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#c9262c" stop-opacity=".46"/><stop offset="1" stop-color="#c9262c" stop-opacity=".12"/></linearGradient>
-  <linearGradient id="bR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#6e0f16" stop-opacity=".5"/><stop offset="1" stop-color="#6e0f16" stop-opacity=".14"/></linearGradient>
-  <linearGradient id="oT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fe8bd" stop-opacity=".62"/><stop offset="1" stop-color="#9fe8bd" stop-opacity=".24"/></linearGradient>
-  <linearGradient id="oL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#3f9b6b" stop-opacity=".46"/><stop offset="1" stop-color="#3f9b6b" stop-opacity=".12"/></linearGradient>
-  <linearGradient id="oR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#1d5a3b" stop-opacity=".5"/><stop offset="1" stop-color="#1d5a3b" stop-opacity=".14"/></linearGradient>
+  <linearGradient id="gT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#f2e3e0" stop-opacity=".5"/><stop offset="1" stop-color="#8f746d" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="gL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#8f746d" stop-opacity=".3"/><stop offset="1" stop-color="#8f746d" stop-opacity=".06"/></linearGradient>
+  <radialGradient id="gC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#f2e3e0" stop-opacity=".95"/><stop offset="1" stop-color="#f2e3e0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#ff9a6a" stop-opacity=".5"/><stop offset="1" stop-color="#a8351a" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="hL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#a8351a" stop-opacity=".3"/><stop offset="1" stop-color="#a8351a" stop-opacity=".06"/></linearGradient>
+  <radialGradient id="hC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff9a6a" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a6a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#8e161d" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="bL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#8e161d" stop-opacity=".3"/><stop offset="1" stop-color="#8e161d" stop-opacity=".06"/></linearGradient>
+  <radialGradient id="bC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff8a80" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a80" stop-opacity="0"/></radialGradient>
+  <linearGradient id="oT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#9fe8bd" stop-opacity=".5"/><stop offset="1" stop-color="#24704a" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="oL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#24704a" stop-opacity=".3"/><stop offset="1" stop-color="#24704a" stop-opacity=".06"/></linearGradient>
+  <radialGradient id="oC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#9fe8bd" stop-opacity=".95"/><stop offset="1" stop-color="#9fe8bd" stop-opacity="0"/></radialGradient>
   <radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient>
 </defs></svg>
-<style>.iso .t { fill: url(#gT); } .iso .l { fill: url(#gL); } .iso .r { fill: url(#gR); } .iso.hot .t { fill: url(#hT); } .iso.hot .l { fill: url(#hL); } .iso.hot .r { fill: url(#hR); } .iso.bad .t { fill: url(#bT); } .iso.bad .l { fill: url(#bL); } .iso.bad .r { fill: url(#bR); } .iso.ok .t { fill: url(#oT); } .iso.ok .l { fill: url(#oL); } .iso.ok .r { fill: url(#oR); } .iso .k { fill: rgba(24, 9, 6, .82); stroke: none; }</style>
+<style>.orb .t .f { fill: url(#gT); } .orb .l .f { fill: url(#gL); } .orb .c { fill: url(#gC); } .orb.hot .t .f { fill: url(#hT); } .orb.hot .l .f { fill: url(#hL); } .orb.hot .c { fill: url(#hC); } .orb.bad .t .f { fill: url(#bT); } .orb.bad .l .f { fill: url(#bL); } .orb.bad .c { fill: url(#bC); } .orb.ok .t .f { fill: url(#oT); } .orb.ok .l .f { fill: url(#oL); } .orb.ok .c { fill: url(#oC); } </style>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=9c9e136041" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>AgnesKernel</a>
+  <a class="brand" href="index.html?v=4c00834723" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-28 12 12)" d="M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0"/></svg>AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="index.html?v=9c9e136041" aria-current="page">Home</a>
+    <a href="index.html?v=4c00834723" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=9c9e136041#runs">Runs</a>
+    <a href="runs/24/index.html?v=4c00834723#runs">Runs</a>
 
-    <a href="board/index.html?v=9c9e136041">Board</a>
+    <a href="board/index.html?v=4c00834723">Board</a>
 
-    <a href="lab/index.html?v=9c9e136041">Break it</a>
+    <a href="lab/index.html?v=4c00834723">Break it</a>
 
-    <a href="proof/index.html?v=9c9e136041">Proof</a>
+    <a href="proof/index.html?v=4c00834723">Proof</a>
 
   </nav>
   
@@ -373,38 +373,38 @@ if (U) {
 
 
 <main>
-<section class="hero" data-light="1"><i class="x"></i><i class="y"></i><svg id="cube" viewBox="-320 -320 640 640" aria-hidden="true"></svg>
+<section class="hero" data-light="1"><i class="x"></i><i class="y"></i><svg id="ball" viewBox="-240 -240 480 480" aria-hidden="true"><circle class="glass" r="118"/><path class="back" id="back"/><circle class="core" r="46"/><path class="front" id="front"/></svg>
   <p class="say1">AI rewrites your slow maths.</p>
   <div class="main"><h1 class="show-h1">Faster code<br>you can trust</h1>
   <a class="big-btn go" id="go" href="#ready">See results</a></div>
   <p class="under">We only keep what passes every test.</p>
 </section>
 
-<section class="sec" data-light="1.15">
+<section class="sec" data-light=".78">
   <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
   
   <div class="case plate corner" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h3 class="show-h3">Your computer sits idle</h3><p>Most of the original code uses one core. The others wait.</p></div>
-  <div class="pic"><svg class="art" viewBox="0 0 520 440" role="img" aria-label="Your computer sits idle"><path class="axis" d="M260 20V420M30 220H490"/>
-    <g class="iso dim" transform="translate(170 140)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(230 174)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(290 208)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(350 242)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(410 276)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(110 174)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso hot" transform="translate(170 208)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(230 242)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(290 276)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="iso dim" transform="translate(350 310)"><path class="k" d="M0 -31L26.8 -15.5V15.5L0 31L-26.8 15.5V-15.5Z"/><path class="t" d="M0 -31L26.8 -15.5L0 0L-26.8 -15.5Z"/><path class="l" d="M-26.8 -15.5L0 0V31L-26.8 15.5Z"/><path class="r" d="M26.8 -15.5L0 0V31L26.8 15.5Z"/></g><g class="lbl" transform="translate(330 96)"><rect width="74" height="22"/><text x="37.0" y="15.5" text-anchor="middle">Waiting</text></g><path class="dash" d="M330 107H292V150"/><g class="lbl" transform="translate(64 330)"><rect width="78" height="22"/><text x="39.0" y="15.5" text-anchor="middle">Working</text></g><path class="dash" d="M142 341H190V262"/>
+  <div class="pic"><svg class="art" viewBox="20 32 480 376" role="img" aria-label="Your computer sits idle"><path class="axis" d="M260 20V420M30 220H490"/>
+    <g class="orb dim" transform="translate(170 140)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(230 174)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(290 208)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(350 242)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(410 276)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(110 174)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb hot" transform="translate(170 208)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(230 242)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(290 276)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="orb dim" transform="translate(350 310)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-27 0A27 27 0 0 1 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 1 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 1 27 0M-27 0A27 14.0 0 0 1 27 0M-27 0A27 21.6 0 0 1 27 0"/></g><g class="l"><path class="k" d="M-27 0A27 27 0 0 0 27 0Z"/><path class="f" d="M-27 0A27 27 0 0 0 27 0"/><path class="s" d="M-27 0A27 5.4 0 0 0 27 0M-27 0A27 14.0 0 0 0 27 0M-27 0A27 21.6 0 0 0 27 0"/></g></g><circle class="c" r="11.3"/></g><g class="lbl" transform="translate(330 96)"><rect width="74" height="22"/><text x="37.0" y="15.5" text-anchor="middle">Waiting</text></g><path class="dash" d="M330 107H292V150"/><g class="lbl" transform="translate(64 330)"><rect width="78" height="22"/><text x="39.0" y="15.5" text-anchor="middle">Working</text></g><path class="dash" d="M142 341H190V262"/>
     
   </svg></div></div><div class="case plate corner flip" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">02</span></span><h3 class="show-h3">AI code can be wrong</h3><p>It runs. It looks right. The answers are off.</p></div>
-  <div class="pic"><svg class="art" viewBox="0 0 520 440" role="img" aria-label="AI code can be wrong"><path class="axis" d="M260 20V420M30 220H490"/>
-    <circle class="dash" cx="190" cy="236" r="118"/><path class="wire" d="M190 236L372 131"/><g class="iso " transform="translate(190 236)"><path class="k" d="M0 -56L48.5 -28.0V28.0L0 56L-48.5 28.0V-28.0Z"/><path class="t" d="M0 -56L48.5 -28.0L0 0L-48.5 -28.0Z"/><path class="l" d="M-48.5 -28.0L0 0V56L-48.5 28.0Z"/><path class="r" d="M48.5 -28.0L0 0V56L48.5 28.0Z"/><text transform="matrix(.866 -.5 0 1 5.6 21.3)">Original</text></g><g class="iso bad" transform="translate(404 112)"><path class="k" d="M0 -44L38.1 -22.0V22.0L0 44L-38.1 22.0V-22.0Z"/><path class="t" d="M0 -44L38.1 -22.0L0 0L-38.1 -22.0Z"/><path class="l" d="M-38.1 -22.0L0 0V44L-38.1 22.0Z"/><path class="r" d="M38.1 -22.0L0 0V44L38.1 22.0Z"/><text transform="matrix(.866 -.5 0 1 4.4 16.7)">AI</text></g><circle class="halo" cx="292" cy="177" r="15.600000000000001"/><circle class="pulse" cx="292" cy="177" r="6"/><g class="lbl" transform="translate(52 384)"><rect width="110" height="22"/><text x="55.0" y="15.5" text-anchor="middle">Answers differ</text></g><path class="dash" d="M162 395H222L262 340"/>
+  <div class="pic"><svg class="art" viewBox="20 32 480 376" role="img" aria-label="AI code can be wrong"><path class="axis" d="M260 20V420M30 220H490"/>
+    <circle class="dash" cx="190" cy="236" r="118"/><path class="wire" d="M190 236L372 131"/><g class="orb " transform="translate(190 236)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-49 0A49 49 0 0 1 49 0Z"/><path class="f" d="M-49 0A49 49 0 0 1 49 0"/><path class="s" d="M-49 0A49 6.9 0 0 1 49 0M-49 0A49 16.7 0 0 1 49 0M-49 0A49 26.5 0 0 1 49 0M-49 0A49 35.8 0 0 1 49 0M-49 0A49 43.6 0 0 1 49 0"/></g><g class="l"><path class="k" d="M-49 0A49 49 0 0 0 49 0Z"/><path class="f" d="M-49 0A49 49 0 0 0 49 0"/><path class="s" d="M-49 0A49 6.9 0 0 0 49 0M-49 0A49 16.7 0 0 0 49 0M-49 0A49 26.5 0 0 0 49 0M-49 0A49 35.8 0 0 0 49 0M-49 0A49 43.6 0 0 0 49 0"/></g></g><circle class="c" r="20.6"/><text y="69" text-anchor="middle">Original</text></g><g class="orb bad" transform="translate(404 112)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-39 0A39 39 0 0 1 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 1 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 1 39 0M-39 0A39 13.3 0 0 1 39 0M-39 0A39 21.1 0 0 1 39 0M-39 0A39 28.5 0 0 1 39 0M-39 0A39 34.7 0 0 1 39 0"/></g><g class="l"><path class="k" d="M-39 0A39 39 0 0 0 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 0 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 0 39 0M-39 0A39 13.3 0 0 0 39 0M-39 0A39 21.1 0 0 0 39 0M-39 0A39 28.5 0 0 0 39 0M-39 0A39 34.7 0 0 0 39 0"/></g></g><circle class="c" r="16.4"/><text y="59" text-anchor="middle">AI</text></g><circle class="halo" cx="292" cy="177" r="15.600000000000001"/><circle class="pulse" cx="292" cy="177" r="6"/><g class="lbl" transform="translate(52 384)"><rect width="118" height="22"/><text x="59.0" y="15.5" text-anchor="middle">Answers differ</text></g><path class="dash" d="M170 395H226L262 340"/>
     
   </svg></div></div><div class="case plate corner" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">03</span></span><h3 class="show-h3">Fast can be fake</h3><p>Some code is only quick because it skips the work.</p></div>
-  <div class="pic"><svg class="art" viewBox="0 0 520 440" role="img" aria-label="Fast can be fake"><path class="axis" d="M260 20V420M30 220H490"/>
-    <path class="wire" d="M92 290L428 96"/><g class="iso " transform="translate(110 290)"><path class="k" d="M0 -44L38.1 -22.0V22.0L0 44L-38.1 22.0V-22.0Z"/><path class="t" d="M0 -44L38.1 -22.0L0 0L-38.1 -22.0Z"/><path class="l" d="M-38.1 -22.0L0 0V44L-38.1 22.0Z"/><path class="r" d="M38.1 -22.0L0 0V44L38.1 22.0Z"/><text transform="matrix(.866 -.5 0 1 4.4 16.7)">Start</text></g><g class="iso dim" transform="translate(262 202)"><path class="k" d="M0 -44L38.1 -22.0V22.0L0 44L-38.1 22.0V-22.0Z"/><path class="t" d="M0 -44L38.1 -22.0L0 0L-38.1 -22.0Z"/><path class="l" d="M-38.1 -22.0L0 0V44L-38.1 22.0Z"/><path class="r" d="M38.1 -22.0L0 0V44L38.1 22.0Z"/><text transform="matrix(.866 -.5 0 1 4.4 16.7)">Work</text></g><g class="iso " transform="translate(414 114)"><path class="k" d="M0 -44L38.1 -22.0V22.0L0 44L-38.1 22.0V-22.0Z"/><path class="t" d="M0 -44L38.1 -22.0L0 0L-38.1 -22.0Z"/><path class="l" d="M-38.1 -22.0L0 0V44L-38.1 22.0Z"/><path class="r" d="M38.1 -22.0L0 0V44L38.1 22.0Z"/><text transform="matrix(.866 -.5 0 1 4.4 16.7)">End</text></g><path class="hotline" stroke-dasharray="5 5" d="M110 240C130 120 300 30 400 72"/><circle class="halo" cx="232" cy="99" r="15.600000000000001"/><circle class="pulse" cx="232" cy="99" r="6"/><g class="lbl" transform="translate(178 40)"><rect width="126" height="22"/><text x="63.0" y="15.5" text-anchor="middle">Skipped the work</text></g>
+  <div class="pic"><svg class="art" viewBox="20 32 480 376" role="img" aria-label="Fast can be fake"><path class="axis" d="M260 20V420M30 220H490"/>
+    <path class="wire" d="M92 290L428 96"/><g class="orb " transform="translate(110 290)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-39 0A39 39 0 0 1 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 1 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 1 39 0M-39 0A39 13.3 0 0 1 39 0M-39 0A39 21.1 0 0 1 39 0M-39 0A39 28.5 0 0 1 39 0M-39 0A39 34.7 0 0 1 39 0"/></g><g class="l"><path class="k" d="M-39 0A39 39 0 0 0 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 0 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 0 39 0M-39 0A39 13.3 0 0 0 39 0M-39 0A39 21.1 0 0 0 39 0M-39 0A39 28.5 0 0 0 39 0M-39 0A39 34.7 0 0 0 39 0"/></g></g><circle class="c" r="16.4"/><text y="59" text-anchor="middle">Start</text></g><g class="orb dim" transform="translate(262 202)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-39 0A39 39 0 0 1 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 1 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 1 39 0M-39 0A39 13.3 0 0 1 39 0M-39 0A39 21.1 0 0 1 39 0M-39 0A39 28.5 0 0 1 39 0M-39 0A39 34.7 0 0 1 39 0"/></g><g class="l"><path class="k" d="M-39 0A39 39 0 0 0 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 0 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 0 39 0M-39 0A39 13.3 0 0 0 39 0M-39 0A39 21.1 0 0 0 39 0M-39 0A39 28.5 0 0 0 39 0M-39 0A39 34.7 0 0 0 39 0"/></g></g><circle class="c" r="16.4"/><text y="59" text-anchor="middle">Work</text></g><g class="orb " transform="translate(414 114)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-39 0A39 39 0 0 1 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 1 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 1 39 0M-39 0A39 13.3 0 0 1 39 0M-39 0A39 21.1 0 0 1 39 0M-39 0A39 28.5 0 0 1 39 0M-39 0A39 34.7 0 0 1 39 0"/></g><g class="l"><path class="k" d="M-39 0A39 39 0 0 0 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 0 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 0 39 0M-39 0A39 13.3 0 0 0 39 0M-39 0A39 21.1 0 0 0 39 0M-39 0A39 28.5 0 0 0 39 0M-39 0A39 34.7 0 0 0 39 0"/></g></g><circle class="c" r="16.4"/><text y="59" text-anchor="middle">End</text></g><path class="hotline" stroke-dasharray="5 5" d="M110 240C130 120 300 30 400 72"/><circle class="halo" cx="232" cy="99" r="15.600000000000001"/><circle class="pulse" cx="232" cy="99" r="6"/><g class="lbl" transform="translate(178 40)"><rect width="138" height="22"/><text x="69.0" y="15.5" text-anchor="middle">Skipped the work</text></g>
   </svg></div></div>
-  <div style="height:90px"></div>
+  <div style="height:44px"></div>
 </section>
 
 <section class="sec dial" id="dial" data-light=".7"><div class="pin"><p>From slow code <em>to code you can use</em></p>
   <div class="n" id="dn">01</div><div class="what"><span class="tag" id="dt">Write</span><p id="dp">AI writes new versions of your code.</p></div>
   <div class="ticks" id="ticks" aria-hidden="true"></div></div></section>
 
-<section class="sec" data-light=".75">
+<section class="sec" data-light=".62">
   <div class="head corner" data-in><div><span class="tag">The checks</span><h2 class="show-h2">Five checks. <em>No shortcuts.</em></h2></div></div>
-  <div class="orbit"><svg class="art" viewBox="0 0 1200 520" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
+  <div class="orbit"><svg class="art" viewBox="0 60 1200 410" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
     <circle cx="600" cy="430" r="380" fill="url(#ember)"/><circle class="hotline" cx="600" cy="330" r="372" opacity=".8"/><circle class="hotline" cx="600" cy="430" r="246" opacity=".8"/><path class="axis" d="M0 260H1200M600 0V520"/>
     
     <path class="wire" id="ray1" d="M600 260L392 96" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="3.1s" repeatCount="indefinite" path="M392 96L600 260"/></circle><g class="lbl" transform="translate(334 74)"><rect width="58" height="22"/><text x="29.0" y="15.5" text-anchor="middle">Safety</text></g>
@@ -412,7 +412,7 @@ if (U) {
     <path class="wire" id="ray3" d="M600 260L820 108" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="4.1s" repeatCount="indefinite" path="M820 108L600 260"/></circle><g class="lbl" transform="translate(820 86)"><rect width="66" height="22"/><text x="33.0" y="15.5" text-anchor="middle">Memory</text></g>
     <path class="wire" id="ray4" d="M600 260L938 246" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="4.6s" repeatCount="indefinite" path="M938 246L600 260"/></circle><g class="lbl" transform="translate(938 235)"><rect width="54" height="22"/><text x="27.0" y="15.5" text-anchor="middle">Speed</text></g>
     <path class="wire" id="ray5" d="M600 260L716 432" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="5.1s" repeatCount="indefinite" path="M716 432L600 260"/></circle><g class="lbl" transform="translate(696 432)"><rect width="74" height="22"/><text x="37.0" y="15.5" text-anchor="middle">A person</text></g>
-    <g class="iso hot" transform="translate(600 260)"><path class="k" d="M0 -40L34.6 -20.0V20.0L0 40L-34.6 20.0V-20.0Z"/><path class="t" d="M0 -40L34.6 -20.0L0 0L-34.6 -20.0Z"/><path class="l" d="M-34.6 -20.0L0 0V40L-34.6 20.0Z"/><path class="r" d="M34.6 -20.0L0 0V40L34.6 20.0Z"/></g></svg></div>
+    <g class="orb hot" transform="translate(600 260)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g></svg></div>
   <div class="rows spot list">
     
     <div><span><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span></span><div><h3 class="show-h3">Safety</h3><p>We read the code before we run it. If it asks for anything maths does not need, it never runs.</p></div></div>
@@ -424,7 +424,7 @@ if (U) {
 </section>
 
 
-<section class="sec" id="ready" data-light="1">
+<section class="sec" id="ready" data-light=".68">
   <div class="head corner" data-in><div><span class="tag">Results</span><h2 class="show-h2">Ready to use. <em>Already checked.</em></h2></div></div>
   <div class="show"><div class="pick" id="pick" role="group" aria-label="Kernel"></div>
     <div class="panel">
@@ -435,10 +435,10 @@ if (U) {
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=9c9e136041">All numbers</a></p>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=4c00834723">All numbers</a></p>
 </section>
 
-<section class="sec" data-light="1.1">
+<section class="sec" data-light=".68">
   <div class="head corner" data-in><div><span class="tag">Savings</span><h2 class="show-h2">What could <em>you save?</em></h2></div></div>
   <div class="money"><div>
     <label>Yearly computing bill <output id="bo"></output><input id="bill" type="range" min="10000" max="1000000" step="10000" value="200000"></label>
@@ -447,13 +447,13 @@ if (U) {
 </section>
 
 
-<section class="sec end" data-light="1.2"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
+<section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=9c9e136041" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=4c00834723" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".95"><div><a class="brand" href="index.html?v=9c9e136041"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=4c00834723"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-28 12 12)" d="M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0"/></svg>AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -462,15 +462,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=9c9e136041" aria-current="page">Home</a>
+    <a href="index.html?v=4c00834723" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=9c9e136041#runs">Runs</a>
+    <a href="runs/24/index.html?v=4c00834723#runs">Runs</a>
 
-    <a href="board/index.html?v=9c9e136041">Board</a>
+    <a href="board/index.html?v=4c00834723">Board</a>
 
-    <a href="lab/index.html?v=9c9e136041">Break it</a>
+    <a href="lab/index.html?v=4c00834723">Break it</a>
 
-    <a href="proof/index.html?v=9c9e136041">Proof</a>
+    <a href="proof/index.html?v=4c00834723">Proof</a>
 </div></footer>
 
 <script>{
@@ -512,6 +512,7 @@ function look() {
 }
 for (const g of spots) { g.addEventListener("pointerover", (e) => { const r = [...g.children].find((c) => c.contains(e.target)); if (r) { held = g; for (const c of g.children) c.classList.toggle("on", c === r); } }); g.addEventListener("pointerleave", () => { held = null; look(); }); }
 addEventListener("scroll", look, {passive: true}); addEventListener("resize", look); look();
+const shown = new ResizeObserver(look); for (const g of spots) shown.observe(g);   // a tab that has just been opened
 // ---- light under the pointer
 document.querySelectorAll(".plate").forEach((p) => p.addEventListener("pointermove", (e) => { const b = p.getBoundingClientRect(); p.style.setProperty("--mx", e.clientX - b.left + "px"); p.style.setProperty("--my", e.clientY - b.top + "px"); }));
 }</script>
@@ -600,24 +601,23 @@ function dialTurn(k) {
   ticks.forEach((t, i) => { const d = i - 10 - off, big = (i - 10) % 5 === 0 && i >= 10 && i <= 30, a = Math.exp(-d * d / 42);
     t.style.transform = `translateX(${(d * GAP).toFixed(2)}px) scaleY(${(.06 + .74 * a + (big ? .2 * Math.exp(-d * d / 3) : 0)).toFixed(4)})`; t.style.opacity = (big ? .35 + .65 * Math.exp(-d * d / 4) : .16 + .3 * a).toFixed(3); });
 }
-// ---- the cube: a slowly turning box, one arrow per corner; it leans towards the pointer
-const NS = "http://www.w3.org/2000/svg", V = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
-const E = V.flatMap((a, i) => V.map((b, j) => [i, j]).filter(([, j]) => j > i && V[i].filter((x, q) => x !== V[j][q]).length === 1));
-const F = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
-const add = (cls, fill) => { const e = document.createElementNS(NS, "path"); if (cls) e.setAttribute("class", cls); if (fill) e.setAttribute("fill", fill); $("cube").append(e); return e; };
-const rays = V.map(() => add("ray")), faces = F.map((f, i) => add("", `url(#g${"RLTLRL"[i]})`)), edges = E.map(() => add("")); faces.forEach((f) => f.setAttribute("stroke", "none"));
-const LEN = [2.6, 4.3, 3.3, 2.4, 4.6, 3, 3.8, 3.1]; let px = 0, py = 0, tx = 0, ty = 0;
+// ---- the ball of thread: twisted lines turning slowly; the far side is fainter; it leans towards the pointer
+const THREADS = 30, DOTS = 34, SIZE = 118; let px = 0, py = 0, tx = 0, ty = 0;
 addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive: true});
 function turn(t) {
-  const a = .785 + t * .11 + px * .7, b = .6 + .06 * Math.sin(t * .23) + py * .5, S = 40;
-  const P = ([x, y, z]) => { const X = x * Math.cos(a) + z * Math.sin(a), Z = z * Math.cos(a) - x * Math.sin(a); return [X * S, (y * Math.cos(b) - Z * Math.sin(b)) * S, y * Math.sin(b) + Z * Math.cos(b)]; };
-  const q = V.map(P), far = q.reduce((m, v, i) => (v[2] < q[m][2] ? i : m), 0), f1 = (v) => v[0].toFixed(2) + " " + v[1].toFixed(2);
-  E.forEach(([i, j], n) => { edges[n].setAttribute("d", `M${f1(q[i])}L${f1(q[j])}`); edges[n].setAttribute("class", i === far || j === far ? "hid" : ""); });
-  F.forEach((f, n) => { const z = f.reduce((m, i) => m + q[i][2], 0) / 4; faces[n].setAttribute("d", "M" + f.map((i) => f1(q[i])).join("L") + "Z"); faces[n].setAttribute("fill-opacity", Math.max(0, Math.min(1, z * 2.4)).toFixed(3)); });
-  V.forEach((v, i) => {
-    const e = P(v.map((x) => x * LEN[i])), r = Math.hypot(e[0], e[1]) || 1, u = [e[0] / r, e[1] / r], w = (g) => `${(e[0] - 8 * (u[0] * .8 + g * u[1] * .6)).toFixed(2)} ${(e[1] - 8 * (u[1] * .8 - g * u[0] * .6)).toFixed(2)}`;
-    rays[i].setAttribute("d", `M${f1(q[i])}L${f1(e)}M${w(1)}L${f1(e)}L${w(-1)}`);
-  });
+  const b = .5 + .08 * Math.sin(t * .23) + py * .6, cb = Math.cos(b), sb = Math.sin(b), roll = -.5 + px * .5, cr = Math.cos(roll), sr = Math.sin(roll), wind = 1.25 + .35 * Math.sin(t * .17);
+  let front = "", back = "";
+  for (let i = 0; i < THREADS; i++) {
+    let last = 0;                                    // 1 = drawing in front, -1 = behind
+    for (let j = 0; j <= DOTS; j++) {
+      const v = Math.PI * (j / DOTS - .5), a = i / THREADS * 2 * Math.PI + t * .14 + px * .7 + wind * Math.sin(v), c = Math.cos(v) * SIZE;
+      const x = c * Math.cos(a), y0 = Math.sin(v) * SIZE, z0 = c * Math.sin(a), y = y0 * cb - z0 * sb, z = y0 * sb + z0 * cb, side = z >= 0 ? 1 : -1;
+      const at = (x * cr - y * sr).toFixed(1) + " " + (x * sr + y * cr).toFixed(1);
+      if (side === last) { if (side > 0) front += "L" + at; else back += "L" + at; }
+      else { if (last > 0) front += "L" + at; else if (last < 0) back += "L" + at; if (side > 0) front += "M" + at; else back += "M" + at; last = side; }
+    }
+  }
+  $("front").setAttribute("d", front); $("back").setAttribute("d", back);
 }
 const hero = document.querySelector(".hero"); let was = 0;
 function frame(now) {

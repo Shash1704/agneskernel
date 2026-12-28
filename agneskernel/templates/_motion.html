@@ -37,6 +37,7 @@ function look() {
 }
 for (const g of spots) { g.addEventListener("pointerover", (e) => { const r = [...g.children].find((c) => c.contains(e.target)); if (r) { held = g; for (const c of g.children) c.classList.toggle("on", c === r); } }); g.addEventListener("pointerleave", () => { held = null; look(); }); }
 addEventListener("scroll", look, {passive: true}); addEventListener("resize", look); look();
+const shown = new ResizeObserver(look); for (const g of spots) shown.observe(g);   // a tab that has just been opened
 // ---- light under the pointer
 document.querySelectorAll(".plate").forEach((p) => p.addEventListener("pointermove", (e) => { const b = p.getBoundingClientRect(); p.style.setProperty("--mx", e.clientX - b.left + "px"); p.style.setProperty("--my", e.clientY - b.top + "px"); }));
 }</script>

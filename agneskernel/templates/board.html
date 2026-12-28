@@ -9,14 +9,14 @@
 
 {% block style %}
 <style>
-  table.board { font-size: 18px; } table.board th { cursor: pointer; user-select: none; } table.sizes th, table.plain th { cursor: default; }
+  table.board { font-size: 17px; } table.board td { padding-top: 11px; padding-bottom: 11px; } table.board th { cursor: pointer; user-select: none; } table.sizes th, table.plain th { cursor: default; }
   table.board th[aria-sort="ascending"]::after { content: " ▲"; } table.board th[aria-sort="descending"]::after { content: " ▼"; }
-  table.board .speed { font-size: 38px; letter-spacing: -.03em; line-height: 1; } table.board .ci { font-size: 14px; color: var(--muted); margin-top: 3px; } table.board .note { font-size: 14px; color: var(--muted); min-width: 150px; } table.board td:last-child { white-space: normal; }
-  table.board .op { font-size: 23px; letter-spacing: -.012em; white-space: nowrap; }
-  table.sizes td.pt { text-align: center; font-variant-numeric: tabular-nums; border-left: 1px solid var(--line); padding: 13px 8px; } table.sizes td.pt b { font-weight: 400; font-size: 20px; } table.sizes td.pt.up { background: rgba(255, 106, 51, .2); } table.sizes td.pt.down { color: var(--faint); } table.sizes .ci { white-space: nowrap; font-size: 13px; }
-  .roof { padding: 32px; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .35); } .roof svg { width: 100%; height: auto; display: block; } .roof .say { margin-top: 18px; }
-  .calc { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); } .calc > div { padding: 32px; display: grid; gap: 18px; align-content: start; } .calc > div + div { border-left: 1px solid var(--line); align-content: space-between; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .5), transparent 75%); }
-  .calc label { display: grid; gap: 6px; font-size: 16px; color: var(--muted); } .calc input, .calc select { width: 100%; } .calc button { justify-self: start; padding: 13px 26px; } .calc .answer { font-size: clamp(44px, 5.4vw, 76px); line-height: 1; letter-spacing: -.035em; white-space: nowrap; } .calc .answer.loss { color: var(--bad); }
+  table.board .speed { font-size: 26px; letter-spacing: -.02em; line-height: 1; } table.board .ci { font-size: 14px; color: var(--muted); margin-top: 3px; } table.board .note { font-size: 14px; color: var(--muted); min-width: 150px; } table.board td:last-child { white-space: normal; }
+  table.board .op { font-size: 19px; letter-spacing: -.012em; white-space: nowrap; }
+  table.sizes td.pt { text-align: center; font-variant-numeric: tabular-nums; border-left: 1px solid var(--line); padding: 13px 8px; } table.sizes td.pt b { font-weight: 400; font-size: 18px; } table.sizes td.pt.up { background: rgba(255, 106, 51, .2); } table.sizes td.pt.down { color: var(--faint); } table.sizes .ci { white-space: nowrap; font-size: 13px; }
+  .roof { padding: 22px 32px; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .35); } .roof svg { width: 100%; height: auto; display: block; } .roof .say { margin-top: 18px; }
+  .calc { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); } .calc > div { padding: 22px 32px 24px; display: grid; gap: 13px; align-content: start; } .calc > div + div { border-left: 1px solid var(--line); align-content: space-between; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .5), transparent 75%); }
+  .calc label { display: grid; gap: 6px; font-size: 16px; color: var(--muted); } .calc input, .calc select { width: 100%; } .calc button { justify-self: start; padding: 13px 26px; } .calc .answer { font-size: clamp(34px, 3.4vw, 48px); line-height: 1; letter-spacing: -.025em; white-space: nowrap; } .calc .answer.loss { color: var(--bad); }
   .fine.pad { max-width: none; border-bottom: 1px solid var(--line); }
   @media (max-width: 860px) { .calc { grid-template-columns: minmax(0, 1fr); } .calc > div { padding: 24px 20px; } .calc > div + div { border-left: none; border-top: 1px solid var(--line); gap: 30px; } .roof { padding: 20px; } }
 </style>

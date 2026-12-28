@@ -7,9 +7,8 @@
 <title>Run #10 · AgnesKernel</title>
 <style>
   
-  @font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 100% 125%; font-display: swap;
-    src: url("../../assets/archivo-latin.woff2") format("woff2");
-    unicode-range: U+0000-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  @font-face { font-family: "Times UI"; font-weight: 400; src: local("Times New Roman"), local("TimesNewRomanPSMT"); size-adjust: 112%; }
+  @font-face { font-family: "Times UI"; font-weight: 700; src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"); size-adjust: 112%; }
   /* Ember palette, shared by every page: black to deep rust, warm white ink. Orange = our kernel / a win /
      the thing to press. Rose = second voice in headlines. Green and red only ever mean passed and failed. */
   :root {
@@ -21,7 +20,7 @@
     --hot: #ff6a33; --red: #ff5a5f; --amber: #f0c05a;
     --ok: #86d9a8; --ok-bg: rgba(134, 217, 168, .12); --bad: #ff9a94; --bad-bg: rgba(255, 70, 80, .14);
     --warn: #f0c05a; --warn-bg: rgba(240, 192, 90, .12);
-    --sans: Archivo, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --sans: "Times UI", "Times New Roman", Times, serif;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --r: 0px;
     --halftone: radial-gradient(circle, currentColor 1.4px, transparent 1.7px) 0 0 / 7px 7px;
@@ -45,7 +44,7 @@
   /* ---------- page ---------- */
   .page { max-width: 1480px; margin: 0 auto; padding: 4px 24px 32px; }
   .pagehead { display: flex; align-items: flex-start; gap: 14px; margin: 14px 0 22px; flex-wrap: wrap; }
-  .pagehead h1 { margin: 0; font-size: 28px; font-weight: 300; letter-spacing: -.01em; display: flex; align-items: center;
+  .pagehead h1 { margin: 0; font-size: 28px; font-weight: 300; letter-spacing: 0; display: flex; align-items: center;
                  gap: 12px; flex-wrap: wrap; }
   .pagehead .sub { color: var(--muted); font-size: 14px; margin-top: 3px; }
   .head-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -58,7 +57,7 @@
   .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--ink); }
   .card-title a, .card-title .more { color: var(--muted); font-size: 15px; }
   .card-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; margin-top: 8px; gap: 8px; }
-  .metric { font-size: 26px; font-weight: 300; letter-spacing: -.01em; line-height: 1.15; }
+  .metric { font-size: 26px; font-weight: 300; letter-spacing: 0; line-height: 1.15; }
   .metric { white-space: nowrap; }
   .metric small { font-size: 14px; color: var(--muted); margin-left: 4px; }
   .state { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin: 10px 0 2px; }
@@ -183,9 +182,9 @@
   /* ---------- night look: large light type, thin outlines, little else ---------- */
   .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .pagehead { padding: 16px 0 20px; }
-  .pagehead h1 { font-weight: 420; font-stretch: 112%; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.08; letter-spacing: -.025em; }
+  .pagehead h1 { font-weight: 420; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.08; letter-spacing: 0; }
   .pagehead .sub { font-size: 15px; margin-top: 8px; }
-  .metric { font-weight: 420; font-stretch: 112%; font-size: 30px; letter-spacing: -.02em; }
+  .metric { font-weight: 420; font-size: 30px; letter-spacing: 0; }
   .label, th { letter-spacing: 0; text-transform: none; font-size: 14px; color: var(--muted); }
   .section-title { font-size: 18px; color: var(--ink); margin: 34px 0 12px; }
   .navtabs { background: none; border: none; border-radius: 0; padding: 0; gap: 4px; }
@@ -228,14 +227,14 @@
   .topbar { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .72);
             backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .barin { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: 68px; padding: 0 24px; }
-  .brand { font-weight: 550; font-size: 18px; letter-spacing: -.035em; color: var(--ink); display: inline-flex; align-items: center; gap: 9px; justify-self: start; }
+  .brand { font-weight: 550; font-size: 18px; letter-spacing: -.016em; color: var(--ink); display: inline-flex; align-items: center; gap: 9px; justify-self: start; }
   .brand svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
   .brand:hover, .mainnav a:hover { text-decoration: none; }
-  .mainnav { display: flex; gap: 2px; font-size: 16px; letter-spacing: -.02em; }
+  .mainnav { display: flex; gap: 2px; font-size: 16px; letter-spacing: 0; }
   .mainnav a { padding: 10px 11px; color: var(--muted); }
   .mainnav a:hover, .mainnav a[aria-current] { color: var(--ink); }
   .mainnav a[aria-current] { font-weight: 600; box-shadow: inset 0 -1px 0 var(--orange); }
-  .btn.newrun, .cta { justify-self: end; font: 500 16px/1.3 var(--sans); letter-spacing: -.02em; color: var(--ink); background: none; border: none;
+  .btn.newrun, .cta { justify-self: end; font: 500 16px/1.3 var(--sans); letter-spacing: 0; color: var(--ink); background: none; border: none;
             border-bottom: 1px solid var(--ink); padding: 4px 0; display: inline-flex; gap: 14px; }
   .btn.newrun::after, .cta::after { content: "↗"; transition: transform .2s; }
   .btn.newrun:hover::after, .cta:hover::after { transform: translate(3px, -3px); } .cta:hover { text-decoration: none; }
@@ -244,9 +243,9 @@
   .navtabs { margin: 8px 0 14px -12px; }
   .on-runs .pagehead { display: none; }   /* the list of runs is not about the run in the heading */
   .navtabs a { font-size: 15px; }
-  .pagehead h1 { font-weight: 500; font-stretch: 100%; font-size: clamp(34px, 4vw, 54px); letter-spacing: -.043em; word-spacing: .06em; }
-  .metric { font-weight: 500; font-stretch: 100%; letter-spacing: -.045em; }
-  .section-title { font-weight: 500; font-size: 20px; letter-spacing: -.03em; }
+  .pagehead h1 { font-weight: 500; font-size: clamp(34px, 4vw, 54px); letter-spacing: -.019em; }
+  .metric { font-weight: 500; letter-spacing: -.020em; }
+  .section-title { font-weight: 500; font-size: 20px; letter-spacing: -.013em; }
   .card { border: 1px solid var(--line); }
   .card, .check { padding: 20px 22px; }
   .banner, pre, .editor-grid, .alert, button, .btn, select, input, textarea, .tabs, .tabs button, .roundpick, .chip { border-radius: 0; }
@@ -255,7 +254,7 @@
   select option { background: var(--solid); }
   button, .btn { font-size: 15px; padding: 10px 18px; }
   .graph .node rect { fill: rgba(12, 4, 3, .5); } .graph .chip rect, .graph .edge.repair + .chip rect { fill: var(--solid); } .graph .chip text { fill: #ffb596; }
-  .big-btn { display: inline-flex; align-items: center; gap: 26px; background: var(--orange); color: #1c0702; font: 600 18px/1.4 var(--sans); letter-spacing: -.02em;
+  .big-btn { display: inline-flex; align-items: center; gap: 26px; background: var(--orange); color: #1c0702; font: 600 18px/1.4 var(--sans); letter-spacing: 0;
              padding: 15px 22px; border: none; cursor: pointer; transition: background .15s, transform .15s cubic-bezier(.2,.8,.2,1); }
   .big-btn:hover { background: #ff8657; text-decoration: none; } .big-btn:active { transform: scale(.98); }
   .big-btn.two { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); } .big-btn.two:hover { background: var(--card-hi); }
@@ -264,11 +263,11 @@
     background: linear-gradient(var(--c), var(--c)) 0 0 / 9px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 9px,
                 linear-gradient(var(--c), var(--c)) 100% 0 / 9px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 9px; background-repeat: no-repeat; }
   .frame::after { transform: scaleY(-1); }
-  .tag { display: inline-block; border: 1px solid var(--line-2); padding: 3px 7px; font-size: 13px; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); }
-  .show-h1 { margin: 0; font-size: 72px; line-height: 1; font-weight: 500; letter-spacing: -.045em; word-spacing: .06em; text-wrap: balance; }
-  .show-h2 { margin: 0; font-size: 52px; line-height: 1.02; font-weight: 500; letter-spacing: -.043em; word-spacing: .06em; text-wrap: balance; }
+  .tag { display: inline-block; border: 1px solid var(--line-2); padding: 3px 7px; font-size: 13px; line-height: 1.2; letter-spacing: 0; color: var(--ink); }
+  .show-h1 { margin: 0; font-size: 72px; line-height: 1; font-weight: 500; letter-spacing: -.020em; text-wrap: balance; }
+  .show-h2 { margin: 0; font-size: 52px; line-height: 1.02; font-weight: 500; letter-spacing: -.019em; text-wrap: balance; }
   .show-h1 em, .show-h2 em { font-style: normal; color: var(--rose); }
-  .show-lead { color: var(--muted); font-size: 19px; line-height: 1.45; letter-spacing: -.015em; margin: 18px 0 0; max-width: 42ch; }
+  .show-lead { color: var(--muted); font-size: 19px; line-height: 1.45; letter-spacing: 0; margin: 18px 0 0; max-width: 42ch; }
   .fine { color: var(--muted); font-size: 15px; margin: 18px 0 0; max-width: 78ch; }
   .fine a, .show-lead a { text-decoration: underline; text-underline-offset: 3px; }
   .showpage { padding-top: 48px; padding-bottom: 96px; }
@@ -313,7 +312,7 @@
   .check.bad .step b { background: var(--bad-bg); border-color: rgba(255, 90, 95, .5); color: var(--bad); }
   .check.todo { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255, 106, 51, .2), 0 10px 40px rgba(255, 106, 51, .12); }
   .check.todo .step b { background: rgba(255, 106, 51, .2); border-color: var(--hot); color: #ffb596; }
-  .check .big { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
+  .check .big { font-size: 34px; font-weight: 300; letter-spacing: 0; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
   .check .big small { font-size: 15px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
   .check .say { color: var(--muted); font-size: 14px; }
   .check .foot { margin-top: auto; padding-top: 8px; font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
@@ -389,19 +388,19 @@
 <body>
 
 <header class="topbar"><div class="barin">
-  <a class="brand" href="../../index.html?v=44107a5e6d" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=a7acf5ab50" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=44107a5e6d">Home</a>
+    <a href="../../index.html?v=a7acf5ab50">Home</a>
 
-    <a href="../../runs/24/index.html?v=44107a5e6d#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=a7acf5ab50#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=44107a5e6d">Board</a>
+    <a href="../../board/index.html?v=a7acf5ab50">Board</a>
 
-    <a href="../../lab/index.html?v=44107a5e6d">Break it</a>
+    <a href="../../lab/index.html?v=a7acf5ab50">Break it</a>
 
-    <a href="../../proof/index.html?v=44107a5e6d">Proof</a>
+    <a href="../../proof/index.html?v=a7acf5ab50">Proof</a>
 
   </nav>
   
@@ -435,13 +434,13 @@
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/26/index.html?v=44107a5e6d" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=44107a5e6d" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=44107a5e6d" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=44107a5e6d" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=44107a5e6d" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=44107a5e6d" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=44107a5e6d" selected>
+      <option value="../../runs/26/index.html?v=a7acf5ab50" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=a7acf5ab50" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=a7acf5ab50" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=a7acf5ab50" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=a7acf5ab50" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=a7acf5ab50" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=a7acf5ab50" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -2561,7 +2560,7 @@ Rules (a violation means the kernel is rejected):
   <h2 class="section-title">Waiting for you</h2>
   <div class="review-cards">
     
-    <a class="card review-card" href="../../runs/10/index.html?v=44107a5e6d#review">
+    <a class="card review-card" href="../../runs/10/index.html?v=a7acf5ab50#review">
       <div class="card-title"><span>Run #10 · softmax</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg></div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">1.69×</span>
@@ -2583,8 +2582,8 @@ Rules (a violation means the kernel is rejected):
       <th class="num">time</th><th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     
-      <tr class="link" data-href="../../runs/26/index.html?v=44107a5e6d">
-        <td><a href="../../runs/26/index.html?v=44107a5e6d">Run #26 · gelu</a></td>
+      <tr class="link" data-href="../../runs/26/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/26/index.html?v=a7acf5ab50">Run #26 · gelu</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip ok sm">verified</span>
           </div></td>
@@ -2594,8 +2593,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:52</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/25/index.html?v=44107a5e6d">
-        <td><a href="../../runs/25/index.html?v=44107a5e6d">Run #25 · stencil5</a></td>
+      <tr class="link" data-href="../../runs/25/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/25/index.html?v=a7acf5ab50">Run #25 · stencil5</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2605,8 +2604,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:51</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/24/index.html?v=44107a5e6d">
-        <td><a href="../../runs/24/index.html?v=44107a5e6d">Run #24 · spmm_csr</a></td>
+      <tr class="link" data-href="../../runs/24/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/24/index.html?v=a7acf5ab50">Run #24 · spmm_csr</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">accuracy</span><span class="arrow">→</span><span class="chip warn sm">slower</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2616,8 +2615,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:48</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/23/index.html?v=44107a5e6d">
-        <td><a href="../../runs/23/index.html?v=44107a5e6d">Run #23 · softmax</a></td>
+      <tr class="link" data-href="../../runs/23/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/23/index.html?v=a7acf5ab50">Run #23 · softmax</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip ok sm">verified</span>
           </div></td>
@@ -2627,8 +2626,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:47</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/22/index.html?v=44107a5e6d">
-        <td><a href="../../runs/22/index.html?v=44107a5e6d">Run #22 · rmsnorm</a></td>
+      <tr class="link" data-href="../../runs/22/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/22/index.html?v=a7acf5ab50">Run #22 · rmsnorm</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">accuracy</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2638,8 +2637,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 05:06</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/19/index.html?v=44107a5e6d">
-        <td><a href="../../runs/19/index.html?v=44107a5e6d">Run #19 · layernorm</a></td>
+      <tr class="link" data-href="../../runs/19/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/19/index.html?v=a7acf5ab50">Run #19 · layernorm</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">accuracy</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2649,8 +2648,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 04:59</td>
       </tr>
     
-      <tr class="link current" data-href="../../runs/10/index.html?v=44107a5e6d">
-        <td><a href="../../runs/10/index.html?v=44107a5e6d">Run #10 · softmax</a></td>
+      <tr class="link current" data-href="../../runs/10/index.html?v=a7acf5ab50">
+        <td><a href="../../runs/10/index.html?v=a7acf5ab50">Run #10 · softmax</a></td>
         <td><span class="chip ">awaiting review</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip bad sm">compile</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>

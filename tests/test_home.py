@@ -76,9 +76,9 @@ def test_home_page_without_any_runs_still_shows_the_kernels(client):
     front = client.get("/").text
     assert 'href="/dashboard#start"' in front and "9.347" in front and 'load("${k.operator}")' in front
     assert "proven" not in html.lower() + front.lower()
-    assert "https://fonts" not in html                      # works offline: the font is bundled
-    font = client.get(re.search(r'src: url\("([^"]+)"\)', html)[1])
-    assert font.status_code == 200 and font.content[:4] == b"wOF2"
+    for page in (html, front):                              # works offline: the computer's own font, no download
+        assert "https://fonts" not in page and 'local("Times New Roman")' in page
+        assert not re.search(r"src:[^;]*url\(", page)
 
 
 def test_home_says_that_small_arrays_do_not_gain_only_where_that_was_measured(client, tmp_path, monkeypatch):

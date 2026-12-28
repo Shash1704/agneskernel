@@ -104,7 +104,7 @@ def test_linux_cpu_limit_stops_an_endless_loop(tmp_path):
     assert not r.ok and r.failure_type == "runtime" and ("SIGXCPU" in r.error or "SIGKILL" in r.error)
 
 
-@pytest.mark.parametrize("path", ["/", "/board", "/dashboard", "/static/archivo-latin.woff2"])
+@pytest.mark.parametrize("path", ["/", "/board", "/dashboard", "/static/theme.css"])
 def test_pages_cannot_be_framed_and_load_nothing_from_elsewhere(path):
     h = TestClient(server.app).get(path).headers
     csp = h["content-security-policy"]

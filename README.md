@@ -568,7 +568,7 @@ agneskernel/
   library.py       use an approved kernel in your program  sizes.py  from what array size it is faster
   home.py          the front page: numbers from the signed certificates, a run and the red team
   ui.py            highlighter, graph, heat map      templates/     home.html, run.html, board.html, ...
-  static/          theme.css (add-on), bundled Archivo font + its licence
+  static/          theme.css (add-on)
 demo/              exported runs (replayable offline) and demo.db, built from them (demo.py)
 docs/              generated snapshot served by GitHub Pages
 tests/             pytest suite (offline: fake client, fake benchmark where needed)

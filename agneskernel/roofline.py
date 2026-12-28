@@ -187,7 +187,7 @@ def _name_points(fig, ax, labels: list[tuple[str, float, float]], marks: list[tu
 
     if len(labels) <= 3:
         for text, x, y in labels:
-            ax.annotate(text, (x, y), textcoords="offset points", xytext=(7, 4), fontsize=7.5, color=INK)
+            ax.annotate(text, (x, y), textcoords="offset points", xytext=(7, 4), fontsize=8.4, color=INK)
         return
     fig.canvas.draw()
     px = fig.dpi / 72                                    # points -> pixels
@@ -200,10 +200,10 @@ def _name_points(fig, ax, labels: list[tuple[str, float, float]], marks: list[tu
                  for r in (10, 14, 18) for dx, dy in ((r, 0), (0, r), (-r, 0), (r, r), (-r, r), (r, -r), (-r, -r))]
         spot, box = next((b for b in boxes if not any(b[1].overlaps(t) for t in taken)), boxes[0])
         taken.append(box)
-        ax.annotate(str(n), (x, y), textcoords="offset points", xytext=spot, fontsize=8, fontweight="bold",
+        ax.annotate(str(n), (x, y), textcoords="offset points", xytext=spot, fontsize=8.96, fontweight="bold",
                     color=INK, ha="center", va="center", zorder=5)
     key = "\n".join(f"{n:>2}  {text}" for n, (text, _, _) in enumerate(labels, 1))
-    ax.text(1.02, 1.0, key, transform=ax.transAxes, va="top", fontsize=7.5, linespacing=1.9, color=INK,
+    ax.text(1.02, 1.0, key, transform=ax.transAxes, va="top", fontsize=8.4, linespacing=1.9, color=INK,
             family="monospace")
 
 
@@ -217,6 +217,9 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
+    # Same typeface as the pages; a computer without it draws the chart in DejaVu Serif.
+    matplotlib.rcParams.update({"font.family": ["Times New Roman", "DejaVu Serif"], "mathtext.fontset": "stix"})
 
     pts = [p for p in points if p.get("intensity", 0) > 0 and p.get("gflops", 0) > 0]
     xs = [p["intensity"] for p in pts] or [0.1]
@@ -254,12 +257,12 @@ def plot_svg(points: list[dict], peaks: Peaks, title: str = "") -> str:
     ax.set_yscale("log")
     ax.set_xlabel("arithmetic intensity (FLOP / byte)", color=INK)
     ax.set_ylabel("GFLOP/s", color=INK)
-    ax.set_title(title or f"Roofline, measured on {peaks.machine}", fontsize=9, color=INK)
+    ax.set_title(title or f"Roofline, measured on {peaks.machine}", fontsize=10.1, color=INK)
     ax.grid(True, which="both", color=INK, alpha=0.08)
-    ax.legend(fontsize=7, frameon=False, loc="upper left" if many else "lower right", labelcolor=INK)
+    ax.legend(fontsize=7.84, frameon=False, loc="upper left" if many else "lower right", labelcolor=INK)
     for s in ax.spines.values():
         s.set_color(INK)
-    ax.tick_params(colors=INK, labelsize=8)
+    ax.tick_params(colors=INK, labelsize=8.96)
     fig.tight_layout()
     if many:
         fig.subplots_adjust(right=0.78)

@@ -43,9 +43,8 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     assert re.search(r'href="\.\./\.\./index\.html\?v=[0-9a-f]{10}', page)
     assert 'class="cell"' in page and "Run #10" in page
     assert "read-only snapshot" in evidence and ">Start</a>" not in index       # nothing can be started here
-    assert 'src: url("assets/archivo-latin.woff2")' in index and 'url("../../assets/archivo-latin.woff2")' in page
-    assert (tmp_path / "assets/archivo-latin.woff2").stat().st_size > 10_000
-    assert (tmp_path / "assets/archivo-OFL.txt").exists()             # the licence travels with the font
+    for html in (index, page, proof, evidence):                       # the visitor's own font, no download
+        assert 'local("Times New Roman")' in html and "woff2" not in html
     for html in (index, page, proof, evidence):
         assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
         assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html

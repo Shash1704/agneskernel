@@ -15,9 +15,9 @@
   #cube .ray { opacity: .5; } #cube .hid { stroke-dasharray: 4 4; opacity: .45; }
   .hero .say { position: absolute; z-index: 3; left: 40px; top: calc(46% + 26px); }
   .hero .say h1 { max-width: 11ch; font-size: clamp(48px, 6vw, 84px); }
-  .hero .over { position: absolute; z-index: 3; left: 40px; bottom: calc(54% + 20px); margin: 0; font-size: 19px; color: var(--muted); letter-spacing: -.02em; }
+  .hero .over { position: absolute; z-index: 3; left: 40px; bottom: calc(54% + 20px); margin: 0; font-size: 19px; color: var(--muted); letter-spacing: 0; }
   .hero .big-btn { margin-top: 32px; }
-  .hero .under { position: absolute; z-index: 3; right: 24px; bottom: 26px; margin: 0; max-width: 34ch; color: var(--ink); letter-spacing: -.015em; }
+  .hero .under { position: absolute; z-index: 3; right: 24px; bottom: 26px; margin: 0; max-width: 34ch; color: var(--ink); letter-spacing: 0; }
   .col { max-width: 1240px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
   .blk { border-bottom: 1px solid var(--line); }
   .blk .head { padding: 96px 40px 56px; }
@@ -26,19 +26,19 @@
   .how ol { list-style: none; margin: 0; padding: 0; }
   .how li { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 30px 40px 32px; border-bottom: 1px solid var(--line); transition: background .3s; }
   .how li:last-child { border-bottom: none; } .how li:hover { background: var(--card-hi); }
-  .how h3 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; } .how li p { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 34ch; }
+  .how h3 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.018em; line-height: 1.1; } .how li p { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 34ch; }
   .orbit { border-left: 1px solid var(--line); position: relative; min-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(214, 74, 30, .5), transparent 62%); }
   .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(242, 227, 224, .5); overflow: visible; }
-  .orbit text { fill: var(--ink); stroke: none; font: 500 13px var(--sans); text-anchor: middle; letter-spacing: -.01em; } .orbit .t { fill: #2a0d07; stroke: rgba(242, 227, 224, .5); }
+  .orbit text { fill: var(--ink); stroke: none; font: 500 13px var(--sans); text-anchor: middle; letter-spacing: 0; } .orbit .t { fill: #2a0d07; stroke: rgba(242, 227, 224, .5); }
   .orbit .ring { stroke: #e2532a; }
   .stage { display: grid; grid-template-columns: 330px minmax(0, 1fr); border-top: 1px solid var(--line); }
-  .pick button { display: flex; text-align: left; width: 100%; padding: 21px 40px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 21px; letter-spacing: -.035em; font-weight: 500; transition: background .2s, color .2s; }
+  .pick button { display: flex; text-align: left; width: 100%; padding: 21px 40px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 21px; letter-spacing: -.016em; font-weight: 500; transition: background .2s, color .2s; }
   .pick button:last-child { border-bottom: none; } .pick button:hover { color: var(--ink); }
   .pick [aria-pressed=true] { background: var(--card-hi); color: var(--ink); box-shadow: inset 2px 0 0 var(--orange); }
   .panel { padding: 40px 48px 44px; min-width: 0; font-size: 17px; background: linear-gradient(200deg, rgba(226, 83, 42, .42), rgba(12, 4, 3, .3) 70%); border-left: 1px solid var(--line); }
   .panel p { margin: 0; } .panel .use { color: var(--muted); }
-  .panel .num { font-size: 148px; line-height: .95; letter-spacing: -.07em; font-weight: 500; margin: 6px 0 34px -8px; font-variant-numeric: tabular-nums; }
-  .panel .num small { font-size: 34px; letter-spacing: -.045em; margin-left: 20px; color: var(--rose); font-weight: 500; }
+  .panel .num { font-size: 148px; line-height: .95; letter-spacing: -.032em; font-weight: 500; margin: 6px 0 34px -8px; font-variant-numeric: tabular-nums; }
+  .panel .num small { font-size: 34px; letter-spacing: -.020em; margin-left: 20px; color: var(--rose); font-weight: 500; }
   .lane { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
   .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
   .lane i { height: 40px; min-width: 5px; flex: none; background: repeating-linear-gradient(90deg, #b08d85 0 1px, transparent 1px 5px); }
@@ -50,9 +50,9 @@
   .note { margin: 0; padding: 20px 40px 26px; border-top: 1px solid var(--line); max-width: none; }
   .money { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); font-size: 17px; }
   .money > div { padding: 44px 40px 52px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: end; background: linear-gradient(160deg, transparent 40%, rgba(226, 83, 42, .35)); }
-  .money label { display: block; color: var(--muted); } .money label + label { margin-top: 40px; } .money output { float: right; color: var(--ink); font-weight: 500; font-size: 21px; letter-spacing: -.03em; }
+  .money label { display: block; color: var(--muted); } .money label + label { margin-top: 40px; } .money output { float: right; color: var(--ink); font-weight: 500; font-size: 21px; letter-spacing: -.013em; }
   .money input { width: 100%; accent-color: var(--orange); margin-top: 14px; height: 22px; padding: 0; border: none; background: none; }
-  .cash { font-size: clamp(64px, 8.4vw, 116px); font-weight: 500; letter-spacing: -.065em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cash { font-size: clamp(64px, 8.4vw, 116px); font-weight: 500; letter-spacing: -.029em; line-height: 1; font-variant-numeric: tabular-nums; }
   .end { text-align: center; padding: 130px 20px 140px; } .end .big-btn { margin-top: 36px; }
   @media (max-width: 860px) {
     .hero { height: 640px; } .hero .say, .hero .over { left: 20px; } .hero::after { background-position: 74% 0, 0 38%; } #cube { left: 74%; top: 38%; width: 300px; height: 300px; margin: -150px 0 0 -150px; }

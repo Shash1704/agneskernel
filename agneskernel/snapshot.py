@@ -86,11 +86,7 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
         links = lambda up: {"home": f"{up}index.html{v}", "runs_url": f"{up}runs/{featured}/index.html{v}",
                             "run_url": f"{up}runs/{{}}/index.html{v}", "board_url": f"{up}board/index.html{v}",
                             "proof_url": f"{up}proof/index.html{v}", "evidence_url": f"{up}evidence/index.html{v}",
-                            "lab_url": f"{up}lab/index.html{v}" if lab else None,
-                            "font_url": f"{up}assets/archivo-latin.woff2"}
-        for name in ("archivo-latin.woff2", "archivo-OFL.txt"):
-            (out_dir / "assets").mkdir(exist_ok=True)
-            shutil.copy(Path(__file__).parent / "static" / name, out_dir / "assets" / name)
+                            "lab_url": f"{up}lab/index.html{v}" if lab else None}
 
         ctx = {**front, **common, **links("")}
         written.append(_write(out_dir / "index.html", TEMPLATES.get_template("home.html").render(ctx)))

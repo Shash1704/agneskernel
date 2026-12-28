@@ -1,6 +1,7 @@
 {# The menu of every page. `at` names the open one. Red team and Fleet need the app, so the public site has no link to them. #}
 {% for name, label, url in [("home", "Home", home), ("runs", "Runs", runs_url ~ "#runs"), ("board", "Board", board_url),
     ("lab", "Break it", lab_url), ("redteam", "Red team", none if static else "/redteam"),
-    ("fleet", "Fleet", none if static else "/fleet"), ("proof", "Proof", proof_url)] if url %}
+    ("fleet", "Fleet", none if static else "/fleet"), ("proof", "Proof", proof_url),
+    ("problem", "The problem", ("" if at == "home" else home) ~ "#problem")] if url %}
     <a href="{{ url }}"{% if at == name %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}

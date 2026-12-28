@@ -8,13 +8,13 @@
 {% block style %}
 <style>
   .hero { position: relative; height: 100svh; min-height: 640px; }
-  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 74% at 0 66%, rgba(11, 4, 3, .8), transparent 76%), linear-gradient(rgba(11, 4, 3, .55), transparent 130px); }
+  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 52%, rgba(11, 4, 3, .72), transparent 100%), linear-gradient(rgba(11, 4, 3, .55), transparent 130px); }
   .hero .web { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: fade 1.8s .15s var(--ease) both; }
   @keyframes fade { from { opacity: 0; } }
-  .hero .say1 { position: absolute; left: 28px; bottom: calc(44% + 18px); margin: 0; font-size: 20px; color: var(--muted); }
-  .hero .main { position: absolute; left: 28px; top: 56%; } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .show-h1 { font-size: clamp(40px, 4.9vw, 70px); line-height: 1; } .hero .big-btn { margin-top: 26px; animation-delay: .25s !important; }
+  .hero .mid { position: absolute; inset: calc(var(--bar) * .6) 20px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; } .hero .mid > * { animation: up 1.3s var(--ease) both; }
+  .hero .say1 { margin: 0; font-size: 21px; color: var(--muted); } .hero .show-h1 { margin: 26px 0 0; font-size: clamp(46px, 5.6vw, 82px); line-height: 1.08; animation-delay: .1s; } .hero .big-btn { margin-top: 34px; animation-delay: .25s; }
   @keyframes up { from { opacity: 0; transform: translateY(40px); filter: blur(10px); } }
-  .hero .under { position: absolute; right: 28px; bottom: 30px; margin: 0; font-size: 18px; }
+  .hero .under { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; font-size: 18px; text-align: center; color: var(--muted); }
   .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 16px; min-height: 300px; } .case .txt { padding: 24px 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; fill: var(--ink); } .case .pic .bad { fill: #ffb08c; } .core { fill: rgba(242, 227, 224, .6); } .core.hot { fill: var(--orange); } .slot { fill: none; stroke: rgba(242, 227, 224, .4); stroke-dasharray: 3 4; } .art .line { fill: none; stroke: var(--ink); stroke-width: 1.5; } .art .line.hot { stroke: var(--orange); stroke-width: 2; } .case.flip .txt { order: 2; }
   .show { display: grid; grid-template-columns: 300px minmax(0, 1fr); } .pick { display: flex; flex-direction: column; } .pick button { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 32px 16px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 20px; letter-spacing: -.01em; text-align: left; position: relative; }
@@ -29,9 +29,8 @@
   .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
   .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
   .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
-  @media (max-width: 1080px) { .hero .main, .hero .say1 { left: 20px; } }
   @media (max-width: 860px) {
-    .hero .say1 { bottom: calc(58% + 14px); font-size: 18px;  } .hero .main { top: 42%; right: 20px; } .hero .under { display: none; }
+    .hero .say1 { font-size: 19px; } .hero .under { font-size: 16px; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
     .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .money > div { padding: 22px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 80px 20px; }
@@ -43,13 +42,12 @@
 <main>
 <section class="hero" data-light="1">
   <canvas class="web" id="web" aria-hidden="true"></canvas>
-  <p class="say1">AI rewrites your slow maths.</p>
-  <div class="main"><h1 class="show-h1">Faster code<br>you can trust</h1>
+  <div class="mid"><p class="say1">AI rewrites your slow maths.</p><h1 class="show-h1">Faster code<br>you can trust</h1>
   {% if not static %}<a class="big-btn go" id="go" href="{{ runs_url }}#start">Start</a>{% elif race %}<a class="big-btn go" id="go" href="#ready">See results</a>{% endif %}</div>
   <p class="under">We only keep what passes every test.</p>
 </section>
 
-<section class="sec" data-light=".78">
+<section class="sec" id="problem" data-light=".78">
   <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
   {% set cases = [("Your computer sits idle", "Most of the original code uses one core. The others wait."), ("AI code can be wrong", "It runs. It looks right. The answers are off."), ("Fast can be fake", "Some code is only quick because it skips the work.")] %}
   {% for title, text in cases %}<div class="case plate corner{{ " flip" if loop.index == 2 }}" data-in><div class="txt">{{ mark(loop.index) }}<h3 class="show-h3">{{ title }}</h3><p>{{ text }}</p></div>
@@ -139,7 +137,7 @@ function save() {
 }
 $("bill").oninput = $("share").oninput = save; save();
 {% endif %}
-// ---- the web: points in a slowly turning ball, each tied to its neighbours. A lit path walks from point to point.
+// ---- the web: points in a ball that turns once in 48 seconds, each tied to its neighbours. A lit path walks from point to point.
 const web = $("web"), pen = web.getContext("2d");
 let dice = 11; const rnd = () => ((dice = Math.imul(dice ^ dice >>> 15, 1 | dice)) ^ (dice += Math.imul(dice ^ dice >>> 7, 61 | dice)), ((dice ^ dice >>> 14) >>> 0) / 4294967296);   // the same web on every visit
 const dots = Array.from({length: 165}, (_, i) => {
@@ -154,25 +152,28 @@ const STEP = 380, LONG = 9;                           // ms from one point to th
 function walk(now) { let at = Math.floor(Math.random() * dots.length); trail = [at]; trailAt = now;
   while (trail.length < LONG) { const go = dots[at].near.filter((j) => !trail.includes(j)); if (!go.length) break; trail.push(at = go[Math.floor(Math.random() * go.length)]); } }
 function weave(now) {
-  const ratio = Math.min(2, devicePixelRatio || 1), W = web.clientWidth, H = web.clientHeight, thin = W < 860;
+  const ratio = Math.min(2, devicePixelRatio || 1), W = web.clientWidth, H = web.clientHeight;
   if (web.width !== Math.round(W * ratio)) web.width = Math.round(W * ratio); if (web.height !== Math.round(H * ratio)) web.height = Math.round(H * ratio);
-  const size = thin ? Math.min(W * .43, H * .17) : Math.min(H * .4, W * .27), cx = thin ? W * .5 : W * .69, cy = thin ? H * .8 : H * .515;
+  const size = Math.min(H * .44, W * .5), wide = Math.max(1, Math.min(1.35, W * .42 / size)), cx = W * .5, cy = H * .53;
   lean = lean.map((v, i) => v + (want[i] - v) * .04);
-  const spin = now * .00006 + lean[0] * .5, tip = .22 * Math.sin(now * .00011) + lean[1] * .4, c = Math.cos(spin), s = Math.sin(spin), ct = Math.cos(tip), st = Math.sin(tip);
+  const spin = now * .00013 + lean[0] * .3, tip = .22 * Math.sin(now * .00011) + lean[1] * .4, c = Math.cos(spin), s = Math.sin(spin), ct = Math.cos(tip), st = Math.sin(tip);
   pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, W, H);
-  for (const p of dots) { const x = p.x * c + p.z * s, z = p.z * c - p.x * s, y = p.y * ct - z * st, far = p.y * st + z * ct, f = 2.6 / (2.6 - far); p.sx = cx + x * size * f; p.sy = cy + y * size * f; p.d = (far + 1.05) / 2.1; }
+  for (const p of dots) { const x = p.x * c + p.z * s, z = p.z * c - p.x * s, y = p.y * ct - z * st, far = p.y * st + z * ct, f = 2.6 / (2.6 - far); p.sx = cx + x * size * wide * f; p.sy = cy + y * size * f; p.d = (far + 1.05) / 2.1; }
   const bins = Array.from({length: 7}, () => new Path2D());
   for (const [i, j] of ties) { const p = dots[i], q = dots[j], b = bins[Math.max(0, Math.min(6, Math.floor((p.d + q.d) * 3.5)))]; b.moveTo(p.sx, p.sy); b.lineTo(q.sx, q.sy); }
   pen.lineWidth = 1; bins.forEach((b, i) => { pen.strokeStyle = `rgba(242, 227, 224, ${(.07 + .062 * i).toFixed(3)})`; pen.stroke(b); });
   pen.fillStyle = "rgb(242, 227, 224)";
-  for (const [x, y, t] of specks) { pen.globalAlpha = .12 + .22 * t; pen.fillRect(cx + (x + lean[0] * .1) * size, cy + y * size, 2, 2); }
-  for (const p of dots) { const w = (p.hub ? 5 : 3) + 3 * p.d; pen.globalAlpha = Math.max(.12, Math.min(1, .16 + .72 * p.d)); pen.fillRect(p.sx - w / 2, p.sy - w / 2, w, w); }
+  for (const [x, y, t] of specks) { pen.globalAlpha = .12 + .22 * t; pen.fillRect(cx + (x + lean[0] * .1) * size * wide, cy + y * size, 2, 2); }
+  for (const p of dots) { const w = ((p.hub ? 5 : 3) + 3 * p.d) * (W < 700 ? .72 : 1); pen.globalAlpha = Math.max(.12, Math.min(1, .16 + .72 * p.d)); pen.fillRect(p.sx - w / 2, p.sy - w / 2, w, w); }
   const age = (now - trailAt) / STEP; if (!trail.length || age > trail.length + 6) walk(now);
   pen.strokeStyle = pen.fillStyle = "#ff6a33"; pen.lineWidth = 1.6;
   trail.forEach((j, i) => { const on = (now - trailAt) / STEP - i, a = Math.min(1, on * 4) * Math.max(0, Math.min(1, (6 - on) / 2)); if (on <= 0 || a <= 0) return;
     const p = dots[j]; pen.globalAlpha = a; pen.fillRect(p.sx - 4, p.sy - 4, 8, 8);
     if (i + 1 < trail.length) { const q = dots[trail[i + 1]], k = Math.min(1, on); pen.beginPath(); pen.moveTo(p.sx, p.sy); pen.lineTo(p.sx + (q.sx - p.sx) * k, p.sy + (q.sy - p.sy) * k); pen.stroke(); } });
-  pen.globalAlpha = 1;
+  pen.globalAlpha = 1; pen.globalCompositeOperation = "destination-out";       // fade the web and its path behind the words
+  pen.save(); pen.translate(cx, cy); pen.scale(1, W < 700 ? 1 : .62); const hush = pen.createRadialGradient(0, 0, 0, 0, 0, W < 700 ? W * .56 : Math.min(W * .46, 400));
+  hush.addColorStop(0, "rgba(0, 0, 0, .78)"); hush.addColorStop(.55, "rgba(0, 0, 0, .62)"); hush.addColorStop(1, "rgba(0, 0, 0, 0)");
+  pen.fillStyle = hush; pen.fillRect(-W, -H, 2 * W, 2 * H); pen.restore(); pen.globalCompositeOperation = "source-over";
 }
 if (!still) addEventListener("pointermove", (e) => { want = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, {passive: true});
 const hero = document.querySelector(".hero");

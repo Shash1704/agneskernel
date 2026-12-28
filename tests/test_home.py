@@ -116,7 +116,9 @@ def test_every_page_links_to_every_other_page(client):
         links = re.findall(r'href="([^"]+)"[^>]*>([^<]+)<', menu)
         links = [x for x in links if "AgnesKernel" not in x[1]]        # the logo
         assert links == [("/", "Home"), ("/dashboard#runs", "Runs"), ("/board", "Board"), ("/lab", "Break it"),
-                         ("/redteam", "Red team"), ("/fleet", "Fleet"), ("/proof", "Proof")], path
+                         ("/redteam", "Red team"), ("/fleet", "Fleet"), ("/proof", "Proof"),
+                         ("#problem" if path == "/" else "/#problem", "The problem")], path
+    assert 'id="problem"' in client.get("/").text
 
 
 def test_home_savings_use_the_same_formula_as_savings_py(client):

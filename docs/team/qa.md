@@ -1,7 +1,7 @@
 # Questions judges may ask
 
-Short answers to say out loud. Every speed is measured on one Apple M5 (macOS), 10 threads. Say "verified within
-tolerance on the test suite", never "proven".
+Short answers to say out loud. Speeds are from an Apple M5 (macOS), 10 threads, unless the Intel laptop is named. Say
+"verified within tolerance on the test suite", never "proven".
 
 ## The idea
 
@@ -33,6 +33,15 @@ No. We compare with NumPy, and with SciPy for sparse matrices and pairwise dista
 Mostly, yes, and we show it. NumPy runs these on one core and we use ten. On one core with 64-bit numbers, the stencil is
 3.49× and GELU 1.53× faster, sparse and LayerNorm are about even (0.96×, 0.97×), and softmax and RMSNorm are slower
 (0.59×, 0.66×). On one core with 32-bit numbers, only the stencil is faster.
+
+**Does it work on other computers?**
+We tried one: an Intel i5-12450H laptop with Ubuntu on WSL2. All twelve kernels passed the accuracy tests there and ten were
+verified as faster, up to 5.74×. 32-bit softmax was slower than NumPy (0.82×).
+
+**What happened to the twelfth?**
+64-bit LayerNorm gave correct answers, but our check for reused answers rejected it: it ran 1.7× slower on new inputs, and the
+limit is 1.5×. Its code stores nothing, so we suspect uneven timing on that laptop. We have not confirmed that, and we did not
+loosen the limit.
 
 **How do you know the speedup isn't noise?**
 The two versions take turns for at least 30 runs each, after a warm-up. We compute a 95% confidence interval and accept only
@@ -130,4 +139,4 @@ explain any file you are asked about.)*
 inputs, so we added the 12 extra sets.)*
 
 **What would you do next?**
-Measure on a second machine, give Linux the same protection as the Mac, and have someone outside the team attack the checks.
+Measure on more machines, give Linux the same protection as the Mac, and have someone outside the team attack the checks.

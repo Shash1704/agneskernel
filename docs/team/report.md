@@ -1,14 +1,15 @@
 # AgnesKernel: technical report
 
 Team The Companions (Shashwat Prakash, Saachi Shetty, Yash Mishra, Vanshika Lochan), CODERED'26, Agnes AI track.
-25 December 2026.
+25 December 2026, updated 28 December with results from a second machine.
 
 ## Summary
 
 AgnesKernel asks Agnes AI models to rewrite slow numerical operators as faster Numba kernels for the same processor. A
 rewrite is accepted only if it is verified within tolerance on hidden inputs, faster with statistical confidence, and
 approved by a person. Six operators have approved kernels, 1.58× to 9.35× faster than NumPy or SciPy on an Apple M5
-with 10 threads. **Most of that gain comes from using every core.**
+with 10 threads. **Most of that gain comes from using every core.** On a second laptop with an Intel processor, all twelve
+kernels (six operators, two number types) passed the accuracy checks and ten were verified as faster.
 
 ## Method
 
@@ -56,6 +57,22 @@ the size from which each is faster, with the whole interval above 1:
 
 The loader in `agneskernel.library` uses these sizes: below them it calls NumPy or SciPy.
 
+**A second machine.** On 28 December an Intel Core i5-12450H laptop (12 threads, Ubuntu on WSL2) re-checked all twelve kernels
+once. All twelve passed the accuracy gate. Speedups on that laptop, with 95% intervals:
+
+| Operator | 64-bit | 32-bit |
+|---|---|---|
+| GELU | 5.74× (5.54–5.96) | 3.23× (3.11–3.50) |
+| Stencil | 4.61× (3.60–6.71) | 5.26× (4.90–5.75) |
+| Softmax | 2.44× (2.34–2.53) | **not faster**: 0.82× (0.76–0.90) |
+| RMSNorm | 2.42× (2.19–2.54) | 1.18× (1.0007–1.35) |
+| Sparse matrix multiply | 2.27× (1.98–2.62) | 1.87× (1.77–2.01) |
+| LayerNorm | **failed the reuse check**, no speed reported | 2.16× (1.92–2.41) |
+
+Softmax in 32-bit is correct but slower than NumPy there. LayerNorm in 64-bit gave correct answers but ran 1.7× slower on new
+inputs than on the repeated one, above our limit of 1.5×, so it was rejected. Its code stores nothing between calls; we suspect
+uneven timing but have not confirmed it.
+
 **Testing the checks.** All 45 hand-written broken kernels are caught at the step meant for them. Of 353 automatic changes
 to good kernels, 315 are rejected, 31 stay inside the error limit and 7 behave identically. An earlier version missed one
 that wrote past the end of an array; index checking now catches it.
@@ -65,7 +82,8 @@ that wrote past the end of an array; index checking now catches it.
 
 ## What could make these results wrong
 
-- **One machine.** Every speed is from one laptop, with no control over which core runs what. Other machines will differ.
+- **Two machines.** The certified speeds are from one laptop, with no control over which core runs what. The one other machine
+  ran once, and two of the twelve kernels did not pass there. Other machines will differ again.
 - **One input per benchmark.** The headline speeds are for one large array per operator. Small arrays lose, as shown above.
 - **The baseline.** NumPy and SciPy run these operators on one core. We have not compared with PyTorch or tuned libraries.
 - **Hidden inputs are samples.** A kernel that fails 1 input set in 28 passes all 12 fresh sets about 65% of the time.

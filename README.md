@@ -479,6 +479,28 @@ pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not com
   trust. Everyone on it can read the pages. Results are reported by each machine and are not signed.
   Behind a reverse proxy on the same laptop every visitor would look local, so do not put one in front.
 
+### A second machine
+
+On 28 December 2026 an Intel Core i5-12450H laptop (12 threads, Ubuntu on WSL2) re-checked all twelve kernels with
+`fleet-run`. **All twelve passed the accuracy gate. Ten were verified as faster.** The full file is
+[results/fleet-i5-12450H.json](results/fleet-i5-12450H.json). Speedups over NumPy (SciPy for sparse) on that laptop, with 95%
+intervals:
+
+| Operator | 64-bit | 32-bit |
+|---|---|---|
+| GELU | 5.74× (5.54–5.96) | 3.23× (3.11–3.50) |
+| Stencil | 4.61× (3.60–6.71) | 5.26× (4.90–5.75) |
+| Softmax | 2.44× (2.34–2.53) | **not faster**: 0.82× (0.76–0.90) |
+| RMSNorm | 2.42× (2.19–2.54) | 1.18× (1.0007–1.35) |
+| Sparse matrix multiply | 2.27× (1.98–2.62) | 1.87× (1.77–2.01) |
+| LayerNorm | **failed the reuse check**, no speed reported | 2.16× (1.92–2.41) |
+
+- **32-bit softmax** is correct but slower than NumPy there. A kernel that wins on one machine can lose on another.
+- **64-bit LayerNorm** gave correct answers but ran 1.7× slower on new inputs than on the repeated one; our limit is 1.5×. Its
+  code stores nothing between calls, so we think this is uneven timing on that laptop, but have not confirmed it. The limit
+  stays as it is.
+- This was one run, not yet repeated.
+
 ## Safety model, and its limits
 
 Full list of protections, tests and known gaps: **[SECURITY.md](SECURITY.md)**. In short:
@@ -542,7 +564,7 @@ tests/             pytest suite (offline: fake client, fake benchmark where need
 
 ## Known limitations
 
-- **Speeds are measured on one machine**, an Apple M5 (macOS): no core pinning, no sandbox memory/CPU limits, no
+- **The certified speeds are from one machine**, an Apple M5 (macOS): no core pinning, no sandbox memory/CPU limits, no
   energy reading, and no wider precision, so large float64 cases get a tolerance check only. On Linux, GitHub runs
   the test suite and re-checks the accuracy of every approved kernel, but does not time them.
 - Most of the speedup comes from using all cores. On one core, 4 of the 6 approved float64 kernels are slower than
@@ -551,7 +573,8 @@ tests/             pytest suite (offline: fake client, fake benchmark where need
 - Passing tests is evidence, not proof: a kernel that fails very rarely can still pass every fresh input set.
 - Repair-model costs show $0 until its price is configured, so total costs are understated.
 - The repair model sometimes spends its whole output limit on reasoning and returns no code (`syntax`).
-- The fleet has not been run on a second machine, and `compare-models` has not been run.
+- Only one other machine has re-checked the kernels, once and offline. 10 of 12 were verified as faster there
+  ([results](#a-second-machine)). `compare-models` has not been run.
 - Small additions beyond the original plan: `pyyaml` (YAML specs) and `jinja2` (pages);
   extra DB columns `runs.dtypes`, `runs.error`, `attempts.finish_reason` and
   `attempts.reasoning_tokens`.

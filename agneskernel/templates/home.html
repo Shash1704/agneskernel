@@ -5,57 +5,99 @@
 
 {% block style %}
 <style>
-  .hero { position: relative; margin-top: -80px; padding-top: 80px; height: 660px; overflow: hidden; }
+  .hero { position: relative; height: calc(100svh - 68px); min-height: 620px; max-height: 1000px; overflow: hidden; border-bottom: 1px solid var(--line);
+          background: linear-gradient(#0c0403, #7a2611); }
   .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero .wrap { position: relative; padding-top: 64px; }
-  .hero h1 { font-size: 68px; line-height: 1.02; letter-spacing: -.032em; max-width: 11ch; }
-  .hero .show-lead { max-width: 34ch; margin: 20px 0 34px; }
-  .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 120px; background: linear-gradient(#0b090f00, var(--bg)); pointer-events: none; }
-  .blk { padding-top: 72px; }
-  .stage { display: grid; grid-template-columns: 270px minmax(0, 1fr); margin-top: 32px; background: var(--card); border-radius: 22px; overflow: hidden; }
-  .pick { padding: 14px; display: grid; gap: 2px; align-content: start; }
-  .pick button { justify-content: flex-start; padding: 14px 18px; border: none; border-radius: 12px; color: var(--muted); font-size: 18px; transition: background .15s; }
-  .pick button:hover { color: var(--ink); }
-  .pick [aria-pressed=true] { background: var(--card-hi); color: var(--ink); }
-  .panel { background: radial-gradient(90% 120% at 100% 0, #3a2470 0, #251a42 38%, var(--card-hi) 75%); padding: 44px 48px; min-width: 0; font-size: 17px; }
-  .panel p { margin: 0; } .panel .use { color: #cfc6de; }
-  .panel .num { font-size: 128px; line-height: .95; letter-spacing: -.055em; font-weight: 500; margin: 4px 0 32px -5px; font-variant-numeric: tabular-nums; }
-  .panel .num small { font-size: 32px; letter-spacing: -.02em; margin-left: 14px; color: #cfc6de; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(70% 90% at 0 55%, rgba(12, 4, 3, .78), transparent 75%); }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+                 background: linear-gradient(var(--line-2), var(--line-2)) 62% 0 / 1px 100% no-repeat, linear-gradient(var(--line-2), var(--line-2)) 0 46% / 100% 1px no-repeat; }
+  #cube { position: absolute; z-index: 2; left: 62%; top: 46%; width: 520px; height: 520px; margin: -260px 0 0 -260px; overflow: visible; fill: none; stroke: #f2e3e0; stroke-width: 1.1; stroke-linejoin: round; }
+  #cube .ray { opacity: .5; } #cube .hid { stroke-dasharray: 4 4; opacity: .45; }
+  .hero .say { position: absolute; z-index: 3; left: 40px; top: calc(46% + 26px); }
+  .hero .say h1 { max-width: 11ch; font-size: clamp(48px, 6vw, 84px); }
+  .hero .over { position: absolute; z-index: 3; left: 40px; bottom: calc(54% + 20px); margin: 0; font-size: 19px; color: var(--muted); letter-spacing: -.02em; }
+  .hero .big-btn { margin-top: 32px; }
+  .hero .under { position: absolute; z-index: 3; right: 24px; bottom: 26px; margin: 0; max-width: 34ch; color: var(--ink); letter-spacing: -.015em; }
+  .col { max-width: 1240px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .blk { border-bottom: 1px solid var(--line); }
+  .blk .head { padding: 96px 40px 56px; }
+  .blk .head .tag { margin-bottom: 26px; }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .how ol { list-style: none; margin: 0; padding: 0; }
+  .how li { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 30px 40px 32px; border-bottom: 1px solid var(--line); transition: background .3s; }
+  .how li:last-child { border-bottom: none; } .how li:hover { background: var(--card-hi); }
+  .how h3 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; } .how li p { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 34ch; }
+  .orbit { border-left: 1px solid var(--line); position: relative; min-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(214, 74, 30, .5), transparent 62%); }
+  .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(242, 227, 224, .5); overflow: visible; }
+  .orbit text { fill: var(--ink); stroke: none; font: 500 13px var(--sans); text-anchor: middle; letter-spacing: -.01em; } .orbit .t { fill: #2a0d07; stroke: rgba(242, 227, 224, .5); }
+  .orbit .ring { stroke: #e2532a; }
+  .stage { display: grid; grid-template-columns: 330px minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .pick button { display: flex; text-align: left; width: 100%; padding: 21px 40px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 21px; letter-spacing: -.035em; font-weight: 500; transition: background .2s, color .2s; }
+  .pick button:last-child { border-bottom: none; } .pick button:hover { color: var(--ink); }
+  .pick [aria-pressed=true] { background: var(--card-hi); color: var(--ink); box-shadow: inset 2px 0 0 var(--orange); }
+  .panel { padding: 40px 48px 44px; min-width: 0; font-size: 17px; background: linear-gradient(200deg, rgba(226, 83, 42, .42), rgba(12, 4, 3, .3) 70%); border-left: 1px solid var(--line); }
+  .panel p { margin: 0; } .panel .use { color: var(--muted); }
+  .panel .num { font-size: 148px; line-height: .95; letter-spacing: -.07em; font-weight: 500; margin: 6px 0 34px -8px; font-variant-numeric: tabular-nums; }
+  .panel .num small { font-size: 34px; letter-spacing: -.045em; margin-left: 20px; color: var(--rose); font-weight: 500; }
   .lane { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
   .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-  .lane i { height: 33px; min-width: 11px; flex: none; background: #8d83a3;
-            -webkit-mask: radial-gradient(circle, #000 4.1px, #0000 4.6px) 0 0 / 11px 11px; mask: radial-gradient(circle, #000 4.1px, #0000 4.6px) 0 0 / 11px 11px; }
-  .lane.us i { background: linear-gradient(90deg, #b57bfb, #f2a0f7 45%, var(--orange)); }
+  .lane i { height: 40px; min-width: 5px; flex: none; background: repeating-linear-gradient(90deg, #b08d85 0 1px, transparent 1px 5px); }
+  .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 3px, transparent 3px 5px); }
   .go i { animation: grow var(--t) linear; } @keyframes grow { from { width: 0; } }
   .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 38px; flex-wrap: wrap; }
   .tick::before { content: "✓"; color: var(--ok); margin-right: 8px; font-weight: 700; }
-  .snip { background: #0b090fcc; border: none; border-radius: 12px; padding: 18px 20px; font: 15px/1.7 var(--mono); margin: 24px 0 0; overflow-x: auto; white-space: pre; }
-  .money { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; padding-bottom: 90px; font-size: 17px; }
-  .money label { display: block; margin-top: 30px; color: var(--muted); } .money output { float: right; color: var(--ink); font-weight: 500; }
-  .money input { width: 100%; accent-color: var(--orange); margin-top: 12px; height: 22px; padding: 0; border: none; background: none; }
-  .cash { font-size: 96px; font-weight: 500; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .snip { border: 1px solid var(--line); padding: 18px 20px; font: 15px/1.7 var(--mono); margin: 24px 0 0; overflow-x: auto; white-space: pre; }
+  .note { margin: 0; padding: 20px 40px 26px; border-top: 1px solid var(--line); max-width: none; }
+  .money { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); font-size: 17px; }
+  .money > div { padding: 44px 40px 52px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: end; background: linear-gradient(160deg, transparent 40%, rgba(226, 83, 42, .35)); }
+  .money label { display: block; color: var(--muted); } .money label + label { margin-top: 40px; } .money output { float: right; color: var(--ink); font-weight: 500; font-size: 21px; letter-spacing: -.03em; }
+  .money input { width: 100%; accent-color: var(--orange); margin-top: 14px; height: 22px; padding: 0; border: none; background: none; }
+  .cash { font-size: clamp(64px, 8.4vw, 116px); font-weight: 500; letter-spacing: -.065em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .end { text-align: center; padding: 130px 20px 140px; } .end .big-btn { margin-top: 36px; }
   @media (max-width: 860px) {
-    .hero { margin-top: -110px; padding-top: 110px; height: 640px; } .hero .wrap { padding-top: 36px; } .hero h1 { font-size: 42px; }
-    .stage, .money { grid-template-columns: minmax(0, 1fr); } .money { gap: 32px; }
-    .pick { display: flex; overflow-x: auto; } .pick button { white-space: nowrap; font-size: 16px; padding: 10px 14px; }
-    .panel { padding: 28px 22px; } .panel .num { font-size: 84px; } .panel .num small { font-size: 24px; }
-    .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; } .cash { font-size: 64px; }
+    .hero { height: 640px; } .hero .say, .hero .over { left: 20px; } .hero::after { background-position: 74% 0, 0 38%; } #cube { left: 74%; top: 38%; width: 300px; height: 300px; margin: -150px 0 0 -150px; }
+    .hero .over { bottom: calc(62% + 14px); font-size: 16px; max-width: 16ch; } .hero .say { top: calc(38% + 90px); } .hero .under { display: none; }
+    .col { border: none; } .blk .head { padding: 60px 20px 34px; }
+    .how, .stage, .money { grid-template-columns: minmax(0, 1fr); } .how li { padding: 24px 20px; grid-template-columns: 54px minmax(0, 1fr); }
+    .orbit { border-left: none; border-top: 1px solid var(--line); min-height: 380px; } .orbit text { font-size: 15px; }
+    .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 17px; padding: 15px 20px; } .panel { padding: 28px 20px; border-left: none; border-top: 1px solid var(--line); }
+    .panel .num { font-size: 92px; } .panel .num small { font-size: 24px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .note { padding: 18px 20px; } .money > div { padding: 32px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 90px 20px; }
   }
 </style>
 {% endblock %}
 
+{% macro start(id) %}{% if static %}{% if race %}<a class="big-btn" href="#ready"{% if id %} id="{{ id }}"{% endif %}>See results <span aria-hidden="true">↓</span></a>{% endif %}
+  {%- else %}<a class="big-btn" href="{{ runs_url }}#start"{% if id %} id="{{ id }}"{% endif %}>Start <span aria-hidden="true">↗</span></a>{% endif %}{% endmacro %}
+
 {% block main %}
 <main>
-<div class="hero"><canvas id="heat" aria-hidden="true"></canvas><div class="wrap">
-  <h1 class="show-h1">Faster code you can trust</h1>
-  <p class="show-lead">AI rewrites your slow maths. We only keep what passes every test.</p>
-  {% if static %}{% if race %}<a class="big-btn" id="go" href="#ready">See results</a>{% else %}<span id="go"></span>{% endif %}
-  {% else %}<a class="big-btn" id="go" href="{{ runs_url }}#start">Start</a>{% endif %}
-</div></div>
+<div class="hero"><canvas id="sand" aria-hidden="true"></canvas><svg id="cube" viewBox="-260 -260 520 520" aria-hidden="true"></svg>
+  <p class="over">AI rewrites your slow maths.</p>
+  <div class="say"><h1 class="show-h1">Faster code you can trust</h1>{{ start("go") }}</div>
+  <p class="under">We only keep what passes every test.</p>
+</div>
+
+<section class="blk"><div class="col">
+  <div class="head"><span class="tag">How it works</span><h2 class="show-h2">AI writes it. <em>We test it.</em></h2></div>
+  <div class="how"><ol>
+    <li><span><span class="tag">01</span></span><div><h3>Write</h3><p>AI writes a faster version of your code.</p></div></li>
+    <li><span><span class="tag">02</span></span><div><h3>Test</h3><p>We run it on inputs it has never seen.</p></div></li>
+    <li><span><span class="tag">03</span></span><div><h3>Fix</h3><p>If it fails, AI gets the error and tries again.</p></div></li>
+    <li><span><span class="tag">04</span></span><div><h3>Approve</h3><p>Nothing is used until a person says yes.</p></div></li>
+  </ol>
+  <div class="orbit"><svg viewBox="-250 -250 500 500" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
+    <circle class="ring" r="178"/><circle r="92" stroke-dasharray="3 6" opacity=".6"/><path d="M0-240V240M-240 0H240" opacity=".35"/>
+    <path d="M0 0L0-178M0 0L169-55M0 0L105 144M0 0L-105 144M0 0L-169-55" opacity=".8"/>
+    <g fill="#5a1a0c" stroke="#f2e3e0"><path d="M0-40L35-20L0 0L-35-20Z"/><path d="M-35-20L0 0V40L-35 20Z"/><path d="M35-20L0 0V40L35 20Z"/></g>
+    {% for x, y, w, t in [(0, -178, 62, "Safety"), (169, -55, 78, "Accuracy"), (105, 144, 70, "Memory"), (-105, 144, 60, "Speed"), (-169, -55, 72, "A person")] %}
+    <rect class="t" x="{{ x - w / 2 }}" y="{{ y - 13 }}" width="{{ w }}" height="26"/><text x="{{ x }}" y="{{ y + 5 }}">{{ t }}</text>{% endfor %}
+  </svg></div></div>
+</div></section>
 
 {% if race %}
-<section class="blk" id="ready"><div class="wrap">
-  <h2 class="show-h2">Ready to use</h2>
+<section class="blk" id="ready"><div class="col">
+  <div class="head"><span class="tag">Results</span><h2 class="show-h2">Ready to use. <em>Already checked.</em></h2></div>
   <div class="stage"><div class="pick" id="pick" role="group" aria-label="Kernel"></div>
     <div class="panel">
       <p class="use" id="use"></p>
@@ -65,18 +107,22 @@
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine">Large arrays, <span id="bits"></span>{% if cores %}, using all {{ cores }} cores{% endif %}. Measured on {{ machines|join("; ") }}.
+  <p class="fine note">Large arrays, <span id="bits"></span>{% if cores %}, using all {{ cores }} cores{% endif %}. Measured on {{ machines|join("; ") }}.
     {%- if sizes %} On small arrays the original can be faster.{% endif %} <a href="{{ evidence_url }}">All numbers</a></p>
 </div></section>
 
-<section class="blk"><div class="wrap money">
-  <div><h2 class="show-h2">What could you save?</h2>
+<section class="blk"><div class="col">
+  <div class="head"><span class="tag">Savings</span><h2 class="show-h2">What could <em>you save?</em></h2></div>
+  <div class="money"><div>
     <label>Yearly computing bill <output id="bo"></output><input id="bill" type="range" min="10000" max="1000000" step="10000" value="200000"></label>
     <label>Spent on this maths <output id="so"></output><input id="share" type="range" min="5" max="60" step="5" value="20"></label></div>
   <div><div class="cash" id="sv" aria-live="polite"></div>
-    <p class="fine">a year, if it runs {{ "%.2f"|format(typical) }}× faster, our typical result. This is an estimate.</p></div>
+    <p class="fine">a year, if it runs {{ "%.2f"|format(typical) }}× faster, our typical result. This is an estimate.</p></div></div>
 </div></section>
 {% endif %}
+
+<section class="end"><h2 class="show-h1">See it catch <em>bad code.</em></h2>
+  {% if lab_url %}<a class="big-btn" href="{{ lab_url }}">Break it <span aria-hidden="true">↗</span></a>{% else %}<a class="big-btn" href="{{ proof_url }}">Proof <span aria-hidden="true">↗</span></a>{% endif %}</section>
 </main>
 {% endblock %}
 
@@ -112,45 +158,68 @@ function save() {
 }
 $("bill").oninput = $("share").oninput = save; save();
 {% endif %}
-// ---- the dot wave: the 5-point stencil average (a little cooling added so it settles), drawn as dots
-// sized and coloured by heat. Pointing at it adds some.
-const C = $("heat"), g = C.getContext("2d"), still = matchMedia("(prefers-reduced-motion:reduce)"), P = 11;
-const ramp = ["#241c3a", "#33246a", "#4c33ad", "#7c5cff", "#b57bfb", "#f2a0f7", "#ff9a94", "#ff7f36", "#ffc27a", "#fff1d8"];
-let W = 0, H = 0, u, v, tm = 0, ptr = null, tx = 0, ty = 0, seen = true, last = 0;
-function step() {
-  for (let x = 1; x < W - 1; x++) {
-    const q = x / W, y = H * (.8 - .2 * q) + H * .12 * Math.sin(q * 7 + tm) + H * .05 * Math.sin(q * 17 - tm * 1.7),
-      s = (.42 + .58 * q) * (.8 + .2 * Math.sin(q * 11 - tm * 1.3)), r = Math.max(1, Math.min(H - 2, y | 0));
-    u[r * W + x] = Math.max(u[r * W + x], s);
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+// ---- the background: four layers of dunes, back to front. Each strand bends with the slope of its crest.
+const C = $("sand"), gl = C.getContext("webgl", {antialias: false, preserveDrawingBuffer: true});
+const FS = `precision highp float; uniform vec2 R; uniform float T;
+float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float crest(float x, float k) {
+  return .98 - k * .25 + .13 * sin(x * (1.5 + k * .45) + k * 2.1 + T * .11) + .055 * sin(x * (3.9 - k * .5) - k * 1.7 - T * .17); }
+void main() {
+  vec2 p = gl_FragCoord.xy / R.y; vec3 c = vec3(.045, .014, .01);
+  for (float k = 0.; k < 4.; k++) {
+    float y = crest(p.x, k), slope = (crest(p.x + .01, k) - crest(p.x - .01, k)) / .02;
+    float d = y - p.y, edge = d + (n(vec2(p.x * 230., k * 9.)) - .5) * .02 * n(vec2(p.x * 3., k + T * .05));
+    float bend = p.x + slope * d * .85 + .07 * sin(d * 5. + k * 2. + p.x * 2.);
+    float s = .6 * n(vec2(bend * 150., d * 2.2 + k * 7.)) + .4 * n(vec2(bend * 420., d * 4.));
+    float light = exp(-max(d, 0.) * (3.4 - k * .25)) * (.45 + .75 * n(vec2(p.x * 1.7 + k * 3.3, k + T * .07)));
+    float shade = mix(.12, 1.1, smoothstep(.25, .68, n(vec2(p.x * 1.25 + k * 5.1 + 1.6, p.y * 1.1 + k * 2. - T * .04))));   // large dark hollows
+    vec3 v = mix(vec3(.10, .022, .012), vec3(.80, .29, .09), light * 1.05); v = mix(v, vec3(1., .55, .25), pow(light, 4.) * .6);
+    c = mix(c, v * (.28 + 1.05 * s) * shade, smoothstep(-.003, .007, edge));
   }
-  if (ptr) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
-    const x = ptr[0] + a, y = ptr[1] + b; if (x > 0 && y > 0 && x < W - 1 && y < H - 1) u[y * W + x] = 1;
+  gl_FragColor = vec4(c + (h(gl_FragCoord.xy) - .5) * .03, 1.);
+}`;
+let U = null, t0 = performance.now(), seen = true, last = 0;
+if (gl) {
+  const pr = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }"], [gl.FRAGMENT_SHADER, FS]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s);
   }
-  for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) v[i] = .2494 * (u[i - W] + u[i + W] + u[i - 1] + u[i + 1]);
-  [u, v] = [v, u]; tm += .006;
-}
-function paint() {
-  g.clearRect(0, 0, C.width, C.height); const L = ramp.map(() => new Path2D());
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
-    const e = Math.min(1, u[i] * 1.15) * Math.max(.08, Math.min(1, Math.max((x - tx) / 9, (y - ty) / 4))),   // dim behind the words
-      k = Math.min(9, e * 10 | 0), r = .9 + e * 4.1, X = (x + .5) * P, Y = (y + .5) * P;
-    L[k].moveTo(X + r, Y); L[k].arc(X, Y, r, 0, 7);
+  gl.linkProgram(pr);
+  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {      // otherwise the plain gradient behind the canvas stays
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
+    U = {R: gl.getUniformLocation(pr, "R"), T: gl.getUniformLocation(pr, "T")};
   }
-  L.forEach((l, k) => { g.fillStyle = ramp[k]; g.fill(l); });
 }
-function size() {
-  const o = C.getBoundingClientRect(), h = document.querySelector(".hero h1").getBoundingClientRect(), a = $("go").getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1), nw = Math.ceil(C.clientWidth / P), nh = Math.ceil(C.clientHeight / P);
-  tx = (h.right - o.left) / P; ty = (a.bottom - o.top) / P;
-  C.width = C.clientWidth * d; C.height = C.clientHeight * d; g.setTransform(d, 0, 0, d, 0, 0);
-  if (nw !== W || nh !== H) { W = nw; H = nh; u = new Float32Array(W * H); v = new Float32Array(W * H); for (let i = 0; i < 420; i++) step(); }
-  paint();
+// ---- the cube: a slowly turning box, one arrow per corner
+const NS = "http://www.w3.org/2000/svg", V = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
+const E = V.flatMap((a, i) => V.map((b, j) => [i, j]).filter(([, j]) => j > i && V[i].filter((x, q) => x !== V[j][q]).length === 1));
+const F = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+const add = (cls, fill) => { const e = document.createElementNS(NS, "path"); if (cls) e.setAttribute("class", cls); if (fill) e.setAttribute("fill", fill); $("cube").append(e); return e; };
+const rays = V.map(() => add("ray")), faces = F.map(() => add("", "#f2e3e0")), edges = E.map(() => add("")); faces.forEach((f) => f.setAttribute("stroke", "none"));
+const LEN = [2.6, 4.1, 3.2, 2.3, 4.3, 2.9, 3.6, 3];
+function turn(t) {
+  const a = .62 + t * .14, b = .5 + .1 * Math.sin(t * .23), S = 32;
+  const P = ([x, y, z]) => { const X = x * Math.cos(a) + z * Math.sin(a), Z = z * Math.cos(a) - x * Math.sin(a); return [X * S, (y * Math.cos(b) - Z * Math.sin(b)) * S, y * Math.sin(b) + Z * Math.cos(b)]; };
+  const q = V.map(P), far = q.reduce((m, v, i) => (v[2] < q[m][2] ? i : m), 0), f1 = (v) => v[0].toFixed(1) + " " + v[1].toFixed(1);
+  E.forEach(([i, j], n) => { edges[n].setAttribute("d", `M${f1(q[i])}L${f1(q[j])}`); edges[n].setAttribute("class", i === far || j === far ? "hid" : ""); });
+  F.forEach((f, n) => { const z = f.reduce((m, i) => m + q[i][2], 0) / 4; faces[n].setAttribute("d", "M" + f.map((i) => f1(q[i])).join("L") + "Z"); faces[n].setAttribute("fill-opacity", z > 0 ? (.06 + .2 * z).toFixed(2) : 0); });
+  V.forEach((v, i) => {
+    const e = P(v.map((x) => x * LEN[i])), r = Math.hypot(e[0], e[1]) || 1, u = [e[0] / r, e[1] / r], w = (g) => `${(e[0] - 7 * (u[0] * .8 + g * u[1] * .6)).toFixed(1)} ${(e[1] - 7 * (u[1] * .8 - g * u[0] * .6)).toFixed(1)}`;
+    rays[i].setAttribute("d", `M${f1(q[i])}L${f1(e)}M${w(1)}L${f1(e)}L${w(-1)}`);
+  });
 }
-function loop(t) { if (seen && !still.matches && t - last > 32) { last = t; step(); step(); paint(); } requestAnimationFrame(loop); }
+function draw() {
+  const t = still.matches ? 6 : (performance.now() - t0) / 1000 + 6; turn(t);
+  if (U) { gl.uniform2f(U.R, C.width, C.height); gl.uniform1f(U.T, t); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+}
+function size() { const d = Math.min(1.5, devicePixelRatio || 1); C.width = C.clientWidth * d; C.height = C.clientHeight * d; if (gl) gl.viewport(0, 0, C.width, C.height); draw(); }
+function loop(t) { if (seen && !still.matches && t - last > 32) { last = t; draw(); } requestAnimationFrame(loop); }
 new ResizeObserver(size).observe(C); new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(C);
-const hero = C.parentElement;
-hero.onpointermove = (e) => { const b = C.getBoundingClientRect(); ptr = [(e.clientX - b.left) / P | 0, (e.clientY - b.top) / P | 0]; };
-hero.onpointerleave = () => (ptr = null);
-size(); document.fonts.ready.then(size); requestAnimationFrame(loop);
+size(); requestAnimationFrame(loop);
 }</script>
 {% endblock %}

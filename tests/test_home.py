@@ -105,7 +105,7 @@ def test_every_page_links_to_every_other_page(client):
     for path in ("/", "/lab", "/proof", "/evidence", "/board", "/redteam", "/fleet", "/dashboard"):
         menu = client.get(path).text.split('aria-label="Main"')[1].split("</nav>")[0]
         links = re.findall(r'href="([^"]+)"[^>]*>([^<]+)<', menu)
-        links = [x for x in links if x[1] != "AgnesKernel"]        # the logo
+        links = [x for x in links if "AgnesKernel" not in x[1]]        # the logo
         assert links == [("/", "Home"), ("/dashboard#runs", "Runs"), ("/board", "Board"), ("/lab", "Break it"),
                          ("/redteam", "Red team"), ("/fleet", "Fleet"), ("/proof", "Proof")], path
 
@@ -119,15 +119,15 @@ def test_home_savings_use_the_same_formula_as_savings_py(client):
 
 
 def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, approved):
-    assert "of 45</b>" in client.get("/proof").text and "12 of 12</b>" in client.get("/proof").text
+    assert "of 45</small>" in client.get("/proof").text and "12<small> of 12</small>" in client.get("/proof").text
     assert "Intel" not in client.get("/proof").text             # no results from another computer in this folder
     shutil.copytree(REPO / "results", tmp_path / "results")
     monkeypatch.setenv("AGNES_RESULTS_DIR", str(tmp_path / "results"))
     intel = home.other_computers(home.approved_kernels())[0]
     assert (intel["verified"], intel["not_faster"], intel["failed"], intel["total"]) == (10, 1, 1, 12)
     html = client.get("/proof").text
-    assert "10 of 12</b>" in html and "Also faster on an Intel computer" in html
+    assert "10<small> of 12</small>" in html and "Also faster on an Intel computer" in html
     f = approved / "stencil5" / "float64" / "kernel.py"         # a changed kernel is neither signed nor counted
     f.write_text(f.read_text().replace("0.25", "0.26"))
     html = client.get("/proof").text
-    assert "11 of 12</b>" in html and "9 of 11</b>" in html
+    assert "11<small> of 12</small>" in html and "9<small> of 11</small>" in html

@@ -218,20 +218,21 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 # kernel used at its worst element: |out - ref| / (atol + rtol * |ref|). 1.0 is the
 # pass/fail line, so dark cells are far inside tolerance and red cells failed.
 
-# The night palette: dim violet -> violet -> pink -> orange -> red (failed).
-HEAT_STOPS = [(0.0, (51, 36, 106)), (0.35, (124, 92, 255)), (0.62, (242, 160, 247)),
-              (0.85, (255, 127, 54)), (1.0, (255, 74, 54))]
+# One hue from dark to pale rust: the paler the cell, the closer to the limit. A failed cell leaves the
+# scale altogether (crimson, and the page adds a "!").
+HEAT_STOPS = [(0.0, (53, 21, 13)), (0.35, (122, 38, 20)), (0.62, (196, 80, 42)), (0.9, (255, 178, 122))]
+HEAT_FAILED = "#ff2f4b"
 
 
 def heat_color(t: float) -> str:
-    """t in [0, 1] -> hex colour on a dim violet -> violet -> pink -> orange -> red scale."""
+    """t in [0, 0.9] -> hex colour from dark to pale rust; above that the case failed."""
     t = min(max(t, 0.0), 1.0)
     for (t0, c0), (t1, c1) in itertools.pairwise(HEAT_STOPS):
         if t <= t1:
             f = (t - t0) / (t1 - t0)
             r, g, b = (round(a + (z - a) * f) for a, z in zip(c0, c1, strict=True))
             return f"#{r:02x}{g:02x}{b:02x}"
-    return "#ff4a36"
+    return HEAT_FAILED
 
 
 def tolerance_used(case: dict, rtol: float, atol: float) -> float:
@@ -245,7 +246,7 @@ def tolerance_used(case: dict, rtol: float, atol: float) -> float:
 
 
 def _heat_t(ratio: float) -> float:
-    # Log scale: 1e-7 of the budget -> dim violet, 100% -> 0.9 (orange), failed -> 1.0 (red).
+    # Log scale: 1e-7 of the budget -> dark, 100% -> 0.9 (pale), failed -> 1.0 (crimson).
     if ratio == float("inf"):
         return 1.0
     if ratio <= 0:

@@ -23,6 +23,7 @@
     {% else %}
       <label class="cell2"><span>Kernel</span><select id="operator">{% for op in operators %}<option value="{{ op }}">{{ display_name(op) }}</option>{% endfor %}</select></label>
       <label class="cell2"><span>Numbers</span><select id="dtype"><option value="both">32 and 64-bit</option><option value="float32">32-bit</option><option value="float64">64-bit</option></select></label>
+      <label class="cell2"><span>Written by</span><select id="writer"><option value="agnes">Agnes</option><option value="local">This laptop (no internet)</option></select></label>
       <button class="big-btn go" id="start-btn">Start</button>
     {% endif %}
   </div>
@@ -85,7 +86,7 @@
 </section>
 
 <style>
-  .startrow { display: grid; grid-template-columns: 1fr 1fr auto; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .42); } .startrow .cell2 { padding: 14px 32px 15px; border-right: 1px solid var(--line); display: grid; gap: 3px; color: var(--muted); font-size: 16px; }
+  .startrow { display: grid; grid-template-columns: 1fr 1fr 1fr auto; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .42); } .startrow .cell2 { padding: 14px 32px 15px; border-right: 1px solid var(--line); display: grid; gap: 3px; color: var(--muted); font-size: 16px; }
   .startrow .cell2:first-child:last-child { grid-column: 1 / -1; border: none; } .startrow select { font-size: 20px; letter-spacing: -.01em; border: none; border-radius: 0; padding: 2px 34px 2px 0; background-color: transparent; background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%, 0 0; } .startrow code { color: var(--ink); overflow-wrap: anywhere; } .startrow .big-btn { font-size: 20px; margin: 10px; padding: 0 28px; min-height: 56px; gap: 36px; }
   .strip .what { margin: 0; }
   .rows > a { display: grid; align-items: center; gap: 24px; padding: 14px 32px 15px; } .decide-rows > a { grid-template-columns: 250px minmax(0, 1fr) auto 130px; } .decide-rows > a .cta { justify-self: end; }
@@ -107,7 +108,8 @@ document.getElementById("start-btn").addEventListener("click", async (e) => {
   const res = await fetch("/runs", {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({operator: document.getElementById("operator").value,
-                          dtype: document.getElementById("dtype").value}),
+                          dtype: document.getElementById("dtype").value,
+                          local: document.getElementById("writer").value === "local"}),
   });
   const data = await res.json();
   if (res.ok) { window.location = `/runs/${data.run_id}/page`; }

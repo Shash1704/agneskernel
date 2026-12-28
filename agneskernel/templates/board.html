@@ -56,13 +56,13 @@
   <tbody>{% for r in rows %}<tr>
     <td class="op" data-v="{{ r.operator }}">{% if r.run_id %}<a href="{{ run_url.format(r.run_id) }}">{{ display_name(r.operator) }}</a>{% else %}{{ display_name(r.operator) }}{% endif %}</td>
     <td class="mono" data-v="{{ r.dtype }}">{{ r.dtype }}</td>
-    <td data-v="{{ r.source }}" style="white-space:nowrap">{{ "Agnes" if r.source == "agnes" else r.source }}{% if r.run_id %} <span class="faint">#{{ r.run_id }}</span>{% endif %}</td>
+    <td data-v="{{ r.source }}" style="white-space:nowrap">{{ {"agnes": "Agnes", "local": "This laptop"}.get(r.source, r.source) }}{% if r.run_id %} <span class="faint">#{{ r.run_id }}</span>{% endif %}</td>
     <td class="num" data-v="{{ r.speedup or 0 }}">{% if r.speedup %}<span class="speed">{{ "%.2f"|format(r.speedup) }}×</span>
       <div class="ci">{% if r.speedup_ci95 %}{{ "%.2f"|format(r.speedup_ci95[0]) }}–{{ "%.2f"|format(r.speedup_ci95[1]) }}×{% else %}no CI{% endif %}</div>{% else %}<span class="faint">—</span>{% endif %}</td>
     <td class="num" data-v="{{ r.max_ulp_cand if r.max_ulp_cand is not none else -1 }}">{% if r.max_ulp_cand is not none %}{{ "%.1f"|format(r.max_ulp_cand) }} / {{ "%.1f"|format(r.max_ulp_base) if r.max_ulp_base is not none else "—" }}{% elif r.max_abs is not none %}<span class="faint" title="checked before the oracle gate existed: tolerance (allclose) only">tolerance only</span>{% else %}<span class="faint">—</span>{% endif %}</td>
     <td class="num" data-v="{{ r.pct_of_roofline or 0 }}">{{ "%.0f%%"|format(r.pct_of_roofline) if r.pct_of_roofline is not none else "—" }}</td>
-    <td class="num" data-v="{{ r.repair_rounds }}">{% if r.source != "agnes" %}<span class="faint">—</span>{% elif r.first_try_pass %}<span class="chip ok sm">first try</span>{% else %}{{ r.repair_rounds }}{% endif %}</td>
-    <td class="num" data-v="{{ r.cost_usd }}" title="{{ '{:,} tokens'.format(r.tokens) }}">{{ "%.4f"|format(r.cost_usd) if r.source == "agnes" else "—" }}</td>
+    <td class="num" data-v="{{ r.repair_rounds }}">{% if not r.run_id %}<span class="faint">—</span>{% elif r.first_try_pass %}<span class="chip ok sm">first try</span>{% else %}{{ r.repair_rounds }}{% endif %}</td>
+    <td class="num" data-v="{{ r.cost_usd }}" title="{{ '{:,} tokens'.format(r.tokens) }}">{{ "%.4f"|format(r.cost_usd) if r.run_id else "—" }}</td>
     <td data-v="{{ r.status }}">{{ r.status.replace("_", " ") }}{% if r.note %}<div class="note">{{ r.note }}</div>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>

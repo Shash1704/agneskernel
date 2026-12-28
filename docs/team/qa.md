@@ -105,7 +105,9 @@ The three pairwise-distance runs cost about $0.003 together, counting the writer
 of the repair model.
 
 **What if Agnes is down during the demo?**
-We replay a recorded run. The model's replies are recorded; every check and timing runs again live.
+We replay a recorded run. The model's replies are recorded; every check and timing runs again live. We can also write new code
+with a small model on this laptop. It is weaker: it passed for 4 of our 8 operators, one run each. It is always labelled, and
+it gets the same checks, because none of them trusts the writer.
 
 ## Security
 

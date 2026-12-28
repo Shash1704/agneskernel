@@ -314,28 +314,30 @@ class Store:
     # --- results board (M11) --------------------------------------------------------
 
     def latest_results(self) -> list[ResultRow]:
-        """One board row (source "agnes") per operator x dtype: the newest approved run, because that is
+        """One board row per operator x dtype and writer ("agnes", or "local" for the backup model on this
+        laptop, which must never pass for Agnes): the newest approved run, because that is
         the kernel in use, or the newest finished run when none is approved. A newer run that ended
         differently is named in the row's note, so a later rejection is never hidden.
 
         Runs still going, and runs that ended in "error" (API down, budget, crash), say nothing
         about a kernel and are skipped. Human-edit attempts do not count as repair rounds.
         A run is a "first-try pass" if one of the writer's round-0 kernels was accepted as it was."""
+        from agneskernel.local_client import is_local
         from agneskernel.results import FINISHED_SKIP, make_row  # results builds on this layer's data
 
-        rows: dict[tuple[str, str], ResultRow] = {}
+        rows: dict[tuple[str, str, str], ResultRow] = {}
         for run in self.conn.execute("SELECT * FROM runs ORDER BY status = 'approved' DESC, id DESC").fetchall():
             run = dict(run)
             if run["status"] in FINISHED_SKIP:
                 continue
-            tested = json.loads(run["dtypes"])
-            for row in (rows[(run["operator"], d)] for d in tested if (run["operator"], d) in rows):
+            tested, attempts = json.loads(run["dtypes"]), self.attempts(run["id"])
+            source = "local" if any(is_local(a["model"]) for a in attempts) else "agnes"
+            for row in (rows[(run["operator"], d, source)] for d in tested if (run["operator"], d, source) in rows):
                 if run["id"] > row.run_id and not row.note:      # the row shows an older, approved run
                     row.note = f"newer run #{run['id']}: {run['status'].replace('_', ' ')}"
-            dtypes = [d for d in tested if (run["operator"], d) not in rows]
+            dtypes = [d for d in tested if (run["operator"], d, source) not in rows]
             if not dtypes:
                 continue
-            attempts = self.attempts(run["id"])
             final = next((a for a in attempts if a["id"] == run["final_attempt_id"]), None)
             gated = final if final and final["gate_json"] else next(
                 (a for a in reversed(attempts) if a["gate_json"]), None)
@@ -344,8 +346,8 @@ class Store:
             model_rounds = [a["round"] for a in attempts if a["model"] != "human edit"]
             info = json.loads(run["machine_info_json"] or "{}")
             for dtype in dtypes:
-                rows[(run["operator"], dtype)] = make_row(
-                    operator=run["operator"], dtype=dtype, source="agnes", status=run["status"],
+                rows[(run["operator"], dtype, source)] = make_row(
+                    operator=run["operator"], dtype=dtype, source=source, status=run["status"],
                     gate=gate, bench=bench,
                     first_try_pass=any(a["round"] == 0 and a["code"] and a["failure_type"] is None for a in attempts),
                     repair_rounds=max(model_rounds, default=0),
@@ -353,4 +355,4 @@ class Store:
                     cost_usd=sum(a["cost_usd"] for a in attempts), run_id=run["id"],
                     machine=(bench or {}).get("machine") or info.get("platform", ""),
                     created_at=run["created_at"])
-        return sorted(rows.values(), key=lambda r: (r.operator, r.dtype))
+        return sorted(rows.values(), key=lambda r: (r.operator, r.dtype, r.source))

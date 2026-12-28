@@ -312,19 +312,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=04ddec3753" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=ee88436a23" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=04ddec3753">Home</a>
+    <a href="../index.html?v=ee88436a23">Home</a>
 
-    <a href="../runs/24/index.html?v=04ddec3753#runs">Runs</a>
+    <a href="../runs/24/index.html?v=ee88436a23#runs">Runs</a>
 
-    <a href="../board/index.html?v=04ddec3753">Board</a>
+    <a href="../board/index.html?v=ee88436a23">Board</a>
 
-    <a href="../lab/index.html?v=04ddec3753" aria-current="page">Break it</a>
+    <a href="../lab/index.html?v=ee88436a23" aria-current="page">Break it</a>
 
-    <a href="../proof/index.html?v=04ddec3753">Proof</a>
+    <a href="../proof/index.html?v=ee88436a23">Proof</a>
 
   </nav>
   
@@ -350,7 +350,7 @@ if (U) {
     </div>
     <div class="res" id="res" role="status">
       <h2 class="show-h2" id="title"></h2><p id="say"></p><ol class="todo" id="todo" hidden></ol>
-      <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button></div></div>
+      <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button><button class="big-btn two" id="third" type="button" hidden></button></div></div>
   </div>
   <details class="det" id="det" hidden><summary>Details</summary><dl id="facts"></dl><pre class="err" id="tech"></pre></details>
   <p class="fine pad">These are real checks, recorded on Apple M5, 10 cores, macOS-26.4 on 2026-12-28. In the <a href="https://github.com/Shash1704/agneskernel#readme">app</a>, you can edit the code and AI writes the fix live.</p>
@@ -359,7 +359,7 @@ if (U) {
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=04ddec3753">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=ee88436a23">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -368,15 +368,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="../index.html?v=04ddec3753">Home</a>
+    <a href="../index.html?v=ee88436a23">Home</a>
 
-    <a href="../runs/24/index.html?v=04ddec3753#runs">Runs</a>
+    <a href="../runs/24/index.html?v=ee88436a23#runs">Runs</a>
 
-    <a href="../board/index.html?v=04ddec3753">Board</a>
+    <a href="../board/index.html?v=ee88436a23">Board</a>
 
-    <a href="../lab/index.html?v=04ddec3753" aria-current="page">Break it</a>
+    <a href="../lab/index.html?v=ee88436a23" aria-current="page">Break it</a>
 
-    <a href="../proof/index.html?v=04ddec3753">Proof</a>
+    <a href="../proof/index.html?v=ee88436a23">Proof</a>
 </div></footer>
 
 <script>{
@@ -467,9 +467,9 @@ function draw(text, marks = [], cls = "") {   // text only: code is never treate
 }
 function press(i) { [...$("dmg").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i)); }
 function button(id, label, run) { $(id).hidden = !label; $(id).textContent = label || ""; $(id).onclick = run || null; }
-function say(cls, title, text, main, second) {
+function say(cls, title, text, main, second, third) {
   $("res").className = "res " + cls; $("title").textContent = title; $("say").textContent = text; $("say").hidden = !text;
-  $("todo").hidden = true; button("main", ...(main || [])); button("second", ...(second || []));
+  $("todo").hidden = true; button("main", ...(main || [])); button("second", ...(second || [])); button("third", ...(third || []));
   $("main").className = "big-btn" + (cls === "good" ? " two" : "");
 }
 function details(v, extra = []) {
@@ -490,7 +490,7 @@ function kernels() {
     e.onclick = () => { if (busy) return; editing(false); press(i); draw(b.code, b.marks, "b"); check(); }; return e; }));
   clean();
 }
-function failed(v) { say("bad", v.title, v.say, ["Fix it", fix]); }
+function failed(v) { say("bad", v.title, v.say, ["Fix it", () => fix()]); }
 function ourFix(note) {   // our own good kernel, never presented as the AI's work
   draw(KERNELS[op.value].code, added(last.fix), "g"); $("det").hidden = true;
   say("good", "Our fix", note, ["Try another", clean]);

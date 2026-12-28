@@ -98,6 +98,7 @@ the operating system.
 | CORE-44 | Results from other machines are strictly validated, limited to 1 MB, and a job accepts one answer from the worker that holds it. | app | `protocol.py`, `coordinator.py` | `test_fleet.py` |
 | CORE-46 | Pages cannot be shown inside another site's frame, and load from and talk to this server only. | app | `coordinator.py` (`SECURITY_HEADERS`) | `security/test_isolation.py` |
 | CORE-47 | Code typed on the "Break it" page gets the same safety scan and sandbox as model code. Only this laptop can check or repair there, nothing is stored or approved, and code is shown as text, never as HTML. | app + sandbox | `server.py`, `lab.py`, `lab.html` | `test_lab.py` |
+| CORE-48 | The backup writer is only ever a model on this computer: any other address is refused, no proxy or redirect is followed, and the Agnes key is not sent. It is used only when someone picks it, its kernels are labelled "(local)" in runs, on the board and on certificates, and they pass the same checks. | app | `local_client.py`, `server.py`, `certify.py` | `test_local_backup.py` |
 | CORE-45 | Text from workers is escaped before it reaches a page. | app | templates | `test_fleet.py` |
 
 ## What we found by attacking it
@@ -159,7 +160,9 @@ Most serious first.
     to pass every check.
 12. **`agneskernel.library` runs a kernel in your own program**, without the sandbox and with your rights. The certificate is
     what you rely on there.
-13. **Passing is evidence, not proof.** A kernel that fails very rarely can pass every fresh input set.
+13. **The backup model is a download we did not check** beyond Ollama's own checksum. Its code is treated like any other
+    model's: untrusted until it passes.
+14. **Passing is evidence, not proof.** A kernel that fails very rarely can pass every fresh input set.
 
 ## Before a demo or a shared network
 

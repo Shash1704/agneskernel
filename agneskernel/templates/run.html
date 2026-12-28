@@ -85,6 +85,19 @@
 
 {% block content %}
 {% if run.error %}<div class="banner bad"><strong>Run stopped:</strong> {{ run.error|scrub }}</div>{% endif %}
+{% if offer_local and not static %}
+<div class="banner info offer"><span>No internet? A smaller AI on this laptop can write it instead.</span>
+  <button class="btn" id="use-local" type="button">Use this laptop</button><span id="local-msg" role="status"></span></div>
+<style>.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }</style>
+<script>document.getElementById("use-local").onclick = async (e) => {
+  const msg = document.getElementById("local-msg"); e.target.disabled = true; msg.textContent = "Starting";
+  const res = await fetch("/runs", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({operator: {{ run.operator|tojson }}, dtype: {{ (run.dtypes[0] if run.dtypes|length == 1 else "both")|tojson }}, local: true})});
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) window.location = `/runs/${data.run_id}/page`;
+  else { msg.textContent = data.detail || "Could not start it."; e.target.disabled = false; }
+};</script>
+{% endif %}
 {% if bench and bench.suspicious %}
 <div class="banner bad"><strong>Faster than this machine allows.</strong> {{ bench.suspicious_reason }}</div>
 {% elif bench and bench.large_speedup %}
@@ -270,7 +283,7 @@
       <div>
         {% for a in run.attempts if a.id in code_html %}
         <div class="cand" data-attempt="{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
-          <div class="pane-title"><span>Agnes kernel · round {{ a.label }} · {{ a.model }}</span>{{ result_pill(a.failure_type, true) }}</div>
+          <div class="pane-title"><span>AI kernel · round {{ a.label }} · {{ a.model }}</span>{{ result_pill(a.failure_type, true) }}</div>
           {{ code_html[a.id] }}
           <textarea class="raw" hidden>{{ a.code }}</textarea>
         </div>

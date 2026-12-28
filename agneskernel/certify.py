@@ -232,6 +232,17 @@ def evidence_complete(gate: dict | None, bench: dict | None) -> bool:
                 and any(c.get("check") for c in gate.get("cases", [])))
 
 
+def models_used(attempts: list[dict], writer: str, repair: str) -> tuple[str, str]:
+    """The writer and repair models that really answered in this run. The settings (`writer`, `repair`) only
+    fill in for a run with no such attempt: a kernel from the local backup must not be credited to Agnes."""
+    from agneskernel.local_client import is_local
+    from agneskernel.pipeline import HUMAN_EDIT
+
+    real = [a for a in attempts if a.get("model") and a["model"] != HUMAN_EDIT]
+    first = next((a["model"] for a in real if a["round"] == 0), writer)
+    return first, next((a["model"] for a in real if a["round"] > 0), first if is_local(first) else repair)
+
+
 def build_payload(*, operator: str, dtype: str, code: str, gate: dict, bench: dict, run: dict,
                   author: str, approver: str, note: str | None, seed: int, check: str) -> dict:
     """The certificate contents for one dtype (pure: unit-tested)."""
@@ -250,6 +261,7 @@ def build_payload(*, operator: str, dtype: str, code: str, gate: dict, bench: di
     single = next((c["speedup"] for c in ((bench.get("single_thread") or {}).get("cases") or [])
                    if c["dtype"] == dtype), None)
     settings = get_settings()
+    writer, repairer = models_used(run.get("attempts") or [], settings.writer_model, settings.repair_model)
     return _clean({
         "format": FORMAT,
         "statement": STATEMENT,
@@ -281,8 +293,8 @@ def build_payload(*, operator: str, dtype: str, code: str, gate: dict, bench: di
             "energy_saving_pct": bench.get("energy_saving_pct"),
         },
         "machine": {"name": bench.get("machine") or "", "info": run.get("machine_info") or {}},
-        "provenance": {"run_id": run["id"], "writer_model": settings.writer_model,
-                       "repair_model": settings.repair_model, "kernel_author": author,
+        "provenance": {"run_id": run["id"], "writer_model": writer,
+                       "repair_model": repairer, "kernel_author": author,
                        "rounds": len({a["round"] for a in run.get("attempts") or []}),
                        "candidates": len(run.get("attempts") or [])},
         "approval": {"approver": approver, "note": note or "",

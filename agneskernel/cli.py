@@ -31,13 +31,14 @@ from rich.markup import escape
 from rich.syntax import Syntax
 from rich.table import Table
 
-from agneskernel.agnes_client import AgnesClient, AgnesConfigError
+from agneskernel.agnes_client import AgnesClient, AgnesConfigError, LocalModelError
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.config import PACKAGE_DIR, Settings, get_settings
 from agneskernel.energy import NOT_MEASURED
 from agneskernel.fake_client import ReplayClient
 from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.inputs import generate_cases, new_seed
+from agneskernel.local_client import MARK, LocalClient
 from agneskernel.pipeline import (
     HUMAN_EDIT,
     CandidateEval,
@@ -285,8 +286,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     dtypes = args.dtype or list(spec.dtypes)
     rounds = settings.max_repair_rounds if args.rounds is None else args.rounds
     try:
-        client = AgnesClient(settings)
-    except AgnesConfigError as e:
+        if args.local:      # the emergency backup: a small model on this laptop
+            client = LocalClient(settings)
+            client.check()
+            settings = dataclasses.replace(settings, writer_model=settings.local_model + MARK,
+                               repair_model=settings.local_model + MARK)
+        else:
+            client = AgnesClient(settings)
+    except (AgnesConfigError, LocalModelError) as e:
         console.print(f"[red]{escape(str(e))}[/]")
         return 2
 
@@ -823,6 +830,8 @@ def main(argv: list[str] | None = None) -> int:
                      help="at most N Agnes requests per minute, retries included (default AGNES_MAX_RPM: 30; 0 = off)")
     run.add_argument("--candidates", type=int, metavar="N",
                      help="kernels to ask for per round; the fastest accepted is kept (default AGNES_CANDIDATES: 3)")
+    run.add_argument("--local", action="store_true",
+                     help="no internet: write with the backup model on this laptop (Ollama) instead of Agnes")
     run.add_argument("--no-memory", action="store_true", help="do not show or remember past repairs")
     run.add_argument("--code-file", help="check a local kernel file instead of calling the API")
     run.add_argument("--threads", type=int, help="benchmark threads for baseline AND kernel "

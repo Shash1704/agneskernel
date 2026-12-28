@@ -148,6 +148,25 @@ Replay a saved run **offline**. The recorded model replies are reused, and every
 .venv/bin/python -m agneskernel.cli replay demo/run_10.json
 ```
 
+**No internet? Write with a small model on this laptop.** This is an emergency backup, not the product's writer: it runs only
+when you pick it, and its kernels are labelled "(local)", never credited to Agnes. All the checks are the same. Set it up once,
+while you have internet (4.7 GB, needs [Ollama](https://ollama.com)):
+
+```bash
+ollama pull qwen2.5-coder:7b
+```
+
+Then, with the Ollama app open:
+
+```bash
+.venv/bin/python -m agneskernel.cli run softmax --local
+```
+
+In the app, choose **Written by: This laptop**, or press **Use this laptop** when Agnes cannot be reached. On 29 Dec 2026
+we ran it once per operator on an Apple M5 (16 GB), with no key and the Agnes address blocked. Softmax, GELU, the stencil and
+sparse multiply passed in the first round (1 to 2 minutes each). RMSNorm, LayerNorm, the image filter and pairwise distance
+did not pass. For those, replay a recording.
+
 Export a run from the local database to a JSON file you can commit (home-folder paths are stripped):
 
 ```bash
@@ -287,7 +306,8 @@ Start the app on throwaway copies, so nothing done on stage can change the real 
    to show. Confirming signs a new certificate if this laptop has the private key, in the copy only.
    Run #10 is old, so it is re-checked and timed again first: allow half a minute.
 5. **If the network or API fails:** replay a recording. The model replies are the recorded ones; every check and
-   timing runs again live, with no internet.
+   timing runs again live, with no internet. To show new code being written with no internet, use the
+   [backup model](#commands) on softmax, GELU, the stencil or sparse multiply.
 
 ```bash
 .venv/bin/python -m agneskernel.cli replay demo/run_10.json
@@ -566,6 +586,7 @@ agneskernel/
   config.py        settings from env/.env           spec.py        OperatorSpec (pydantic)
   specs/*.yaml     operator specs                    operators/     NumPy references
   agnes_client.py  API calls, retries, tokens, cost  fake_client.py fake + replay clients (offline)
+  local_client.py  backup model on this laptop, no internet
   prompts.py       write + repair templates          extract.py     code block from a reply
   safety.py        AST scan                          sandbox.py     subprocess runner
   inputs.py        hidden test cases                 gate.py        accuracy gate
@@ -590,7 +611,7 @@ tests/             pytest suite (offline: fake client, fake benchmark where need
 - **The certified speeds are from one machine**, an Apple M5 (macOS): no core pinning, no sandbox memory/CPU limits, no
   energy reading, and no wider precision, so large float64 cases get a tolerance check only. On Linux, GitHub runs
   the test suite and re-checks the accuracy of every approved kernel, but does not time them.
-- Most of the speedup comes from using all cores. On one core, 4 of the 6 approved float64 kernels are slower than
+- Most of the speedup comes from using all cores. On one core, 4 of the 7 approved float64 kernels are slower than
   the original.
 - Small arrays do not gain: below a size that differs per kernel, NumPy or SciPy is faster.
 - Passing tests is evidence, not proof: a kernel that fails very rarely can still pass every fresh input set.

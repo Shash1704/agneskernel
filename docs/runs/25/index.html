@@ -327,19 +327,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../../index.html?v=04ddec3753" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=ee88436a23" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=04ddec3753">Home</a>
+    <a href="../../index.html?v=ee88436a23">Home</a>
 
-    <a href="../../runs/24/index.html?v=04ddec3753#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=ee88436a23#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=04ddec3753">Board</a>
+    <a href="../../board/index.html?v=ee88436a23">Board</a>
 
-    <a href="../../lab/index.html?v=04ddec3753">Break it</a>
+    <a href="../../lab/index.html?v=ee88436a23">Break it</a>
 
-    <a href="../../proof/index.html?v=04ddec3753">Proof</a>
+    <a href="../../proof/index.html?v=ee88436a23">Proof</a>
 
   </nav>
   
@@ -372,19 +372,20 @@ if (U) {
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/30/index.html?v=04ddec3753" >
-        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=04ddec3753" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=04ddec3753" selected>
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=04ddec3753" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=04ddec3753" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=04ddec3753" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=04ddec3753" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=04ddec3753" >
+      <option value="../../runs/30/index.html?v=ee88436a23" >
+        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=ee88436a23" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=ee88436a23" selected>
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=ee88436a23" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=ee88436a23" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=ee88436a23" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=ee88436a23" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=ee88436a23" >
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
 </div>
   
+
 
 
 
@@ -776,7 +777,7 @@ if (U) {
       <div>
         
         <div class="cand" data-attempt="81" hidden>
-          <div class="pane-title"><span>Agnes kernel · round 0A · agnes-3.0-flash</span><span class="chip bad sm">runtime</span></div>
+          <div class="pane-title"><span>AI kernel · round 0A · agnes-3.0-flash</span><span class="chip bad sm">runtime</span></div>
           <div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numpy</span> <span class="tk-keyword">as</span> <span class="tk-module">np</span></span></div><div class="ln"><span class="no">2</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numba</span></span></div><div class="ln"><span class="no">3</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span> <span class="tk-keyword">import</span> <span class="tk-module">njit</span>, <span class="tk-module">prange</span></span></div><div class="ln"><span class="no">4</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">math</span></span></div><div class="ln"><span class="no">5</span><span class="src"> </span></div><div class="ln"><span class="no">6</span><span class="src"> </span></div><div class="ln"><span class="no">7</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>, cache=<span class="tk-keyword">False</span>)</span></div><div class="ln"><span class="no">8</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f64</span>(u: <span class="tk-module">np</span>.ndarray, out: <span class="tk-module">np</span>.ndarray, rows: int, cols: int):</span></div><div class="ln"><span class="no">9</span><span class="src">    <span class="tk-comment"># Boundary: copy</span></span></div><div class="ln"><span class="no">10</span><span class="src">    <span class="tk-comment"># Top row</span></span></div><div class="ln"><span class="no">11</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">12</span><span class="src">        out[<span class="tk-number">0</span>, j] = u[<span class="tk-number">0</span>, j]</span></div><div class="ln"><span class="no">13</span><span class="src">    <span class="tk-comment"># Bottom row</span></span></div><div class="ln"><span class="no">14</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">15</span><span class="src">        out[rows - <span class="tk-number">1</span>, j] = u[rows - <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">16</span><span class="src">    <span class="tk-comment"># Left col</span></span></div><div class="ln"><span class="no">17</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">18</span><span class="src">        out[i, <span class="tk-number">0</span>] = u[i, <span class="tk-number">0</span>]</span></div><div class="ln"><span class="no">19</span><span class="src">    <span class="tk-comment"># Right col</span></span></div><div class="ln"><span class="no">20</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">21</span><span class="src">        out[i, cols - <span class="tk-number">1</span>] = u[i, cols - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">22</span><span class="src">    <span class="tk-comment"># Interior: Kahan summation</span></span></div><div class="ln"><span class="no">23</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">24</span><span class="src">        <span class="tk-comment"># Load row pointers</span></span></div><div class="ln"><span class="no">25</span><span class="src">        u_up = u[i - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">26</span><span class="src">        u_down = u[i + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">27</span><span class="src">        u_row = u[i]</span></div><div class="ln"><span class="no">28</span><span class="src">        out_row = out[i]</span></div><div class="ln"><span class="no">29</span><span class="src">        c = <span class="tk-number">0.0</span>  <span class="tk-comment"># compensation for Kahan</span></span></div><div class="ln"><span class="no">30</span><span class="src">        s = <span class="tk-number">0.0</span></span></div><div class="ln"><span class="no">31</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">32</span><span class="src">            <span class="tk-comment"># Kahan sum of four neighbours in order: up, down, left, right</span></span></div><div class="ln"><span class="no">33</span><span class="src">            x = u_up[j]</span></div><div class="ln"><span class="no">34</span><span class="src">            y = x - c</span></div><div class="ln"><span class="no">35</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">36</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">37</span><span class="src">            s = t</span></div><div class="ln"><span class="no">38</span><span class="src">            x = u_down[j]</span></div><div class="ln"><span class="no">39</span><span class="src">            y = x - c</span></div><div class="ln"><span class="no">40</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">41</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">42</span><span class="src">            s = t</span></div><div class="ln"><span class="no">43</span><span class="src">            x = u_row[j - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">44</span><span class="src">            y = x - c</span></div><div class="ln"><span class="no">45</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">46</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">47</span><span class="src">            s = t</span></div><div class="ln"><span class="no">48</span><span class="src">            x = u_row[j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">49</span><span class="src">            y = x - c</span></div><div class="ln"><span class="no">50</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">51</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">52</span><span class="src">            s = t</span></div><div class="ln"><span class="no">53</span><span class="src">            out_row[j] = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">54</span><span class="src"> </span></div><div class="ln"><span class="no">55</span><span class="src"> </span></div><div class="ln"><span class="no">56</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>, cache=<span class="tk-keyword">False</span>)</span></div><div class="ln"><span class="no">57</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f32</span>(u: <span class="tk-module">np</span>.ndarray, out: <span class="tk-module">np</span>.ndarray, rows: int, cols: int):</span></div><div class="ln"><span class="no">58</span><span class="src">    <span class="tk-comment"># Boundary: copy</span></span></div><div class="ln"><span class="no">59</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">60</span><span class="src">        out[<span class="tk-number">0</span>, j] = u[<span class="tk-number">0</span>, j]</span></div><div class="ln"><span class="no">61</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">62</span><span class="src">        out[rows - <span class="tk-number">1</span>, j] = u[rows - <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">63</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">64</span><span class="src">        out[i, <span class="tk-number">0</span>] = u[i, <span class="tk-number">0</span>]</span></div><div class="ln"><span class="no">65</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">66</span><span class="src">        out[i, cols - <span class="tk-number">1</span>] = u[i, cols - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">67</span><span class="src">    <span class="tk-comment"># Interior: accumulate in float64, round once</span></span></div><div class="ln"><span class="no">68</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">69</span><span class="src">        u_up = u[i - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">70</span><span class="src">        u_down = u[i + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">71</span><span class="src">        u_row = u[i]</span></div><div class="ln"><span class="no">72</span><span class="src">        out_row = out[i]</span></div><div class="ln"><span class="no">73</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">74</span><span class="src">            s = float64_ = <span class="tk-number">0.0</span>  <span class="tk-comment"># use float64 accumulator</span></span></div><div class="ln"><span class="no">75</span><span class="src">            s = s + u_up[j]</span></div><div class="ln"><span class="no">76</span><span class="src">            s = s + u_down[j]</span></div><div class="ln"><span class="no">77</span><span class="src">            s = s + u_row[j - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">78</span><span class="src">            s = s + u_row[j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">79</span><span class="src">            out_row[j] = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">80</span><span class="src"> </span></div><div class="ln"><span class="no">81</span><span class="src"> </span></div><div class="ln"><span class="no">82</span><span class="src"><span class="tk-comment"># Need to explicitly cast for float32 accumulation in float64</span></span></div><div class="ln"><span class="no">83</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>, cache=<span class="tk-keyword">False</span>)</span></div><div class="ln"><span class="no">84</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f32_impl</span>(u: <span class="tk-module">np</span>.ndarray, out: <span class="tk-module">np</span>.ndarray, rows: int, cols: int):</span></div><div class="ln"><span class="no">85</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">86</span><span class="src">        out[<span class="tk-number">0</span>, j] = u[<span class="tk-number">0</span>, j]</span></div><div class="ln"><span class="no">87</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">88</span><span class="src">        out[rows - <span class="tk-number">1</span>, j] = u[rows - <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">89</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">90</span><span class="src">        out[i, <span class="tk-number">0</span>] = u[i, <span class="tk-number">0</span>]</span></div><div class="ln"><span class="no">91</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">92</span><span class="src">        out[i, cols - <span class="tk-number">1</span>] = u[i, cols - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">93</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">94</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">95</span><span class="src">            s: <span class="tk-module">np</span>.float64 = <span class="tk-number">0.0</span></span></div><div class="ln"><span class="no">96</span><span class="src">            s = s + u[i - <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">97</span><span class="src">            s = s + u[i + <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">98</span><span class="src">            s = s + u[i, j - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">99</span><span class="src">            s = s + u[i, j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">100</span><span class="src">            out[i, j] = <span class="tk-module">np</span>.<span class="tk-call">float32</span>(<span class="tk-number">0.25</span> * s)</span></div><div class="ln"><span class="no">101</span><span class="src"> </span></div><div class="ln"><span class="no">102</span><span class="src"> </span></div><div class="ln"><span class="no">103</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">kernel</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">104</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">105</span><span class="src">    out = <span class="tk-module">np</span>.<span class="tk-call">empty_like</span>(u, order=u.<span class="tk-call">order</span>())</span></div><div class="ln"><span class="no">106</span><span class="src">    out[:] = u  <span class="tk-comment"># copy boundary and handle no-interior case</span></span></div><div class="ln"><span class="no">107</span><span class="src"> </span></div><div class="ln"><span class="no">108</span><span class="src">    <span class="tk-keyword">if</span> rows &gt;= <span class="tk-number">3</span> <span class="tk-keyword">and</span> cols &gt;= <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">109</span><span class="src">        <span class="tk-keyword">if</span> u.dtype == <span class="tk-module">np</span>.float32:</span></div><div class="ln"><span class="no">110</span><span class="src">            <span class="tk-call">_stencil5_f32_impl</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">111</span><span class="src">        <span class="tk-keyword">elif</span> u.dtype == <span class="tk-module">np</span>.float64:</span></div><div class="ln"><span class="no">112</span><span class="src">            <span class="tk-call">_stencil5_f64</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">113</span><span class="src">        <span class="tk-keyword">else</span>:</span></div><div class="ln"><span class="no">114</span><span class="src">            <span class="tk-comment"># Fallback: just return copy</span></span></div><div class="ln"><span class="no">115</span><span class="src">            out = u.<span class="tk-call">copy</span>()</span></div><div class="ln"><span class="no">116</span><span class="src">    <span class="tk-keyword">return</span> out</span></div></div>
           <textarea class="raw" hidden>import numpy as np
 import numba
@@ -898,7 +899,7 @@ def kernel(u: np.ndarray) -&gt; np.ndarray:
         </div>
         
         <div class="cand" data-attempt="82" hidden>
-          <div class="pane-title"><span>Agnes kernel · round 0B · agnes-3.0-flash</span><span class="chip bad sm">safety</span></div>
+          <div class="pane-title"><span>AI kernel · round 0B · agnes-3.0-flash</span><span class="chip bad sm">safety</span></div>
           <div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numpy</span> <span class="tk-keyword">as</span> <span class="tk-module">np</span></span></div><div class="ln"><span class="no">2</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numba</span></span></div><div class="ln"><span class="no">3</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span> <span class="tk-keyword">import</span> <span class="tk-module">njit</span>, <span class="tk-module">prange</span></span></div><div class="ln"><span class="no">4</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">math</span></span></div><div class="ln"><span class="no">5</span><span class="src"> </span></div><div class="ln"><span class="no">6</span><span class="src"> </span></div><div class="ln"><span class="no">7</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">8</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_float64</span>(u, out):</span></div><div class="ln"><span class="no">9</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">10</span><span class="src">    <span class="tk-keyword">if</span> rows &lt; <span class="tk-number">3</span> <span class="tk-keyword">or</span> cols &lt; <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">11</span><span class="src">        <span class="tk-keyword">return</span></span></div><div class="ln"><span class="no">12</span><span class="src">    u_stride0 = u.strides[<span class="tk-number">0</span>]</span></div><div class="ln"><span class="no">13</span><span class="src">    u_stride1 = u.strides[<span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">14</span><span class="src">    u_base = u.ctypes.data</span></div><div class="ln"><span class="no">15</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">16</span><span class="src">        up_off = i - <span class="tk-number">1</span></span></div><div class="ln"><span class="no">17</span><span class="src">        down_off = i + <span class="tk-number">1</span></span></div><div class="ln"><span class="no">18</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">19</span><span class="src">            left_off = j - <span class="tk-number">1</span></span></div><div class="ln"><span class="no">20</span><span class="src">            right_off = j + <span class="tk-number">1</span></span></div><div class="ln"><span class="no">21</span><span class="src">            <span class="tk-comment"># Read using strides; u_base is just the pointer to first element of u.ctypes.data</span></span></div><div class="ln"><span class="no">22</span><span class="src">            <span class="tk-comment"># We need to compute addresses properly for non-contiguous arrays</span></span></div><div class="ln"><span class="no">23</span><span class="src">            ptr_up = u_base + up_off * u_stride0 + j * u_stride1</span></div><div class="ln"><span class="no">24</span><span class="src">            ptr_down = u_base + down_off * u_stride0 + j * u_stride1</span></div><div class="ln"><span class="no">25</span><span class="src">            ptr_left = u_base + i * u_stride0 + left_off * u_stride1</span></div><div class="ln"><span class="no">26</span><span class="src">            ptr_right = u_base + i * u_stride0 + right_off * u_stride1</span></div><div class="ln"><span class="no">27</span><span class="src">            <span class="tk-comment"># Actually, easier to just index into u directly since numba supports strides</span></span></div><div class="ln"><span class="no">28</span><span class="src">            a = u[up_off, j]</span></div><div class="ln"><span class="no">29</span><span class="src">            b = u[down_off, j]</span></div><div class="ln"><span class="no">30</span><span class="src">            c = u[i, left_off]</span></div><div class="ln"><span class="no">31</span><span class="src">            d = u[i, right_off]</span></div><div class="ln"><span class="no">32</span><span class="src">            <span class="tk-comment"># Kahan summation for float64 to improve accuracy</span></span></div><div class="ln"><span class="no">33</span><span class="src">            s = <span class="tk-number">0.0</span></span></div><div class="ln"><span class="no">34</span><span class="src">            comp = <span class="tk-number">0.0</span></span></div><div class="ln"><span class="no">35</span><span class="src">            t = a + comp</span></div><div class="ln"><span class="no">36</span><span class="src">            s_new = s + t</span></div><div class="ln"><span class="no">37</span><span class="src">            comp = (s - s_new) + t</span></div><div class="ln"><span class="no">38</span><span class="src">            s = s_new</span></div><div class="ln"><span class="no">39</span><span class="src">            t = b + comp</span></div><div class="ln"><span class="no">40</span><span class="src">            s_new = s + t</span></div><div class="ln"><span class="no">41</span><span class="src">            comp = (s - s_new) + t</span></div><div class="ln"><span class="no">42</span><span class="src">            s = s_new</span></div><div class="ln"><span class="no">43</span><span class="src">            t = c + comp</span></div><div class="ln"><span class="no">44</span><span class="src">            s_new = s + t</span></div><div class="ln"><span class="no">45</span><span class="src">            comp = (s - s_new) + t</span></div><div class="ln"><span class="no">46</span><span class="src">            s = s_new</span></div><div class="ln"><span class="no">47</span><span class="src">            t = d + comp</span></div><div class="ln"><span class="no">48</span><span class="src">            s_new = s + t</span></div><div class="ln"><span class="no">49</span><span class="src">            comp = (s - s_new) + t</span></div><div class="ln"><span class="no">50</span><span class="src">            s = s_new</span></div><div class="ln"><span class="no">51</span><span class="src">            val = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">52</span><span class="src">            out[i, j] = val</span></div><div class="ln"><span class="no">53</span><span class="src"> </span></div><div class="ln"><span class="no">54</span><span class="src"> </span></div><div class="ln"><span class="no">55</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">56</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_float32</span>(u, out):</span></div><div class="ln"><span class="no">57</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">58</span><span class="src">    <span class="tk-keyword">if</span> rows &lt; <span class="tk-number">3</span> <span class="tk-keyword">or</span> cols &lt; <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">59</span><span class="src">        <span class="tk-keyword">return</span></span></div><div class="ln"><span class="no">60</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">61</span><span class="src">        up_off = i - <span class="tk-number">1</span></span></div><div class="ln"><span class="no">62</span><span class="src">        down_off = i + <span class="tk-number">1</span></span></div><div class="ln"><span class="no">63</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">64</span><span class="src">            left_off = j - <span class="tk-number">1</span></span></div><div class="ln"><span class="no">65</span><span class="src">            right_off = j + <span class="tk-number">1</span></span></div><div class="ln"><span class="no">66</span><span class="src">            a = <span class="tk-module">np</span>.<span class="tk-call">float64</span>(u[up_off, j])</span></div><div class="ln"><span class="no">67</span><span class="src">            b = <span class="tk-module">np</span>.<span class="tk-call">float64</span>(u[down_off, j])</span></div><div class="ln"><span class="no">68</span><span class="src">            c = <span class="tk-module">np</span>.<span class="tk-call">float64</span>(u[i, left_off])</span></div><div class="ln"><span class="no">69</span><span class="src">            d = <span class="tk-module">np</span>.<span class="tk-call">float64</span>(u[i, right_off])</span></div><div class="ln"><span class="no">70</span><span class="src">            s = a + b + c + d</span></div><div class="ln"><span class="no">71</span><span class="src">            val = <span class="tk-module">np</span>.<span class="tk-call">float32</span>(<span class="tk-number">0.25</span> * s)</span></div><div class="ln"><span class="no">72</span><span class="src">            out[i, j] = val</span></div><div class="ln"><span class="no">73</span><span class="src"> </span></div><div class="ln"><span class="no">74</span><span class="src"> </span></div><div class="ln"><span class="no">75</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">kernel</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">76</span><span class="src">    out = <span class="tk-module">np</span>.<span class="tk-call">empty_like</span>(u)</span></div><div class="ln"><span class="no">77</span><span class="src">    <span class="tk-comment"># Copy boundary: rows 0 and rows-1, cols 0 and cols-1</span></span></div><div class="ln"><span class="no">78</span><span class="src">    <span class="tk-comment"># Simplest: copy entire u then overwrite interior</span></span></div><div class="ln"><span class="no">79</span><span class="src">    out[:] = u[:]</span></div><div class="ln"><span class="no">80</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">81</span><span class="src">    <span class="tk-keyword">if</span> rows &gt;= <span class="tk-number">3</span> <span class="tk-keyword">and</span> cols &gt;= <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">82</span><span class="src">        <span class="tk-keyword">if</span> u.dtype == <span class="tk-module">np</span>.float64:</span></div><div class="ln"><span class="no">83</span><span class="src">            <span class="tk-call">_stencil5_float64</span>(u, out)</span></div><div class="ln"><span class="no">84</span><span class="src">        <span class="tk-keyword">else</span>:</span></div><div class="ln"><span class="no">85</span><span class="src">            <span class="tk-call">_stencil5_float32</span>(u, out)</span></div><div class="ln"><span class="no">86</span><span class="src">    <span class="tk-keyword">return</span> out</span></div></div>
           <textarea class="raw" hidden>import numpy as np
 import numba
@@ -990,7 +991,7 @@ def kernel(u: np.ndarray) -&gt; np.ndarray:
         </div>
         
         <div class="cand" data-attempt="83" hidden>
-          <div class="pane-title"><span>Agnes kernel · round 0C · agnes-3.0-flash</span><span class="chip bad sm">compile</span></div>
+          <div class="pane-title"><span>AI kernel · round 0C · agnes-3.0-flash</span><span class="chip bad sm">compile</span></div>
           <div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numpy</span> <span class="tk-keyword">as</span> <span class="tk-module">np</span></span></div><div class="ln"><span class="no">2</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numba</span></span></div><div class="ln"><span class="no">3</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span> <span class="tk-keyword">import</span> <span class="tk-module">njit</span>, <span class="tk-module">prange</span>, float64</span></div><div class="ln"><span class="no">4</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span>.types <span class="tk-keyword">import</span> float32, float64</span></div><div class="ln"><span class="no">5</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span>.typed <span class="tk-keyword">import</span> List</span></div><div class="ln"><span class="no">6</span><span class="src"> </span></div><div class="ln"><span class="no">7</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">8</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_kernel_f32</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">9</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">10</span><span class="src">    out = <span class="tk-module">np</span>.<span class="tk-call">empty</span>((rows, cols), dtype=u.dtype)</span></div><div class="ln"><span class="no">11</span><span class="src">    </span></div><div class="ln"><span class="no">12</span><span class="src">    <span class="tk-comment"># Copy boundary</span></span></div><div class="ln"><span class="no">13</span><span class="src">    <span class="tk-keyword">if</span> rows &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">14</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[<span class="tk-number">0</span>, :], u[<span class="tk-number">0</span>, :])</span></div><div class="ln"><span class="no">15</span><span class="src">    <span class="tk-keyword">if</span> cols &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">16</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[:, <span class="tk-number">0</span>], u[:, <span class="tk-number">0</span>])</span></div><div class="ln"><span class="no">17</span><span class="src">    <span class="tk-keyword">if</span> rows &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">18</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[rows-<span class="tk-number">1</span>, :], u[rows-<span class="tk-number">1</span>, :])</span></div><div class="ln"><span class="no">19</span><span class="src">    <span class="tk-keyword">if</span> cols &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">20</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[:, cols-<span class="tk-number">1</span>], u[:, cols-<span class="tk-number">1</span>])</span></div><div class="ln"><span class="no">21</span><span class="src">    </span></div><div class="ln"><span class="no">22</span><span class="src">    <span class="tk-comment"># Interior</span></span></div><div class="ln"><span class="no">23</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">24</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">25</span><span class="src">            <span class="tk-comment"># Accumulate in float64 for float32 input</span></span></div><div class="ln"><span class="no">26</span><span class="src">            s = <span class="tk-call">float64</span>(<span class="tk-number">0.0</span>)</span></div><div class="ln"><span class="no">27</span><span class="src">            s = s + <span class="tk-call">float64</span>(u[i-<span class="tk-number">1</span>, j])</span></div><div class="ln"><span class="no">28</span><span class="src">            s = s + <span class="tk-call">float64</span>(u[i+<span class="tk-number">1</span>, j])</span></div><div class="ln"><span class="no">29</span><span class="src">            s = s + <span class="tk-call">float64</span>(u[i, j-<span class="tk-number">1</span>])</span></div><div class="ln"><span class="no">30</span><span class="src">            s = s + <span class="tk-call">float64</span>(u[i, j+<span class="tk-number">1</span>])</span></div><div class="ln"><span class="no">31</span><span class="src">            out[i, j] = u.dtype.<span class="tk-call">type</span>(s * <span class="tk-number">0.25</span>)</span></div><div class="ln"><span class="no">32</span><span class="src">    </span></div><div class="ln"><span class="no">33</span><span class="src">    <span class="tk-keyword">return</span> out</span></div><div class="ln"><span class="no">34</span><span class="src"> </span></div><div class="ln"><span class="no">35</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">36</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_kernel_f64</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">37</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">38</span><span class="src">    out = <span class="tk-module">np</span>.<span class="tk-call">empty</span>((rows, cols), dtype=u.dtype)</span></div><div class="ln"><span class="no">39</span><span class="src">    </span></div><div class="ln"><span class="no">40</span><span class="src">    <span class="tk-comment"># Copy boundary</span></span></div><div class="ln"><span class="no">41</span><span class="src">    <span class="tk-keyword">if</span> rows &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">42</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[<span class="tk-number">0</span>, :], u[<span class="tk-number">0</span>, :])</span></div><div class="ln"><span class="no">43</span><span class="src">    <span class="tk-keyword">if</span> cols &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">44</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[:, <span class="tk-number">0</span>], u[:, <span class="tk-number">0</span>])</span></div><div class="ln"><span class="no">45</span><span class="src">    <span class="tk-keyword">if</span> rows &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">46</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[rows-<span class="tk-number">1</span>, :], u[rows-<span class="tk-number">1</span>, :])</span></div><div class="ln"><span class="no">47</span><span class="src">    <span class="tk-keyword">if</span> cols &gt; <span class="tk-number">0</span>:</span></div><div class="ln"><span class="no">48</span><span class="src">        <span class="tk-module">np</span>.<span class="tk-call">copyto</span>(out[:, cols-<span class="tk-number">1</span>], u[:, cols-<span class="tk-number">1</span>])</span></div><div class="ln"><span class="no">49</span><span class="src">    </span></div><div class="ln"><span class="no">50</span><span class="src">    <span class="tk-comment"># Interior with Kahan compensated summation for float64</span></span></div><div class="ln"><span class="no">51</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">52</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">53</span><span class="src">            <span class="tk-comment"># Kahan summation</span></span></div><div class="ln"><span class="no">54</span><span class="src">            c = <span class="tk-number">0.0</span></span></div><div class="ln"><span class="no">55</span><span class="src">            s = <span class="tk-number">0.0</span></span></div><div class="ln"><span class="no">56</span><span class="src">            <span class="tk-comment"># up</span></span></div><div class="ln"><span class="no">57</span><span class="src">            y = u[i-<span class="tk-number">1</span>, j] - c</span></div><div class="ln"><span class="no">58</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">59</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">60</span><span class="src">            s = t</span></div><div class="ln"><span class="no">61</span><span class="src">            <span class="tk-comment"># down</span></span></div><div class="ln"><span class="no">62</span><span class="src">            y = u[i+<span class="tk-number">1</span>, j] - c</span></div><div class="ln"><span class="no">63</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">64</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">65</span><span class="src">            s = t</span></div><div class="ln"><span class="no">66</span><span class="src">            <span class="tk-comment"># left</span></span></div><div class="ln"><span class="no">67</span><span class="src">            y = u[i, j-<span class="tk-number">1</span>] - c</span></div><div class="ln"><span class="no">68</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">69</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">70</span><span class="src">            s = t</span></div><div class="ln"><span class="no">71</span><span class="src">            <span class="tk-comment"># right</span></span></div><div class="ln"><span class="no">72</span><span class="src">            y = u[i, j+<span class="tk-number">1</span>] - c</span></div><div class="ln"><span class="no">73</span><span class="src">            t = s + y</span></div><div class="ln"><span class="no">74</span><span class="src">            c = (t - s) - y</span></div><div class="ln"><span class="no">75</span><span class="src">            s = t</span></div><div class="ln"><span class="no">76</span><span class="src">            out[i, j] = s * <span class="tk-number">0.25</span></span></div><div class="ln"><span class="no">77</span><span class="src">    </span></div><div class="ln"><span class="no">78</span><span class="src">    <span class="tk-keyword">return</span> out</span></div><div class="ln"><span class="no">79</span><span class="src"> </span></div><div class="ln"><span class="no">80</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">kernel</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">81</span><span class="src">    <span class="tk-keyword">if</span> u.dtype == <span class="tk-module">np</span>.float32:</span></div><div class="ln"><span class="no">82</span><span class="src">        <span class="tk-keyword">return</span> <span class="tk-call">_kernel_f32</span>(u)</span></div><div class="ln"><span class="no">83</span><span class="src">    <span class="tk-keyword">elif</span> u.dtype == <span class="tk-module">np</span>.float64:</span></div><div class="ln"><span class="no">84</span><span class="src">        <span class="tk-keyword">return</span> <span class="tk-call">_kernel_f64</span>(u)</span></div><div class="ln"><span class="no">85</span><span class="src">    <span class="tk-keyword">else</span>:</span></div><div class="ln"><span class="no">86</span><span class="src">        <span class="tk-keyword">raise</span> <span class="tk-call">ValueError</span>(<span class="tk-string">f&quot;Unsupported dtype: {u.dtype}&quot;</span>)</span></div></div>
           <textarea class="raw" hidden>import numpy as np
 import numba
@@ -1082,7 +1083,7 @@ def kernel(u: np.ndarray) -&gt; np.ndarray:
         </div>
         
         <div class="cand" data-attempt="84" hidden>
-          <div class="pane-title"><span>Agnes kernel · round 1A · agnes-2.5-flash</span><span class="chip ok sm">verified</span></div>
+          <div class="pane-title"><span>AI kernel · round 1A · agnes-2.5-flash</span><span class="chip ok sm">verified</span></div>
           <div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numpy</span> <span class="tk-keyword">as</span> <span class="tk-module">np</span></span></div><div class="ln"><span class="no">2</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span> <span class="tk-keyword">import</span> <span class="tk-module">njit</span>, <span class="tk-module">prange</span></span></div><div class="ln"><span class="no">3</span><span class="src"> </span></div><div class="ln"><span class="no">4</span><span class="src"> </span></div><div class="ln"><span class="no">5</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">6</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5</span>(u: <span class="tk-module">np</span>.ndarray, out: <span class="tk-module">np</span>.ndarray, rows: int, cols: int):</span></div><div class="ln"><span class="no">7</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">8</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">9</span><span class="src">            s = u[i - <span class="tk-number">1</span>, j] + u[i + <span class="tk-number">1</span>, j] + u[i, j - <span class="tk-number">1</span>] + u[i, j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">10</span><span class="src">            out[i, j] = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">11</span><span class="src"> </span></div><div class="ln"><span class="no">12</span><span class="src"> </span></div><div class="ln"><span class="no">13</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">kernel</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">14</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">15</span><span class="src">    out = u.<span class="tk-call">copy</span>()</span></div><div class="ln"><span class="no">16</span><span class="src">    <span class="tk-keyword">if</span> rows &gt;= <span class="tk-number">3</span> <span class="tk-keyword">and</span> cols &gt;= <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">17</span><span class="src">        <span class="tk-call">_stencil5</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">18</span><span class="src">    <span class="tk-keyword">return</span> out</span></div></div>
           <textarea class="raw" hidden>import numpy as np
 from numba import njit, prange
@@ -1106,7 +1107,7 @@ def kernel(u: np.ndarray) -&gt; np.ndarray:
         </div>
         
         <div class="cand" data-attempt="85" >
-          <div class="pane-title"><span>Agnes kernel · round 1B · agnes-2.5-flash</span><span class="chip ok sm">verified</span></div>
+          <div class="pane-title"><span>AI kernel · round 1B · agnes-2.5-flash</span><span class="chip ok sm">verified</span></div>
           <div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numpy</span> <span class="tk-keyword">as</span> <span class="tk-module">np</span></span></div><div class="ln"><span class="no">2</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span> <span class="tk-keyword">import</span> <span class="tk-module">njit</span>, <span class="tk-module">prange</span></span></div><div class="ln"><span class="no">3</span><span class="src"> </span></div><div class="ln"><span class="no">4</span><span class="src"> </span></div><div class="ln"><span class="no">5</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>, cache=<span class="tk-keyword">False</span>)</span></div><div class="ln"><span class="no">6</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f32</span>(u, out, rows, cols):</span></div><div class="ln"><span class="no">7</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">8</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">9</span><span class="src">            s = u[i - <span class="tk-number">1</span>, j] + u[i + <span class="tk-number">1</span>, j] + u[i, j - <span class="tk-number">1</span>] + u[i, j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">10</span><span class="src">            out[i, j] = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">11</span><span class="src"> </span></div><div class="ln"><span class="no">12</span><span class="src"> </span></div><div class="ln"><span class="no">13</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>, cache=<span class="tk-keyword">False</span>)</span></div><div class="ln"><span class="no">14</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f64</span>(u, out, rows, cols):</span></div><div class="ln"><span class="no">15</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">16</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">17</span><span class="src">            s = u[i - <span class="tk-number">1</span>, j] + u[i + <span class="tk-number">1</span>, j] + u[i, j - <span class="tk-number">1</span>] + u[i, j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">18</span><span class="src">            out[i, j] = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">19</span><span class="src"> </span></div><div class="ln"><span class="no">20</span><span class="src"> </span></div><div class="ln"><span class="no">21</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">kernel</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">22</span><span class="src">    out = u.<span class="tk-call">copy</span>()</span></div><div class="ln"><span class="no">23</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">24</span><span class="src">    <span class="tk-keyword">if</span> rows &gt;= <span class="tk-number">3</span> <span class="tk-keyword">and</span> cols &gt;= <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">25</span><span class="src">        <span class="tk-keyword">if</span> u.dtype == <span class="tk-module">np</span>.float32:</span></div><div class="ln"><span class="no">26</span><span class="src">            <span class="tk-call">_stencil5_f32</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">27</span><span class="src">        <span class="tk-keyword">elif</span> u.dtype == <span class="tk-module">np</span>.float64:</span></div><div class="ln"><span class="no">28</span><span class="src">            <span class="tk-call">_stencil5_f64</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">29</span><span class="src">    <span class="tk-keyword">return</span> out</span></div></div>
           <textarea class="raw" hidden>import numpy as np
 from numba import njit, prange
@@ -1141,7 +1142,7 @@ def kernel(u: np.ndarray) -&gt; np.ndarray:
         </div>
         
         <div class="cand" data-attempt="86" hidden>
-          <div class="pane-title"><span>Agnes kernel · round 1C · agnes-2.5-flash</span><span class="chip ok sm">verified</span></div>
+          <div class="pane-title"><span>AI kernel · round 1C · agnes-2.5-flash</span><span class="chip ok sm">verified</span></div>
           <div class="code"><div class="ln"><span class="no">1</span><span class="src"><span class="tk-keyword">import</span> <span class="tk-module">numpy</span> <span class="tk-keyword">as</span> <span class="tk-module">np</span></span></div><div class="ln"><span class="no">2</span><span class="src"><span class="tk-keyword">from</span> <span class="tk-module">numba</span> <span class="tk-keyword">import</span> <span class="tk-module">njit</span>, <span class="tk-module">prange</span></span></div><div class="ln"><span class="no">3</span><span class="src"> </span></div><div class="ln"><span class="no">4</span><span class="src"> </span></div><div class="ln"><span class="no">5</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">6</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f64</span>(u, out, rows, cols):</span></div><div class="ln"><span class="no">7</span><span class="src">    <span class="tk-comment"># Copy boundary rows and columns</span></span></div><div class="ln"><span class="no">8</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">9</span><span class="src">        out[<span class="tk-number">0</span>, j] = u[<span class="tk-number">0</span>, j]</span></div><div class="ln"><span class="no">10</span><span class="src">        out[rows - <span class="tk-number">1</span>, j] = u[rows - <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">11</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">12</span><span class="src">        out[i, <span class="tk-number">0</span>] = u[i, <span class="tk-number">0</span>]</span></div><div class="ln"><span class="no">13</span><span class="src">        out[i, cols - <span class="tk-number">1</span>] = u[i, cols - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">14</span><span class="src">    <span class="tk-comment"># Interior: Jacobi average of 4 neighbours, order: up, down, left, right</span></span></div><div class="ln"><span class="no">15</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">16</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">17</span><span class="src">            s = u[i - <span class="tk-number">1</span>, j] + u[i + <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">18</span><span class="src">            s = s + u[i, j - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">19</span><span class="src">            s = s + u[i, j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">20</span><span class="src">            out[i, j] = <span class="tk-number">0.25</span> * s</span></div><div class="ln"><span class="no">21</span><span class="src"> </span></div><div class="ln"><span class="no">22</span><span class="src"> </span></div><div class="ln"><span class="no">23</span><span class="src"><span class="tk-decorator">@njit</span>(parallel=<span class="tk-keyword">True</span>)</span></div><div class="ln"><span class="no">24</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">_stencil5_f32</span>(u, out, rows, cols):</span></div><div class="ln"><span class="no">25</span><span class="src">    <span class="tk-comment"># Copy boundary rows and columns</span></span></div><div class="ln"><span class="no">26</span><span class="src">    <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(cols):</span></div><div class="ln"><span class="no">27</span><span class="src">        out[<span class="tk-number">0</span>, j] = u[<span class="tk-number">0</span>, j]</span></div><div class="ln"><span class="no">28</span><span class="src">        out[rows - <span class="tk-number">1</span>, j] = u[rows - <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">29</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">30</span><span class="src">        out[i, <span class="tk-number">0</span>] = u[i, <span class="tk-number">0</span>]</span></div><div class="ln"><span class="no">31</span><span class="src">        out[i, cols - <span class="tk-number">1</span>] = u[i, cols - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">32</span><span class="src">    <span class="tk-comment"># Interior: Jacobi average of 4 neighbours, all in float32</span></span></div><div class="ln"><span class="no">33</span><span class="src">    <span class="tk-keyword">for</span> i <span class="tk-keyword">in</span> <span class="tk-module">prange</span>(<span class="tk-number">1</span>, rows - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">34</span><span class="src">        <span class="tk-keyword">for</span> j <span class="tk-keyword">in</span> <span class="tk-call">range</span>(<span class="tk-number">1</span>, cols - <span class="tk-number">1</span>):</span></div><div class="ln"><span class="no">35</span><span class="src">            s = u[i - <span class="tk-number">1</span>, j] + u[i + <span class="tk-number">1</span>, j]</span></div><div class="ln"><span class="no">36</span><span class="src">            s = s + u[i, j - <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">37</span><span class="src">            s = s + u[i, j + <span class="tk-number">1</span>]</span></div><div class="ln"><span class="no">38</span><span class="src">            out[i, j] = <span class="tk-module">np</span>.<span class="tk-call">float32</span>(<span class="tk-number">0.25</span>) * s</span></div><div class="ln"><span class="no">39</span><span class="src"> </span></div><div class="ln"><span class="no">40</span><span class="src"> </span></div><div class="ln"><span class="no">41</span><span class="src"><span class="tk-keyword">def</span> <span class="tk-call">kernel</span>(u: <span class="tk-module">np</span>.ndarray) -&gt; <span class="tk-module">np</span>.ndarray:</span></div><div class="ln"><span class="no">42</span><span class="src">    rows, cols = u.shape</span></div><div class="ln"><span class="no">43</span><span class="src">    out = <span class="tk-module">np</span>.<span class="tk-call">empty_like</span>(u)</span></div><div class="ln"><span class="no">44</span><span class="src">    out[:] = u</span></div><div class="ln"><span class="no">45</span><span class="src">    <span class="tk-keyword">if</span> rows &gt;= <span class="tk-number">3</span> <span class="tk-keyword">and</span> cols &gt;= <span class="tk-number">3</span>:</span></div><div class="ln"><span class="no">46</span><span class="src">        <span class="tk-keyword">if</span> u.dtype == <span class="tk-module">np</span>.float32:</span></div><div class="ln"><span class="no">47</span><span class="src">            <span class="tk-call">_stencil5_f32</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">48</span><span class="src">        <span class="tk-keyword">elif</span> u.dtype == <span class="tk-module">np</span>.float64:</span></div><div class="ln"><span class="no">49</span><span class="src">            <span class="tk-call">_stencil5_f64</span>(u, out, rows, cols)</span></div><div class="ln"><span class="no">50</span><span class="src">    <span class="tk-keyword">return</span> out</span></div></div>
           <textarea class="raw" hidden>import numpy as np
 from numba import njit, prange
@@ -3411,7 +3412,7 @@ Emphasis for this version: speed first, at full accuracy. One fused pass over th
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-29T03:07:25.183925</dc:date>
+    <dc:date>2026-12-29T03:31:51.280038</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -3449,16 +3450,16 @@ z
      <g id="line2d_1">
       <path d="M 62.567376 260.66625 
 L 62.567376 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_2">
       <defs>
-       <path id="m5a26fc3840" d="M 0 0 
+       <path id="m886eb34d5a" d="M 0 0 
 L 0 3.5 
 " style="stroke: #f2e3e0; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m5a26fc3840" x="62.567376" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m886eb34d5a" x="62.567376" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -3556,11 +3557,11 @@ z
      <g id="line2d_3">
       <path d="M 154.813239 260.66625 
 L 154.813239 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m5a26fc3840" x="154.813239" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m886eb34d5a" x="154.813239" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -3577,11 +3578,11 @@ L 154.813239 24
      <g id="line2d_5">
       <path d="M 247.059102 260.66625 
 L 247.059102 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m5a26fc3840" x="247.059102" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m886eb34d5a" x="247.059102" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -3597,11 +3598,11 @@ L 247.059102 24
      <g id="line2d_7">
       <path d="M 339.304964 260.66625 
 L 339.304964 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m5a26fc3840" x="339.304964" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m886eb34d5a" x="339.304964" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -3617,11 +3618,11 @@ L 339.304964 24
      <g id="line2d_9">
       <path d="M 431.550827 260.66625 
 L 431.550827 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m5a26fc3840" x="431.550827" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m886eb34d5a" x="431.550827" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -3637,16 +3638,16 @@ L 431.550827 24
      <g id="line2d_11">
       <path d="M 48.278311 260.66625 
 L 48.278311 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12">
       <defs>
-       <path id="mb0258f4e26" d="M 0 0 
+       <path id="m4f32dd73d9" d="M 0 0 
 L 0 2 
 " style="stroke: #000000; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#mb0258f4e26" x="48.278311" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="48.278311" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3654,11 +3655,11 @@ L 0 2
      <g id="line2d_13">
       <path d="M 53.627828 260.66625 
 L 53.627828 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_14">
       <g>
-       <use xlink:href="#mb0258f4e26" x="53.627828" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="53.627828" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3666,11 +3667,11 @@ L 53.627828 24
      <g id="line2d_15">
       <path d="M 58.346437 260.66625 
 L 58.346437 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_16">
       <g>
-       <use xlink:href="#mb0258f4e26" x="58.346437" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="58.346437" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3678,11 +3679,11 @@ L 58.346437 24
      <g id="line2d_17">
       <path d="M 90.336147 260.66625 
 L 90.336147 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_18">
       <g>
-       <use xlink:href="#mb0258f4e26" x="90.336147" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="90.336147" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3690,11 +3691,11 @@ L 90.336147 24
      <g id="line2d_19">
       <path d="M 106.579838 260.66625 
 L 106.579838 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_20">
       <g>
-       <use xlink:href="#mb0258f4e26" x="106.579838" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="106.579838" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3702,11 +3703,11 @@ L 106.579838 24
      <g id="line2d_21">
       <path d="M 118.104919 260.66625 
 L 118.104919 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_22">
       <g>
-       <use xlink:href="#mb0258f4e26" x="118.104919" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="118.104919" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3714,11 +3715,11 @@ L 118.104919 24
      <g id="line2d_23">
       <path d="M 127.044467 260.66625 
 L 127.044467 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_24">
       <g>
-       <use xlink:href="#mb0258f4e26" x="127.044467" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="127.044467" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3726,11 +3727,11 @@ L 127.044467 24
      <g id="line2d_25">
       <path d="M 134.348609 260.66625 
 L 134.348609 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_26">
       <g>
-       <use xlink:href="#mb0258f4e26" x="134.348609" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="134.348609" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3738,11 +3739,11 @@ L 134.348609 24
      <g id="line2d_27">
       <path d="M 140.524174 260.66625 
 L 140.524174 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_28">
       <g>
-       <use xlink:href="#mb0258f4e26" x="140.524174" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="140.524174" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3750,11 +3751,11 @@ L 140.524174 24
      <g id="line2d_29">
       <path d="M 145.873691 260.66625 
 L 145.873691 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_30">
       <g>
-       <use xlink:href="#mb0258f4e26" x="145.873691" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="145.873691" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3762,11 +3763,11 @@ L 145.873691 24
      <g id="line2d_31">
       <path d="M 150.592299 260.66625 
 L 150.592299 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_32">
       <g>
-       <use xlink:href="#mb0258f4e26" x="150.592299" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="150.592299" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3774,11 +3775,11 @@ L 150.592299 24
      <g id="line2d_33">
       <path d="M 182.58201 260.66625 
 L 182.58201 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_34">
       <g>
-       <use xlink:href="#mb0258f4e26" x="182.58201" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="182.58201" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3786,11 +3787,11 @@ L 182.58201 24
      <g id="line2d_35">
       <path d="M 198.8257 260.66625 
 L 198.8257 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_36">
       <g>
-       <use xlink:href="#mb0258f4e26" x="198.8257" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="198.8257" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3798,11 +3799,11 @@ L 198.8257 24
      <g id="line2d_37">
       <path d="M 210.350782 260.66625 
 L 210.350782 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_38">
       <g>
-       <use xlink:href="#mb0258f4e26" x="210.350782" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="210.350782" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3810,11 +3811,11 @@ L 210.350782 24
      <g id="line2d_39">
       <path d="M 219.29033 260.66625 
 L 219.29033 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_40">
       <g>
-       <use xlink:href="#mb0258f4e26" x="219.29033" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="219.29033" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3822,11 +3823,11 @@ L 219.29033 24
      <g id="line2d_41">
       <path d="M 226.594472 260.66625 
 L 226.594472 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_42">
       <g>
-       <use xlink:href="#mb0258f4e26" x="226.594472" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="226.594472" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3834,11 +3835,11 @@ L 226.594472 24
      <g id="line2d_43">
       <path d="M 232.770037 260.66625 
 L 232.770037 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_44">
       <g>
-       <use xlink:href="#mb0258f4e26" x="232.770037" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="232.770037" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3846,11 +3847,11 @@ L 232.770037 24
      <g id="line2d_45">
       <path d="M 238.119554 260.66625 
 L 238.119554 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_46">
       <g>
-       <use xlink:href="#mb0258f4e26" x="238.119554" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="238.119554" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3858,11 +3859,11 @@ L 238.119554 24
      <g id="line2d_47">
       <path d="M 242.838162 260.66625 
 L 242.838162 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_48">
       <g>
-       <use xlink:href="#mb0258f4e26" x="242.838162" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="242.838162" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3870,11 +3871,11 @@ L 242.838162 24
      <g id="line2d_49">
       <path d="M 274.827873 260.66625 
 L 274.827873 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_50">
       <g>
-       <use xlink:href="#mb0258f4e26" x="274.827873" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="274.827873" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3882,11 +3883,11 @@ L 274.827873 24
      <g id="line2d_51">
       <path d="M 291.071563 260.66625 
 L 291.071563 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_52">
       <g>
-       <use xlink:href="#mb0258f4e26" x="291.071563" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="291.071563" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3894,11 +3895,11 @@ L 291.071563 24
      <g id="line2d_53">
       <path d="M 302.596645 260.66625 
 L 302.596645 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_54">
       <g>
-       <use xlink:href="#mb0258f4e26" x="302.596645" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="302.596645" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3906,11 +3907,11 @@ L 302.596645 24
      <g id="line2d_55">
       <path d="M 311.536193 260.66625 
 L 311.536193 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_56">
       <g>
-       <use xlink:href="#mb0258f4e26" x="311.536193" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="311.536193" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3918,11 +3919,11 @@ L 311.536193 24
      <g id="line2d_57">
       <path d="M 318.840335 260.66625 
 L 318.840335 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_58">
       <g>
-       <use xlink:href="#mb0258f4e26" x="318.840335" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="318.840335" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3930,11 +3931,11 @@ L 318.840335 24
      <g id="line2d_59">
       <path d="M 325.0159 260.66625 
 L 325.0159 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_60">
       <g>
-       <use xlink:href="#mb0258f4e26" x="325.0159" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="325.0159" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3942,11 +3943,11 @@ L 325.0159 24
      <g id="line2d_61">
       <path d="M 330.365417 260.66625 
 L 330.365417 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_62">
       <g>
-       <use xlink:href="#mb0258f4e26" x="330.365417" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="330.365417" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3954,11 +3955,11 @@ L 330.365417 24
      <g id="line2d_63">
       <path d="M 335.084025 260.66625 
 L 335.084025 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_64">
       <g>
-       <use xlink:href="#mb0258f4e26" x="335.084025" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="335.084025" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3966,11 +3967,11 @@ L 335.084025 24
      <g id="line2d_65">
       <path d="M 367.073736 260.66625 
 L 367.073736 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_66">
       <g>
-       <use xlink:href="#mb0258f4e26" x="367.073736" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="367.073736" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3978,11 +3979,11 @@ L 367.073736 24
      <g id="line2d_67">
       <path d="M 383.317426 260.66625 
 L 383.317426 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_68">
       <g>
-       <use xlink:href="#mb0258f4e26" x="383.317426" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="383.317426" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -3990,11 +3991,11 @@ L 383.317426 24
      <g id="line2d_69">
       <path d="M 394.842508 260.66625 
 L 394.842508 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_70">
       <g>
-       <use xlink:href="#mb0258f4e26" x="394.842508" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="394.842508" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4002,11 +4003,11 @@ L 394.842508 24
      <g id="line2d_71">
       <path d="M 403.782056 260.66625 
 L 403.782056 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_72">
       <g>
-       <use xlink:href="#mb0258f4e26" x="403.782056" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="403.782056" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4014,11 +4015,11 @@ L 403.782056 24
      <g id="line2d_73">
       <path d="M 411.086198 260.66625 
 L 411.086198 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_74">
       <g>
-       <use xlink:href="#mb0258f4e26" x="411.086198" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="411.086198" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4026,11 +4027,11 @@ L 411.086198 24
      <g id="line2d_75">
       <path d="M 417.261762 260.66625 
 L 417.261762 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_76">
       <g>
-       <use xlink:href="#mb0258f4e26" x="417.261762" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="417.261762" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4038,11 +4039,11 @@ L 417.261762 24
      <g id="line2d_77">
       <path d="M 422.61128 260.66625 
 L 422.61128 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_78">
       <g>
-       <use xlink:href="#mb0258f4e26" x="422.61128" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="422.61128" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4050,11 +4051,11 @@ L 422.61128 24
      <g id="line2d_79">
       <path d="M 427.329888 260.66625 
 L 427.329888 24 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_80">
       <g>
-       <use xlink:href="#mb0258f4e26" x="427.329888" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m4f32dd73d9" x="427.329888" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4705,16 +4706,16 @@ z
      <g id="line2d_81">
       <path d="M 44.118203 255.939796 
 L 450 255.939796 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_82">
       <defs>
-       <path id="m21d12e7bc0" d="M 0 0 
+       <path id="m30099f5759" d="M 0 0 
 L -3.5 0 
 " style="stroke: #f2e3e0; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m21d12e7bc0" x="44.118203" y="255.939796" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m30099f5759" x="44.118203" y="255.939796" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
@@ -4730,11 +4731,11 @@ L -3.5 0
      <g id="line2d_83">
       <path d="M 44.118203 189.405081 
 L 450 189.405081 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_84">
       <g>
-       <use xlink:href="#m21d12e7bc0" x="44.118203" y="189.405081" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m30099f5759" x="44.118203" y="189.405081" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
@@ -4750,11 +4751,11 @@ L 450 189.405081
      <g id="line2d_85">
       <path d="M 44.118203 122.870366 
 L 450 122.870366 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_86">
       <g>
-       <use xlink:href="#m21d12e7bc0" x="44.118203" y="122.870366" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m30099f5759" x="44.118203" y="122.870366" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
@@ -4770,11 +4771,11 @@ L 450 122.870366
      <g id="line2d_87">
       <path d="M 44.118203 56.335652 
 L 450 56.335652 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_88">
       <g>
-       <use xlink:href="#m21d12e7bc0" x="44.118203" y="56.335652" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#m30099f5759" x="44.118203" y="56.335652" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -4827,16 +4828,16 @@ z
      <g id="line2d_89">
       <path d="M 44.118203 258.984258 
 L 450 258.984258 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_90">
       <defs>
-       <path id="mc453263143" d="M 0 0 
+       <path id="m120496f210" d="M 0 0 
 L -2 0 
 " style="stroke: #000000; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="258.984258" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="258.984258" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4844,11 +4845,11 @@ L -2 0
      <g id="line2d_91">
       <path d="M 44.118203 235.910851 
 L 450 235.910851 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_92">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="235.910851" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="235.910851" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4856,11 +4857,11 @@ L 450 235.910851
      <g id="line2d_93">
       <path d="M 44.118203 224.194669 
 L 450 224.194669 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_94">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="224.194669" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="224.194669" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4868,11 +4869,11 @@ L 450 224.194669
      <g id="line2d_95">
       <path d="M 44.118203 215.881906 
 L 450 215.881906 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_96">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="215.881906" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="215.881906" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4880,11 +4881,11 @@ L 450 215.881906
      <g id="line2d_97">
       <path d="M 44.118203 209.434026 
 L 450 209.434026 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_98">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="209.434026" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="209.434026" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4892,11 +4893,11 @@ L 450 209.434026
      <g id="line2d_99">
       <path d="M 44.118203 204.165725 
 L 450 204.165725 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_100">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="204.165725" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="204.165725" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4904,11 +4905,11 @@ L 450 204.165725
      <g id="line2d_101">
       <path d="M 44.118203 199.711439 
 L 450 199.711439 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_102">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="199.711439" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="199.711439" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4916,11 +4917,11 @@ L 450 199.711439
      <g id="line2d_103">
       <path d="M 44.118203 195.852961 
 L 450 195.852961 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_104">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="195.852961" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="195.852961" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4928,11 +4929,11 @@ L 450 195.852961
      <g id="line2d_105">
       <path d="M 44.118203 192.449543 
 L 450 192.449543 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_106">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="192.449543" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="192.449543" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4940,11 +4941,11 @@ L 450 192.449543
      <g id="line2d_107">
       <path d="M 44.118203 169.376136 
 L 450 169.376136 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_108">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="169.376136" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="169.376136" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4952,11 +4953,11 @@ L 450 169.376136
      <g id="line2d_109">
       <path d="M 44.118203 157.659955 
 L 450 157.659955 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_110">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="157.659955" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="157.659955" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4964,11 +4965,11 @@ L 450 157.659955
      <g id="line2d_111">
       <path d="M 44.118203 149.347191 
 L 450 149.347191 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_112">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="149.347191" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="149.347191" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4976,11 +4977,11 @@ L 450 149.347191
      <g id="line2d_113">
       <path d="M 44.118203 142.899311 
 L 450 142.899311 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_114">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="142.899311" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="142.899311" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -4988,11 +4989,11 @@ L 450 142.899311
      <g id="line2d_115">
       <path d="M 44.118203 137.63101 
 L 450 137.63101 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_116">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="137.63101" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="137.63101" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5000,11 +5001,11 @@ L 450 137.63101
      <g id="line2d_117">
       <path d="M 44.118203 133.176724 
 L 450 133.176724 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_118">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="133.176724" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="133.176724" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5012,11 +5013,11 @@ L 450 133.176724
      <g id="line2d_119">
       <path d="M 44.118203 129.318247 
 L 450 129.318247 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_120">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="129.318247" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="129.318247" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5024,11 +5025,11 @@ L 450 129.318247
      <g id="line2d_121">
       <path d="M 44.118203 125.914828 
 L 450 125.914828 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_122">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="125.914828" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="125.914828" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5036,11 +5037,11 @@ L 450 125.914828
      <g id="line2d_123">
       <path d="M 44.118203 102.841422 
 L 450 102.841422 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_124">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="102.841422" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="102.841422" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5048,11 +5049,11 @@ L 450 102.841422
      <g id="line2d_125">
       <path d="M 44.118203 91.12524 
 L 450 91.12524 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_126">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="91.12524" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="91.12524" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5060,11 +5061,11 @@ L 450 91.12524
      <g id="line2d_127">
       <path d="M 44.118203 82.812477 
 L 450 82.812477 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_128">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="82.812477" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="82.812477" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5072,11 +5073,11 @@ L 450 82.812477
      <g id="line2d_129">
       <path d="M 44.118203 76.364597 
 L 450 76.364597 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_130">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="76.364597" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="76.364597" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5084,11 +5085,11 @@ L 450 76.364597
      <g id="line2d_131">
       <path d="M 44.118203 71.096295 
 L 450 71.096295 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_132">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="71.096295" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="71.096295" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5096,11 +5097,11 @@ L 450 71.096295
      <g id="line2d_133">
       <path d="M 44.118203 66.642009 
 L 450 66.642009 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_134">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="66.642009" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="66.642009" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5108,11 +5109,11 @@ L 450 66.642009
      <g id="line2d_135">
       <path d="M 44.118203 62.783532 
 L 450 62.783532 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_136">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="62.783532" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="62.783532" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5120,11 +5121,11 @@ L 450 62.783532
      <g id="line2d_137">
       <path d="M 44.118203 59.380113 
 L 450 59.380113 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_138">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="59.380113" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="59.380113" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5132,11 +5133,11 @@ L 450 59.380113
      <g id="line2d_139">
       <path d="M 44.118203 36.306707 
 L 450 36.306707 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_140">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="36.306707" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="36.306707" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5144,11 +5145,11 @@ L 450 36.306707
      <g id="line2d_141">
       <path d="M 44.118203 24.590525 
 L 450 24.590525 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_142">
       <g>
-       <use xlink:href="#mc453263143" x="44.118203" y="24.590525" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m120496f210" x="44.118203" y="24.590525" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5211,7 +5212,7 @@ L 359.237488 35.927701
 L 361.091676 34.757557 
 L 431.550827 34.757557 
 L 431.550827 34.757557 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke: #f2e3e0; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke: #f2e3e0; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="line2d_144">
     <path d="M 62.567376 249.908693 
@@ -5219,7 +5220,7 @@ L 303.611842 76.049137
 L 305.46603 75.32368 
 L 431.550827 75.32368 
 L 431.550827 75.32368 
-" clip-path="url(#pe296df9092)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #f2e3e0; stroke-width: 1.6"/>
+" clip-path="url(#p10795752d6)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #f2e3e0; stroke-width: 1.6"/>
    </g>
    <g id="patch_3">
     <path d="M 44.118203 260.66625 
@@ -5252,7 +5253,7 @@ L 221.212046 164.340114
    </g>
    <g id="PathCollection_3">
     <defs>
-     <path id="mbd6d67b56f" d="M 0 3 
+     <path id="m14284a64c2" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
 C 2.683901 1.55874 3 0.795609 3 0 
 C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
@@ -5264,21 +5265,21 @@ C -1.55874 2.683901 -0.795609 3 0 3
 z
 " style="stroke: #f2e3e0"/>
     </defs>
-    <g clip-path="url(#pe296df9092)">
-     <use xlink:href="#mbd6d67b56f" x="219.212046" y="204.143128" style="fill: #b08d85; stroke: #f2e3e0"/>
+    <g clip-path="url(#p10795752d6)">
+     <use xlink:href="#m14284a64c2" x="219.212046" y="204.143128" style="fill: #b08d85; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="PathCollection_4">
     <defs>
-     <path id="m2a5d5ed014" d="M -0 4.795832 
+     <path id="mbc3afe9983" d="M -0 4.795832 
 L 4.795832 0 
 L 0 -4.795832 
 L -4.795832 -0 
 z
 " style="stroke: #f2e3e0"/>
     </defs>
-    <g clip-path="url(#pe296df9092)">
-     <use xlink:href="#m2a5d5ed014" x="219.212046" y="157.000896" style="fill: #ff6a33; stroke: #f2e3e0"/>
+    <g clip-path="url(#p10795752d6)">
+     <use xlink:href="#mbc3afe9983" x="219.212046" y="157.000896" style="fill: #ff6a33; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="patch_8">
@@ -5291,13 +5292,13 @@ L 193.443274 188.439009
 " style="fill: none; stroke: #f3c7bb; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="PathCollection_5">
-    <g clip-path="url(#pe296df9092)">
-     <use xlink:href="#mbd6d67b56f" x="191.443274" y="229.662736" style="fill: #b08d85; stroke: #f2e3e0"/>
+    <g clip-path="url(#p10795752d6)">
+     <use xlink:href="#m14284a64c2" x="191.443274" y="229.662736" style="fill: #b08d85; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="PathCollection_6">
-    <g clip-path="url(#pe296df9092)">
-     <use xlink:href="#m2a5d5ed014" x="191.443274" y="181.099478" style="fill: #ff6a33; stroke: #f2e3e0"/>
+    <g clip-path="url(#p10795752d6)">
+     <use xlink:href="#mbc3afe9983" x="191.443274" y="181.099478" style="fill: #ff6a33; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="text_12">
@@ -6125,7 +6126,7 @@ z
     </g>
     <g id="PathCollection_7">
      <g>
-      <use xlink:href="#mbd6d67b56f" x="258.80935" y="238.760188" style="fill: #b08d85; stroke: #f2e3e0"/>
+      <use xlink:href="#m14284a64c2" x="258.80935" y="238.760188" style="fill: #b08d85; stroke: #f2e3e0"/>
      </g>
     </g>
     <g id="text_17">
@@ -6192,7 +6193,7 @@ z
     </g>
     <g id="PathCollection_8">
      <g>
-      <use xlink:href="#m2a5d5ed014" x="258.80935" y="249.860219" style="fill: #ff6a33; stroke: #f2e3e0"/>
+      <use xlink:href="#mbc3afe9983" x="258.80935" y="249.860219" style="fill: #ff6a33; stroke: #f2e3e0"/>
      </g>
     </g>
     <g id="text_18">
@@ -6292,7 +6293,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pe296df9092">
+  <clipPath id="p10795752d6">
    <rect x="44.118203" y="24" width="405.881797" height="236.66625"/>
   </clipPath>
  </defs>
@@ -6345,7 +6346,7 @@ z
   
   <h2 class="section-title">Waiting <em>for you</em></h2>
   <div class="rows decide-rows">
-    <a class="on" href="../../runs/10/index.html?v=04ddec3753#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
+    <a class="on" href="../../runs/10/index.html?v=ee88436a23#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span><span class="fast">1.69×</span><span class="cta">Decide</span></a>
   </div>
   
@@ -6355,56 +6356,56 @@ z
   
   <div class="rows runlist">
     
-    <a href="../../runs/30/index.html?v=04ddec3753">
+    <a href="../../runs/30/index.html?v=ee88436a23">
       <span class="who"><b>Image filter</b><small>Run #30 · filter3x3</small></span>
       <span class="trip"><i class="bad">timeout</i><i class="ok">verified</i></span>
       <span class="fast">18.41×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">3 min 4 s</span> · $0.0017 · 2026-12-28 21:18</small></span>
     </a>
     
-    <a href="../../runs/26/index.html?v=04ddec3753">
+    <a href="../../runs/26/index.html?v=ee88436a23">
       <span class="who"><b>GELU</b><small>Run #26 · gelu</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">6.21×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 23 s</span> · $0.0012 · 2026-12-22 09:52</small></span>
     </a>
     
-    <a href="../../runs/25/index.html?v=04ddec3753" class="current">
+    <a href="../../runs/25/index.html?v=ee88436a23" class="current">
       <span class="who"><b>Stencil</b><small>Run #25 · stencil5</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="ok">verified</i></span>
       <span class="fast">5.11×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 43 s</span> · $0.0012 · 2026-12-22 09:51</small></span>
     </a>
     
-    <a href="../../runs/24/index.html?v=04ddec3753">
+    <a href="../../runs/24/index.html?v=ee88436a23">
       <span class="who"><b>Sparse matrix multiply</b><small>Run #24 · spmm_csr</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="warn">slower</i><i class="ok">verified</i></span>
       <span class="fast">3.44×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">2 min 51 s</span> · $0.0013 · 2026-12-22 09:48</small></span>
     </a>
     
-    <a href="../../runs/23/index.html?v=04ddec3753">
+    <a href="../../runs/23/index.html?v=ee88436a23">
       <span class="who"><b>Softmax</b><small>Run #23 · softmax</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">2.09×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">40 s</span> · $0.0012 · 2026-12-22 09:47</small></span>
     </a>
     
-    <a href="../../runs/22/index.html?v=04ddec3753">
+    <a href="../../runs/22/index.html?v=ee88436a23">
       <span class="who"><b>RMSNorm</b><small>Run #22 · rmsnorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">1.58×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 18 s</span> · $0.0010 · 2026-12-22 05:06</small></span>
     </a>
     
-    <a href="../../runs/19/index.html?v=04ddec3753">
+    <a href="../../runs/19/index.html?v=ee88436a23">
       <span class="who"><b>LayerNorm</b><small>Run #19 · layernorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">2.33×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 34 s</span> · $0.0011 · 2026-12-22 04:59</small></span>
     </a>
     
-    <a href="../../runs/10/index.html?v=04ddec3753">
+    <a href="../../runs/10/index.html?v=ee88436a23">
       <span class="who"><b>Softmax</b><small>Run #10 · softmax</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span>
       <span class="fast">1.69×</span>
@@ -6435,7 +6436,7 @@ z
 </section>
 
 <style>
-  .startrow { display: grid; grid-template-columns: 1fr 1fr auto; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .42); } .startrow .cell2 { padding: 14px 32px 15px; border-right: 1px solid var(--line); display: grid; gap: 3px; color: var(--muted); font-size: 16px; }
+  .startrow { display: grid; grid-template-columns: 1fr 1fr 1fr auto; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .42); } .startrow .cell2 { padding: 14px 32px 15px; border-right: 1px solid var(--line); display: grid; gap: 3px; color: var(--muted); font-size: 16px; }
   .startrow .cell2:first-child:last-child { grid-column: 1 / -1; border: none; } .startrow select { font-size: 20px; letter-spacing: -.01em; border: none; border-radius: 0; padding: 2px 34px 2px 0; background-color: transparent; background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%, 0 0; } .startrow code { color: var(--ink); overflow-wrap: anywhere; } .startrow .big-btn { font-size: 20px; margin: 10px; padding: 0 28px; min-height: 56px; gap: 36px; }
   .strip .what { margin: 0; }
   .rows > a { display: grid; align-items: center; gap: 24px; padding: 14px 32px 15px; } .decide-rows > a { grid-template-columns: 250px minmax(0, 1fr) auto 130px; } .decide-rows > a .cta { justify-self: end; }
@@ -6455,7 +6456,7 @@ z
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=04ddec3753">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=ee88436a23">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -6464,15 +6465,15 @@ z
 </footer>
 </div><div class="links">
 
-    <a href="../../index.html?v=04ddec3753">Home</a>
+    <a href="../../index.html?v=ee88436a23">Home</a>
 
-    <a href="../../runs/24/index.html?v=04ddec3753#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=ee88436a23#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=04ddec3753">Board</a>
+    <a href="../../board/index.html?v=ee88436a23">Board</a>
 
-    <a href="../../lab/index.html?v=04ddec3753">Break it</a>
+    <a href="../../lab/index.html?v=ee88436a23">Break it</a>
 
-    <a href="../../proof/index.html?v=04ddec3753">Proof</a>
+    <a href="../../proof/index.html?v=ee88436a23">Proof</a>
 </div></footer>
 
 <script>{

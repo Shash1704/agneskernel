@@ -117,7 +117,7 @@ function race(go) {
   const n = rows.filter((r) => r.d.single && r.d.single < 1).length;
   $("rn").textContent = one
     ? `On one core, ${n} of these ${rows.length} kernels ${n === 1 ? "is" : "are"} slower than the original (pale). Much of the gain comes from using every core, and the app always shows both numbers.`
-    : "Shorter is faster. Pale bars are the original library, orange bars are the Agnes kernel. The kernels use every core and most of the originals use one, so try the one-core view too.";
+    : "Shorter is faster. Pale bars are the original library, orange bars are the new kernel. The kernels use every core and most of the originals use one, so try the one-core view too.";
 }
 for (const [id, set] of [["dt", (v) => (dt = v)], ["cr", (v) => (one = v === "one")]])
   $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v);

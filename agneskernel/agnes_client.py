@@ -58,6 +58,10 @@ class AgnesConfigError(RuntimeError):
     pass
 
 
+class LocalModelError(RuntimeError):
+    """The backup model on this laptop (local_client.py) cannot be used; the message says what to do."""
+
+
 class AgnesThrottleError(RuntimeError):
     """Waiting for the next request slot (--max-rpm) would overrun the run's time budget."""
 
@@ -110,6 +114,8 @@ def _explain(exc: Exception, s: Settings) -> str:
     if status is not None:
         return f"Agnes refused the request (HTTP {status}): {str(exc)[:300]}"
     name = type(exc).__name__
+    if isinstance(exc, LocalModelError):
+        return str(exc)
     if isinstance(exc, AgnesThrottleError):
         return f"{exc} Raise --max-rpm (or AGNES_MAX_RPM) or start fewer runs at once."
     if "Timeout" in name:

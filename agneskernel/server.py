@@ -50,7 +50,7 @@ from markupsafe import Markup
 from pydantic import BaseModel, Field
 
 from agneskernel import lab, roofline, sizes
-from agneskernel.agnes_client import AgnesClient, AgnesConfigError, AgnesReply, ChatClient
+from agneskernel.agnes_client import AgnesClient, AgnesConfigError, AgnesReply, ChatClient, LocalModelError
 from agneskernel.budget import time_budget
 from agneskernel.certify import CertifyError, approved_dir, certify_run, shown, verify_dir
 from agneskernel.config import get_settings
@@ -60,7 +60,15 @@ from agneskernel.fleet.coordinator import router as fleet_router
 from agneskernel.gate import GateReport, coverage_lines
 from agneskernel.home import display_name, home_context
 from agneskernel.inputs import new_seed
-from agneskernel.pipeline import HUMAN_EDIT, Benchmark, check_human_edit, default_benchmark, run_pipeline
+from agneskernel.local_client import LocalClient, is_local
+from agneskernel.pipeline import (
+    HUMAN_EDIT,
+    Benchmark,
+    check_human_edit,
+    default_benchmark,
+    free_memory,
+    run_pipeline,
+)
 from agneskernel.prompts import scrub_paths
 from agneskernel.redact import redact
 from agneskernel.registry import discover
@@ -124,6 +132,16 @@ _run_lock = threading.Lock()
 client_factory: Callable[[], ChatClient] = lambda: AgnesClient(get_settings())
 
 
+def _local_client() -> ChatClient:
+    """The backup model on this laptop, checked first so that a missing one is reported at once."""
+    client = LocalClient(get_settings())
+    client.check()
+    return client
+
+
+local_factory: Callable[[], ChatClient] = _local_client
+
+
 def open_store() -> Store:
     return Store(get_settings().db_path)
 
@@ -131,6 +149,7 @@ def open_store() -> Store:
 class StartRun(BaseModel):
     operator: str = "softmax"
     dtype: Literal["both", "float32", "float64"] = "both"
+    local: bool = False     # a person chose the backup model on this laptop; never set by the server itself
 
 
 class EditIn(BaseModel):
@@ -148,12 +167,12 @@ class ReviewIn(BaseModel):
 
 # --- background work ----------------------------------------------------------------
 
-def execute_run(run_id: int, operator: str, dtypes: list[str], seed: int) -> None:
+def execute_run(run_id: int, operator: str, dtypes: list[str], seed: int, local: bool = False) -> None:
     """Runs in a worker thread after POST /runs has already answered."""
     with _run_lock, closing(open_store()) as store:
         try:
-            client = client_factory()
-        except AgnesConfigError as e:
+            client = local_factory() if local else client_factory()
+        except (AgnesConfigError, LocalModelError) as e:
             store.finish_run(run_id, "error", error=str(e))
             return
         settings = get_settings()
@@ -258,10 +277,15 @@ def start_run(req: StartRun, background: BackgroundTasks) -> dict:
     except FileNotFoundError:
         raise HTTPException(404, f"Unknown operator '{req.operator}'") from None
     dtypes = list(spec.dtypes) if req.dtype == "both" else [req.dtype]
+    if req.local:
+        try:
+            local_factory()
+        except LocalModelError as e:
+            raise HTTPException(503, str(e)) from None
     seed = new_seed()
     with closing(open_store()) as store:
         run_id = store.create_run(spec.name, seed, dtypes, status="queued")
-    background.add_task(execute_run, run_id, spec.name, dtypes, seed)
+    background.add_task(execute_run, run_id, spec.name, dtypes, seed, req.local)
     return {"run_id": run_id, "status": "queued", "seed": seed}
 
 
@@ -507,6 +531,7 @@ class _Writing:
     def chat(self, *args, **kwargs) -> AgnesReply:
         _phase("writing")
         reply = self._client.chat(*args, **kwargs)
+        free_memory(self._client)
         _phase("testing")
         return reply
 
@@ -518,6 +543,7 @@ class LabCheck(BaseModel):
 
 class LabRepair(BaseModel):
     check_id: str = Field(max_length=64)
+    local: bool = False     # as in StartRun
 
 
 def _lab_spec(operator: str):
@@ -573,16 +599,18 @@ def lab_repair(body: LabRepair) -> dict:
     if entry.ev.passed:
         raise HTTPException(409, "That kernel passed: there is nothing to repair.")
     if entry.round >= settings.max_repair_rounds:
-        raise HTTPException(409, f"Agnes already had {settings.max_repair_rounds} tries at this kernel.")
+        raise HTTPException(409, f"There were already {settings.max_repair_rounds} tries at this kernel.")
     spec = _lab_spec(entry.operator)
     with _one_check_at_a_time(), time_budget(settings.run_budget_s or None):
         try:
-            client = client_factory()
-        except AgnesConfigError as e:
+            client = local_factory() if body.local else client_factory()
+        except (AgnesConfigError, LocalModelError) as e:
             raise HTTPException(503, redact(str(e))) from None
         try:
             reply, code, ev, seed = lab.repair_round(entry, spec, _Writing(client), _lab_benchmark(),
                                                      settings.sandbox_timeout_s)
+        except LocalModelError as e:
+            raise HTTPException(502, redact(str(e))) from None
         except Exception as e:      # no internet, bad key, rate limit: the page still has our own fix to show
             why = redact(scrub_paths(f"The repair by Agnes did not finish. {type(e).__name__}: {e}"))
             raise HTTPException(502, why) from None
@@ -728,6 +756,13 @@ def run_roofline_svg(bench: dict, operator: str) -> Markup | None:
         return None
 
 
+def agnes_unreachable(run: dict) -> bool:
+    """The run ended because Agnes did not answer, so the page may offer the backup model on this laptop."""
+    if run["status"] != "error" or any(is_local(a["model"]) for a in run["attempts"]):
+        return False
+    return (run["error"] or "").startswith("Round ") and "Agnes" in run["error"]
+
+
 def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") -> dict:
     d = run_detail(store, run_id)
     spec = load_spec(d["operator"])
@@ -774,6 +809,7 @@ def run_page_context(store: Store, run_id: int, run_url: str = "/runs/{}/page") 
         "gate_attempt": gate_attempt,
         "kind_counts": _kind_counts(gate_attempt["gate"]) if gate_attempt else None,
         "refresh": d["status"] in ACTIVE,
+        "offer_local": agnes_unreachable(d),
         "can_approve": is_benchmarked_faster(d),
         # Edit before approve: only while a person still has to decide, and only in the live app.
         "can_edit": d["status"] == "awaiting_review" and bool(shown and shown.get("code")),

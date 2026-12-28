@@ -60,6 +60,9 @@ class Settings:
     # Fresh hidden input sets the kernel to be kept must also pass (0 = off). 12 catch
     # a kernel that fails 1 set in 6 about 89% of the time, one that fails 1 in 28 about 35%.
     rechecks: int = 12
+    # The emergency backup writer on this laptop (local_client.py), used only when asked for.
+    local_url: str = "http://127.0.0.1:11434"
+    local_model: str = "qwen2.5-coder:7b"
 
 
 def get_settings() -> Settings:
@@ -83,4 +86,6 @@ def get_settings() -> Settings:
         candidates=min(max(_int("AGNES_CANDIDATES", 3), 1), 8),
         memory=os.environ.get("AGNES_MEMORY", "1") not in ("0", "false", "no"),
         rechecks=min(max(_int("AGNES_RECHECKS", 12), 0), 50),
+        local_url=os.environ.get("AGNES_LOCAL_URL", Settings.local_url),
+        local_model=os.environ.get("AGNES_LOCAL_MODEL", Settings.local_model),
     )

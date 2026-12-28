@@ -35,7 +35,7 @@ from pydantic import BaseModel
 
 from agneskernel import memory as repair_memory
 from agneskernel import metamorphic
-from agneskernel.agnes_client import AgnesReply, ChatClient, explain_api_error
+from agneskernel.agnes_client import AgnesReply, ChatClient, LocalModelError, explain_api_error
 from agneskernel.bench import BenchResult, run_benchmark
 from agneskernel.budget import bounded, remaining, time_budget
 from agneskernel.extract import ExtractError, extract_code
@@ -382,6 +382,13 @@ def ask_all(client: ChatClient, role: str, prompts: list[list[dict[str, str]]]) 
     return out
 
 
+def free_memory(client: ChatClient) -> None:
+    """A model on this laptop leaves memory before anything is timed. Agnes runs elsewhere: nothing to do."""
+    release = getattr(client, "release", None)
+    if release:
+        release()
+
+
 class Checked(BaseModel):
     """One candidate of a round after its checks."""
     attempt_id: int
@@ -428,10 +435,13 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
         return RunResult(run_id=run_id, seed=seed, status=status, attempts=attempts, error=error, notes=notes,
                          final_code=won.record.code if won else None, final_eval=won.ev if won else None)
 
+    if getattr(client, "local", False):
+        note(f"Written by {client.settings.local_model} on this laptop, not by Agnes.")
     role, kind, messages, shown = "writer", "write", write_messages(spec, dtypes), []
     for rnd in range(max_repairs + 1):
         left = remaining()
-        if rnd > 0 and left is not None and left < MIN_ROUND_S:  # R11: stop instead of overrunning
+        needed = getattr(client, "min_round_s", MIN_ROUND_S)     # a model on this laptop needs longer
+        if rnd > 0 and left is not None and left < needed:      # R11: stop instead of overrunning
             return finish(final_status(best.ev if best else None),
                           f"Stopped by the time budget after {rnd} round(s): {max(left, 0):.0f} s were left, "
                           f"too little for another repair round. Nothing was accepted.")
@@ -445,6 +455,10 @@ def _run_pipeline(spec, client, store, dtypes, max_repairs, seed, timeout_s, on_
         for i, r in enumerate(replies):
             if isinstance(r, Exception):
                 note(f"Round {rnd}, candidate {i + 1} of {n} never arrived: {explain_api_error(r)}")
+        try:
+            free_memory(client)
+        except LocalModelError as e:
+            return finish("error", f"Round {rnd}: {e}")
 
         checked: list[Checked] = []
         seen: dict[str, CandidateEval] = {}     # identical code needs checking only once

@@ -42,7 +42,7 @@
     </div>
     <div class="res" id="res" role="status">
       <h2 class="show-h2" id="title"></h2><p id="say"></p><ol class="todo" id="todo" hidden></ol>
-      <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button></div></div>
+      <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button><button class="big-btn two" id="third" type="button" hidden></button></div></div>
   </div>
   <details class="det" id="det" hidden><summary>Details</summary><dl id="facts"></dl><pre class="err" id="tech"></pre></details>
   {% if static %}<p class="fine pad">These are real checks, recorded on {{ recorded_on }} on {{ recorded_at }}. In the <a href="{{ repo_url }}#readme">app</a>, you can edit the code and AI writes the fix live.</p>
@@ -64,9 +64,9 @@ function draw(text, marks = [], cls = "") {   // text only: code is never treate
 }
 function press(i) { [...$("dmg").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i)); }
 function button(id, label, run) { $(id).hidden = !label; $(id).textContent = label || ""; $(id).onclick = run || null; }
-function say(cls, title, text, main, second) {
+function say(cls, title, text, main, second, third) {
   $("res").className = "res " + cls; $("title").textContent = title; $("say").textContent = text; $("say").hidden = !text;
-  $("todo").hidden = true; button("main", ...(main || [])); button("second", ...(second || []));
+  $("todo").hidden = true; button("main", ...(main || [])); button("second", ...(second || [])); button("third", ...(third || []));
   $("main").className = "big-btn" + (cls === "good" ? " two" : "");
 }
 function details(v, extra = []) {
@@ -87,7 +87,7 @@ function kernels() {
     e.onclick = () => { if (busy) return; editing(false); press(i); draw(b.code, b.marks, "b"); check(); }; return e; }));
   clean();
 }
-function failed(v) { say("bad", v.title, v.say, ["Fix it", fix]); }
+function failed(v) { say("bad", v.title, v.say, ["Fix it", () => fix()]); }
 function ourFix(note) {   // our own good kernel, never presented as the AI's work
   draw(KERNELS[op.value].code, added(last.fix), "g"); $("det").hidden = true;
   say("good", "Our fix", note, ["Try another", clean]);
@@ -135,21 +135,21 @@ async function check() {
     else failed(last);
   } catch (e) { done(); say("bad", "We could not check it", e.message, ["Try again", check]); }   // our problem, not a verdict
 }
-async function fix() {
+async function fix(local = false) {   // local: the backup model on this laptop, only when someone presses its button
   if (busy) return;
   const broken = last;
   const ours = ["Show our fix", () => { last = broken; ourFix("This is our own good version, not written by AI."); }];
   try {
     for (let n = (last.round || 0) + 1; n <= MAX; n++) {
       working(n > 1 ? `Fixing it, try ${n}` : "Fixing it", ["writing", "testing", "timing"]);
-      const v = await post("/lab/repair", {check_id: last.check_id});
+      const v = await post("/lab/repair", {check_id: last.check_id, local});
       v.fix = broken.fix; last = v; done();
       if (v.code) draw(v.code, added(v.diff), v.passed ? "g" : "b");
       details(v, [["Written by", v.model], ["Tokens", String(v.tokens)], ["Tries", String(v.round)]]);
       if (v.passed) return say("good", "Fixed", `AI wrote new code. It passed every check. ${v.speedup.toFixed(2)}× faster.`, ["Try another", clean]);
     }
     say("bad", "Not fixed", `${MAX} tries failed, so we reject it.`, ours);
-  } catch (e) { done(); say("bad", "The AI did not answer", e.message, ["Try again", fix], ours); }
+  } catch (e) { done(); say("bad", "The AI did not answer", e.message, ["Try again", () => fix(local)], ours, local ? null : ["Use this laptop", () => fix(true)]); }
 }
 $("edit").onclick = () => { editing(true); $("det").hidden = true; say("", "Your turn", "Change anything, then press Check."); };
 $("undo").onclick = clean;

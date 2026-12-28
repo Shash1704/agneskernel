@@ -1,0 +1,6 @@
+# Certificates hold the exact bytes of kernels and operator files. Git for Windows would rewrite line endings
+# on checkout, and every signature would stop matching.
+kernels/approved/** -text
+keys/** -text
+agneskernel/specs/** -text
+agneskernel/operators/** -text

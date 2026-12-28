@@ -1,4 +1,29 @@
-# Tool configuration only (the project is run from the repo, not installed as a package).
+# Two uses. The whole project (app, tests, red team) runs from the repo with requirements.txt. This package is
+# only the part a customer needs: `from agneskernel.library import load`, with the signed kernels inside.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agneskernel"
+version = "0.1.0"
+description = "Faster NumPy and SciPy operators, written by Agnes AI, verified within tolerance on a hidden test suite, signed."
+requires-python = ">=3.11"
+dependencies = ["numpy>=2", "numba>=0.60", "scipy", "pydantic>=2", "pyyaml", "python-dotenv", "cryptography"]
+
+[project.urls]
+Homepage = "https://github.com/Shash1704/agneskernel"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agneskernel"]
+exclude = ["agneskernel/redteam", "agneskernel/templates", "agneskernel/static", ".DS_Store"]
+
+# load() checks every kernel against its certificate, so these travel together.
+[tool.hatch.build.targets.wheel.force-include]
+"kernels/approved" = "agneskernel/_data/kernels/approved"
+"keys/public.pem" = "agneskernel/_data/keys/public.pem"
+"results/sizes.json" = "agneskernel/_data/results/sizes.json"
 
 [tool.ruff]
 line-length = 120

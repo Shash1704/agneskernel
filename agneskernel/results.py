@@ -18,12 +18,12 @@ import os
 from datetime import UTC, datetime
 from pathlib import Path
 
-from agneskernel.config import PACKAGE_DIR
+from agneskernel.config import DATA_DIR
 from agneskernel.types import ResultRow
 
 # Saved results that are not runs in the database: external kernels and the model comparison.
 # Committed (like redteam/latest.json) so the board and the static site can show them.
-RESULTS_DIR = PACKAGE_DIR.parent / "results"
+RESULTS_DIR = DATA_DIR / "results"
 
 # Statuses whose kernel passed the gate and was faster: awaiting_review / approved for Agnes
 # runs, "verified" for external kernels (they have no review step).

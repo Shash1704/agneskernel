@@ -4,7 +4,11 @@ The kernels and public key are the real, committed ones: what is tested is that 
 reference's answer everywhere, and are refused the moment something about them is not right."""
 
 import json
+import os
 import shutil
+import subprocess
+import sys
+import tomllib
 
 import numpy as np
 import pytest
@@ -169,3 +173,33 @@ def test_damaged_size_results_are_ignored(tmp_path):
     (tmp_path / "results" / "sizes.json").write_text("{not json")
     assert sizes.load() is None
     assert library.load("softmax").choose(np.zeros((64, 64), dtype=np.float32))[0] == "kernel"
+
+
+def test_the_installed_package_works_without_this_repo(tmp_path):
+    """Lays the files out as pyproject.toml's wheel does, then uses every kernel from another folder."""
+    wheel = tomllib.loads((REPO / "pyproject.toml").read_text())["tool"]["hatch"]["build"]["targets"]["wheel"]
+    site = tmp_path / "site"
+    shutil.copytree(REPO / "agneskernel", site / "agneskernel", ignore=shutil.ignore_patterns(
+        "__pycache__", *(x.removeprefix("agneskernel/") for x in wheel["exclude"])))
+    for source, target in wheel["force-include"].items():
+        (site / target).parent.mkdir(parents=True, exist_ok=True)
+        (shutil.copytree if (REPO / source).is_dir() else shutil.copy)(REPO / source, site / target)
+    (tmp_path / ".env").write_text("AGNES_APPROVED_DIR=/nowhere")       # the user's own file, not ours to read
+    (tmp_path / "work").mkdir()
+    code = f"""
+import sys, numpy as np
+sys.path.insert(0, {str(site)!r})
+import agneskernel
+from agneskernel.library import load
+from agneskernel.registry import get_operator
+assert agneskernel.__path__[0].startswith({str(site)!r}) and not any(m in sys.modules for m in ("openai", "fastapi"))
+for name in {sorted({f.parent.name for f in approved_folders()})!r}:
+    op = get_operator(name)
+    args = op.module.make_cases(np.dtype("float64"), tuple(op.spec.shapes[1]), np.random.default_rng(0))[0].args
+    np.testing.assert_allclose(load(name)(*args), op.module.reference(*args), rtol=1e-9, atol=1e-9)
+print("all good")
+"""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AGNES_", "PYTHONPATH"))}
+    run = subprocess.run([sys.executable, "-c", code], cwd=tmp_path / "work", env=env, capture_output=True, text=True,
+                         timeout=120)
+    assert run.returncode == 0 and "all good" in run.stdout, run.stderr

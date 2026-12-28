@@ -479,6 +479,14 @@ pass.
 
 ### Use an approved kernel in your own program
 
+This works in any Python project (3.11 or newer), without a copy of this repo. Install it once:
+
+```bash
+pip install https://github.com/Shash1704/agneskernel/archive/main.zip
+```
+
+It brings only what the kernels need: no app, no API key and no calls to Agnes. Then:
+
 ```python
 from agneskernel.library import load
 

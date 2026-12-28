@@ -159,7 +159,8 @@ Most serious first.
     Errors from kernels do go into repair prompts, so a kernel could try to steer the model. What comes back still has
     to pass every check.
 12. **`agneskernel.library` runs a kernel in your own program**, without the sandbox and with your rights. The certificate is
-    what you rely on there.
+    what you rely on there. An installed copy brings our public key with it, so it shows that the kernels are the ones we
+    signed only if you got the package from us.
 13. **The backup model is a download we did not check** beyond Ollama's own checksum. Its code is treated like any other
     model's: untrusted until it passes.
 14. **Passing is evidence, not proof.** A kernel that fails very rarely can pass every fresh input set.

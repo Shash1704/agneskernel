@@ -32,9 +32,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agneskernel.config import PACKAGE_DIR
+from agneskernel.config import DATA_DIR
 
-REPO = PACKAGE_DIR.parent
+REPO = DATA_DIR
 FORMAT = "agneskernel-certificate/1"
 STATEMENT = ("Verified within tolerance on the test suite described here (hidden randomized and edge-case "
              "inputs, an oracle-based ULP rule, metamorphic relations) and benchmarked on the machine named. "

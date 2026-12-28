@@ -32,6 +32,7 @@ USES = {"gelu": "Used in AI language models", "stencil5": "Used to simulate heat
         "pairdist": "Used to find similar items", "filter3x3": "Used to blur, sharpen and find edges"}
 ARGS = {"filter3x3": "image, weights"}      # clearer than the short names in the signature
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+PACKAGE_URL = "https://github.com/Shash1704/agneskernel/archive/main.zip"
 STAGES = ["Safety", "Compile", "Accuracy", "Speed", "Re-check", "Approval"]
 ROUND_TITLES = {"write": "First try", "repair": "Repair", "speed": "Make it faster", "edit": "Human edit"}
 STAGE_OF = {"extract": 0, "safety": 0, "sandbox": 1, "gate": 2, "bench": 3}
@@ -74,7 +75,8 @@ def snippet(operator: str) -> str:
     """The lines someone pastes into their own program; the call takes the operator's own arguments."""
     names = ARGS.get(operator) or ", ".join(
         a.arg for a in ast.parse(load_spec(operator).signature + ": ...").body[0].args.args)
-    return f'from agneskernel.library import load\n{operator} = load("{operator}")\nresult = {operator}({names})'
+    return (f"# Install once, in the terminal:\n# pip install {PACKAGE_URL}\n"
+            f'from agneskernel.library import load\n{operator} = load("{operator}")\nresult = {operator}({names})')
 
 
 def race_data(kernels: list[dict]) -> list[dict]:

@@ -16,8 +16,12 @@ from dotenv import load_dotenv
 PACKAGE_DIR = Path(__file__).resolve().parent
 SPECS_DIR = PACKAGE_DIR / "specs"
 
-# override=False: a real environment variable always wins over the .env file.
-load_dotenv(override=False)
+# The signed kernels, public key and measurements: next to the package in the repo, inside it when pip-installed.
+DATA_DIR = PACKAGE_DIR / "_data" if (PACKAGE_DIR / "_data").is_dir() else PACKAGE_DIR.parent
+
+# override=False: a real environment variable always wins over the .env file. The path is spelled out because
+# the default search walks up the folders, and an installed library must not read its user's own .env.
+load_dotenv(PACKAGE_DIR.parent / ".env", override=False)
 
 
 def _float(name: str, default: float) -> float:

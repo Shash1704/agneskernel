@@ -16,8 +16,8 @@ was) goes to a cheaper repair model, up to 3 rounds.
 > tolerance on the test suite**. That wording is used in the code, logs and UI too.
 
 Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-point stencil**,
-**LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). **Pairwise distance** (the backup for the live
-round) and a **3×3 image filter** are built and tested, and Agnes has written accepted kernels for both, but none is approved yet. A new one takes two files, or one
+**LayerNorm**, **RMSNorm**, **GELU** (tanh approximation) and a **3×3 image filter** all have approved, signed kernels.
+**Pairwise distance** is ready as a backup for the live round, not yet approved. A new one takes two files, or one
 command (`new-op`, below).
 
 **Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI:
@@ -246,8 +246,8 @@ The image filter's baseline is whole-array NumPy, the faster of the two usual ch
 about 9 ms on a 2048×2048 image and `scipy.ndimage.correlate` about 16 ms (float64: 17.5 and 15.6 ms). Our hand-written
 example is 20.4× (float32) and 21.0× (float64) faster than NumPy on ten cores, measured on Apple M5 (macOS). It is not an
 Agnes kernel. Agnes's own is in run 30 (29 December 2026): all three first tries failed, three repairs passed, and the best is
-18.4× (17.4–19.1) for float32 and 18.7× (18.1–19.9) for float64, or 5.4× and 5.8× on one core. It waits for a person's
-decision. We did not compare with OpenCV, which has its own tuned filters.
+18.4× (17.4–19.1) for float32 and 18.7× (18.1–19.9) for float64, or 5.4× and 5.8× on one core. It is
+approved and signed. We did not compare with OpenCV, which has its own tuned filters.
 
 Each has a planted bug for every trap in `agneskernel/redteam/bugs/`, an example kernel in
 `kernels/external/example/` (used for mutation testing), metamorphic relations (LayerNorm:
@@ -346,12 +346,14 @@ written live.
 
 ## Approved kernels
 
-Written by Agnes, verified within tolerance on the test suite, approved by a person and signed (22 Dec 2026).
+Written by Agnes, verified within tolerance on the test suite, approved by a person and signed (22 Dec 2026; the image filter
+29 Dec).
 Speedups are measured on Apple M5 (macOS), 10 threads, with 95% confidence intervals. The baseline is NumPy, or
 SciPy for the sparse kernel, and runs on one core.
 
 | Operator | Run | float32 | float64 | Kernels Agnes wrote in that run |
 |---|---|---|---|---|
+| Image filter | 30 | 18.41× (17.44–19.09) | 18.72× (18.11–19.93) | 6 |
 | GELU | 26 | 6.21× (6.18–6.24) | 9.35× (9.24–9.43) | 3 |
 | Stencil | 25 | 5.11× (4.96–5.20) | 5.37× (5.32–5.41) | 6 |
 | Sparse matrix multiply | 24 | 3.44× (3.37–3.60) | 4.14× (4.11–4.21) | 9 |
@@ -502,7 +504,7 @@ pass/fail and speedup with its 95% CI. Speeds are each machine's own; do not com
 
 ### A second machine
 
-On 28 December 2026 an Intel Core i5-12450H laptop (12 threads, Ubuntu on WSL2) re-checked all twelve kernels with
+On 28 December 2026 an Intel Core i5-12450H laptop (12 threads, Ubuntu on WSL2) re-checked the twelve kernels approved by then with
 `fleet-run`. **All twelve passed the accuracy gate. Ten were verified as faster.** The full file is
 [results/fleet-i5-12450H.json](results/fleet-i5-12450H.json). Speedups over NumPy (SciPy for sparse) on that laptop, with 95%
 intervals:

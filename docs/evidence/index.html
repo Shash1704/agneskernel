@@ -220,7 +220,7 @@
   .tkt dl { margin: 14px 0; display: grid; grid-template-columns: 1fr auto; } .tkt dt, .tkt dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); } .tkt dd { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; } .sha { font: 13px/1.55 var(--mono); overflow-wrap: anywhere; margin-top: 4px; color: var(--ink); } .sha mark { background: #ff5a4e; color: #2b0705; }
   .stamp { display: inline-block; margin-top: 18px; border: 1px solid; border-radius: var(--round); padding: 7px 16px 9px; font-size: 25px; line-height: 1; letter-spacing: -.016em; color: var(--ok); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px currentColor; transition: color .25s; } .stamp.no { color: var(--bad); }
   .ed { min-width: 0; display: flex; flex-direction: column; } .ed label { font: 14px var(--mono); overflow-wrap: anywhere; padding: 16px 24px; border-bottom: 1px solid var(--line); color: var(--muted); } .ed textarea { flex: 1; min-height: 380px; font: 13.5px/1.7 var(--mono); border: none; border-radius: 0; padding: 20px 24px; resize: none; white-space: pre; overflow: auto; tab-size: 4; } .ed .acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px; border-top: 1px solid var(--line); } .ed .acts button:first-child { background: var(--orange); border-color: var(--orange); color: #1c0702; font-weight: 700; }
-  .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); } .six div { padding: 15px 12px 17px 20px; font-size: 15px; line-height: 1.5; color: var(--muted); box-shadow: 1px 0 0 var(--line); } .six b { font-size: 18px; line-height: 1.15; font-weight: 400; display: block; color: var(--ink); min-height: 2.4em; } .six span { font-family: var(--mono); font-size: 12px; }
+  .six { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--line); } .six div { padding: 15px 12px 17px 20px; font-size: 15px; line-height: 1.5; color: var(--muted); box-shadow: 1px 0 0 var(--line); } .six b { font-size: 18px; line-height: 1.15; font-weight: 400; display: block; color: var(--ink); min-height: 2.4em; } .six span { font-family: var(--mono); font-size: 12px; }
   .mut { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 8px; padding: 24px 32px; border-bottom: 1px solid var(--line); } .mut i { aspect-ratio: 1; background: #b3341b; border-radius: 50%; } .mut .t { background: var(--pink); } .mut .o { background: var(--warn); } .mut .s { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
   @media (max-width: 1080px) { .two { grid-template-columns: minmax(0, 1fr); } .tkt { border-right: none; border-bottom: 1px solid var(--line); } .six { grid-template-columns: repeat(3, minmax(0, 1fr)); } .six div { border-bottom: 1px solid var(--line); } }
   @media (max-width: 860px) { .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px 20px; } .trk { grid-column: 1 / -1; grid-row: 2; } .switches .go { margin: 0; border-left: none; } .switches button { padding: 15px 20px; } .more, .rnd, .tell, .tkt { padding-left: 20px; padding-right: 20px; }
@@ -313,19 +313,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=ee62789c8f" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=04ddec3753" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=ee62789c8f">Home</a>
+    <a href="../index.html?v=04ddec3753">Home</a>
 
-    <a href="../runs/24/index.html?v=ee62789c8f#runs">Runs</a>
+    <a href="../runs/24/index.html?v=04ddec3753#runs">Runs</a>
 
-    <a href="../board/index.html?v=ee62789c8f">Board</a>
+    <a href="../board/index.html?v=04ddec3753">Board</a>
 
-    <a href="../lab/index.html?v=ee62789c8f">Break it</a>
+    <a href="../lab/index.html?v=04ddec3753">Break it</a>
 
-    <a href="../proof/index.html?v=ee62789c8f" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=04ddec3753" aria-current="page">Proof</a>
 
   </nav>
   
@@ -339,13 +339,13 @@ if (U) {
 
 
 <section class="sec" id="race" data-light=".7">
-<div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h2 class="show-h2">Six kernels raced <em>against the originals</em></h2></div></div>
+<div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h2 class="show-h2">Seven kernels raced <em>against the originals</em></h2></div></div>
 <div class="switches"><div class="seg" id="dt" role="group" aria-label="Number type"><button data-v="float64" aria-pressed="true">64-bit</button><button data-v="float32" aria-pressed="false">32-bit</button></div>
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All 10 cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
 <div id="lanes"></div><p class="fine pad" id="rn" aria-live="polite"></p>
-<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=ee62789c8f#sizes">see from what size each kernel wins</a>.</p>
-<div class="more"><a class="cta" href="../board/index.html?v=ee62789c8f">Every result</a></div></section>
+<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=04ddec3753#sizes">see from what size each kernel wins</a>.</p>
+<div class="more"><a class="cta" href="../board/index.html?v=04ddec3753">Every result</a></div></section>
 
 
 
@@ -367,7 +367,7 @@ if (U) {
 <div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="pickk" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on end" style="--l:var(--ink)"><s class="near">–</s></div><div class="c" style="--l:var(--ink)"></div><div class="c" style="--l:var(--ink)"></div><div class="why">Good, but not the fastest</div></div>
 </div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel 1A: Passed once by luck</b><p>It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP).</p></div>
-<div class="more"><a class="cta" href="../runs/24/index.html?v=ee62789c8f">Open run 24</a></div></section>
+<div class="more"><a class="cta" href="../runs/24/index.html?v=04ddec3753">Open run 24</a></div></section>
 
 
 
@@ -381,7 +381,7 @@ if (U) {
 <div class="ed"><label for="code">kernels/approved/stencil5/float64/kernel.py</label><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
 <div class="acts"><button id="tam">Change 0.25 to 0.26</button><button id="rst">Restore the signed code</button></div></div></div>
 <p class="fine pad">This page compares fingerprints only. The signature itself is checked by <code>cli verify-cert</code>, and GitHub checks both on every change to an approved kernel.</p>
-<div class="six" id="six"><div><b>GELU</b>Run 26, agnes-3.0-flash<br>6.21× and 9.35×<br><span>4bb545add76a…</span></div><div><b>Stencil</b>Run 25, agnes-2.5-flash<br>5.11× and 5.37×<br><span>f791fe90dd7d…</span></div><div><b>Sparse matrix multiply</b>Run 24, agnes-2.5-flash<br>3.44× and 4.14×<br><span>80986daf3888…</span></div><div><b>LayerNorm</b>Run 19, agnes-2.5-flash<br>2.33× and 4.07×<br><span>a445ba873b64…</span></div><div><b>Softmax</b>Run 23, agnes-3.0-flash<br>2.09× and 3.16×<br><span>510747fc51d0…</span></div><div><b>RMSNorm</b>Run 22, agnes-2.5-flash<br>1.58× and 1.68×<br><span>c21585a94109…</span></div></div></section>
+<div class="six" id="six"><div><b>Image filter</b>Run 30, agnes-2.5-flash<br>18.41× and 18.72×<br><span>45342ccab44d…</span></div><div><b>GELU</b>Run 26, agnes-3.0-flash<br>6.21× and 9.35×<br><span>4bb545add76a…</span></div><div><b>Stencil</b>Run 25, agnes-2.5-flash<br>5.11× and 5.37×<br><span>f791fe90dd7d…</span></div><div><b>Sparse matrix multiply</b>Run 24, agnes-2.5-flash<br>3.44× and 4.14×<br><span>80986daf3888…</span></div><div><b>LayerNorm</b>Run 19, agnes-2.5-flash<br>2.33× and 4.07×<br><span>a445ba873b64…</span></div><div><b>Softmax</b>Run 23, agnes-3.0-flash<br>2.09× and 3.16×<br><span>510747fc51d0…</span></div><div><b>RMSNorm</b>Run 22, agnes-2.5-flash<br>1.58× and 1.68×<br><span>c21585a94109…</span></div></div></section>
 
 
 
@@ -401,7 +401,7 @@ if (U) {
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=ee62789c8f">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=04ddec3753">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -410,15 +410,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="../index.html?v=ee62789c8f">Home</a>
+    <a href="../index.html?v=04ddec3753">Home</a>
 
-    <a href="../runs/24/index.html?v=ee62789c8f#runs">Runs</a>
+    <a href="../runs/24/index.html?v=04ddec3753#runs">Runs</a>
 
-    <a href="../board/index.html?v=ee62789c8f">Board</a>
+    <a href="../board/index.html?v=04ddec3753">Board</a>
 
-    <a href="../lab/index.html?v=ee62789c8f">Break it</a>
+    <a href="../lab/index.html?v=04ddec3753">Break it</a>
 
-    <a href="../proof/index.html?v=ee62789c8f" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=04ddec3753" aria-current="page">Proof</a>
 </div></footer>
 
 <script>{
@@ -499,7 +499,7 @@ document.querySelectorAll("time[data-ago]").forEach((t) => {
 const $ = (id) => document.getElementById(id);
 
 // ---- the race: bar length = time, on one scale per operator
-const O = [{"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 28.2852915, "kernel_ms": 4.55225, "single": 1.0042636415907098, "speedup": 6.213474984897578}, "float64": {"baseline_ms": 46.0838125, "kernel_ms": 4.93, "single": 1.534872348636436, "speedup": 9.347629310344828}}, "name": "GELU", "operator": "gelu", "use": "Used in AI language models"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 2.7885625, "kernel_ms": 0.5455625, "single": 3.3203331159513123, "speedup": 5.111352961393058}, "float64": {"baseline_ms": 6.74425, "kernel_ms": 1.256146, "single": 3.4860339558678883, "speedup": 5.369001692478422}}, "name": "Stencil", "operator": "stencil5", "use": "Used to simulate heat and weather"}, {"baseline": "SciPy", "dtypes": {"float32": {"baseline_ms": 2.346104, "kernel_ms": 0.682021, "single": 0.9159282925012, "speedup": 3.439929269040103}, "float64": {"baseline_ms": 4.5422285, "kernel_ms": 1.0969375, "single": 0.9563259665876614, "speedup": 4.1408270753803205}}, "name": "Sparse matrix multiply", "operator": "spmm_csr", "use": "Used in search and recommendations"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 1.145875, "kernel_ms": 0.491125, "single": 0.5316605334607116, "speedup": 2.3331636548740136}, "float64": {"baseline_ms": 2.0778125, "kernel_ms": 0.510708, "single": 0.973890823713559, "speedup": 4.06849412971796}}, "name": "LayerNorm", "operator": "layernorm", "use": "Used to keep AI models stable"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 3.406708, "kernel_ms": 1.627021, "single": 0.43274766658621194, "speedup": 2.0938316100406817}, "float64": {"baseline_ms": 5.5110415, "kernel_ms": 1.742229, "single": 0.5901235755130869, "speedup": 3.1632130448982307}}, "name": "Softmax", "operator": "softmax", "use": "Used to turn scores into percentages"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 0.614146, "kernel_ms": 0.388937, "single": 0.3986285518305279, "speedup": 1.5790372219665396}, "float64": {"baseline_ms": 1.1302915, "kernel_ms": 0.674542, "single": 0.6605807603394993, "speedup": 1.6756428806508712}}, "name": "RMSNorm", "operator": "rmsnorm", "use": "A lighter version of LayerNorm"}];
+const O = [{"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 9.1023125, "kernel_ms": 0.4943745, "single": 5.4391311334398305, "speedup": 18.411775890544515}, "float64": {"baseline_ms": 21.5533125, "kernel_ms": 1.1511045, "single": 5.752462389335287, "speedup": 18.724027662127984}}, "name": "Image filter", "operator": "filter3x3", "use": "Used to blur, sharpen and find edges"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 28.2852915, "kernel_ms": 4.55225, "single": 1.0042636415907098, "speedup": 6.213474984897578}, "float64": {"baseline_ms": 46.0838125, "kernel_ms": 4.93, "single": 1.534872348636436, "speedup": 9.347629310344828}}, "name": "GELU", "operator": "gelu", "use": "Used in AI language models"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 2.7885625, "kernel_ms": 0.5455625, "single": 3.3203331159513123, "speedup": 5.111352961393058}, "float64": {"baseline_ms": 6.74425, "kernel_ms": 1.256146, "single": 3.4860339558678883, "speedup": 5.369001692478422}}, "name": "Stencil", "operator": "stencil5", "use": "Used to simulate heat and weather"}, {"baseline": "SciPy", "dtypes": {"float32": {"baseline_ms": 2.346104, "kernel_ms": 0.682021, "single": 0.9159282925012, "speedup": 3.439929269040103}, "float64": {"baseline_ms": 4.5422285, "kernel_ms": 1.0969375, "single": 0.9563259665876614, "speedup": 4.1408270753803205}}, "name": "Sparse matrix multiply", "operator": "spmm_csr", "use": "Used in search and recommendations"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 1.145875, "kernel_ms": 0.491125, "single": 0.5316605334607116, "speedup": 2.3331636548740136}, "float64": {"baseline_ms": 2.0778125, "kernel_ms": 0.510708, "single": 0.973890823713559, "speedup": 4.06849412971796}}, "name": "LayerNorm", "operator": "layernorm", "use": "Used to keep AI models stable"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 3.406708, "kernel_ms": 1.627021, "single": 0.43274766658621194, "speedup": 2.0938316100406817}, "float64": {"baseline_ms": 5.5110415, "kernel_ms": 1.742229, "single": 0.5901235755130869, "speedup": 3.1632130448982307}}, "name": "Softmax", "operator": "softmax", "use": "Used to turn scores into percentages"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 0.614146, "kernel_ms": 0.388937, "single": 0.3986285518305279, "speedup": 1.5790372219665396}, "float64": {"baseline_ms": 1.1302915, "kernel_ms": 0.674542, "single": 0.6605807603394993, "speedup": 1.6756428806508712}}, "name": "RMSNorm", "operator": "rmsnorm", "use": "A lighter version of LayerNorm"}];
 const text = (el, s) => { el.textContent = s; return el; };
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pickBar = (cls, pct, go) => { const i = make("i", cls); i.style.width = pct + "%"; if (go) i.style.animation = `run ${pct * .024}s linear`; return i; };

@@ -7,9 +7,10 @@ Team The Companions (Shashwat Prakash, Saachi Shetty, Yash Mishra, Vanshika Loch
 
 AgnesKernel asks Agnes AI models to rewrite slow numerical operators as faster Numba kernels for the same processor. A
 rewrite is accepted only if it is verified within tolerance on hidden inputs, faster with statistical confidence, and
-approved by a person. Six operators have approved kernels, 1.58× to 9.35× faster than NumPy or SciPy on an Apple M5
-with 10 threads. **Most of that gain comes from using every core.** On a second laptop with an Intel processor, all twelve
-kernels (six operators, two number types) passed the accuracy checks and ten were verified as faster.
+approved by a person. Seven operators have approved kernels, 1.58× to 18.72× faster than NumPy or SciPy on an Apple M5
+with 10 threads. **For most of them the gain comes from using every core**; the image filter and the stencil are also clearly
+faster on one. On a second laptop with an Intel processor, the first twelve kernels (six operators, two number types) passed
+the accuracy checks and ten were verified as faster. The image filter has not been tested there yet.
 
 ## Method
 
@@ -33,6 +34,7 @@ Speedup over NumPy (SciPy for sparse), Apple M5 (macOS), with 95% intervals. "On
 
 | Operator | 64-bit, 10 threads | 64-bit, one core | 32-bit, 10 threads | 32-bit, one core |
 |---|---|---|---|---|
+| Image filter | 18.72× (18.11–19.93) | 5.75× | 18.41× (17.44–19.09) | 5.44× |
 | GELU | 9.35× (9.24–9.43) | 1.53× | 6.21× (6.18–6.24) | 1.00× |
 | Stencil | 5.37× (5.32–5.41) | 3.49× | 5.11× (4.96–5.20) | 3.32× |
 | Sparse matrix multiply | 4.14× (4.11–4.21) | 0.96× | 3.44× (3.37–3.60) | 0.92× |
@@ -40,15 +42,20 @@ Speedup over NumPy (SciPy for sparse), Apple M5 (macOS), with 95% intervals. "On
 | Softmax | 3.16× (3.04–3.20) | 0.59× | 2.09× (2.07–2.11) | 0.43× |
 | RMSNorm | 1.68× (1.65–1.69) | 0.66× | 1.58× (1.54–1.60) | 0.40× |
 
-All twelve kernels passed again on 25 December, each within 15% of its certified speed.
+All fourteen kernels passed again on 29 December, each within 15% of its certified speed. Most were a little slower than
+certified that day; the largest drop was GELU 64-bit, 7.97× against 9.35×.
+
+The image filter's gain is large partly because its baseline is weak: NumPy passes over the whole image once for each of the
+nine weights, the kernel only once. We have not compared it with a tuned image library such as OpenCV.
 
 **Small arrays.** The speeds above are for large arrays. We also timed each kernel on eight sizes. On the smallest, all
-twelve are 10 to 25 times slower than the original, because waking 10 threads costs more than the work. This table shows
+fourteen are 4 to 24 times slower than the original, because waking 10 threads costs more than the work. This table shows
 the size from which each is faster, with the whole interval above 1:
 
 | Operator | 64-bit from | 32-bit from |
 |---|---|---|
-| GELU | 64 × 256 | 128 × 512 |
+| Image filter | 128 × 128 | 256 × 256 |
+| GELU | 64 × 256 | 64 × 256 |
 | Stencil | 256 × 256 | 512 × 512 |
 | Softmax | 128 × 1024 | 128 × 1024 |
 | LayerNorm | 128 × 1024 | 256 × 2048 |
@@ -57,7 +64,7 @@ the size from which each is faster, with the whole interval above 1:
 
 The loader in `agneskernel.library` uses these sizes: below them it calls NumPy or SciPy.
 
-**A second machine.** On 28 December an Intel Core i5-12450H laptop (12 threads, Ubuntu on WSL2) re-checked all twelve kernels
+**A second machine.** On 28 December an Intel Core i5-12450H laptop (12 threads, Ubuntu on WSL2) re-checked the twelve kernels approved by then
 once. All twelve passed the accuracy gate. Speedups on that laptop, with 95% intervals:
 
 | Operator | 64-bit | 32-bit |

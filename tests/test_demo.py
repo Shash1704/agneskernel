@@ -26,7 +26,9 @@ def test_committed_demo_db_has_a_good_run_per_operator_and_a_repaired_one():
     db.close()
     assert set(runs) == {int(e.stem.split("_")[1]) for e in EXPORTS}      # rebuild it after an export
     approved = {op for op, status, _ in runs.values() if status == "approved"}
-    assert approved == {"softmax", "spmm_csr", "stencil5", "layernorm", "gelu", "rmsnorm"} <= set(discover()[0])
+    signed = {f.name for f in (demo.DEMO_DB.parents[1] / "kernels" / "approved").iterdir() if f.is_dir()}
+    assert approved == signed <= set(discover()[0])
+    assert signed >= {"softmax", "spmm_csr", "stencil5", "layernorm", "gelu", "rmsnorm", "filter3x3"}
     assert any(rounds >= 1 for _, _, rounds in runs.values())
     assert any(status == "awaiting_review" for _, status, _ in runs.values())   # something to approve live
     assert digest(demo.DEMO_DB) == before

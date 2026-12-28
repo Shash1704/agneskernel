@@ -139,7 +139,8 @@ def test_home_savings_use_the_same_formula_as_savings_py(client):
 def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, approved):
     planted = len(list((REPO / "agneskernel" / "redteam" / "bugs").glob("*.py")))      # the page may not go stale
     assert f"{planted}<small> of {planted}</small>" in client.get("/proof").text
-    assert "12<small> of 12</small>" in client.get("/proof").text
+    signed = len(list((REPO / "kernels" / "approved").glob("*/*/certificate.json")))
+    assert signed >= 14 and f"{signed}<small> of {signed}</small>" in client.get("/proof").text
     assert "Intel" not in client.get("/proof").text             # no results from another computer in this folder
     shutil.copytree(REPO / "results", tmp_path / "results")
     monkeypatch.setenv("AGNES_RESULTS_DIR", str(tmp_path / "results"))
@@ -150,4 +151,4 @@ def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, app
     f = approved / "stencil5" / "float64" / "kernel.py"         # a changed kernel is neither signed nor counted
     f.write_text(f.read_text().replace("0.25", "0.26"))
     html = client.get("/proof").text
-    assert "11<small> of 12</small>" in html and "9<small> of 11</small>" in html
+    assert f"{signed - 1}<small> of {signed}</small>" in html and "9<small> of 11</small>" in html

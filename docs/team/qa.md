@@ -30,13 +30,14 @@ No. We compare with NumPy, and with SciPy for sparse matrices and pairwise dista
 ## Speed
 
 **Isn't this just using more cores?**
-Mostly, yes, and we show it. NumPy runs these on one core and we use ten. On one core with 64-bit numbers, the stencil is
-3.49× and GELU 1.53× faster, sparse and LayerNorm are about even (0.96×, 0.97×), and softmax and RMSNorm are slower
-(0.59×, 0.66×). On one core with 32-bit numbers, only the stencil is faster.
+Mostly, yes, and we show it. NumPy runs these on one core and we use ten. On one core with 64-bit numbers, the image filter is
+5.75×, the stencil 3.49× and GELU 1.53× faster, sparse and LayerNorm are about even (0.96×, 0.97×), and softmax and
+RMSNorm are slower (0.59×, 0.66×). On one core with 32-bit numbers, only the image filter (5.44×) and the stencil (3.32×)
+are faster.
 
 **Does it work on other computers?**
-We tried one: an Intel i5-12450H laptop with Ubuntu on WSL2. All twelve kernels passed the accuracy tests there and ten were
-verified as faster, up to 5.74×. 32-bit softmax was slower than NumPy (0.82×).
+We tried one: an Intel i5-12450H laptop with Ubuntu on WSL2. The twelve kernels approved by then passed the accuracy
+tests there and ten were verified as faster, up to 5.74×. 32-bit softmax was slower than NumPy (0.82×).
 
 **What happened to the twelfth?**
 64-bit LayerNorm gave correct answers, but our check for reused answers rejected it: it ran 1.7× slower on new inputs, and the
@@ -45,7 +46,7 @@ loosen the limit.
 
 **How do you know the speedup isn't noise?**
 The two versions take turns for at least 30 runs each, after a warm-up. We compute a 95% confidence interval and accept only
-if all of it is above 1. On 25 December we timed all twelve again and all twelve passed.
+if all of it is above 1. On 29 December we timed all fourteen again and all fourteen passed.
 
 **Could a kernel cheat the benchmark?**
 We tried. One that remembered its last answer showed 41.97×. Another skipped three quarters of its work, but only while it was

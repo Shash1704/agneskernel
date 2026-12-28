@@ -327,19 +327,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../../index.html?v=ee62789c8f" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=04ddec3753" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=ee62789c8f">Home</a>
+    <a href="../../index.html?v=04ddec3753">Home</a>
 
-    <a href="../../runs/24/index.html?v=ee62789c8f#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=04ddec3753#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=ee62789c8f">Board</a>
+    <a href="../../board/index.html?v=04ddec3753">Board</a>
 
-    <a href="../../lab/index.html?v=ee62789c8f">Break it</a>
+    <a href="../../lab/index.html?v=04ddec3753">Break it</a>
 
-    <a href="../../proof/index.html?v=ee62789c8f">Proof</a>
+    <a href="../../proof/index.html?v=04ddec3753">Proof</a>
 
   </nav>
   
@@ -359,28 +359,27 @@ if (U) {
     Nothing runs here: starting runs, calling Agnes and approving kernels need the local server
     (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</div>
   <div class="head corner">
-<div><span><span class="tag">Run #30 · filter3x3</span> <span class="chip ">awaiting review</span></span><div>
+<div><span><span class="tag">Run #30 · filter3x3</span> <span class="chip ok">approved</span></span><div>
   <h1 class="show-h1">Image filter</h1>
   <div class="sub">Started <time data-ago datetime="2026-12-28T21:18:53+00:00">2026-12-28 21:18 UTC</time>
     · float32 + float64 · 2 round(s), 6 kernels · took <span class="" title="R11 target: under 5 min">3 min 4 s</span></div>
   
   <div class="next"><span class="dot" aria-hidden="true"></span>
-    Passed both automatic checks.
-      The last step is a person&#39;s sign-off.
+    Approved by a person: this kernel is accepted.
     
   </div>
 </div></div>
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/30/index.html?v=ee62789c8f" selected>
-        #30 · awaiting review · 18.41×</option><option value="../../runs/26/index.html?v=ee62789c8f" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=ee62789c8f" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=ee62789c8f" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=ee62789c8f" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=ee62789c8f" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=ee62789c8f" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=ee62789c8f" >
+      <option value="../../runs/30/index.html?v=04ddec3753" selected>
+        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=04ddec3753" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=04ddec3753" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=04ddec3753" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=04ddec3753" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=04ddec3753" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=04ddec3753" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=04ddec3753" >
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -427,12 +426,11 @@ if (U) {
 
   
   
-  <div class="check " id="review">
-    <div class="step">Human review<b>3</b></div>
+  <div class="check ok" id="review">
+    <div class="step">Human review<b>✓</b></div>
     
-      <div class="big word">Awaiting review</div>
-      <div class="say">A person signs off in the local app. You can still
-        <a href="#edit" style="text-decoration:underline">open the kernel in the editor</a> here.</div>
+      <div class="big word">Approved</div>
+      <div class="say">A person signs off in the local app. </div>
     
   </div>
 </div>
@@ -794,7 +792,7 @@ if (U) {
       <div class="tabs" role="tablist">
         <button class="on" data-tab="side">Side by side</button>
         <button data-tab="diff">Changes</button>
-        <button data-tab="edit">Edit</button>
+        
       </div>
       
       <div class="roundpick" aria-label="Round to show">
@@ -2876,177 +2874,6 @@ def kernel(img: np.ndarray, w: np.ndarray) -&gt; np.ndarray:
       
     </div>
     
-    
-    <div data-pane="edit" id="edit" hidden>
-      <p class="view-say" style="padding:22px 32px; max-width:none">Change the kernel, then press <strong>Check my edit</strong>. Your version goes
-        through the same checks as Agnes's code: safety scan, sandbox, 60 <em>fresh</em> hidden tests and the
-        benchmark. Only if it passes and is faster does it become the kernel you approve. If it fails, nothing changes
-        and you see why.</p>
-      <div class="banner info">You can edit the kernel on this page.
-        <strong>Checking</strong> an edit runs your code in a sandbox, on fresh hidden inputs and in a benchmark,
-        which a static web page can't do, so it happens in the local app (<a href="https://github.com/Shash1704/agneskernel#readme">setup</a>).</div>
-      <div class="pane-title" style="padding:13px 32px; border-top:1px solid var(--line)">
-        <span>Editing round 1A · agnes-2.5-flash</span><span>Python · Numba</span></div>
-      <textarea id="edit-code" class="code-edit" spellcheck="false" autocomplete="off" autocapitalize="off"
-        aria-label="Kernel code to edit">import numpy as np
-from numba import njit, prange
-
-
-@njit(parallel=True)
-def _filter3x3(img, w, out):
-    rows, cols = img.shape
-    w00 = w[0, 0]
-    w01 = w[0, 1]
-    w02 = w[0, 2]
-    w10 = w[1, 0]
-    w11 = w[1, 1]
-    w12 = w[1, 2]
-    w20 = w[2, 0]
-    w21 = w[2, 1]
-    w22 = w[2, 2]
-
-    for i in prange(rows):
-        r0 = i - 1 if i &gt; 0 else 0
-        r1 = i
-        r2 = i + 1 if i &lt; rows - 1 else rows - 1
-
-        # first column (j=0)
-        c0 = 0
-        c1 = 0
-        c2 = 1 if cols &gt; 1 else 0
-        s = w00 * img[r0, c0]
-        s += w01 * img[r0, c1]
-        s += w02 * img[r0, c2]
-        s += w10 * img[r1, c0]
-        s += w11 * img[r1, c1]
-        s += w12 * img[r1, c2]
-        s += w20 * img[r2, c0]
-        s += w21 * img[r2, c1]
-        s += w22 * img[r2, c2]
-        out[i, 0] = s
-
-        # interior columns (j = 1 .. cols-2), no clamping needed
-        for j in range(1, cols - 1):
-            c0 = j - 1
-            c1 = j
-            c2 = j + 1
-            s = w00 * img[r0, c0]
-            s += w01 * img[r0, c1]
-            s += w02 * img[r0, c2]
-            s += w10 * img[r1, c0]
-            s += w11 * img[r1, c1]
-            s += w12 * img[r1, c2]
-            s += w20 * img[r2, c0]
-            s += w21 * img[r2, c1]
-            s += w22 * img[r2, c2]
-            out[i, j] = s
-
-        # last column (j = cols-1), only if cols &gt; 1
-        if cols &gt; 1:
-            c0 = cols - 2
-            c1 = cols - 1
-            c2 = cols - 1
-            s = w00 * img[r0, c0]
-            s += w01 * img[r0, c1]
-            s += w02 * img[r0, c2]
-            s += w10 * img[r1, c0]
-            s += w11 * img[r1, c1]
-            s += w12 * img[r1, c2]
-            s += w20 * img[r2, c0]
-            s += w21 * img[r2, c1]
-            s += w22 * img[r2, c2]
-            out[i, cols - 1] = s
-
-
-def kernel(img: np.ndarray, w: np.ndarray) -&gt; np.ndarray:
-    out = np.empty(img.shape, dtype=img.dtype)
-    _filter3x3(img, w, out)
-    return out
-</textarea>
-      <div class="editor-head" style="border:none">
-        <button class="primary" id="edit-check">Check my edit</button>
-        <button id="edit-copy">Copy my edit</button>
-        <button id="edit-reset">Undo my changes</button>
-        <span id="edit-msg" class="muted"></span>
-      </div>
-      <div class="editpad"><pre class="err" id="edit-err" hidden></pre></div>
-      <textarea id="edit-original" hidden>import numpy as np
-from numba import njit, prange
-
-
-@njit(parallel=True)
-def _filter3x3(img, w, out):
-    rows, cols = img.shape
-    w00 = w[0, 0]
-    w01 = w[0, 1]
-    w02 = w[0, 2]
-    w10 = w[1, 0]
-    w11 = w[1, 1]
-    w12 = w[1, 2]
-    w20 = w[2, 0]
-    w21 = w[2, 1]
-    w22 = w[2, 2]
-
-    for i in prange(rows):
-        r0 = i - 1 if i &gt; 0 else 0
-        r1 = i
-        r2 = i + 1 if i &lt; rows - 1 else rows - 1
-
-        # first column (j=0)
-        c0 = 0
-        c1 = 0
-        c2 = 1 if cols &gt; 1 else 0
-        s = w00 * img[r0, c0]
-        s += w01 * img[r0, c1]
-        s += w02 * img[r0, c2]
-        s += w10 * img[r1, c0]
-        s += w11 * img[r1, c1]
-        s += w12 * img[r1, c2]
-        s += w20 * img[r2, c0]
-        s += w21 * img[r2, c1]
-        s += w22 * img[r2, c2]
-        out[i, 0] = s
-
-        # interior columns (j = 1 .. cols-2), no clamping needed
-        for j in range(1, cols - 1):
-            c0 = j - 1
-            c1 = j
-            c2 = j + 1
-            s = w00 * img[r0, c0]
-            s += w01 * img[r0, c1]
-            s += w02 * img[r0, c2]
-            s += w10 * img[r1, c0]
-            s += w11 * img[r1, c1]
-            s += w12 * img[r1, c2]
-            s += w20 * img[r2, c0]
-            s += w21 * img[r2, c1]
-            s += w22 * img[r2, c2]
-            out[i, j] = s
-
-        # last column (j = cols-1), only if cols &gt; 1
-        if cols &gt; 1:
-            c0 = cols - 2
-            c1 = cols - 1
-            c2 = cols - 1
-            s = w00 * img[r0, c0]
-            s += w01 * img[r0, c1]
-            s += w02 * img[r0, c2]
-            s += w10 * img[r1, c0]
-            s += w11 * img[r1, c1]
-            s += w12 * img[r1, c2]
-            s += w20 * img[r2, c0]
-            s += w21 * img[r2, c1]
-            s += w22 * img[r2, c2]
-            out[i, cols - 1] = s
-
-
-def kernel(img: np.ndarray, w: np.ndarray) -&gt; np.ndarray:
-    out = np.empty(img.shape, dtype=img.dtype)
-    _filter3x3(img, w, out)
-    return out
-</textarea>
-    </div>
-    
   </div>
 </section>
 
@@ -3059,7 +2886,7 @@ def kernel(img: np.ndarray, w: np.ndarray) -&gt; np.ndarray:
     A, B, C are alternative kernels from the same round; the fastest accepted one is kept.
     Click a kernel to see its error and token use. ✓ passed · ✕ failed · – not reached.</p>
   <div class="banner info">Candidate 1 passed all 12 fresh sets of hidden inputs.</div><div class="banner info">3 kernel(s) passed the gate and were faster (candidate 1 18.85x, candidate 3 8.67x, candidate 2 8.49x). Candidate 1 was timed again on fresh inputs: 18.41x (first 18.85x). The second number is reported.</div>
-  <div class="card scroll"><svg class="graph" viewBox="0 0 1146 674" style="max-width:1146px" role="img" aria-label="Pipeline graph"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line class="edge" x1="210" y1="57.0" x2="254" y2="57.0"/><line class="edge" x1="372" y1="57.0" x2="402" y2="57.0"/><line class="edge" x1="520" y1="57.0" x2="550" y2="57.0"/><line class="edge dim" x1="668" y1="57.0" x2="698" y2="57.0"/><line class="edge dim" x1="816" y1="57.0" x2="846" y2="57.0"/><g class="node attempt" data-attempt="105" tabindex="0" role="button" aria-label="Round 0A"><rect x="24" y="24" width="186" height="66" rx="12"/><text class="t1" x="40" y="52">Round 0A · write</text><text class="t2" x="40" y="72">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="53.0">✓</text><text class="t1" x="284" y="53.0">Extract</text><text class="t2" x="268" y="72.0">passed</text></g><g class="node stage pass"><rect x="402" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="53.0">✓</text><text class="t1" x="432" y="53.0">Safety</text><text class="t2" x="416" y="72.0">passed</text></g><g class="node stage fail"><rect x="550" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="53.0">✕</text><text class="t1" x="580" y="53.0">Sandbox</text><text class="t2" x="564" y="72.0">compile</text></g><g class="node stage skip"><rect x="698" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="53.0">–</text><text class="t1" x="728" y="53.0">Accuracy</text><text class="t2" x="712" y="72.0">not run</text></g><g class="node stage skip"><rect x="846" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="53.0">–</text><text class="t1" x="876" y="53.0">Benchmark</text><text class="t2" x="860" y="72.0">not run</text></g><line class="edge" x1="210" y1="169.0" x2="254" y2="169.0"/><line class="edge" x1="372" y1="169.0" x2="402" y2="169.0"/><line class="edge" x1="520" y1="169.0" x2="550" y2="169.0"/><line class="edge dim" x1="668" y1="169.0" x2="698" y2="169.0"/><line class="edge dim" x1="816" y1="169.0" x2="846" y2="169.0"/><g class="node attempt" data-attempt="106" tabindex="0" role="button" aria-label="Round 0B"><rect x="24" y="136" width="186" height="66" rx="12"/><text class="t1" x="40" y="164">Round 0B · write</text><text class="t2" x="40" y="184">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="165.0">✓</text><text class="t1" x="284" y="165.0">Extract</text><text class="t2" x="268" y="184.0">passed</text></g><g class="node stage pass"><rect x="402" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="165.0">✓</text><text class="t1" x="432" y="165.0">Safety</text><text class="t2" x="416" y="184.0">passed</text></g><g class="node stage fail"><rect x="550" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="165.0">✕</text><text class="t1" x="580" y="165.0">Sandbox</text><text class="t2" x="564" y="184.0">timeout</text></g><g class="node stage skip"><rect x="698" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="165.0">–</text><text class="t1" x="728" y="165.0">Accuracy</text><text class="t2" x="712" y="184.0">not run</text></g><g class="node stage skip"><rect x="846" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="165.0">–</text><text class="t1" x="876" y="165.0">Benchmark</text><text class="t2" x="860" y="184.0">not run</text></g><path class="edge repair" marker-end="url(#arr)" d="M609.0,196.0 C609.0,393.0 330,393.0 212,393.0"/><g class="chip"><rect x="409.5" y="289.5" width="60" height="20" rx="10"/><text x="439.5" y="303.5" text-anchor="middle">repair</text></g><line class="edge" x1="210" y1="281.0" x2="254" y2="281.0"/><line class="edge" x1="372" y1="281.0" x2="402" y2="281.0"/><line class="edge" x1="520" y1="281.0" x2="550" y2="281.0"/><line class="edge dim" x1="668" y1="281.0" x2="698" y2="281.0"/><line class="edge dim" x1="816" y1="281.0" x2="846" y2="281.0"/><g class="node attempt" data-attempt="107" tabindex="0" role="button" aria-label="Round 0C"><rect x="24" y="248" width="186" height="66" rx="12"/><text class="t1" x="40" y="276">Round 0C · write</text><text class="t2" x="40" y="296">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="277.0">✓</text><text class="t1" x="284" y="277.0">Extract</text><text class="t2" x="268" y="296.0">passed</text></g><g class="node stage pass"><rect x="402" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="277.0">✓</text><text class="t1" x="432" y="277.0">Safety</text><text class="t2" x="416" y="296.0">passed</text></g><g class="node stage fail"><rect x="550" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="277.0">✕</text><text class="t1" x="580" y="277.0">Sandbox</text><text class="t2" x="564" y="296.0">compile</text></g><g class="node stage skip"><rect x="698" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="277.0">–</text><text class="t1" x="728" y="277.0">Accuracy</text><text class="t2" x="712" y="296.0">not run</text></g><g class="node stage skip"><rect x="846" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="277.0">–</text><text class="t1" x="876" y="277.0">Benchmark</text><text class="t2" x="860" y="296.0">not run</text></g><line class="edge" x1="210" y1="393.0" x2="254" y2="393.0"/><line class="edge" x1="372" y1="393.0" x2="402" y2="393.0"/><line class="edge" x1="520" y1="393.0" x2="550" y2="393.0"/><line class="edge" x1="668" y1="393.0" x2="698" y2="393.0"/><line class="edge" x1="816" y1="393.0" x2="846" y2="393.0"/><g class="node attempt selected" data-attempt="108" tabindex="0" role="button" aria-label="Round 1A"><rect x="24" y="360" width="186" height="66" rx="12"/><text class="t1" x="40" y="388">Round 1A · repair</text><text class="t2" x="40" y="408">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="389.0">✓</text><text class="t1" x="284" y="389.0">Extract</text><text class="t2" x="268" y="408.0">passed</text></g><g class="node stage pass"><rect x="402" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="389.0">✓</text><text class="t1" x="432" y="389.0">Safety</text><text class="t2" x="416" y="408.0">passed</text></g><g class="node stage pass"><rect x="550" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="389.0">✓</text><text class="t1" x="580" y="389.0">Sandbox</text><text class="t2" x="564" y="408.0">passed</text></g><g class="node stage pass"><rect x="698" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="389.0">✓</text><text class="t1" x="728" y="389.0">Accuracy</text><text class="t2" x="712" y="408.0">60/60 cases</text></g><g class="node stage pass"><rect x="846" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="389.0">✓</text><text class="t1" x="876" y="389.0">Benchmark</text><text class="t2" x="860" y="408.0">18.41× faster</text></g><line class="edge" x1="964" y1="393.0" x2="994" y2="393.0" marker-end="url(#arr)"/><g class="node stage review pending"><rect x="994" y="366.0" width="128" height="54" rx="10"/><text class="t1" x="1008" y="389.0">Human review</text><text class="t2" x="1008" y="408.0">awaiting you</text></g><line class="edge" x1="210" y1="505.0" x2="254" y2="505.0"/><line class="edge" x1="372" y1="505.0" x2="402" y2="505.0"/><line class="edge" x1="520" y1="505.0" x2="550" y2="505.0"/><line class="edge" x1="668" y1="505.0" x2="698" y2="505.0"/><line class="edge" x1="816" y1="505.0" x2="846" y2="505.0"/><g class="node attempt" data-attempt="109" tabindex="0" role="button" aria-label="Round 1B"><rect x="24" y="472" width="186" height="66" rx="12"/><text class="t1" x="40" y="500">Round 1B · repair</text><text class="t2" x="40" y="520">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="501.0">✓</text><text class="t1" x="284" y="501.0">Extract</text><text class="t2" x="268" y="520.0">passed</text></g><g class="node stage pass"><rect x="402" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="501.0">✓</text><text class="t1" x="432" y="501.0">Safety</text><text class="t2" x="416" y="520.0">passed</text></g><g class="node stage pass"><rect x="550" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="501.0">✓</text><text class="t1" x="580" y="501.0">Sandbox</text><text class="t2" x="564" y="520.0">passed</text></g><g class="node stage pass"><rect x="698" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="501.0">✓</text><text class="t1" x="728" y="501.0">Accuracy</text><text class="t2" x="712" y="520.0">60/60 cases</text></g><g class="node stage pass"><rect x="846" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="501.0">✓</text><text class="t1" x="876" y="501.0">Benchmark</text><text class="t2" x="860" y="520.0">8.49× faster</text></g><line class="edge" x1="210" y1="617.0" x2="254" y2="617.0"/><line class="edge" x1="372" y1="617.0" x2="402" y2="617.0"/><line class="edge" x1="520" y1="617.0" x2="550" y2="617.0"/><line class="edge" x1="668" y1="617.0" x2="698" y2="617.0"/><line class="edge" x1="816" y1="617.0" x2="846" y2="617.0"/><g class="node attempt" data-attempt="110" tabindex="0" role="button" aria-label="Round 1C"><rect x="24" y="584" width="186" height="66" rx="12"/><text class="t1" x="40" y="612">Round 1C · repair</text><text class="t2" x="40" y="632">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="613.0">✓</text><text class="t1" x="284" y="613.0">Extract</text><text class="t2" x="268" y="632.0">passed</text></g><g class="node stage pass"><rect x="402" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="613.0">✓</text><text class="t1" x="432" y="613.0">Safety</text><text class="t2" x="416" y="632.0">passed</text></g><g class="node stage pass"><rect x="550" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="613.0">✓</text><text class="t1" x="580" y="613.0">Sandbox</text><text class="t2" x="564" y="632.0">passed</text></g><g class="node stage pass"><rect x="698" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="613.0">✓</text><text class="t1" x="728" y="613.0">Accuracy</text><text class="t2" x="712" y="632.0">60/60 cases</text></g><g class="node stage pass"><rect x="846" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="613.0">✓</text><text class="t1" x="876" y="613.0">Benchmark</text><text class="t2" x="860" y="632.0">8.67× faster</text></g></svg></div>
+  <div class="card scroll"><svg class="graph" viewBox="0 0 1146 674" style="max-width:1146px" role="img" aria-label="Pipeline graph"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line class="edge" x1="210" y1="57.0" x2="254" y2="57.0"/><line class="edge" x1="372" y1="57.0" x2="402" y2="57.0"/><line class="edge" x1="520" y1="57.0" x2="550" y2="57.0"/><line class="edge dim" x1="668" y1="57.0" x2="698" y2="57.0"/><line class="edge dim" x1="816" y1="57.0" x2="846" y2="57.0"/><g class="node attempt" data-attempt="105" tabindex="0" role="button" aria-label="Round 0A"><rect x="24" y="24" width="186" height="66" rx="12"/><text class="t1" x="40" y="52">Round 0A · write</text><text class="t2" x="40" y="72">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="53.0">✓</text><text class="t1" x="284" y="53.0">Extract</text><text class="t2" x="268" y="72.0">passed</text></g><g class="node stage pass"><rect x="402" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="53.0">✓</text><text class="t1" x="432" y="53.0">Safety</text><text class="t2" x="416" y="72.0">passed</text></g><g class="node stage fail"><rect x="550" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="53.0">✕</text><text class="t1" x="580" y="53.0">Sandbox</text><text class="t2" x="564" y="72.0">compile</text></g><g class="node stage skip"><rect x="698" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="53.0">–</text><text class="t1" x="728" y="53.0">Accuracy</text><text class="t2" x="712" y="72.0">not run</text></g><g class="node stage skip"><rect x="846" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="53.0">–</text><text class="t1" x="876" y="53.0">Benchmark</text><text class="t2" x="860" y="72.0">not run</text></g><line class="edge" x1="210" y1="169.0" x2="254" y2="169.0"/><line class="edge" x1="372" y1="169.0" x2="402" y2="169.0"/><line class="edge" x1="520" y1="169.0" x2="550" y2="169.0"/><line class="edge dim" x1="668" y1="169.0" x2="698" y2="169.0"/><line class="edge dim" x1="816" y1="169.0" x2="846" y2="169.0"/><g class="node attempt" data-attempt="106" tabindex="0" role="button" aria-label="Round 0B"><rect x="24" y="136" width="186" height="66" rx="12"/><text class="t1" x="40" y="164">Round 0B · write</text><text class="t2" x="40" y="184">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="165.0">✓</text><text class="t1" x="284" y="165.0">Extract</text><text class="t2" x="268" y="184.0">passed</text></g><g class="node stage pass"><rect x="402" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="165.0">✓</text><text class="t1" x="432" y="165.0">Safety</text><text class="t2" x="416" y="184.0">passed</text></g><g class="node stage fail"><rect x="550" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="165.0">✕</text><text class="t1" x="580" y="165.0">Sandbox</text><text class="t2" x="564" y="184.0">timeout</text></g><g class="node stage skip"><rect x="698" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="165.0">–</text><text class="t1" x="728" y="165.0">Accuracy</text><text class="t2" x="712" y="184.0">not run</text></g><g class="node stage skip"><rect x="846" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="165.0">–</text><text class="t1" x="876" y="165.0">Benchmark</text><text class="t2" x="860" y="184.0">not run</text></g><path class="edge repair" marker-end="url(#arr)" d="M609.0,196.0 C609.0,393.0 330,393.0 212,393.0"/><g class="chip"><rect x="409.5" y="289.5" width="60" height="20" rx="10"/><text x="439.5" y="303.5" text-anchor="middle">repair</text></g><line class="edge" x1="210" y1="281.0" x2="254" y2="281.0"/><line class="edge" x1="372" y1="281.0" x2="402" y2="281.0"/><line class="edge" x1="520" y1="281.0" x2="550" y2="281.0"/><line class="edge dim" x1="668" y1="281.0" x2="698" y2="281.0"/><line class="edge dim" x1="816" y1="281.0" x2="846" y2="281.0"/><g class="node attempt" data-attempt="107" tabindex="0" role="button" aria-label="Round 0C"><rect x="24" y="248" width="186" height="66" rx="12"/><text class="t1" x="40" y="276">Round 0C · write</text><text class="t2" x="40" y="296">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="277.0">✓</text><text class="t1" x="284" y="277.0">Extract</text><text class="t2" x="268" y="296.0">passed</text></g><g class="node stage pass"><rect x="402" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="277.0">✓</text><text class="t1" x="432" y="277.0">Safety</text><text class="t2" x="416" y="296.0">passed</text></g><g class="node stage fail"><rect x="550" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="277.0">✕</text><text class="t1" x="580" y="277.0">Sandbox</text><text class="t2" x="564" y="296.0">compile</text></g><g class="node stage skip"><rect x="698" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="277.0">–</text><text class="t1" x="728" y="277.0">Accuracy</text><text class="t2" x="712" y="296.0">not run</text></g><g class="node stage skip"><rect x="846" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="277.0">–</text><text class="t1" x="876" y="277.0">Benchmark</text><text class="t2" x="860" y="296.0">not run</text></g><line class="edge" x1="210" y1="393.0" x2="254" y2="393.0"/><line class="edge" x1="372" y1="393.0" x2="402" y2="393.0"/><line class="edge" x1="520" y1="393.0" x2="550" y2="393.0"/><line class="edge" x1="668" y1="393.0" x2="698" y2="393.0"/><line class="edge" x1="816" y1="393.0" x2="846" y2="393.0"/><g class="node attempt selected" data-attempt="108" tabindex="0" role="button" aria-label="Round 1A"><rect x="24" y="360" width="186" height="66" rx="12"/><text class="t1" x="40" y="388">Round 1A · repair</text><text class="t2" x="40" y="408">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="389.0">✓</text><text class="t1" x="284" y="389.0">Extract</text><text class="t2" x="268" y="408.0">passed</text></g><g class="node stage pass"><rect x="402" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="389.0">✓</text><text class="t1" x="432" y="389.0">Safety</text><text class="t2" x="416" y="408.0">passed</text></g><g class="node stage pass"><rect x="550" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="389.0">✓</text><text class="t1" x="580" y="389.0">Sandbox</text><text class="t2" x="564" y="408.0">passed</text></g><g class="node stage pass"><rect x="698" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="389.0">✓</text><text class="t1" x="728" y="389.0">Accuracy</text><text class="t2" x="712" y="408.0">60/60 cases</text></g><g class="node stage pass"><rect x="846" y="366.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="389.0">✓</text><text class="t1" x="876" y="389.0">Benchmark</text><text class="t2" x="860" y="408.0">18.41× faster</text></g><line class="edge" x1="964" y1="393.0" x2="994" y2="393.0" marker-end="url(#arr)"/><g class="node stage review pass"><rect x="994" y="366.0" width="128" height="54" rx="10"/><text class="t1" x="1008" y="389.0">Human review</text><text class="t2" x="1008" y="408.0">approved</text></g><line class="edge" x1="210" y1="505.0" x2="254" y2="505.0"/><line class="edge" x1="372" y1="505.0" x2="402" y2="505.0"/><line class="edge" x1="520" y1="505.0" x2="550" y2="505.0"/><line class="edge" x1="668" y1="505.0" x2="698" y2="505.0"/><line class="edge" x1="816" y1="505.0" x2="846" y2="505.0"/><g class="node attempt" data-attempt="109" tabindex="0" role="button" aria-label="Round 1B"><rect x="24" y="472" width="186" height="66" rx="12"/><text class="t1" x="40" y="500">Round 1B · repair</text><text class="t2" x="40" y="520">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="501.0">✓</text><text class="t1" x="284" y="501.0">Extract</text><text class="t2" x="268" y="520.0">passed</text></g><g class="node stage pass"><rect x="402" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="501.0">✓</text><text class="t1" x="432" y="501.0">Safety</text><text class="t2" x="416" y="520.0">passed</text></g><g class="node stage pass"><rect x="550" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="501.0">✓</text><text class="t1" x="580" y="501.0">Sandbox</text><text class="t2" x="564" y="520.0">passed</text></g><g class="node stage pass"><rect x="698" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="501.0">✓</text><text class="t1" x="728" y="501.0">Accuracy</text><text class="t2" x="712" y="520.0">60/60 cases</text></g><g class="node stage pass"><rect x="846" y="478.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="501.0">✓</text><text class="t1" x="876" y="501.0">Benchmark</text><text class="t2" x="860" y="520.0">8.49× faster</text></g><line class="edge" x1="210" y1="617.0" x2="254" y2="617.0"/><line class="edge" x1="372" y1="617.0" x2="402" y2="617.0"/><line class="edge" x1="520" y1="617.0" x2="550" y2="617.0"/><line class="edge" x1="668" y1="617.0" x2="698" y2="617.0"/><line class="edge" x1="816" y1="617.0" x2="846" y2="617.0"/><g class="node attempt" data-attempt="110" tabindex="0" role="button" aria-label="Round 1C"><rect x="24" y="584" width="186" height="66" rx="12"/><text class="t1" x="40" y="612">Round 1C · repair</text><text class="t2" x="40" y="632">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="613.0">✓</text><text class="t1" x="284" y="613.0">Extract</text><text class="t2" x="268" y="632.0">passed</text></g><g class="node stage pass"><rect x="402" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="613.0">✓</text><text class="t1" x="432" y="613.0">Safety</text><text class="t2" x="416" y="632.0">passed</text></g><g class="node stage pass"><rect x="550" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="613.0">✓</text><text class="t1" x="580" y="613.0">Sandbox</text><text class="t2" x="564" y="632.0">passed</text></g><g class="node stage pass"><rect x="698" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="613.0">✓</text><text class="t1" x="728" y="613.0">Accuracy</text><text class="t2" x="712" y="632.0">60/60 cases</text></g><g class="node stage pass"><rect x="846" y="590.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="613.0">✓</text><text class="t1" x="876" y="613.0">Benchmark</text><text class="t2" x="860" y="632.0">8.67× faster</text></g></svg></div>
 
   
   <article class="card attempt-detail" id="detail-105" hidden>
@@ -4779,7 +4606,7 @@ Emphasis for this version: speed first, at full accuracy. One fused pass over th
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-29T02:55:05.152113</dc:date>
+    <dc:date>2026-12-29T03:07:25.454648</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -4817,16 +4644,16 @@ z
      <g id="line2d_1">
       <path d="M 62.567376 260.66625 
 L 62.567376 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_2">
       <defs>
-       <path id="m4d40d8b874" d="M 0 0 
+       <path id="mf7636a02f0" d="M 0 0 
 L 0 3.5 
 " style="stroke: #f2e3e0; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m4d40d8b874" x="62.567376" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mf7636a02f0" x="62.567376" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -4924,11 +4751,11 @@ z
      <g id="line2d_3">
       <path d="M 154.813239 260.66625 
 L 154.813239 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m4d40d8b874" x="154.813239" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mf7636a02f0" x="154.813239" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -4945,11 +4772,11 @@ L 154.813239 24
      <g id="line2d_5">
       <path d="M 247.059102 260.66625 
 L 247.059102 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m4d40d8b874" x="247.059102" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mf7636a02f0" x="247.059102" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -4965,11 +4792,11 @@ L 247.059102 24
      <g id="line2d_7">
       <path d="M 339.304964 260.66625 
 L 339.304964 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m4d40d8b874" x="339.304964" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mf7636a02f0" x="339.304964" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -4985,11 +4812,11 @@ L 339.304964 24
      <g id="line2d_9">
       <path d="M 431.550827 260.66625 
 L 431.550827 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m4d40d8b874" x="431.550827" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mf7636a02f0" x="431.550827" y="260.66625" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -5005,16 +4832,16 @@ L 431.550827 24
      <g id="line2d_11">
       <path d="M 48.278311 260.66625 
 L 48.278311 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12">
       <defs>
-       <path id="m01b099dae6" d="M 0 0 
+       <path id="m522e89388a" d="M 0 0 
 L 0 2 
 " style="stroke: #000000; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#m01b099dae6" x="48.278311" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="48.278311" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5022,11 +4849,11 @@ L 0 2
      <g id="line2d_13">
       <path d="M 53.627828 260.66625 
 L 53.627828 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_14">
       <g>
-       <use xlink:href="#m01b099dae6" x="53.627828" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="53.627828" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5034,11 +4861,11 @@ L 53.627828 24
      <g id="line2d_15">
       <path d="M 58.346437 260.66625 
 L 58.346437 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_16">
       <g>
-       <use xlink:href="#m01b099dae6" x="58.346437" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="58.346437" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5046,11 +4873,11 @@ L 58.346437 24
      <g id="line2d_17">
       <path d="M 90.336147 260.66625 
 L 90.336147 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_18">
       <g>
-       <use xlink:href="#m01b099dae6" x="90.336147" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="90.336147" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5058,11 +4885,11 @@ L 90.336147 24
      <g id="line2d_19">
       <path d="M 106.579838 260.66625 
 L 106.579838 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_20">
       <g>
-       <use xlink:href="#m01b099dae6" x="106.579838" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="106.579838" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5070,11 +4897,11 @@ L 106.579838 24
      <g id="line2d_21">
       <path d="M 118.104919 260.66625 
 L 118.104919 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_22">
       <g>
-       <use xlink:href="#m01b099dae6" x="118.104919" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="118.104919" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5082,11 +4909,11 @@ L 118.104919 24
      <g id="line2d_23">
       <path d="M 127.044467 260.66625 
 L 127.044467 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_24">
       <g>
-       <use xlink:href="#m01b099dae6" x="127.044467" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="127.044467" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5094,11 +4921,11 @@ L 127.044467 24
      <g id="line2d_25">
       <path d="M 134.348609 260.66625 
 L 134.348609 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_26">
       <g>
-       <use xlink:href="#m01b099dae6" x="134.348609" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="134.348609" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5106,11 +4933,11 @@ L 134.348609 24
      <g id="line2d_27">
       <path d="M 140.524174 260.66625 
 L 140.524174 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_28">
       <g>
-       <use xlink:href="#m01b099dae6" x="140.524174" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="140.524174" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5118,11 +4945,11 @@ L 140.524174 24
      <g id="line2d_29">
       <path d="M 145.873691 260.66625 
 L 145.873691 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_30">
       <g>
-       <use xlink:href="#m01b099dae6" x="145.873691" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="145.873691" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5130,11 +4957,11 @@ L 145.873691 24
      <g id="line2d_31">
       <path d="M 150.592299 260.66625 
 L 150.592299 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_32">
       <g>
-       <use xlink:href="#m01b099dae6" x="150.592299" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="150.592299" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5142,11 +4969,11 @@ L 150.592299 24
      <g id="line2d_33">
       <path d="M 182.58201 260.66625 
 L 182.58201 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_34">
       <g>
-       <use xlink:href="#m01b099dae6" x="182.58201" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="182.58201" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5154,11 +4981,11 @@ L 182.58201 24
      <g id="line2d_35">
       <path d="M 198.8257 260.66625 
 L 198.8257 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_36">
       <g>
-       <use xlink:href="#m01b099dae6" x="198.8257" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="198.8257" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5166,11 +4993,11 @@ L 198.8257 24
      <g id="line2d_37">
       <path d="M 210.350782 260.66625 
 L 210.350782 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_38">
       <g>
-       <use xlink:href="#m01b099dae6" x="210.350782" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="210.350782" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5178,11 +5005,11 @@ L 210.350782 24
      <g id="line2d_39">
       <path d="M 219.29033 260.66625 
 L 219.29033 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_40">
       <g>
-       <use xlink:href="#m01b099dae6" x="219.29033" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="219.29033" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5190,11 +5017,11 @@ L 219.29033 24
      <g id="line2d_41">
       <path d="M 226.594472 260.66625 
 L 226.594472 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_42">
       <g>
-       <use xlink:href="#m01b099dae6" x="226.594472" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="226.594472" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5202,11 +5029,11 @@ L 226.594472 24
      <g id="line2d_43">
       <path d="M 232.770037 260.66625 
 L 232.770037 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_44">
       <g>
-       <use xlink:href="#m01b099dae6" x="232.770037" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="232.770037" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5214,11 +5041,11 @@ L 232.770037 24
      <g id="line2d_45">
       <path d="M 238.119554 260.66625 
 L 238.119554 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_46">
       <g>
-       <use xlink:href="#m01b099dae6" x="238.119554" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="238.119554" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5226,11 +5053,11 @@ L 238.119554 24
      <g id="line2d_47">
       <path d="M 242.838162 260.66625 
 L 242.838162 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_48">
       <g>
-       <use xlink:href="#m01b099dae6" x="242.838162" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="242.838162" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5238,11 +5065,11 @@ L 242.838162 24
      <g id="line2d_49">
       <path d="M 274.827873 260.66625 
 L 274.827873 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_50">
       <g>
-       <use xlink:href="#m01b099dae6" x="274.827873" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="274.827873" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5250,11 +5077,11 @@ L 274.827873 24
      <g id="line2d_51">
       <path d="M 291.071563 260.66625 
 L 291.071563 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_52">
       <g>
-       <use xlink:href="#m01b099dae6" x="291.071563" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="291.071563" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5262,11 +5089,11 @@ L 291.071563 24
      <g id="line2d_53">
       <path d="M 302.596645 260.66625 
 L 302.596645 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_54">
       <g>
-       <use xlink:href="#m01b099dae6" x="302.596645" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="302.596645" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5274,11 +5101,11 @@ L 302.596645 24
      <g id="line2d_55">
       <path d="M 311.536193 260.66625 
 L 311.536193 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_56">
       <g>
-       <use xlink:href="#m01b099dae6" x="311.536193" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="311.536193" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5286,11 +5113,11 @@ L 311.536193 24
      <g id="line2d_57">
       <path d="M 318.840335 260.66625 
 L 318.840335 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_58">
       <g>
-       <use xlink:href="#m01b099dae6" x="318.840335" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="318.840335" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5298,11 +5125,11 @@ L 318.840335 24
      <g id="line2d_59">
       <path d="M 325.0159 260.66625 
 L 325.0159 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_60">
       <g>
-       <use xlink:href="#m01b099dae6" x="325.0159" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="325.0159" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5310,11 +5137,11 @@ L 325.0159 24
      <g id="line2d_61">
       <path d="M 330.365417 260.66625 
 L 330.365417 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_62">
       <g>
-       <use xlink:href="#m01b099dae6" x="330.365417" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="330.365417" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5322,11 +5149,11 @@ L 330.365417 24
      <g id="line2d_63">
       <path d="M 335.084025 260.66625 
 L 335.084025 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_64">
       <g>
-       <use xlink:href="#m01b099dae6" x="335.084025" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="335.084025" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5334,11 +5161,11 @@ L 335.084025 24
      <g id="line2d_65">
       <path d="M 367.073736 260.66625 
 L 367.073736 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_66">
       <g>
-       <use xlink:href="#m01b099dae6" x="367.073736" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="367.073736" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5346,11 +5173,11 @@ L 367.073736 24
      <g id="line2d_67">
       <path d="M 383.317426 260.66625 
 L 383.317426 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_68">
       <g>
-       <use xlink:href="#m01b099dae6" x="383.317426" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="383.317426" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5358,11 +5185,11 @@ L 383.317426 24
      <g id="line2d_69">
       <path d="M 394.842508 260.66625 
 L 394.842508 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_70">
       <g>
-       <use xlink:href="#m01b099dae6" x="394.842508" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="394.842508" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5370,11 +5197,11 @@ L 394.842508 24
      <g id="line2d_71">
       <path d="M 403.782056 260.66625 
 L 403.782056 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_72">
       <g>
-       <use xlink:href="#m01b099dae6" x="403.782056" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="403.782056" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5382,11 +5209,11 @@ L 403.782056 24
      <g id="line2d_73">
       <path d="M 411.086198 260.66625 
 L 411.086198 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_74">
       <g>
-       <use xlink:href="#m01b099dae6" x="411.086198" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="411.086198" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5394,11 +5221,11 @@ L 411.086198 24
      <g id="line2d_75">
       <path d="M 417.261762 260.66625 
 L 417.261762 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_76">
       <g>
-       <use xlink:href="#m01b099dae6" x="417.261762" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="417.261762" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5406,11 +5233,11 @@ L 417.261762 24
      <g id="line2d_77">
       <path d="M 422.61128 260.66625 
 L 422.61128 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_78">
       <g>
-       <use xlink:href="#m01b099dae6" x="422.61128" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="422.61128" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -5418,11 +5245,11 @@ L 422.61128 24
      <g id="line2d_79">
       <path d="M 427.329888 260.66625 
 L 427.329888 24 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_80">
       <g>
-       <use xlink:href="#m01b099dae6" x="427.329888" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#m522e89388a" x="427.329888" y="260.66625" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6073,16 +5900,16 @@ z
      <g id="line2d_81">
       <path d="M 44.118203 255.939796 
 L 450 255.939796 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_82">
       <defs>
-       <path id="m44177c64f3" d="M 0 0 
+       <path id="mcfe1b6dfa0" d="M 0 0 
 L -3.5 0 
 " style="stroke: #f2e3e0; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m44177c64f3" x="44.118203" y="255.939796" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mcfe1b6dfa0" x="44.118203" y="255.939796" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
@@ -6098,11 +5925,11 @@ L -3.5 0
      <g id="line2d_83">
       <path d="M 44.118203 189.405081 
 L 450 189.405081 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_84">
       <g>
-       <use xlink:href="#m44177c64f3" x="44.118203" y="189.405081" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mcfe1b6dfa0" x="44.118203" y="189.405081" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
@@ -6118,11 +5945,11 @@ L 450 189.405081
      <g id="line2d_85">
       <path d="M 44.118203 122.870366 
 L 450 122.870366 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_86">
       <g>
-       <use xlink:href="#m44177c64f3" x="44.118203" y="122.870366" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mcfe1b6dfa0" x="44.118203" y="122.870366" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
@@ -6138,11 +5965,11 @@ L 450 122.870366
      <g id="line2d_87">
       <path d="M 44.118203 56.335652 
 L 450 56.335652 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_88">
       <g>
-       <use xlink:href="#m44177c64f3" x="44.118203" y="56.335652" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
+       <use xlink:href="#mcfe1b6dfa0" x="44.118203" y="56.335652" style="fill: #f2e3e0; stroke: #f2e3e0; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -6195,16 +6022,16 @@ z
      <g id="line2d_89">
       <path d="M 44.118203 258.984258 
 L 450 258.984258 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_90">
       <defs>
-       <path id="m89980038d6" d="M 0 0 
+       <path id="mb5e5a7d192" d="M 0 0 
 L -2 0 
 " style="stroke: #000000; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="258.984258" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="258.984258" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6212,11 +6039,11 @@ L -2 0
      <g id="line2d_91">
       <path d="M 44.118203 235.910851 
 L 450 235.910851 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_92">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="235.910851" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="235.910851" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6224,11 +6051,11 @@ L 450 235.910851
      <g id="line2d_93">
       <path d="M 44.118203 224.194669 
 L 450 224.194669 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_94">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="224.194669" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="224.194669" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6236,11 +6063,11 @@ L 450 224.194669
      <g id="line2d_95">
       <path d="M 44.118203 215.881906 
 L 450 215.881906 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_96">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="215.881906" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="215.881906" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6248,11 +6075,11 @@ L 450 215.881906
      <g id="line2d_97">
       <path d="M 44.118203 209.434026 
 L 450 209.434026 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_98">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="209.434026" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="209.434026" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6260,11 +6087,11 @@ L 450 209.434026
      <g id="line2d_99">
       <path d="M 44.118203 204.165725 
 L 450 204.165725 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_100">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="204.165725" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="204.165725" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6272,11 +6099,11 @@ L 450 204.165725
      <g id="line2d_101">
       <path d="M 44.118203 199.711439 
 L 450 199.711439 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_102">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="199.711439" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="199.711439" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6284,11 +6111,11 @@ L 450 199.711439
      <g id="line2d_103">
       <path d="M 44.118203 195.852961 
 L 450 195.852961 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_104">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="195.852961" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="195.852961" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6296,11 +6123,11 @@ L 450 195.852961
      <g id="line2d_105">
       <path d="M 44.118203 192.449543 
 L 450 192.449543 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_106">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="192.449543" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="192.449543" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6308,11 +6135,11 @@ L 450 192.449543
      <g id="line2d_107">
       <path d="M 44.118203 169.376136 
 L 450 169.376136 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_108">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="169.376136" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="169.376136" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6320,11 +6147,11 @@ L 450 169.376136
      <g id="line2d_109">
       <path d="M 44.118203 157.659955 
 L 450 157.659955 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_110">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="157.659955" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="157.659955" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6332,11 +6159,11 @@ L 450 157.659955
      <g id="line2d_111">
       <path d="M 44.118203 149.347191 
 L 450 149.347191 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_112">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="149.347191" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="149.347191" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6344,11 +6171,11 @@ L 450 149.347191
      <g id="line2d_113">
       <path d="M 44.118203 142.899311 
 L 450 142.899311 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_114">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="142.899311" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="142.899311" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6356,11 +6183,11 @@ L 450 142.899311
      <g id="line2d_115">
       <path d="M 44.118203 137.63101 
 L 450 137.63101 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_116">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="137.63101" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="137.63101" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6368,11 +6195,11 @@ L 450 137.63101
      <g id="line2d_117">
       <path d="M 44.118203 133.176724 
 L 450 133.176724 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_118">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="133.176724" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="133.176724" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6380,11 +6207,11 @@ L 450 133.176724
      <g id="line2d_119">
       <path d="M 44.118203 129.318247 
 L 450 129.318247 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_120">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="129.318247" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="129.318247" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6392,11 +6219,11 @@ L 450 129.318247
      <g id="line2d_121">
       <path d="M 44.118203 125.914828 
 L 450 125.914828 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_122">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="125.914828" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="125.914828" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6404,11 +6231,11 @@ L 450 125.914828
      <g id="line2d_123">
       <path d="M 44.118203 102.841422 
 L 450 102.841422 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_124">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="102.841422" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="102.841422" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6416,11 +6243,11 @@ L 450 102.841422
      <g id="line2d_125">
       <path d="M 44.118203 91.12524 
 L 450 91.12524 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_126">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="91.12524" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="91.12524" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6428,11 +6255,11 @@ L 450 91.12524
      <g id="line2d_127">
       <path d="M 44.118203 82.812477 
 L 450 82.812477 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_128">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="82.812477" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="82.812477" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6440,11 +6267,11 @@ L 450 82.812477
      <g id="line2d_129">
       <path d="M 44.118203 76.364597 
 L 450 76.364597 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_130">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="76.364597" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="76.364597" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6452,11 +6279,11 @@ L 450 76.364597
      <g id="line2d_131">
       <path d="M 44.118203 71.096295 
 L 450 71.096295 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_132">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="71.096295" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="71.096295" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6464,11 +6291,11 @@ L 450 71.096295
      <g id="line2d_133">
       <path d="M 44.118203 66.642009 
 L 450 66.642009 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_134">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="66.642009" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="66.642009" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6476,11 +6303,11 @@ L 450 66.642009
      <g id="line2d_135">
       <path d="M 44.118203 62.783532 
 L 450 62.783532 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_136">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="62.783532" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="62.783532" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6488,11 +6315,11 @@ L 450 62.783532
      <g id="line2d_137">
       <path d="M 44.118203 59.380113 
 L 450 59.380113 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_138">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="59.380113" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="59.380113" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6500,11 +6327,11 @@ L 450 59.380113
      <g id="line2d_139">
       <path d="M 44.118203 36.306707 
 L 450 36.306707 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_140">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="36.306707" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="36.306707" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6512,11 +6339,11 @@ L 450 36.306707
      <g id="line2d_141">
       <path d="M 44.118203 24.590525 
 L 450 24.590525 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-opacity: 0.08; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_142">
       <g>
-       <use xlink:href="#m89980038d6" x="44.118203" y="24.590525" style="stroke: #000000; stroke-width: 0.6"/>
+       <use xlink:href="#mb5e5a7d192" x="44.118203" y="24.590525" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
     </g>
@@ -6579,7 +6406,7 @@ L 359.237488 35.927701
 L 361.091676 34.757557 
 L 431.550827 34.757557 
 L 431.550827 34.757557 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke: #f2e3e0; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke: #f2e3e0; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="line2d_144">
     <path d="M 62.567376 249.908693 
@@ -6587,7 +6414,7 @@ L 303.611842 76.049137
 L 305.46603 75.32368 
 L 431.550827 75.32368 
 L 431.550827 75.32368 
-" clip-path="url(#p2bb7d3920a)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #f2e3e0; stroke-width: 1.6"/>
+" clip-path="url(#p714a24dfed)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #f2e3e0; stroke-width: 1.6"/>
    </g>
    <g id="patch_3">
     <path d="M 44.118203 260.66625 
@@ -6620,7 +6447,7 @@ L 279.256609 119.628099
    </g>
    <g id="PathCollection_3">
     <defs>
-     <path id="m088a9d4f9b" d="M 0 3 
+     <path id="m297d7616b1" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
 C 2.683901 1.55874 3 0.795609 3 0 
 C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
@@ -6632,21 +6459,21 @@ C -1.55874 2.683901 -0.795609 3 0 3
 z
 " style="stroke: #f2e3e0"/>
     </defs>
-    <g clip-path="url(#p2bb7d3920a)">
-     <use xlink:href="#m088a9d4f9b" x="277.256609" y="196.460616" style="fill: #b08d85; stroke: #f2e3e0"/>
+    <g clip-path="url(#p714a24dfed)">
+     <use xlink:href="#m297d7616b1" x="277.256609" y="196.460616" style="fill: #b08d85; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="PathCollection_4">
     <defs>
-     <path id="m9949663657" d="M -0 4.795832 
+     <path id="m18fa749b9d" d="M -0 4.795832 
 L 4.795832 0 
 L 0 -4.795832 
 L -4.795832 -0 
 z
 " style="stroke: #f2e3e0"/>
     </defs>
-    <g clip-path="url(#p2bb7d3920a)">
-     <use xlink:href="#m9949663657" x="277.256609" y="112.287836" style="fill: #ff6a33; stroke: #f2e3e0"/>
+    <g clip-path="url(#p714a24dfed)">
+     <use xlink:href="#m18fa749b9d" x="277.256609" y="112.287836" style="fill: #ff6a33; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="patch_8">
@@ -6659,13 +6486,13 @@ L 251.487837 144.051945
 " style="fill: none; stroke: #f3c7bb; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="PathCollection_5">
-    <g clip-path="url(#p2bb7d3920a)">
-     <use xlink:href="#m088a9d4f9b" x="249.487837" y="221.368704" style="fill: #b08d85; stroke: #f2e3e0"/>
+    <g clip-path="url(#p714a24dfed)">
+     <use xlink:href="#m297d7616b1" x="249.487837" y="221.368704" style="fill: #b08d85; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="PathCollection_6">
-    <g clip-path="url(#p2bb7d3920a)">
-     <use xlink:href="#m9949663657" x="249.487837" y="136.709981" style="fill: #ff6a33; stroke: #f2e3e0"/>
+    <g clip-path="url(#p714a24dfed)">
+     <use xlink:href="#m18fa749b9d" x="249.487837" y="136.709981" style="fill: #ff6a33; stroke: #f2e3e0"/>
     </g>
    </g>
    <g id="text_12">
@@ -7539,7 +7366,7 @@ z
     </g>
     <g id="PathCollection_7">
      <g>
-      <use xlink:href="#m088a9d4f9b" x="258.80935" y="238.760188" style="fill: #b08d85; stroke: #f2e3e0"/>
+      <use xlink:href="#m297d7616b1" x="258.80935" y="238.760188" style="fill: #b08d85; stroke: #f2e3e0"/>
      </g>
     </g>
     <g id="text_17">
@@ -7606,7 +7433,7 @@ z
     </g>
     <g id="PathCollection_8">
      <g>
-      <use xlink:href="#m9949663657" x="258.80935" y="249.860219" style="fill: #ff6a33; stroke: #f2e3e0"/>
+      <use xlink:href="#m18fa749b9d" x="258.80935" y="249.860219" style="fill: #ff6a33; stroke: #f2e3e0"/>
      </g>
     </g>
     <g id="text_18">
@@ -7706,7 +7533,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p2bb7d3920a">
+  <clipPath id="p714a24dfed">
    <rect x="44.118203" y="24" width="405.881797" height="236.66625"/>
   </clipPath>
  </defs>
@@ -7759,9 +7586,7 @@ z
   
   <h2 class="section-title">Waiting <em>for you</em></h2>
   <div class="rows decide-rows">
-    <a class="on" href="../../runs/30/index.html?v=ee62789c8f#review"><span class="who"><b>Image filter</b><small>Run #30 · 1 thread 5.44×</small></span>
-      <span class="trip"><i class="bad">timeout</i><i class="ok">verified</i></span><span class="fast">18.41×</span><span class="cta">Decide</span></a>
-    <a class="on" href="../../runs/10/index.html?v=ee62789c8f#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
+    <a class="on" href="../../runs/10/index.html?v=04ddec3753#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span><span class="fast">1.69×</span><span class="cta">Decide</span></a>
   </div>
   
@@ -7771,56 +7596,56 @@ z
   
   <div class="rows runlist">
     
-    <a href="../../runs/30/index.html?v=ee62789c8f" class="current">
+    <a href="../../runs/30/index.html?v=04ddec3753" class="current">
       <span class="who"><b>Image filter</b><small>Run #30 · filter3x3</small></span>
       <span class="trip"><i class="bad">timeout</i><i class="ok">verified</i></span>
       <span class="fast">18.41×</span>
-      <span class="how"><span><span class="chip ">awaiting review</span></span><small><span class="" title="R11 target: under 5 min">3 min 4 s</span> · $0.0017 · 2026-12-28 21:18</small></span>
+      <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">3 min 4 s</span> · $0.0017 · 2026-12-28 21:18</small></span>
     </a>
     
-    <a href="../../runs/26/index.html?v=ee62789c8f">
+    <a href="../../runs/26/index.html?v=04ddec3753">
       <span class="who"><b>GELU</b><small>Run #26 · gelu</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">6.21×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 23 s</span> · $0.0012 · 2026-12-22 09:52</small></span>
     </a>
     
-    <a href="../../runs/25/index.html?v=ee62789c8f">
+    <a href="../../runs/25/index.html?v=04ddec3753">
       <span class="who"><b>Stencil</b><small>Run #25 · stencil5</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="ok">verified</i></span>
       <span class="fast">5.11×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 43 s</span> · $0.0012 · 2026-12-22 09:51</small></span>
     </a>
     
-    <a href="../../runs/24/index.html?v=ee62789c8f">
+    <a href="../../runs/24/index.html?v=04ddec3753">
       <span class="who"><b>Sparse matrix multiply</b><small>Run #24 · spmm_csr</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="warn">slower</i><i class="ok">verified</i></span>
       <span class="fast">3.44×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">2 min 51 s</span> · $0.0013 · 2026-12-22 09:48</small></span>
     </a>
     
-    <a href="../../runs/23/index.html?v=ee62789c8f">
+    <a href="../../runs/23/index.html?v=04ddec3753">
       <span class="who"><b>Softmax</b><small>Run #23 · softmax</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">2.09×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">40 s</span> · $0.0012 · 2026-12-22 09:47</small></span>
     </a>
     
-    <a href="../../runs/22/index.html?v=ee62789c8f">
+    <a href="../../runs/22/index.html?v=04ddec3753">
       <span class="who"><b>RMSNorm</b><small>Run #22 · rmsnorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">1.58×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 18 s</span> · $0.0010 · 2026-12-22 05:06</small></span>
     </a>
     
-    <a href="../../runs/19/index.html?v=ee62789c8f">
+    <a href="../../runs/19/index.html?v=04ddec3753">
       <span class="who"><b>LayerNorm</b><small>Run #19 · layernorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">2.33×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 34 s</span> · $0.0011 · 2026-12-22 04:59</small></span>
     </a>
     
-    <a href="../../runs/10/index.html?v=ee62789c8f">
+    <a href="../../runs/10/index.html?v=04ddec3753">
       <span class="who"><b>Softmax</b><small>Run #10 · softmax</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span>
       <span class="fast">1.69×</span>
@@ -7871,7 +7696,7 @@ z
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=ee62789c8f">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=04ddec3753">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -7880,15 +7705,15 @@ z
 </footer>
 </div><div class="links">
 
-    <a href="../../index.html?v=ee62789c8f">Home</a>
+    <a href="../../index.html?v=04ddec3753">Home</a>
 
-    <a href="../../runs/24/index.html?v=ee62789c8f#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=04ddec3753#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=ee62789c8f">Board</a>
+    <a href="../../board/index.html?v=04ddec3753">Board</a>
 
-    <a href="../../lab/index.html?v=ee62789c8f">Break it</a>
+    <a href="../../lab/index.html?v=04ddec3753">Break it</a>
 
-    <a href="../../proof/index.html?v=ee62789c8f">Proof</a>
+    <a href="../../proof/index.html?v=04ddec3753">Proof</a>
 </div></footer>
 
 <script>{
@@ -8001,44 +7826,6 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
   if (!cur) return;
   await navigator.clipboard.writeText(cur.querySelector("textarea.raw").value);
   copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy kernel"), 1200);
-});
-
-
-// ---- edit before approve: send the edited kernel to be re-checked, then show the outcome
-const editBox = document.getElementById("edit-code"), editMsg = document.getElementById("edit-msg"),
-      editErr = document.getElementById("edit-err"), editBtn = document.getElementById("edit-check");
-function openEdit() {
-  if (location.hash !== "#edit") return;
-  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === "edit"));
-  document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== "edit"));
-  editBox.focus();
-}
-openEdit(); window.addEventListener("hashchange", openEdit);
-editBox.addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor
-  if (e.key !== "Tab") return;
-  e.preventDefault();
-  editBox.setRangeText("    ", editBox.selectionStart, editBox.selectionEnd, "end");
-});
-document.getElementById("edit-reset").addEventListener("click", () => {
-  editBox.value = document.getElementById("edit-original").value; editErr.hidden = true; editMsg.textContent = "";
-});
-editBtn.addEventListener("click", async () => {
-  if (editBox.value === document.getElementById("edit-original").value) {
-    editMsg.textContent = "Nothing changed yet: edit the code first."; return;
-  }
-  
-  editMsg.className = "muted";
-  editMsg.textContent = "Not checked: this snapshot has no server. Copy your edit and check it in the local app:";
-  editErr.textContent = "# 1. Set up the app as the README says: https://github.com/Shash1704/agneskernel#readme\n"
-    + ".venv/bin/uvicorn agneskernel.server:app --port 8000\n"
-    + "# 2. Open the run, then Code → Edit, paste your edit and press Check my edit";
-  editErr.hidden = false;
-  
-});
-
-document.getElementById("edit-copy").addEventListener("click", async (e) => {
-  await navigator.clipboard.writeText(editBox.value);
-  e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy my edit"), 1200);
 });
 
 

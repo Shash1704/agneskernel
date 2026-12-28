@@ -24,7 +24,7 @@
   .lane { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 10px; font-size: 18px; } .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; } .lane span { font-variant-numeric: tabular-nums; }
   .lane i { height: 32px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 24px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
-  .snip { margin: 24px 0 0; } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
+  .paste { margin: 24px 0 0; position: relative; } .paste[hidden] { display: none; } .paste pre { margin: 0; padding-right: 112px; } .paste button { position: absolute; top: 10px; right: 10px; background: #1a0805; } @media (max-width: 600px) { .paste pre { padding-right: 18px; } .paste button { position: static; margin-top: 10px; } } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
   .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 26px 32px 28px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 28px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
   .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
   .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
@@ -78,7 +78,7 @@
       <div id="lanes"><div class="lane"><span>Before</span><div><i id="b0"></i><span id="t0"></span></div></div>
         <div class="lane us"><span>After</span><div><i id="b1"></i><span id="t1"></span></div></div></div>
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
-      <pre class="snip" id="snip" hidden></pre>
+      <div class="paste" id="paste" hidden><pre id="snip" tabindex="0" aria-label="Python code to paste"></pre><button id="copy" type="button" aria-live="polite">Copy</button></div>
     </div></div>
   <p class="fine pad">Large arrays, <span id="bits"></span>{% if cores %}, using all {{ cores }} cores{% endif %}. Measured on {{ machines|join("; ") }}.
     {%- if sizes %} On small arrays the original can be faster.{% endif %} <a href="{{ evidence_url }}">All numbers</a></p>
@@ -112,6 +112,7 @@ function roll(id, to, show) {          // numbers roll to their new value, and a
   if (still) return void ($(id).textContent = show(to));
   (function step(t) { if (roll[id] !== turn) return; const p = Math.min(1, Math.max(0, t - t0) / 700); $(id).textContent = show(p === 1 ? to : from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(step); })(t0);
 }
+function code(yes) { $("paste").hidden = !yes; $("copy").textContent = "Copy"; $("useit").setAttribute("aria-expanded", yes); }
 function pick(n) {
   const k = K[n];
   $("use").textContent = k.use; roll("x", k.speedup, (v) => v.toFixed(2) + "×");
@@ -121,12 +122,15 @@ function pick(n) {
   $("b0").style.width = full + "%"; $("b1").style.width = full / k.speedup + "%";
   $("lanes").style.setProperty("--t", "1.4s"); $("b1").parentElement.style.setProperty("--t", 1.4 / k.speedup + "s");
   $("lanes").classList.remove("go"); void $("lanes").offsetWidth; $("lanes").classList.add("go");   // restart the race
-  $("snip").hidden = true;
-  $("snip").textContent = `from agneskernel.library import load\n${k.operator} = load("${k.operator}")`;
+  code(false); $("snip").textContent = k.snippet;
   [...$("pick").children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
 }
 K.forEach((k, i) => { const b = document.createElement("button"), s = document.createElement("small"); b.type = "button"; s.textContent = k.speedup.toFixed(2) + "×"; b.append(k.name, s); b.onclick = () => pick(i); $("pick").append(b); });
-$("useit").onclick = () => ($("snip").hidden = !$("snip").hidden);
+$("useit").onclick = () => code($("paste").hidden);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("snip").textContent); $("copy").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("snip")); $("copy").textContent = "Selected"; }   // no clipboard over plain http: ready for Ctrl+C
+};
 pick(0);
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); running.x = 0; pick(0); } }, {threshold: .5}).observe($("lanes"));   // race again when it comes into view
 // ---- savings: the same formula as savings.py, saving = bill × share × (1 − 1/speedup)

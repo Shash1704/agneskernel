@@ -10,6 +10,7 @@ A part whose data is missing is left out of the page.
 
 from __future__ import annotations
 
+import ast
 import json
 import math
 import re
@@ -18,6 +19,7 @@ from pathlib import Path
 from agneskernel import sizes
 from agneskernel.certify import approved_dir, approved_folders, verify_dir
 from agneskernel.results import results_dir
+from agneskernel.spec import load_spec
 from agneskernel.store import Store
 from agneskernel.ui import FAIL_STAGE, kind_of, round_label
 
@@ -28,6 +30,7 @@ USES = {"gelu": "Used in AI language models", "stencil5": "Used to simulate heat
         "spmm_csr": "Used in search and recommendations", "layernorm": "Used to keep AI models stable",
         "softmax": "Used to turn scores into percentages", "rmsnorm": "A lighter version of LayerNorm",
         "pairdist": "Used to find similar items", "filter3x3": "Used to blur, sharpen and find edges"}
+ARGS = {"filter3x3": "image, weights"}      # clearer than the short names in the signature
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 STAGES = ["Safety", "Compile", "Accuracy", "Speed", "Re-check", "Approval"]
 ROUND_TITLES = {"write": "First try", "repair": "Repair", "speed": "Make it faster", "edit": "Human edit"}
@@ -67,11 +70,18 @@ def approved_kernels(root: Path | None = None) -> list[dict]:
     return sorted(ops.values(), key=lambda o: -max(d["speedup"] for d in o["dtypes"].values()))
 
 
+def snippet(operator: str) -> str:
+    """The lines someone pastes into their own program; the call takes the operator's own arguments."""
+    names = ARGS.get(operator) or ", ".join(
+        a.arg for a in ast.parse(load_spec(operator).signature + ": ...").body[0].args.args)
+    return f'from agneskernel.library import load\n{operator} = load("{operator}")\nresult = {operator}({names})'
+
+
 def race_data(kernels: list[dict]) -> list[dict]:
     """What the page's script needs to draw the race (plain JSON)."""
     keys = ("speedup", "single", "baseline_ms", "kernel_ms")
     return [{"operator": k["operator"], "name": k["name"], "use": USES.get(k["operator"], ""),
-             "baseline": k["baseline"],
+             "baseline": k["baseline"], "snippet": snippet(k["operator"]),
              "dtypes": {d: {key: v[key] for key in keys} for d, v in k["dtypes"].items()}} for k in kernels]
 
 

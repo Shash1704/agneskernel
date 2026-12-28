@@ -1,14 +1,17 @@
 """The front page shows only what the evidence on disk supports."""
 
+import ast
 import json
 import re
 import shutil
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from agneskernel import home, server
+from agneskernel.registry import get_operator
 from agneskernel.store import Store, load_export
 
 REPO = Path(__file__).parent.parent
@@ -74,7 +77,7 @@ def test_home_page_without_any_runs_still_shows_the_kernels(client):
     assert 'id="race"' in html and 'id="cert"' in html and 'id="red"' in html
     assert 'id="journey"' not in html                       # no recorded run in this database
     front = client.get("/").text
-    assert 'href="/dashboard#start"' in front and "9.347" in front and 'load("${k.operator}")' in front
+    assert 'href="/dashboard#start"' in front and "9.347" in front and 'result = gelu(x)' in front
     assert "proven" not in html.lower() + front.lower()
     for page in (html, front):                              # works offline: the computer's own font, no download
         assert "https://fonts" not in page and 'local("Times New Roman")' in page
@@ -152,3 +155,19 @@ def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, app
     f.write_text(f.read_text().replace("0.25", "0.26"))
     html = client.get("/proof").text
     assert f"{signed - 1}<small> of {signed}</small>" in html and "9<small> of 11</small>" in html
+
+
+def test_the_code_to_paste_really_runs_for_every_approved_kernel(client):
+    """Each "Use it" snippet, run as shown, gives the operator's answer."""
+    names = {k["operator"] for k in home.approved_kernels()}
+    assert len(names) >= 7
+    for name in names:
+        op = get_operator(name)
+        case = op.module.make_cases(np.dtype("float64"), tuple(op.spec.shapes[1]), np.random.default_rng(0))[0]
+        code = home.snippet(name)
+        call = ast.parse(code).body[-1].value
+        space = dict(zip([a.id for a in call.args], case.args, strict=True))
+        exec(code, space)
+        np.testing.assert_allclose(space["result"], op.module.reference(*case.args), rtol=1e-9, atol=1e-9)
+    page = client.get("/").text
+    assert "result = filter3x3(image, weights)" in page and 'id="copy"' in page

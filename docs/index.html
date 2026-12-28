@@ -222,7 +222,7 @@
   .lane { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 10px; font-size: 18px; } .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; } .lane span { font-variant-numeric: tabular-nums; }
   .lane i { height: 32px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 24px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
-  .snip { margin: 24px 0 0; } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
+  .paste { margin: 24px 0 0; position: relative; } .paste[hidden] { display: none; } .paste pre { margin: 0; padding-right: 112px; } .paste button { position: absolute; top: 10px; right: 10px; background: #1a0805; } @media (max-width: 600px) { .paste pre { padding-right: 18px; } .paste button { position: static; margin-top: 10px; } } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
   .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 26px 32px 28px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 28px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
   .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
   .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
@@ -322,9 +322,9 @@ if (U) {
 }
 }</script>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=ee88436a23" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="index.html?v=f231081bc0" aria-label="AgnesKernel home">AgnesKernel</a>
   
-  <a class="big-btn go try" href="lab/index.html?v=ee88436a23">Try Kernel</a>
+  <a class="big-btn go try" href="lab/index.html?v=f231081bc0">Try Kernel</a>
   
 </div></header>
 
@@ -378,9 +378,9 @@ if (U) {
       <div id="lanes"><div class="lane"><span>Before</span><div><i id="b0"></i><span id="t0"></span></div></div>
         <div class="lane us"><span>After</span><div><i id="b1"></i><span id="t1"></span></div></div></div>
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
-      <pre class="snip" id="snip" hidden></pre>
+      <div class="paste" id="paste" hidden><pre id="snip" tabindex="0" aria-label="Python code to paste"></pre><button id="copy" type="button" aria-live="polite">Copy</button></div>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=ee88436a23">All numbers</a></p>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=f231081bc0">All numbers</a></p>
 </section>
 
 <section class="sec" data-light=".68">
@@ -394,11 +394,11 @@ if (U) {
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=ee88436a23" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=f231081bc0" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=ee88436a23">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=f231081bc0">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -407,15 +407,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=ee88436a23" aria-current="page">Home</a>
+    <a href="index.html?v=f231081bc0" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=ee88436a23#runs">Runs</a>
+    <a href="runs/24/index.html?v=f231081bc0#runs">Runs</a>
 
-    <a href="board/index.html?v=ee88436a23">Board</a>
+    <a href="board/index.html?v=f231081bc0">Board</a>
 
-    <a href="lab/index.html?v=ee88436a23">Break it</a>
+    <a href="lab/index.html?v=f231081bc0">Break it</a>
 
-    <a href="proof/index.html?v=ee88436a23">Proof</a>
+    <a href="proof/index.html?v=f231081bc0">Proof</a>
 </div></footer>
 
 <script>{
@@ -496,7 +496,7 @@ document.querySelectorAll("time[data-ago]").forEach((t) => {
 const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 // ---- one kernel at a time; bar length = time
-const K = [{"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 9.1023125, "kernel_ms": 0.4943745, "single": 5.4391311334398305, "speedup": 18.411775890544515}, "float64": {"baseline_ms": 21.5533125, "kernel_ms": 1.1511045, "single": 5.752462389335287, "speedup": 18.724027662127984}}, "name": "Image filter", "operator": "filter3x3", "use": "Used to blur, sharpen and find edges"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 28.2852915, "kernel_ms": 4.55225, "single": 1.0042636415907098, "speedup": 6.213474984897578}, "float64": {"baseline_ms": 46.0838125, "kernel_ms": 4.93, "single": 1.534872348636436, "speedup": 9.347629310344828}}, "name": "GELU", "operator": "gelu", "use": "Used in AI language models"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 2.7885625, "kernel_ms": 0.5455625, "single": 3.3203331159513123, "speedup": 5.111352961393058}, "float64": {"baseline_ms": 6.74425, "kernel_ms": 1.256146, "single": 3.4860339558678883, "speedup": 5.369001692478422}}, "name": "Stencil", "operator": "stencil5", "use": "Used to simulate heat and weather"}, {"baseline": "SciPy", "dtypes": {"float32": {"baseline_ms": 2.346104, "kernel_ms": 0.682021, "single": 0.9159282925012, "speedup": 3.439929269040103}, "float64": {"baseline_ms": 4.5422285, "kernel_ms": 1.0969375, "single": 0.9563259665876614, "speedup": 4.1408270753803205}}, "name": "Sparse matrix multiply", "operator": "spmm_csr", "use": "Used in search and recommendations"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 1.145875, "kernel_ms": 0.491125, "single": 0.5316605334607116, "speedup": 2.3331636548740136}, "float64": {"baseline_ms": 2.0778125, "kernel_ms": 0.510708, "single": 0.973890823713559, "speedup": 4.06849412971796}}, "name": "LayerNorm", "operator": "layernorm", "use": "Used to keep AI models stable"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 3.406708, "kernel_ms": 1.627021, "single": 0.43274766658621194, "speedup": 2.0938316100406817}, "float64": {"baseline_ms": 5.5110415, "kernel_ms": 1.742229, "single": 0.5901235755130869, "speedup": 3.1632130448982307}}, "name": "Softmax", "operator": "softmax", "use": "Used to turn scores into percentages"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 0.614146, "kernel_ms": 0.388937, "single": 0.3986285518305279, "speedup": 1.5790372219665396}, "float64": {"baseline_ms": 1.1302915, "kernel_ms": 0.674542, "single": 0.6605807603394993, "speedup": 1.6756428806508712}}, "name": "RMSNorm", "operator": "rmsnorm", "use": "A lighter version of LayerNorm"}].map((o) => { const t = o.dtypes.float64 ? "float64" : "float32"; return {...o, ...o.dtypes[t], bits: t.slice(5)}; })
+const K = [{"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 9.1023125, "kernel_ms": 0.4943745, "single": 5.4391311334398305, "speedup": 18.411775890544515}, "float64": {"baseline_ms": 21.5533125, "kernel_ms": 1.1511045, "single": 5.752462389335287, "speedup": 18.724027662127984}}, "name": "Image filter", "operator": "filter3x3", "snippet": "from agneskernel.library import load\nfilter3x3 = load(\"filter3x3\")\nresult = filter3x3(image, weights)", "use": "Used to blur, sharpen and find edges"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 28.2852915, "kernel_ms": 4.55225, "single": 1.0042636415907098, "speedup": 6.213474984897578}, "float64": {"baseline_ms": 46.0838125, "kernel_ms": 4.93, "single": 1.534872348636436, "speedup": 9.347629310344828}}, "name": "GELU", "operator": "gelu", "snippet": "from agneskernel.library import load\ngelu = load(\"gelu\")\nresult = gelu(x)", "use": "Used in AI language models"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 2.7885625, "kernel_ms": 0.5455625, "single": 3.3203331159513123, "speedup": 5.111352961393058}, "float64": {"baseline_ms": 6.74425, "kernel_ms": 1.256146, "single": 3.4860339558678883, "speedup": 5.369001692478422}}, "name": "Stencil", "operator": "stencil5", "snippet": "from agneskernel.library import load\nstencil5 = load(\"stencil5\")\nresult = stencil5(u)", "use": "Used to simulate heat and weather"}, {"baseline": "SciPy", "dtypes": {"float32": {"baseline_ms": 2.346104, "kernel_ms": 0.682021, "single": 0.9159282925012, "speedup": 3.439929269040103}, "float64": {"baseline_ms": 4.5422285, "kernel_ms": 1.0969375, "single": 0.9563259665876614, "speedup": 4.1408270753803205}}, "name": "Sparse matrix multiply", "operator": "spmm_csr", "snippet": "from agneskernel.library import load\nspmm_csr = load(\"spmm_csr\")\nresult = spmm_csr(indptr, indices, data, n_rows, n_cols, B)", "use": "Used in search and recommendations"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 1.145875, "kernel_ms": 0.491125, "single": 0.5316605334607116, "speedup": 2.3331636548740136}, "float64": {"baseline_ms": 2.0778125, "kernel_ms": 0.510708, "single": 0.973890823713559, "speedup": 4.06849412971796}}, "name": "LayerNorm", "operator": "layernorm", "snippet": "from agneskernel.library import load\nlayernorm = load(\"layernorm\")\nresult = layernorm(x)", "use": "Used to keep AI models stable"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 3.406708, "kernel_ms": 1.627021, "single": 0.43274766658621194, "speedup": 2.0938316100406817}, "float64": {"baseline_ms": 5.5110415, "kernel_ms": 1.742229, "single": 0.5901235755130869, "speedup": 3.1632130448982307}}, "name": "Softmax", "operator": "softmax", "snippet": "from agneskernel.library import load\nsoftmax = load(\"softmax\")\nresult = softmax(x)", "use": "Used to turn scores into percentages"}, {"baseline": "NumPy", "dtypes": {"float32": {"baseline_ms": 0.614146, "kernel_ms": 0.388937, "single": 0.3986285518305279, "speedup": 1.5790372219665396}, "float64": {"baseline_ms": 1.1302915, "kernel_ms": 0.674542, "single": 0.6605807603394993, "speedup": 1.6756428806508712}}, "name": "RMSNorm", "operator": "rmsnorm", "snippet": "from agneskernel.library import load\nrmsnorm = load(\"rmsnorm\")\nresult = rmsnorm(x)", "use": "A lighter version of LayerNorm"}].map((o) => { const t = o.dtypes.float64 ? "float64" : "float32"; return {...o, ...o.dtypes[t], bits: t.slice(5)}; })
   .sort((a, b) => b.speedup - a.speedup);
 const ease = (p) => 1 - Math.pow(1 - p, 4), running = {};
 function roll(id, to, show) {          // numbers roll to their new value, and always end on the exact one
@@ -504,6 +504,7 @@ function roll(id, to, show) {          // numbers roll to their new value, and a
   if (still) return void ($(id).textContent = show(to));
   (function step(t) { if (roll[id] !== turn) return; const p = Math.min(1, Math.max(0, t - t0) / 700); $(id).textContent = show(p === 1 ? to : from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(step); })(t0);
 }
+function code(yes) { $("paste").hidden = !yes; $("copy").textContent = "Copy"; $("useit").setAttribute("aria-expanded", yes); }
 function pick(n) {
   const k = K[n];
   $("use").textContent = k.use; roll("x", k.speedup, (v) => v.toFixed(2) + "×");
@@ -513,12 +514,15 @@ function pick(n) {
   $("b0").style.width = full + "%"; $("b1").style.width = full / k.speedup + "%";
   $("lanes").style.setProperty("--t", "1.4s"); $("b1").parentElement.style.setProperty("--t", 1.4 / k.speedup + "s");
   $("lanes").classList.remove("go"); void $("lanes").offsetWidth; $("lanes").classList.add("go");   // restart the race
-  $("snip").hidden = true;
-  $("snip").textContent = `from agneskernel.library import load\n${k.operator} = load("${k.operator}")`;
+  code(false); $("snip").textContent = k.snippet;
   [...$("pick").children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
 }
 K.forEach((k, i) => { const b = document.createElement("button"), s = document.createElement("small"); b.type = "button"; s.textContent = k.speedup.toFixed(2) + "×"; b.append(k.name, s); b.onclick = () => pick(i); $("pick").append(b); });
-$("useit").onclick = () => ($("snip").hidden = !$("snip").hidden);
+$("useit").onclick = () => code($("paste").hidden);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("snip").textContent); $("copy").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("snip")); $("copy").textContent = "Selected"; }   // no clipboard over plain http: ready for Ctrl+C
+};
 pick(0);
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); running.x = 0; pick(0); } }, {threshold: .5}).observe($("lanes"));   // race again when it comes into view
 // ---- savings: the same formula as savings.py, saving = bill × share × (1 − 1/speedup)

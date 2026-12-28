@@ -22,11 +22,12 @@ from agneskernel.store import Store
 from agneskernel.ui import FAIL_STAGE, kind_of, round_label
 
 NAMES = {"gelu": "GELU", "stencil5": "Stencil", "spmm_csr": "Sparse matrix multiply", "layernorm": "LayerNorm",
-         "softmax": "Softmax", "rmsnorm": "RMSNorm", "pairdist": "Pairwise distance"}
+         "softmax": "Softmax", "rmsnorm": "RMSNorm", "pairdist": "Pairwise distance",
+         "filter3x3": "Image filter"}
 USES = {"gelu": "Used in AI language models", "stencil5": "Used to simulate heat and weather",
         "spmm_csr": "Used in search and recommendations", "layernorm": "Used to keep AI models stable",
         "softmax": "Used to turn scores into percentages", "rmsnorm": "A lighter version of LayerNorm",
-        "pairdist": "Used to find similar items"}
+        "pairdist": "Used to find similar items", "filter3x3": "Used to blur, sharpen and find edges"}
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 STAGES = ["Safety", "Compile", "Accuracy", "Speed", "Re-check", "Approval"]
 ROUND_TITLES = {"write": "First try", "repair": "Repair", "speed": "Make it faster", "edit": "Human edit"}

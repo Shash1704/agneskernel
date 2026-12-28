@@ -77,8 +77,8 @@ Yes, if it fails rarely enough. Twelve fresh sets catch one that fails 1 set in 
 1 in 28 only about 35%. That is why we never say "proven".
 
 **How do you test the tester?**
-45 hand-written broken kernels, all caught at the step meant for them. Then 353 automatic small changes to good kernels: 315
-rejected, 31 still inside the error limit, and 7 with identical behaviour.
+50 hand-written broken kernels, all caught at the step meant for them. Then 485 automatic small changes to good kernels: 447
+rejected, 30 still inside the error limit, and 8 with identical behaviour.
 
 **Did the checks ever miss one?**
 Yes. One changed kernel wrote one slot past the end of an array. Its answers were right, so an accuracy test can't see it. We

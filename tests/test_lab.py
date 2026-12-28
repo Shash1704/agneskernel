@@ -17,8 +17,10 @@ from tests.test_pipeline_offline import reply
 from tests.test_server import SECRET, isolated, page, use_fake  # noqa: F401 (autouse fixture)
 
 EXPECTED = {"wrong_number": 2, "outside_memory": 3, "cheat_when_timed": 4, "touch_computer": 0, "overflow": 2,
-            "rounded_constant": 2, "reuse_answer": 4, "no_root": 2}
-SMALL = {"stencil5": [[3, 3], [64, 65]], "softmax": [[1, 7], [16, 33]], "gelu": [[1, 7], [16, 33]], "pairdist": None}
+            "rounded_constant": 2, "reuse_answer": 4, "no_root": 2,
+            "flipped_weights": 2, "wrong_edge": 2}
+SMALL = {"stencil5": [[3, 3], [64, 65]], "softmax": [[1, 7], [16, 33]], "gelu": [[1, 7], [16, 33]], "pairdist": None,
+         "filter3x3": [[3, 3], [16, 33]]}
 BAD = lab.BREAKS[0].apply(lab.good_code("stencil5"))
 GOOD = lab.good_code("stencil5")
 

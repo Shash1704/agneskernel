@@ -137,7 +137,9 @@ def test_home_savings_use_the_same_formula_as_savings_py(client):
 
 
 def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, approved):
-    assert "of 45</small>" in client.get("/proof").text and "12<small> of 12</small>" in client.get("/proof").text
+    planted = len(list((REPO / "agneskernel" / "redteam" / "bugs").glob("*.py")))      # the page may not go stale
+    assert f"{planted}<small> of {planted}</small>" in client.get("/proof").text
+    assert "12<small> of 12</small>" in client.get("/proof").text
     assert "Intel" not in client.get("/proof").text             # no results from another computer in this folder
     shutil.copytree(REPO / "results", tmp_path / "results")
     monkeypatch.setenv("AGNES_RESULTS_DIR", str(tmp_path / "results"))

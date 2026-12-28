@@ -73,8 +73,8 @@ Softmax in 32-bit is correct but slower than NumPy there. LayerNorm in 64-bit ga
 inputs than on the repeated one, above our limit of 1.5×, so it was rejected. Its code stores nothing between calls; we suspect
 uneven timing but have not confirmed it.
 
-**Testing the checks.** All 45 hand-written broken kernels are caught at the step meant for them. Of 353 automatic changes
-to good kernels, 315 are rejected, 31 stay inside the error limit and 7 behave identically. An earlier version missed one
+**Testing the checks.** All 50 hand-written broken kernels are caught at the step meant for them. Of 485 automatic changes
+to good kernels, 447 are rejected, 30 stay inside the error limit and 8 behave identically. An earlier version missed one
 that wrote past the end of an array; index checking now catches it.
 
 **Repair memory.** In 36 live runs (one lost to a network failure), repairs worked 9 of 14 times without the memory and 8 of

@@ -62,7 +62,7 @@ the operating system.
 | CORE-18 | Small hidden inputs also run with index checking, so a kernel that reads or writes outside an array is rejected even if its answers are right. | app | `pipeline.py` (`check_bounds`) | `security/test_scan_bypasses.py`, `test_redteam.py` |
 | CORE-19 | Answers are checked during the benchmark too: 64 random values of every timed call and one full comparison at the end. | app | `bench.py` | `security/test_scan_bypasses.py`, `test_redteam.py` |
 | CORE-14 | A speedup is never shown for a kernel that failed the accuracy gate or a sanity check. | app | `pipeline.py`, `results.py` | `test_board.py`, `test_recheck.py` |
-| CORE-15 | 45 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
+| CORE-15 | 50 planted bugs must each be caught at their expected stage. | app | `redteam/bugs/` | `test_redteam.py` |
 
 ### Approval and certificates
 

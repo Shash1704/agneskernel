@@ -456,3 +456,11 @@ rmsnorm:e38116057b:
     float64 sum, which is about NumPy's own accuracy. Borderline, not a gap: killed on 2 of
     6 more seeds (worst 1.75 x the allowed error), survives on the others. The gate's
     contract is k x NumPy's error, and this mutant sits on that line.
+
+filter3x3:578c3f0328:
+  description: "line 20: range bound 1 -1 in `for j in range(1, cols - 1):`"
+  verdict: equivalent
+  reason: >-
+    The fast inner loop now also computes column 0, whose left neighbour is index -1: Numba reads that as
+    the last pixel of the same row, so it stays inside the array. The border loop right after it computes
+    column 0 again and overwrites the wrong value, so the result is identical for every input.

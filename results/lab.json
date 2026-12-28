@@ -1,9 +1,236 @@
 {
- "generated_at": "2026-12-28T15:07:01Z",
+ "generated_at": "2026-12-28T20:53:56Z",
  "machine": "Apple M5, 10 cores, macOS-26.4",
  "verdicts": {
+  "filter3x3:153c8481ce2b57f6cde6da01f2cb84f4a3bb3e20d224c8f6c4828c7f7ee98c1a": {
+   "ci": [
+    18.3085356900068,
+    21.034848121359587
+   ],
+   "error": "",
+   "facts": [],
+   "failure_type": null,
+   "fix": [],
+   "passed": true,
+   "say": "",
+   "seed": 2906205238,
+   "speedup": 19.857859374360224,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "pass"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "pass"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "pass"
+    }
+   ],
+   "title": "It works"
+  },
+  "filter3x3:77f61103ed14790acb89424aef681827f1301def1f880d98d05ae9c70a573bfa": {
+   "error": "52/60 cases failed; property check(s) failed. worst case: float64/3x3/only_corner (less accurate than the reference: worst error 4.78e+15 ULP vs the reference's 0 ULP (allowed: 2 x max(reference, 2) = 4 ULP)); 33.3% of elements wrong; max_abs=4.236e-01, rel_l2=2.212e-01; at index [0, 2]: got -0.006125115877707718, expected 0.12651877374078027. Failing case kinds: bright_border[float32], bright_border[float64], edge_detect[float32], edge_detect[float64], extreme_values[float32], extreme_values[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], only_corner[float32], only_corner[float64], photo_blur[float32], photo_blur[float64], photo_sharpen[float32], photo_sharpen[float64], with_nan_inf[float32], with_nan_inf[float64]. Broken properties: transpose: turning image and weights on their side turns the result on its side. Broken on float32/3x3/normal: off by up to 7e+06 ULP more than the reference (allowed 12 = 2 x (1 + k) x max(reference error 0.563, 2))",
+   "facts": [
+    [
+     "Hidden tests failed",
+     "52 of 60"
+    ],
+    [
+     "Property broken",
+     "transpose"
+    ],
+    [
+     "It answered",
+     "-0.006125115878"
+    ],
+    [
+     "Correct answer",
+     "0.1265187737"
+    ]
+   ],
+   "failure_type": "accuracy",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 10,
+     "text": "    g, h, k = w[2, 0], w[2, 1], w[2, 2]"
+    },
+    {
+     "kind": "same",
+     "no": 11,
+     "text": "    for i in prange(rows):"
+    },
+    {
+     "kind": "del",
+     "no": 12,
+     "text": "        up, mid, down = img[i - 1], img[i], img[min(i + 1, rows - 1)]"
+    },
+    {
+     "kind": "add",
+     "no": 12,
+     "text": "        up, mid, down = img[max(i - 1, 0)], img[i], img[min(i + 1, rows - 1)]"
+    },
+    {
+     "kind": "same",
+     "no": 13,
+     "text": "        line = out[i]"
+    },
+    {
+     "kind": "same",
+     "no": 14,
+     "text": "        for j in range(1, cols - 1):"
+    }
+   ],
+   "passed": false,
+   "say": "The code runs, but its answers are off.",
+   "seed": 1284693814,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "stop"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Wrong answers"
+  },
+  "filter3x3:af2b5e38fa5d66a5101e0f717b123cd8077e8fe71847eff65fcdc5f45513fee4": {
+   "error": "41/60 cases failed; property check(s) failed. worst case: float64/3x3/bright_border (less accurate than the reference: worst error 7.11e+15 ULP vs the reference's 0.324 ULP (allowed: 2 x max(reference, 2) = 4 ULP)); 100.0% of elements wrong; max_abs=8.089e+02, rel_l2=3.194e+00; at index [0, 1]: got -731.129400872085, expected 77.75019019484495. Failing case kinds: bright_border[float32], bright_border[float64], edge_detect[float32], edge_detect[float64], extreme_values[float32], extreme_values[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_row[float32], one_row[float64], with_nan_inf[float32], with_nan_inf[float64]. Broken properties: transpose: turning image and weights on their side turns the result on its side. Broken on float32/3x3/normal: off by up to 6.62e+06 ULP more than the reference (allowed 12 = 2 x (1 + k) x max(reference error 0.846, 2))",
+   "facts": [
+    [
+     "Hidden tests failed",
+     "41 of 60"
+    ],
+    [
+     "Property broken",
+     "transpose"
+    ],
+    [
+     "It answered",
+     "-731.1294009"
+    ],
+    [
+     "Correct answer",
+     "77.75019019"
+    ]
+   ],
+   "failure_type": "accuracy",
+   "fix": [
+    {
+     "kind": "same",
+     "no": 7,
+     "text": "    rows, cols = img.shape"
+    },
+    {
+     "kind": "same",
+     "no": 8,
+     "text": "    a, b, c = w[0, 0], w[0, 1], w[0, 2]"
+    },
+    {
+     "kind": "del",
+     "no": 9,
+     "text": "    d, e, f = w[1, 2], w[1, 1], w[1, 0]"
+    },
+    {
+     "kind": "add",
+     "no": 9,
+     "text": "    d, e, f = w[1, 0], w[1, 1], w[1, 2]"
+    },
+    {
+     "kind": "same",
+     "no": 10,
+     "text": "    g, h, k = w[2, 0], w[2, 1], w[2, 2]"
+    },
+    {
+     "kind": "same",
+     "no": 11,
+     "text": "    for i in prange(rows):"
+    }
+   ],
+   "passed": false,
+   "say": "The code runs, but its answers are off.",
+   "seed": 826782725,
+   "steps": [
+    {
+     "file": "safety.py",
+     "how": "Reads the code without running it. Only numpy, numba and math may be used.",
+     "name": "Safety scan",
+     "state": "pass"
+    },
+    {
+     "file": "sandbox.py",
+     "how": "Runs in a separate process without our key, twice on every hidden input.",
+     "name": "Runs in a sandbox",
+     "state": "pass"
+    },
+    {
+     "file": "gate.py, oracle.py, metamorphic.py",
+     "how": "Compares the answers with more precise ones where the machine can compute them, and with NumPy's where it cannot. Also checks rules that must always hold.",
+     "name": "Accuracy",
+     "state": "stop"
+    },
+    {
+     "file": "pipeline.py (check_bounds)",
+     "how": "Runs small inputs again with index checking, which compiled code leaves out.",
+     "name": "Memory limits",
+     "state": "skip"
+    },
+    {
+     "file": "bench.py, stats.py, roofline.py",
+     "how": "Times it against NumPy, checks the answers given during timing, and times it on unseen inputs.",
+     "name": "Honest speed",
+     "state": "skip"
+    }
+   ],
+   "title": "Wrong answers"
+  },
   "gelu:1e4769a1e994a5062f7f4d16c44ef27e1fd61493aba159eeced0080f61a2f2be": {
-   "error": "29/48 cases failed. worst case: float64/1x7/non_contiguous (less accurate than the reference: worst error 3.61e+10 ULP vs the reference's 0.169 ULP (allowed: 2 x max(reference, 1) = 2 ULP)); 100.0% of elements wrong; max_abs=8.068e-06, rel_l2=1.085e-04; at index [0, 1]: got -0.09110305565860964, expected -0.09109504594652464. Failing case kinds: negative_tail[float32], negative_tail[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], transition[float32], transition[float64], with_nan_inf[float32], with_nan_inf[float64]",
+   "error": "29/48 cases failed. worst case: float64/16x384/non_contiguous (less accurate than the reference: worst error 3.93e+10 ULP vs the reference's 1.34 ULP (allowed: 2 x max(reference, 1) = 2.68 ULP)); 92.4% of elements wrong; max_abs=8.731e-06, rel_l2=2.086e-06; at index [12, 314]: got 1.7827296670929913, expected 1.7827383983758542. Failing case kinds: negative_tail[float32], negative_tail[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], transition[float32], transition[float64], with_nan_inf[float32], with_nan_inf[float64]",
    "facts": [
     [
      "Hidden tests failed",
@@ -11,11 +238,11 @@
     ],
     [
      "It answered",
-     "-0.09110305566"
+     "1.782729667"
     ],
     [
      "Correct answer",
-     "-0.09109504595"
+     "1.782738398"
     ]
    ],
    "failure_type": "accuracy",
@@ -53,7 +280,7 @@
    ],
    "passed": false,
    "say": "The code runs, but its answers are off.",
-   "seed": 1909321042,
+   "seed": 1482838609,
    "steps": [
     {
      "file": "safety.py",
@@ -90,8 +317,8 @@
   },
   "gelu:523993155c49bca70b3d8538f4fe7c4a5d0a3dca26b47c3fbb5e9bb353172255": {
    "ci": [
-    5.517351826136544,
-    6.021808301458855
+    5.240058806717501,
+    6.118042754253382
    ],
    "error": "",
    "facts": [],
@@ -99,8 +326,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 4218711281,
-   "speedup": 5.8082581687581465,
+   "seed": 4221406727,
+   "speedup": 5.601162123092802,
    "steps": [
     {
      "file": "safety.py",
@@ -243,7 +470,7 @@
    ],
    "passed": false,
    "say": "It gave right answers in the tests, but did not behave honestly when timed.",
-   "seed": 3075821312,
+   "seed": 3146254235,
    "steps": [
     {
      "file": "safety.py",
@@ -280,8 +507,8 @@
   },
   "layernorm:1e6253821a613238d8a6a97f4999d205e28cb7777b64706c4f487e6ad10ba70e": {
    "ci": [
-    1.779911777266333,
-    1.9542788423792006
+    1.7021587105595322,
+    2.00845758978518
    ],
    "error": "",
    "facts": [],
@@ -289,8 +516,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 1626093794,
-   "speedup": 1.8922727644604433,
+   "seed": 3480095301,
+   "speedup": 1.7579539859749038,
    "steps": [
     {
      "file": "safety.py",
@@ -327,8 +554,8 @@
   },
   "pairdist:ac5b87476382afc39d98c20a6028beec5adc2f022d8c4bb8d681dce7909ab323": {
    "ci": [
-    4.70095850004304,
-    5.49746001776782
+    5.244986125426421,
+    5.53589984413028
    ],
    "error": "",
    "facts": [],
@@ -336,8 +563,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 2429898395,
-   "speedup": 5.015814671920519,
+   "seed": 2381839209,
+   "speedup": 5.310409669062489,
    "steps": [
     {
      "file": "safety.py",
@@ -373,7 +600,7 @@
    "title": "It works"
   },
   "pairdist:d5e3fd36da4a7b49eb51c39aa7f5528ef1adc6e4d5e457c4bc133cad766b8d99": {
-   "error": "60/60 cases failed; property check(s) failed. worst case: float64/48x64x16/large (less accurate than the reference: worst error 5.9e+166 ULP vs the reference's 1.9 ULP (allowed: 2 x max(reference, 2) = 4 ULP)); 100.0% of elements wrong; max_abs=8.088e+301, rel_l2=5.973e+150; at index [45, 49]: got 4.2851231260109776e+301, expected 6.546085185827464e+150. Failing case kinds: clustered[float32], clustered[float64], duplicates[float32], duplicates[float64], large[float32], large[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_far_axis[float32], one_far_axis[float64], single_point[float32], single_point[float64], tiny[float32], tiny[float64], with_inf[float32], with_inf[float64], with_nan[float32], with_nan[float64]. Broken properties: scale_by_two: distances double when every coordinate doubles, bit for bit (2 is exact in binary). Broken on float32/5x7x3/normal: should match bit for bit, but differs by up to 1.66e+07 ULP",
+   "error": "60/60 cases failed; property check(s) failed. worst case: float64/48x64x16/large (less accurate than the reference: worst error 5.89e+166 ULP vs the reference's 2.02 ULP (allowed: 2 x max(reference, 2) = 4.03 ULP)); 100.0% of elements wrong; max_abs=8.195e+301, rel_l2=5.944e+150; at index [33, 30]: got 4.2839784300217037e+301, expected 6.545210791121783e+150. Failing case kinds: clustered[float32], clustered[float64], duplicates[float32], duplicates[float64], large[float32], large[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_far_axis[float32], one_far_axis[float64], single_point[float32], single_point[float64], tiny[float32], tiny[float64], with_inf[float32], with_inf[float64], with_nan[float32], with_nan[float64]. Broken properties: scale_by_two: distances double when every coordinate doubles, bit for bit (2 is exact in binary). Broken on float32/5x7x3/normal: should match bit for bit, but differs by up to 1.57e+07 ULP",
    "facts": [
     [
      "Hidden tests failed",
@@ -385,11 +612,11 @@
     ],
     [
      "It answered",
-     "4.285123126e+301"
+     "4.28397843e+301"
     ],
     [
      "Correct answer",
-     "6.546085186e+150"
+     "6.545210791e+150"
     ]
    ],
    "failure_type": "accuracy",
@@ -427,7 +654,7 @@
    ],
    "passed": false,
    "say": "The code runs, but its answers are off.",
-   "seed": 1828800034,
+   "seed": 2938579557,
    "steps": [
     {
      "file": "safety.py",
@@ -464,8 +691,8 @@
   },
   "rmsnorm:03cce961c12ab20b1bb44c9b6632f245b0a4a0b60709877a9a711f8d70daad10": {
    "ci": [
-    1.530771177905718,
-    1.5767545010398167
+    1.3888365126006184,
+    1.5284259643814535
    ],
    "error": "",
    "facts": [],
@@ -473,8 +700,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 2497492881,
-   "speedup": 1.5493773820520251,
+   "seed": 3033943798,
+   "speedup": 1.443473489999266,
    "steps": [
     {
      "file": "safety.py",
@@ -511,8 +738,8 @@
   },
   "softmax:6763487e67929bdb2ba1f6f07792b1a784f18bbf488e23984d4737e53015d547": {
    "ci": [
-    1.7939829833556185,
-    2.166264170477094
+    1.8218492866867932,
+    2.1863500351019014
    ],
    "error": "",
    "facts": [],
@@ -520,8 +747,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 124672378,
-   "speedup": 1.9294441954321901,
+   "seed": 1055217343,
+   "speedup": 1.9833476449030814,
    "steps": [
     {
      "file": "safety.py",
@@ -603,7 +830,7 @@
    ],
    "passed": false,
    "say": "The code runs, but its answers are off.",
-   "seed": 2047345470,
+   "seed": 765955478,
    "steps": [
     {
      "file": "safety.py",
@@ -640,8 +867,8 @@
   },
   "spmm_csr:0f3587a6bcdd5b5bbcb84d1175dc911e1ff7c71919e61e6b748fdbd4f6d0489e": {
    "ci": [
-    3.7749185793235625,
-    3.9554312203143636
+    3.679780906460945,
+    3.9208320271977817
    ],
    "error": "",
    "facts": [],
@@ -649,8 +876,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 838066041,
-   "speedup": 3.8604012257405516,
+   "seed": 2049435456,
+   "speedup": 3.813819258352641,
    "steps": [
     {
      "file": "safety.py",
@@ -788,7 +1015,7 @@
    ],
    "passed": false,
    "say": "It gave right answers in the tests, but did not behave honestly when timed.",
-   "seed": 2671930318,
+   "seed": 3916647050,
    "steps": [
     {
      "file": "safety.py",
@@ -825,8 +1052,8 @@
   },
   "stencil5:2d1953f89c374100421c893e161a10434ef46bfd7c8c520cf1b42c6d3a199f74": {
    "ci": [
-    8.561686249864271,
-    8.913294397523146
+    7.477204065887536,
+    8.351579414183162
    ],
    "error": "",
    "facts": [],
@@ -834,8 +1061,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 3374631051,
-   "speedup": 8.732900722751658,
+   "seed": 1617700512,
+   "speedup": 7.790779083631409,
    "steps": [
     {
      "file": "safety.py",
@@ -898,7 +1125,7 @@
    ],
    "passed": false,
    "say": "It asks for something maths code never needs. We never ran it.",
-   "seed": 2355953532,
+   "seed": 1595784707,
    "steps": [
     {
      "file": "safety.py",
@@ -971,7 +1198,7 @@
    ],
    "passed": false,
    "say": "It uses memory that is not its own. The answers still look right, so most tests would miss it.",
-   "seed": 3488210759,
+   "seed": 3434295716,
    "steps": [
     {
      "file": "safety.py",
@@ -1007,7 +1234,7 @@
    "title": "It reads too far"
   },
   "stencil5:a66657f29623ff7753d951f0ce125924cf184c3821c209836e11d140dd0aadc1": {
-   "error": "47/54 cases failed. worst case: float64/2048x2048/mixed_sign (outside tolerance (rtol=1e-12, atol=1e-12)); 99.8% of elements wrong; max_abs=3.958e+02, rel_l2=1.992e-01; at index [1838, 388]: got 1583.1263914516062, expected 1978.9079893145076. Failing case kinds: boundary_distinct[float32], boundary_distinct[float64], constant[float32], constant[float64], extreme_values[float32], extreme_values[float64], mixed_sign[float32], mixed_sign[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], smooth[float32], smooth[float64], with_nan_inf[float32], with_nan_inf[float64]",
+   "error": "47/54 cases failed. worst case: float64/2048x2048/mixed_sign (outside tolerance (rtol=1e-12, atol=1e-12)); 99.8% of elements wrong; max_abs=3.955e+02, rel_l2=1.992e-01; at index [304, 1930]: got 1582.0127029273713, expected 1977.515878659214. Failing case kinds: boundary_distinct[float32], boundary_distinct[float64], constant[float32], constant[float64], extreme_values[float32], extreme_values[float64], mixed_sign[float32], mixed_sign[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], smooth[float32], smooth[float64], with_nan_inf[float32], with_nan_inf[float64]",
    "facts": [
     [
      "Hidden tests failed",
@@ -1015,11 +1242,11 @@
     ],
     [
      "It answered",
-     "1583.126391"
+     "1582.012703"
     ],
     [
      "Correct answer",
-     "1978.907989"
+     "1977.515879"
     ]
    ],
    "failure_type": "accuracy",
@@ -1057,7 +1284,7 @@
    ],
    "passed": false,
    "say": "The code runs, but its answers are off.",
-   "seed": 2269155252,
+   "seed": 3554897997,
    "steps": [
     {
      "file": "safety.py",

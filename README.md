@@ -16,8 +16,8 @@ was) goes to a cheaper repair model, up to 3 rounds.
 > tolerance on the test suite**. That wording is used in the code, logs and UI too.
 
 Operators: **row-wise softmax**, **sparse × dense MatMul (CSR)**, a **2D 5-point stencil**,
-**LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). **Pairwise distance** is ready as a backup for the live
-round, not yet approved. A new one takes two files, or one
+**LayerNorm**, **RMSNorm** and **GELU** (tanh approximation). **Pairwise distance** (the backup for the live
+round) and a **3×3 image filter** are built and tested but have no approved kernel yet. A new one takes two files, or one
 command (`new-op`, below).
 
 **Live snapshot:** https://shash1704.github.io/agneskernel/ is a read-only copy of the UI:
@@ -240,6 +240,12 @@ Rebuild it after changing the templates or exporting a new demo run, then commit
 | `rmsnorm` | `x / sqrt(mean(x²) + 1e-6)`, no weight | eps outside the square root, float32 accumulation |
 | `gelu` | `0.5x(1 + tanh(√(2/π)(x + 0.044715x³)))` | the erf form instead of tanh (≤ 4.7e-4 apart, ~2,000 float32 ULPs), "fast tanh" approximations |
 | `pairdist` | distance between every row of A and every row of B | the dot-product shortcut `a² + b² − 2ab` (useless for close points), float32 squares that overflow or vanish |
+| `filter3x3` | blur, sharpen or find edges in an image (3×3 weights, edge pixels repeated) | weights flipped or transposed (invisible with a blur), zeros outside the image (a dark frame), clipping to 0–255 |
+
+The image filter's baseline is whole-array NumPy, the faster of the two usual choices for float32: on this Mac it took
+about 9 ms on a 2048×2048 image and `scipy.ndimage.correlate` about 16 ms (float64: 17.5 and 15.6 ms). Our hand-written
+example is 20.4× (float32) and 21.0× (float64) faster than NumPy on ten cores, measured on Apple M5 (macOS). It is not an
+Agnes kernel. We did not compare with OpenCV, which has its own tuned filters.
 
 Each has a planted bug for every trap in `agneskernel/redteam/bugs/`, an example kernel in
 `kernels/external/example/` (used for mutation testing), metamorphic relations (LayerNorm:

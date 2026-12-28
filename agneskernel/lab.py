@@ -102,6 +102,14 @@ BREAKS = (
     Break("no_root", "pairdist", "Missing step",
           "The distance is the square root of the summed squares. Without it, the kernel returns squared distances.",
           (("np.sqrt(total[j])", "total[j]"),)),
+    Break("flipped_weights", "filter3x3", "Flipped weights",
+          "Two weights are swapped, left for right. A blur has the same weight on both sides, so its pictures still "
+          "look right. Finding edges goes wrong.",
+          (("d, e, f = w[1, 0], w[1, 1], w[1, 2]", "d, e, f = w[1, 2], w[1, 1], w[1, 0]"),)),
+    Break("wrong_edge", "filter3x3", "Wrong edge",
+          "The top row has nothing above it, so the top row itself should be used again. Row 0 minus 1 is row -1, "
+          "which means the last row, so the bottom of the picture leaks into its first line.",
+          (("img[max(i - 1, 0)]", "img[i - 1]"),)),
 )
 
 # (name, what it does, the file to open when somebody asks how)

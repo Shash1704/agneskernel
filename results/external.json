@@ -1,7 +1,77 @@
 {
- "generated_at": "2026-12-25T18:05:10Z",
+ "generated_at": "2026-12-28T20:55:07Z",
  "machine": "Apple M5, 10 cores, macOS-26.4",
  "rows": [
+  {
+   "operator": "filter3x3",
+   "dtype": "float32",
+   "source": "example",
+   "status": "verified",
+   "first_try_pass": false,
+   "repair_rounds": 0,
+   "speedup": 20.38359071379162,
+   "max_abs": 0.0,
+   "rel_l2": 0.0,
+   "energy_saving_pct": null,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "run_id": 0,
+   "machine": "Apple M5, 10 cores, macOS-26.4",
+   "speedup_ci95": [
+    19.058031395860276,
+    21.46709879879814
+   ],
+   "max_ulp_cand": 3.207455078139901,
+   "max_ulp_base": 3.207455078139901,
+   "pct_of_roofline": 59.42669238499094,
+   "roof": {
+    "baseline": {
+     "intensity": 2.125,
+     "gflops": 7.633184507122393
+    },
+    "kernel": {
+     "intensity": 2.125,
+     "gflops": 155.59170883603807
+    }
+   },
+   "note": "",
+   "created_at": "2026-12-28T20:55:07Z"
+  },
+  {
+   "operator": "filter3x3",
+   "dtype": "float64",
+   "source": "example",
+   "status": "verified",
+   "first_try_pass": false,
+   "repair_rounds": 0,
+   "speedup": 20.949395904412874,
+   "max_abs": 0.0,
+   "rel_l2": 0.0,
+   "energy_saving_pct": null,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "run_id": 0,
+   "machine": "Apple M5, 10 cores, macOS-26.4",
+   "speedup_ci95": [
+    19.091709704713228,
+    21.458103411120142
+   ],
+   "max_ulp_cand": 2.3920105400638234,
+   "max_ulp_base": 2.3920105400638234,
+   "pct_of_roofline": 47.84544173725519,
+   "roof": {
+    "baseline": {
+     "intensity": 1.0625,
+     "gflops": 2.989812551065396
+    },
+    "kernel": {
+     "intensity": 1.0625,
+     "gflops": 62.63476681225162
+    }
+   },
+   "note": "",
+   "created_at": "2026-12-28T20:55:07Z"
+  },
   {
    "operator": "gelu",
    "dtype": "float32",
@@ -9,33 +79,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 6.159483469332014,
+   "speedup": 6.085614467634809,
    "max_abs": 4.76837158203125e-07,
-   "rel_l2": 2.308246562320423e+24,
+   "rel_l2": 0.0005926744693459762,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    5.806359005366366,
-    6.213178671003373
+    5.826374431498934,
+    6.165277213619564
    ],
-   "max_ulp_cand": 0.5189209841191769,
-   "max_ulp_base": 1.867484575137496,
-   "pct_of_roofline": 5.7129787478644,
+   "max_ulp_cand": 0.5196906216442585,
+   "max_ulp_base": 1.8662016540765762,
+   "pct_of_roofline": 5.790338817629602,
    "roof": {
     "baseline": {
      "intensity": 1.125,
-     "gflops": 1.2856323576606619
+     "gflops": 1.3188579488623045
     },
     "kernel": {
      "intensity": 1.125,
-     "gflops": 7.9188312546491915
+     "gflops": 8.02606101435161
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "gelu",
@@ -44,33 +114,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 9.328936801846297,
+   "speedup": 8.025609466555526,
    "max_abs": 8.881784197001252e-16,
-   "rel_l2": 4.495515668468816e-12,
+   "rel_l2": 3.457095730164707e-13,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    9.070427194231554,
-    9.478454459318288
+    7.668467814734861,
+    8.429349305450149
    ],
-   "max_ulp_cand": 1.2519181852699057,
-   "max_ulp_base": 1.384120244171328,
-   "pct_of_roofline": 10.470448699754462,
+   "max_ulp_cand": 1.2084592701394987,
+   "max_ulp_base": 1.2597843345715574,
+   "pct_of_roofline": 9.330312165541446,
    "roof": {
     "baseline": {
      "intensity": 0.5625,
-     "gflops": 0.7778603356207795
+     "gflops": 0.8057246228746328
     },
     "kernel": {
      "intensity": 0.5625,
-     "gflops": 7.2566099116692016
+     "gflops": 6.466431160779534
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "layernorm",
@@ -79,8 +149,8 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 2.1343333944888156,
-   "max_abs": 0.0011720657348632812,
+   "speedup": 1.945320602783849,
+   "max_abs": 0.0012955665588378906,
    "rel_l2": 1.0,
    "energy_saving_pct": null,
    "tokens": 0,
@@ -88,24 +158,24 @@
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    2.092478044702163,
-    2.170423687101489
+    1.7555825860084668,
+    2.0209776861197692
    ],
-   "max_ulp_cand": 0.49999966099858284,
-   "max_ulp_base": 20.855994714424014,
-   "pct_of_roofline": 25.107733291380836,
+   "max_ulp_cand": 0.49999992549419403,
+   "max_ulp_base": 20.73321182653308,
+   "pct_of_roofline": 25.06249142617019,
    "roof": {
     "baseline": {
      "intensity": 0.625,
-     "gflops": 9.058811485412138
+     "gflops": 9.921081787879274
     },
     "kernel": {
      "intensity": 0.625,
-     "gflops": 19.334523867693953
+     "gflops": 19.29968480386518
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "layernorm",
@@ -114,33 +184,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 3.794631141918215,
-   "max_abs": 3.718358954074574e-12,
-   "rel_l2": 1.116926475859198,
+   "speedup": 3.4081389969299085,
+   "max_abs": 3.731237541160226e-12,
+   "rel_l2": 1.0319664155288466,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    3.5824735132762786,
-    3.877541867151082
+    3.3048674549888943,
+    3.61366067420297
    ],
-   "max_ulp_cand": 2.2174120328602704,
-   "max_ulp_base": 4.96103873291377,
-   "pct_of_roofline": 50.15193670581899,
+   "max_ulp_cand": 1.8539981065021083,
+   "max_ulp_base": 5.360464963061726,
+   "pct_of_roofline": 47.27702734258241,
    "roof": {
     "baseline": {
      "intensity": 0.3125,
-     "gflops": 5.088785222481726
+     "gflops": 5.341077036586909
     },
     "kernel": {
      "intensity": 0.3125,
-     "gflops": 19.310062879762366
+     "gflops": 18.20313293399868
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "pairdist",
@@ -149,7 +219,7 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 5.922476819185662,
+   "speedup": 5.429919771754636,
    "max_abs": 0.0,
    "rel_l2": 0.0,
    "energy_saving_pct": null,
@@ -158,24 +228,24 @@
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    5.655499344700747,
-    5.962578027641512
+    5.246497251565856,
+    5.838079998745763
    ],
-   "max_ulp_cand": 0.49999999068677425,
-   "max_ulp_base": 0.49999999068677425,
-   "pct_of_roofline": 4.803715711498877,
+   "max_ulp_cand": 0.49999990314245224,
+   "max_ulp_base": 0.49999990314245224,
+   "pct_of_roofline": 4.4006849226767315,
    "roof": {
     "baseline": {
      "intensity": 22.823529411764707,
-     "gflops": 17.11540799245058
+     "gflops": 17.101735716042768
     },
     "kernel": {
      "intensity": 22.823529411764707,
-     "gflops": 101.36560708619356
+     "gflops": 92.86105289586305
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "pairdist",
@@ -184,7 +254,7 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 5.789263009182953,
+   "speedup": 5.665249356476387,
    "max_abs": 0.0,
    "rel_l2": 0.0,
    "energy_saving_pct": null,
@@ -193,24 +263,24 @@
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    5.679762580210794,
-    5.910030644483152
+    5.563709843387799,
+    5.819074192403266
    ],
-   "max_ulp_cand": 2.123140047683291,
-   "max_ulp_base": 2.123140047683291,
-   "pct_of_roofline": 18.48139092556422,
+   "max_ulp_cand": 2.356934665987375,
+   "max_ulp_base": 2.356934665987375,
+   "pct_of_roofline": 18.074957607550132,
    "roof": {
     "baseline": {
      "intensity": 11.411764705882353,
-     "gflops": 16.54726025948672
+     "gflops": 16.537618976271773
     },
     "kernel": {
      "intensity": 11.411764705882353,
-     "gflops": 95.79644172356959
+     "gflops": 93.68973526297536
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "rmsnorm",
@@ -219,33 +289,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 1.6987381423478116,
+   "speedup": 1.666591727242701,
    "max_abs": 1.52587890625e-05,
-   "rel_l2": 4.244678938860776e-07,
+   "rel_l2": 4.413894001680544e-07,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    1.6429349737018073,
-    1.7336681343440636
+    1.6023219579455361,
+    1.7341919684751945
    ],
-   "max_ulp_cand": 0.9745262712240219,
-   "max_ulp_base": 21.99292224086821,
-   "pct_of_roofline": 37.18735840930585,
+   "max_ulp_cand": 0.96039660833776,
+   "max_ulp_base": 26.268856750801206,
+   "pct_of_roofline": 37.79379688357769,
    "roof": {
     "baseline": {
      "intensity": 0.375,
-     "gflops": 10.114539541269506
+     "gflops": 10.47776197502573
     },
     "kernel": {
      "intensity": 0.375,
-     "gflops": 17.18195411103965
+     "gflops": 17.462151427596027
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "rmsnorm",
@@ -254,33 +324,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 3.0394062063910368,
+   "speedup": 2.7052180635019947,
    "max_abs": 2.842170943040401e-14,
-   "rel_l2": 7.883466527622297e-16,
+   "rel_l2": 8.294922265692386e-16,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    2.97684527522527,
-    3.131291967251522
+    2.590799966340133,
+    2.7740208397147317
    ],
-   "max_ulp_cand": 2.6038026023307235,
-   "max_ulp_base": 4.503875607612645,
-   "pct_of_roofline": 72.4576391820829,
+   "max_ulp_cand": 1.9812935090841834,
+   "max_ulp_base": 5.411463495579266,
+   "pct_of_roofline": 70.40890234251101,
    "roof": {
     "baseline": {
      "intensity": 0.1875,
-     "gflops": 5.507349822671988
+     "gflops": 6.01274138580251
     },
     "kernel": {
      "intensity": 0.1875,
-     "gflops": 16.739073231795814
+     "gflops": 16.265776608038966
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "softmax",
@@ -289,33 +359,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 2.250738522156354,
+   "speedup": 2.0151413957636755,
    "max_abs": 2.980232238769531e-07,
-   "rel_l2": 9.283257483768873e-07,
+   "rel_l2": 9.332802959835375e-07,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    2.1136203311359667,
-    2.3042336572484707
+    1.8752440988748091,
+    2.3599295587446303
    ],
-   "max_ulp_cand": 0.5,
-   "max_ulp_base": 66.546078434214,
-   "pct_of_roofline": 9.383048804811086,
+   "max_ulp_cand": 0.5000000055879354,
+   "max_ulp_base": 66.44699081778526,
+   "pct_of_roofline": 8.145418219133953,
    "roof": {
     "baseline": {
      "intensity": 0.625,
-     "gflops": 3.2102947317631125
+     "gflops": 3.1126754333756144
     },
     "kernel": {
      "intensity": 0.625,
-     "gflops": 7.225534020254836
+     "gflops": 6.272481117371838
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "softmax",
@@ -324,33 +394,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 3.8607772319607894,
+   "speedup": 3.8923801659146715,
    "max_abs": 6.661338147750939e-16,
-   "rel_l2": 1.798987361444149e-15,
+   "rel_l2": 1.7655585316755371e-15,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    3.364181188531422,
-    4.261612762640373
+    3.4176125019012056,
+    4.2028077357373075
    ],
-   "max_ulp_cand": 60.7389893357635,
-   "max_ulp_base": 60.7389893357635,
-   "pct_of_roofline": 20.012073105483083,
+   "max_ulp_cand": 63.09924355770756,
+   "max_ulp_base": 63.09924355770756,
+   "pct_of_roofline": 18.078107312793154,
    "roof": {
     "baseline": {
      "intensity": 0.3125,
-     "gflops": 1.9957829887486727
+     "gflops": 1.7882724604427758
     },
     "kernel": {
      "intensity": 0.3125,
-     "gflops": 7.705273522895532
+     "gflops": 6.960636256278889
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "spmm_csr",
@@ -359,33 +429,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 3.997788057831932,
+   "speedup": 3.832632489526879,
    "max_abs": 3.8685626227668134e+25,
-   "rel_l2": 1.4591341030379405e-07,
+   "rel_l2": 1.449105115613149e-07,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    3.801428422925528,
-    4.0487689018419095
+    3.7153294776090044,
+    3.972182553218575
    ],
-   "max_ulp_cand": 7.190973918884993,
-   "max_ulp_base": 6.520325370132923,
-   "pct_of_roofline": 8.896946745021449,
+   "max_ulp_cand": 6.429533390328288,
+   "max_ulp_base": 6.952092334628105,
+   "pct_of_roofline": 8.492718935527447,
    "roof": {
     "baseline": {
-     "intensity": 8.10437751965543,
-     "gflops": 22.222189434577526
+     "intensity": 8.104637750549522,
+     "gflops": 22.127336496802148
     },
     "kernel": {
-     "intensity": 8.10437751965543,
-     "gflops": 88.83960354043299
+     "intensity": 8.104637750549522,
+     "gflops": 84.80594876433778
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "spmm_csr",
@@ -394,33 +464,33 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 4.399075682015793,
-   "max_abs": 6.526623655732434e+186,
-   "rel_l2": 2.6883585684669646e-16,
+   "speedup": 4.32052127395733,
+   "max_abs": 8.702164874309912e+186,
+   "rel_l2": 2.966223725197431e-16,
    "energy_saving_pct": null,
    "tokens": 0,
    "cost_usd": 0.0,
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    4.287697535429153,
-    4.523897328913145
+    4.240032567920996,
+    4.424707488426908
    ],
-   "max_ulp_cand": 2.430839464369733,
-   "max_ulp_base": 2.7942632492782615,
-   "pct_of_roofline": 9.935553572482302,
+   "max_ulp_cand": 2.9943538642233642,
+   "max_ulp_base": 2.4113143440299436,
+   "pct_of_roofline": 9.535190706062759,
    "roof": {
     "baseline": {
-     "intensity": 5.436005964587088,
-     "gflops": 11.706993039048124
+     "intensity": 5.438415344946166,
+     "gflops": 11.439524161985144
     },
     "kernel": {
-     "intensity": 5.436005964587088,
-     "gflops": 51.49994838760477
+     "intensity": 5.438415344946166,
+     "gflops": 49.424707505805706
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "stencil5",
@@ -429,7 +499,7 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 9.044874008713432,
+   "speedup": 7.74728194717797,
    "max_abs": 0.0,
    "rel_l2": 0.0,
    "energy_saving_pct": null,
@@ -438,24 +508,24 @@
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    8.846469702970298,
-    9.121743967280164
+    7.43629732409771,
+    8.204952380952381
    ],
    "max_ulp_cand": 1.5,
    "max_ulp_base": 1.5,
-   "pct_of_roofline": 88.31317033659457,
+   "pct_of_roofline": 74.91174940402176,
    "roof": {
     "baseline": {
      "intensity": 0.4990239143371582,
-     "gflops": 6.003303087596357
+     "gflops": 5.945219501725305
     },
     "kernel": {
      "intensity": 0.4990239143371582,
-     "gflops": 54.29912006342937
+     "gflops": 46.05929171772686
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   },
   {
    "operator": "stencil5",
@@ -464,7 +534,7 @@
    "status": "verified",
    "first_try_pass": false,
    "repair_rounds": 0,
-   "speedup": 9.23626633576423,
+   "speedup": 9.45039614802832,
    "max_abs": 0.0,
    "rel_l2": 0.0,
    "energy_saving_pct": null,
@@ -473,24 +543,24 @@
    "run_id": 0,
    "machine": "Apple M5, 10 cores, macOS-26.4",
    "speedup_ci95": [
-    8.424837481913588,
-    9.69244943665205
+    8.84232260142649,
+    9.682691544477226
    ],
    "max_ulp_cand": 1.5,
    "max_ulp_base": 1.5,
-   "pct_of_roofline": 63.94258297831489,
+   "pct_of_roofline": 71.51812471365515,
    "roof": {
     "baseline": {
      "intensity": 0.2495119571685791,
-     "gflops": 2.1282911956530377
+     "gflops": 2.3265019704344865
     },
     "kernel": {
      "intensity": 0.2495119571685791,
-     "gflops": 19.65746432311355
+     "gflops": 21.986365259774363
     }
    },
    "note": "",
-   "created_at": "2026-12-25T18:05:10Z"
+   "created_at": "2026-12-28T20:55:07Z"
   }
  ]
 }

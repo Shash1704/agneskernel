@@ -25,14 +25,15 @@ SIZES = {
     "stencil5": [[3, 3], [3, 4], [4, 3], [3, 65], [66, 3], [5, 6], [31, 130]],
     "spmm_csr": [[1, 1, 1], [1, 9, 2], [9, 1, 3], [3, 4, 5], [17, 31, 1], [8, 65, 7]],
     "pairdist": [[1, 1, 1], [1, 2, 2], [2, 1, 3], [3, 5, 4], [6, 4, 5], [9, 7, 33], [1, 40, 7]],
+    "filter3x3": [[1, 1], [1, 2], [2, 1], [2, 2], [1, 9], [17, 1], [3, 5], [31, 130]],
 }
 
 
 def kernel_files():
     found = [(p.parent.parent.name, p.parent.name, p) for p in sorted(APPROVED.glob("*/*/kernel.py"))]
-    example = Path(__file__).parents[2] / "kernels" / "external" / "example" / "pairdist.py"
-    return found + [("pairdist", d, example) for d in ("float32", "float64") if ("pairdist", d) not in
-                    {f[:2] for f in found}]
+    examples = Path(__file__).parents[2] / "kernels" / "external" / "example"
+    return found + [(op, d, examples / f"{op}.py") for op in ("pairdist", "filter3x3")
+                    for d in ("float32", "float64") if (op, d) not in {f[:2] for f in found}]
 
 
 @pytest.mark.parametrize("op, dtype, path", kernel_files(), ids=lambda v: v if isinstance(v, str) else "")

@@ -1,126 +1,99 @@
-<!DOCTYPE html>
+{% extends "base.html" %}
 {# The evidence behind the front page. All numbers come from home.py (signed certificates, a recorded run, saved red-team results). #}
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we know · AgnesKernel</title>
+{% from "_macros.html" import scene, mark %}
+{% block title %}How we know · AgnesKernel{% endblock %}
+{% block active %}proof{% endblock %}
+
+{% block style %}
 <style>
-{% include "_font.html" %}
-:root{color-scheme:dark;--bg:#0c0403;--up:#1a0906;--line:#ffffff24;--ink:#f2e3e0;--soft:#d0ada5;--violet:#b5533c;--orange:#ff6a33;--pink:#f3c7bb;--paper:#f6e9e4;--pi:#1c0702;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-*{box-sizing:border-box;min-width:0}html{background:var(--bg);scroll-padding-top:20px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Times UI","Times New Roman",Times,serif;overflow-x:clip}
-.band{padding:clamp(48px,6.5vw,104px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
-h1,h2{font-weight:500;line-height:1;letter-spacing:-.019em;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,4.7vw,62px);max-width:17ch}h2{font-size:clamp(30px,4vw,52px);max-width:20ch}
-p{margin:0;max-width:62ch}.lead{margin-top:18px;font-size:17px;color:var(--soft)}
-a{color:inherit}button{font:inherit;font-weight:550;color:inherit;min-height:44px;padding:0 18px;border:1px solid #ffffff52;background:none;cursor:pointer;border-radius:0}button:hover{border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-nav{display:flex;flex-wrap:wrap;gap:0 26px;align-items:center;padding:18px max(5vw,16px);max-width:calc(1160px + 2*max(5vw,16px));margin:auto}
-nav b,nav .brand{font-weight:600;font-size:18px;margin-right:auto}nav a{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.top{padding:clamp(20px,4vw,52px) max(5vw,16px) clamp(36px,5vw,64px)}.top .lead{max-width:46ch;color:var(--ink)}
-.race{background:var(--up)}
-.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:30px 0 24px}
-.seg{display:flex}.seg button+button{margin-left:-1px}.seg button{border-radius:0}.seg button:first-child{border-radius:0}.seg button:last-child{border-radius:0}.seg button{color:var(--soft)}.seg [aria-pressed=true]{color:var(--ink);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange);position:relative}
-.go{margin-left:auto;background:var(--ink);color:var(--pi);border-color:var(--ink)}
-.lane{display:grid;grid-template-columns:200px minmax(0,1fr) 128px;gap:0 24px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
-.lane strong{display:block;font-size:18px;font-weight:550;line-height:1.25}.lane small{font-size:13.5px;color:var(--soft)}
-.trk{display:grid;gap:6px}.trk i{display:block;height:12px;width:100%;transform-origin:left}
-.base{background:radial-gradient(circle,#b08d85 1.6px,transparent 2px) 0 0/6px 6px}.kern{background:var(--orange)}.kern.lose{background:var(--pink)}
-.x{font-weight:420;font-size:36px;letter-spacing:0;line-height:1;text-align:right;font-variant-numeric:tabular-nums}.x small{display:block;font:400 13px/1.4 "Times UI","Times New Roman",Times,serif;letter-spacing:0;margin-top:5px}
-.note{font-size:15px;margin-top:22px;color:var(--soft);max-width:82ch}
-@keyframes run{from{transform:scaleX(0)}}
-.gates{display:grid;grid-template-columns:110px repeat(6,minmax(0,1fr)) minmax(210px,1.7fr);margin-top:36px;align-items:stretch}
-.gates>*{padding:0 4px}.hd{font-size:14px;color:var(--soft);padding-bottom:12px;text-align:center}
-.row{display:contents;cursor:pointer}.c{height:46px;display:grid;place-items:center;position:relative;border-left:1px solid #ffffff14}
-.c.on::before{content:"";position:absolute;inset:50% 0 auto;height:2px;margin-top:-1px;background:var(--l,var(--violet))}.c.end::before{right:50%}
-.c s{position:relative;width:20px;height:20px;border-radius:50%;background:var(--pink);color:var(--pi);text-decoration:none;font:700 14px/20px "Times UI","Times New Roman",Times,serif;text-align:center}
-.c s.win{background:var(--orange);width:32px;height:32px;line-height:32px;font-size:17px;box-shadow:0 0 0 7px #ff6a3338}.c s.near{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.lab{all:unset;box-sizing:border-box;cursor:pointer;font-size:15px;height:46px;display:flex;align-items:center;padding:0 4px}.lab:focus-visible{outline:2px solid var(--orange)}
-.why{font-size:14.5px;line-height:1.3;color:var(--soft);display:flex;align-items:center;padding-left:16px!important}
-.row:hover>*{background:#ffffff0a}.row.sel>*{background:#ffffff17}.sel .why{color:var(--ink)}
-.rnd{grid-column:1/-1;font-weight:600;padding:16px 4px 6px;border-top:1px solid var(--line)}
-.tell{border:1px solid var(--violet);border-radius:0;padding:20px 22px;margin-top:28px;min-height:108px}.tell b{font-size:19px;font-weight:550}.tell p{margin-top:6px;overflow-wrap:anywhere}.more{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;text-underline-offset:5px}
-.cert{background:#3f1209}.cert .lead{color:#ecc6bc}.two{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:40px;align-items:start}
-.tkt{background:var(--paper);color:var(--pi);padding:28px 24px 36px;font-size:15px;transform:rotate(-1.4deg);--z:10px;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}
-.tkt h3{margin:0;font-weight:600;font-size:25px}.tkt dl{margin:14px 0;border-block:1.5px dashed var(--pi);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.tkt dd{margin:0;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
-.sha{font:13px/1.5 var(--mono);overflow-wrap:anywhere;margin-top:4px}.sha mark{background:#ffb596;color:var(--pi)}
-.stamp{display:inline-block;margin-top:16px;border:3px solid;padding:3px 12px;font-weight:800;font-size:24px;color:#176640;transform:rotate(-3deg)}.stamp.no{color:#b92a12}
-textarea{width:100%;height:400px;font:13.5px/1.6 var(--mono);color:var(--ink);background:var(--bg);border:1px solid #ffffff3d;border-radius:0;padding:18px;resize:vertical;white-space:pre;overflow:auto;tab-size:4}
-label.t{font:14px var(--mono);overflow-wrap:anywhere;display:block;margin-bottom:10px}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acts button:first-child{background:var(--orange);color:var(--pi);border-color:var(--orange)}
-.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 20px;margin-top:56px}.six div{border-top:1px solid #ffffff5c;padding-top:12px;font-size:14px;line-height:1.5;color:#ecc6bc}.six b{font-size:17px;font-weight:550;display:block;color:var(--ink)}.six span{font-family:var(--mono);font-size:13px}
-.mut{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:clamp(3px,.6vw,8px);margin:40px 0 34px}.mut i{aspect-ratio:1;background:var(--violet);border-radius:50%}.mut .t{background:var(--pink)}.mut .o{background:var(--orange)}.mut .s{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
-.key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 28px}.key div{border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--soft)}.key b{display:block;color:var(--ink);font-weight:420;letter-spacing:0;font-size:46px;line-height:1.15}
-footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}footer .band{padding-block:28px}footer p{max-width:100ch}footer .site-footnote{margin:10px 0 0;padding:0;font-size:13px;max-width:none}
-@media(max-width:860px){.lane{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}.trk{grid-column:1/-1;grid-row:2}.go{margin-left:0}
-.gates{grid-template-columns:44px repeat(6,minmax(0,1fr))}.hd{font-size:13px;writing-mode:vertical-rl;justify-self:center;text-align:left;height:98px;transform:rotate(180deg);padding:0}.hd.w,.why{display:none}.lab{font-size:14px}.lab u{display:none}
-.six{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.tkt{max-width:400px}.mut{grid-template-columns:repeat(28,minmax(0,1fr))}.key{grid-template-columns:1fr 1fr}textarea{height:300px}}
-@media(max-width:600px){.six{grid-template-columns:1fr 1fr}nav b{width:auto}nav{gap:0 18px}nav a{font-size:15px}nav .open{order:1}nav::before{content:"";order:2;flex-basis:100%}nav .jump{order:3}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+  .sec.first { padding-top: var(--bar); } .fine.pad { max-width: none; } .more { padding: 26px 32px 34px; }
+  .switches { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); } .seg { display: flex; } .switches button { border: none; border-right: 1px solid var(--line); padding: 18px 28px; font-size: 18px; color: var(--muted); } .switches [aria-pressed=true] { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); } .switches .go { margin-left: auto; border: none; border-left: 1px solid var(--line); color: var(--ink); }
+  .lane { display: grid; grid-template-columns: 254px minmax(0, 1fr) 190px; gap: 0 24px; align-items: center; padding: 20px 32px; border-bottom: 1px solid var(--line); transition: background .3s; } .lane:hover { background: var(--card); } .lane b { display: block; font-weight: 400; font-size: 27px; letter-spacing: -.016em; line-height: 1.1; } .lane small { font-size: 15px; color: var(--muted); }
+  .trk { display: grid; gap: 7px; } .trk i { display: block; height: 20px; width: 100%; } .base { background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .7) 0 1px, transparent 1px 5px); } .kern { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .kern.lose { background: repeating-linear-gradient(90deg, var(--pink) 0 2px, transparent 2px 5px); }
+  .x { font-size: 46px; letter-spacing: -.035em; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; } .x small { display: block; letter-spacing: 0; line-height: 1.4; margin-top: 4px; } @keyframes run { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .gates { display: grid; grid-template-columns: 132px repeat(6, minmax(0, 1fr)) minmax(210px, 1.9fr); align-items: stretch; } .hd { font-size: 15px; color: var(--muted); padding: 20px 4px 16px; text-align: center; border-left: 1px solid var(--line); } .hd.c0 { border: none; }
+  .row { display: contents; cursor: pointer; } .row > * { transition: background .3s; } .c { height: 58px; display: grid; place-items: center; position: relative; border-left: 1px solid var(--line); } .c.on::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--l, #ff5a4e); } .c.end::before { right: 50%; }
+  .c s { position: relative; width: 22px; height: 22px; border-radius: 50%; background: #ff5a4e; color: #2b0705; text-decoration: none; font: 700 13px/22px var(--sans); text-align: center; box-shadow: 0 0 0 6px rgba(255, 90, 78, .2); } .c s.win { background: var(--ok); color: #0d2a1b; width: 32px; height: 32px; line-height: 32px; font-size: 17px; box-shadow: 0 0 0 7px rgba(134, 217, 168, .2), 0 0 34px rgba(134, 217, 168, .5); } .c s.near { background: #2a100b; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .pickk { all: unset; box-sizing: border-box; cursor: pointer; font-size: 19px; height: 58px; display: flex; align-items: center; padding-left: 32px; } .pickk:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; } .why { font-size: 16px; line-height: 1.3; color: var(--muted); display: flex; align-items: center; padding: 0 32px 0 18px; border-left: 1px solid var(--line); }
+  .row:hover > * { background: var(--card-2); } .row.sel > * { background: var(--card-hi); } .sel .why { color: var(--ink); } .rnd { grid-column: 1 / -1; font-size: 21px; letter-spacing: -.01em; padding: 26px 32px 12px; border-block: 1px solid var(--line); }
+  .tell { padding: 30px 32px; min-height: 150px; border-block: 1px solid var(--line); background: radial-gradient(70% 160% at 70% 130%, rgba(242, 227, 224, .2), transparent), rgba(242, 227, 224, .05); } .tell b { font-size: 27px; font-weight: 400; letter-spacing: -.016em; } .tell p { margin: 8px 0 0; color: var(--muted); font-size: 18px; overflow-wrap: anywhere; max-width: 88ch; }
+  .two { display: grid; grid-template-columns: 420px minmax(0, 1fr); border-bottom: 1px solid var(--line); } .tkt { padding: 30px 32px 34px; font-size: 16px; border-right: 1px solid var(--line); background: radial-gradient(100% 70% at 0 100%, rgba(224, 70, 29, .5), transparent 80%); color: var(--muted); } .tkt h3 { margin: 0; font-size: 36px; line-height: 1.05; letter-spacing: -.02em; color: var(--ink); }
+  .tkt dl { margin: 22px 0; display: grid; grid-template-columns: 1fr auto; } .tkt dt, .tkt dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); } .tkt dd { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; } .sha { font: 13px/1.55 var(--mono); overflow-wrap: anywhere; margin-top: 4px; color: var(--ink); } .sha mark { background: #ff5a4e; color: #2b0705; }
+  .stamp { display: inline-block; margin-top: 26px; border: 1px solid; padding: 8px 20px 10px; font-size: 34px; line-height: 1; letter-spacing: -.016em; color: var(--ok); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px currentColor; transition: color .25s; } .stamp.no { color: var(--bad); }
+  .ed { min-width: 0; display: flex; flex-direction: column; } .ed label { font: 14px var(--mono); overflow-wrap: anywhere; padding: 16px 24px; border-bottom: 1px solid var(--line); color: var(--muted); } .ed textarea { flex: 1; min-height: 440px; font: 13.5px/1.7 var(--mono); border: none; padding: 20px 24px; resize: none; white-space: pre; overflow: auto; tab-size: 4; } .ed .acts { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); } .ed .acts button { border: none; border-right: 1px solid var(--line); padding: 18px 26px; font-size: 18px; } .ed .acts button:first-child { background: var(--orange); color: #1c0702; font-weight: 700; }
+  .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); } .six div { padding: 22px 12px 26px 20px; font-size: 15px; line-height: 1.5; color: var(--muted); box-shadow: 1px 0 0 var(--line); } .six b { font-size: 19px; line-height: 1.15; font-weight: 400; display: block; color: var(--ink); min-height: 2.5em; } .six span { font-family: var(--mono); font-size: 12px; }
+  .mut { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 8px; padding: 36px 32px; border-bottom: 1px solid var(--line); } .mut i { aspect-ratio: 1; background: #b3341b; border-radius: 50%; } .mut .t { background: var(--pink); } .mut .o { background: var(--warn); } .mut .s { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+  @media (max-width: 1080px) { .two { grid-template-columns: minmax(0, 1fr); } .tkt { border-right: none; border-bottom: 1px solid var(--line); } .six { grid-template-columns: repeat(3, minmax(0, 1fr)); } .six div { border-bottom: 1px solid var(--line); } }
+  @media (max-width: 860px) { .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px 20px; } .trk { grid-column: 1 / -1; grid-row: 2; } .switches .go { margin: 0; border-left: none; } .switches button { padding: 15px 20px; } .more, .rnd, .tell, .tkt { padding-left: 20px; padding-right: 20px; }
+    .gates { grid-template-columns: 58px repeat(6, minmax(0, 1fr)); } .hd { font-size: 14px; writing-mode: vertical-rl; justify-self: center; text-align: left; height: 104px; transform: rotate(180deg); padding: 0; border: none; } .hd.w, .why, .pickk u { display: none; } .pickk { padding-left: 20px; } .mut { grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 5px; padding: 24px 20px; } }
 </style>
-{% if theme_css %}<style>/* static/theme.css (add-on) */
-{{ theme_css|safe }}</style>{% endif %}
-</head>
-<body>
-<header><nav aria-label="Main"><a class="brand" href="{{ home }}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>&nbsp;AgnesKernel</a>
-{% set at = "proof" %}{% include "_menu.html" %}</nav>
-<div class="top"><div class="in"><h1>How we know</h1>
-<p class="lead">AI writes the code. Hidden tests decide if it is accurate enough, a benchmark decides if it is faster, and a person signs it off. This page shows all of it.</p></div></div></header>
+{% endblock %}
+
+{% block main %}
 <main>
+<section class="sec first" data-light=".7"><div class="head corner"><div><span class="tag">Evidence</span><div><h1 class="show-h1">How we <em>know</em></h1>
+  <p class="show-lead">Hidden tests decide if it is accurate. A race decides if it is faster. A person signs it off.</p></div></div>{{ scene("proof") }}</div></section>
 
 {% if race %}
-<section class="race" id="race"><div class="band"><div class="in">
-<h2>{{ count_word|capitalize }} kernel{{ "s" if kernels|length != 1 }} raced against the original{{ "s" if kernels|length != 1 }}</h2>
-<div class="bar"><div class="seg" id="dt" role="group" aria-label="Number type"><button data-v="float64" aria-pressed="true">float64</button><button data-v="float32" aria-pressed="false">float32</button></div>
+<section class="sec" id="race" data-light=".85">
+<div class="head corner" data-in><div>{{ mark(1) }}<h2 class="show-h2">{{ count_word|capitalize }} kernel{{ "s" if kernels|length != 1 }} raced <em>against the original{{ "s" if kernels|length != 1 }}</em></h2></div></div>
+<div class="switches"><div class="seg" id="dt" role="group" aria-label="Number type"><button data-v="float64" aria-pressed="true">64-bit</button><button data-v="float32" aria-pressed="false">32-bit</button></div>
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All {{ cores or "" }} cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
-<div id="lanes"></div><p class="note" id="rn" aria-live="polite"></p>
-{% if sizes %}<p class="note">These arrays are large. On small ones the original is faster: <a href="{{ board_url }}#sizes">see from what size each kernel wins</a>.</p>
-{% endif %}<a class="more" href="{{ board_url }}">Every result on the board</a></div></div></section>
+<div id="lanes"></div><p class="fine pad" id="rn" aria-live="polite"></p>
+{% if sizes %}<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="{{ board_url }}#sizes">see from what size each kernel wins</a>.</p>
+{% endif %}<div class="more"><a class="cta" href="{{ board_url }}">Every result</a></div></section>
 {% endif %}
 
 {% if journey %}
-<section class="band" id="journey"><div class="in"><h2>{{ in_words(journey.count)|capitalize }} kernels tried. One was kept.</h2>
-<p class="lead">Run {{ journey.run_id }}, {{ journey.name|lower if " " in journey.name else journey.name }}. Each line is one kernel Agnes wrote, and it stops at the check that caught it. Pick a line to see why.</p>
+<section class="sec" id="journey" data-light=".7">
+<div class="head corner" data-in><div>{{ mark(2) }}<div><h2 class="show-h2">{{ in_words(journey.count)|capitalize }} kernels tried. <em>One was kept.</em></h2>
+<p class="show-lead">Run {{ journey.run_id }}, {{ journey.name|lower if " " in journey.name else journey.name }}. Each line stops at the check that caught it. Pick one to see why.</p></div></div></div>
 <div class="gates" id="gates"><div class="hd c0"></div>{% for s in journey.stages %}<div class="hd">{{ s }}</div>{% endfor %}<div class="hd w"></div>
 {% for r in journey.rounds %}<div class="rnd">{{ r.title }}</div>
-{% for k in r.kernels %}<div class="row{{ " sel" if k is sameas journey.selected }}" data-title="{{ k.title }}" data-text="{{ k.text }}" data-label="{{ k.label }}"><button class="lab" aria-label="Kernel {{ k.label }}: {{ k.title }}"><span><u style="text-decoration:none">Kernel </u>{{ k.label }}</span></button>
-{%- for s in journey.stages %}<div class="c{{ " on" if loop.index0 <= k.stage }}{{ " end" if loop.index0 == k.stage }}"{% if k.mark == "kept" %} style="--l:var(--orange)"{% endif %}>{% if loop.index0 == k.stage %}<s class="{{ {"kept": "win", "good": "near", "bad": ""}[k.mark] }}">{{ {"kept": "✓", "good": "–", "bad": "✕"}[k.mark] }}</s>{% endif %}</div>{% endfor -%}
+{% for k in r.kernels %}<div class="row{{ " sel" if k is sameas journey.selected }}" data-title="{{ k.title }}" data-text="{{ k.text }}" data-label="{{ k.label }}"><button class="pickk" aria-label="Kernel {{ k.label }}: {{ k.title }}"><span><u style="text-decoration:none">Kernel </u>{{ k.label }}</span></button>
+{%- for s in journey.stages %}<div class="c{{ " on" if loop.index0 <= k.stage }}{{ " end" if loop.index0 == k.stage }}"{% if k.mark == "kept" %} style="--l:var(--ok)"{% elif k.mark == "good" %} style="--l:var(--ink)"{% endif %}>{% if loop.index0 == k.stage %}<s class="{{ {"kept": "win", "good": "near", "bad": ""}[k.mark] }}">{{ {"kept": "✓", "good": "–", "bad": "✕"}[k.mark] }}</s>{% endif %}</div>{% endfor -%}
 <div class="why">{{ k.title }}</div></div>
 {% endfor %}{% endfor %}</div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel {{ journey.selected.label }}: {{ journey.selected.title }}</b><p>{{ journey.selected.text }}</p></div>
-<a class="more" href="{{ run_url.format(journey.run_id) }}">Open run {{ journey.run_id }}, with every kernel's code</a></div></section>
+<div class="more"><a class="cta" href="{{ run_url.format(journey.run_id) }}">Open run {{ journey.run_id }}</a></div></section>
 {% endif %}
 
 {% if cert %}
-<section class="band cert" id="cert"><div class="in"><h2>Change one character and the certificate breaks</h2>
-<p class="lead">This is the real approved kernel. Its fingerprint is computed here, in your browser, and compared with the one that was signed.</p>
+<section class="sec" id="cert" data-light=".8">
+<div class="head corner" data-in><div>{{ mark(3) }}<div><h2 class="show-h2">Change one character <em>and the certificate breaks</em></h2>
+<p class="show-lead">This is the real approved kernel. Your browser works out its fingerprint and compares it with the signed one.</p></div></div></div>
 <div class="two"><div class="tkt"><h3>{{ cert.name }}, {{ cert.dtype }}</h3><div>Certificate from run {{ cert.run_id }}</div>
 <dl><dt>Speedup</dt><dd>{{ "%.2f"|format(cert.speedup) }}×</dd><dt>95% interval</dt><dd>{{ "%.2f"|format(cert.ci[0]) }}–{{ "%.2f"|format(cert.ci[1]) }}×</dd><dt>Hidden cases passed</dt><dd>{{ cert.passed }} of {{ cert.total }}</dd>
 {%- if cert.ulp %}<dt>Error, ours / {{ cert.baseline }}</dt><dd>{{ "%.3g"|format(cert.ulp[0]) }} / {{ "%.3g"|format(cert.ulp[1]) }} ULP</dd>{% endif %}<dt>Written by</dt><dd>{{ cert.author }}</dd><dt>Approved by</dt><dd>{{ cert.approver }}</dd></dl>
-<div>Signed fingerprint<div class="sha" id="s0">{{ cert.sha }}</div></div><div style="margin-top:8px">Code in the editor<div class="sha" id="s1">computing…</div></div>
+<div>Signed fingerprint<div class="sha" id="s0">{{ cert.sha }}</div></div><div style="margin-top:10px">Code in the editor<div class="sha" id="s1">computing…</div></div>
 <div class="stamp" id="stamp" aria-live="polite">Checking</div></div>
-<div><label class="t" for="code">{{ cert.path }}</label><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-<div class="acts"><button id="tam">Change {{ cert.change[0] }} to {{ cert.change[1] }}</button><button id="rst">Restore the signed code</button></div>
-<p class="note" style="color:#ecc6bc">This page compares fingerprints only. The signature itself is checked by <code>cli verify-cert</code>, and GitHub checks both on every change to an approved kernel.</p></div></div>
-<div class="six" id="six">{% for k in kernels %}{% set d = k.dtypes.values()|list %}<div><b>{{ k.name }}</b>Run {{ d[0].run_id }}, {{ d[0].author }}<br>{% for x in d %}{{ "%.2f"|format(x.speedup) }}×{{ " and " if not loop.last }}{% endfor %}<br><span>{{ d[-1].sha[:12] }}…</span></div>{% endfor %}</div></div></section>
+<div class="ed"><label for="code">{{ cert.path }}</label><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div class="acts"><button id="tam">Change {{ cert.change[0] }} to {{ cert.change[1] }}</button><button id="rst">Restore the signed code</button></div></div></div>
+<p class="fine pad">This page compares fingerprints only. The signature itself is checked by <code>cli verify-cert</code>, and GitHub checks both on every change to an approved kernel.</p>
+<div class="six" id="six">{% for k in kernels %}{% set d = k.dtypes.values()|list %}<div><b>{{ k.name }}</b>Run {{ d[0].run_id }}, {{ d[0].author }}<br>{% for x in d %}{{ "%.2f"|format(x.speedup) }}×{{ " and " if not loop.last }}{% endfor %}<br><span>{{ d[-1].sha[:12] }}…</span></div>{% endfor %}</div></section>
 {% endif %}
 
 {% if red %}
-<section class="band red" id="red"><div class="in"><h2>We attacked our own checks</h2>
-<p class="lead">{{ red.total }} small sabotages were made to correct kernels, one dot each. The checks rejected the dark red ones.</p>
+<section class="sec" id="red" data-light=".9">
+<div class="head corner" data-in><div>{{ mark(4) }}<div><h2 class="show-h2">We attacked <em>our own checks</em></h2>
+<p class="show-lead">We made {{ red.total }} small changes to good kernels. One dot is one change.</p></div></div>{{ scene("redteam") }}</div>
 <div class="mut" role="img" aria-label="{{ red.total }} mutants: {{ red.killed }} rejected, {{ red.within }} still within the allowed error, {{ red.equivalent }} identical in behaviour{% if red.open %}, {{ red.open }} missed{% endif %}">
 {%- for n, c in ((red.killed, ""), (red.within, "t"), (red.equivalent, "s"), (red.open, "o")) %}{% for _ in range(n) %}<i{% if c %} class="{{ c }}"{% endif %}></i>{% endfor %}{% endfor %}</div>
-<div class="key"><div><b>{{ red.killed }}</b>rejected (dark red)</div><div><b>{{ red.within }}</b>accepted, because their error stayed within the limit (pale)</div><div><b>{{ red.equivalent }}</b>accepted, because they behave exactly like the original (outlined)</div>
-{%- if red.open %}<div><b>{{ red.open }}</b>missed by the checks (orange)</div>{% endif %}<div><b>{{ red.bugs_caught }} / {{ red.bugs }}</b>hand-written broken kernels caught at the expected check</div></div>
-{% if not static %}<a class="more" href="/redteam">See every bug and surviving mutant</a>{% endif %}</div></section>
+<div class="strip"><div><span class="what">Rejected</span><span class="say">Filled dots.</span><span class="metric">{{ red.killed }}</span></div>
+<div><span class="what">Still accurate enough</span><span class="say">Pale dots. Their error stayed inside the limit.</span><span class="metric">{{ red.within }}</span></div>
+<div><span class="what">No real change</span><span class="say">Outlined dots. They behave exactly like the original.</span><span class="metric">{{ red.equivalent }}</span></div>
+{%- if red.open %}<div><span class="what">Missed</span><span class="say">Yellow dots.</span><span class="metric">{{ red.open }}</span></div>{% endif %}
+<div><span class="what">Planted bugs caught</span><span class="say">Each at the check meant for it.</span><span class="metric">{{ red.bugs_caught }}<small> / {{ red.bugs }}</small></span></div></div>
+{% if not static %}<div class="more"><a class="cta" href="/redteam">Every bug</a></div>{% endif %}</section>
 {% endif %}
-</main>
 
-<footer><div class="band"><div class="in"><p>{% if kernels %}Speeds measured on {{ machines|join("; ") }}, at least {{ repeats }} timed runs each. {% endif %}“Accurate” means verified within tolerance on the test suite.
-{% if static %} This is a read-only snapshot: nothing runs here. To start runs and approve kernels, use the local server (<a href="{{ repo_url }}#readme">see the README</a>).{% endif %}</p>
-{% for p in partials %}{% include p %}
-{% endfor %}</div></div></footer>
+<section class="sec"><p class="fine pad">{% if kernels %}Speeds measured on {{ machines|join("; ") }}, at least {{ repeats }} timed runs each. {% endif %}“Accurate” means verified within tolerance on the test suite.
+{% if static %} This is a read-only snapshot: nothing runs here. To start runs and approve kernels, use the local server (<a href="{{ repo_url }}#readme">see the README</a>).{% endif %}</p></section>
+</main>
+{% endblock %}
+
+{% block scripts %}
 <script>{
 const $ = (id) => document.getElementById(id);
 {% if race %}
@@ -134,23 +107,24 @@ function race(go) {
   const rows = O.filter((o) => o.dtypes[dt]).map((o) => ({o, d: o.dtypes[dt]})).sort((a, b) => b.d.speedup - a.d.speedup);
   $("lanes").replaceChildren(...rows.map(({o, d}) => {
     const x = one ? d.single : d.speedup;
-    if (!x) return make("div", "lane", make("div", "", text(make("strong"), o.name), text(make("small"), "not measured on one core")));
+    if (!x) return make("div", "lane", make("div", "", text(make("b"), o.name), text(make("small"), "not measured on one core")));
     const longest = Math.max(1, 1 / x), slower = x < 1;
     return make("div", "lane",
-      make("div", "", text(make("strong"), o.name), text(make("small"), "against " + o.baseline)),
+      make("div", "", text(make("b"), o.name), text(make("small"), "against " + o.baseline)),
       make("div", "trk", pickBar("base", 100 / longest, go), pickBar("kern" + (slower ? " lose" : ""), 100 / x / longest, go)),
       make("div", "x", x.toFixed(2) + "×", text(make("small"), one ? (slower ? "slower" : "faster") : `${d.baseline_ms.toFixed(2)} → ${d.kernel_ms.toFixed(2)} ms`)));
   }));
   const n = rows.filter((r) => r.d.single && r.d.single < 1).length;
   $("rn").textContent = one
     ? `On one core, ${n} of these ${rows.length} kernels ${n === 1 ? "is" : "are"} slower than the original (pale). Much of the gain comes from using every core, and the app always shows both numbers.`
-    : "Shorter is faster. Dotted bars are the original library, orange bars are the Agnes kernel. The kernels use every core and most of the originals use one, so try the one-core view too.";
+    : "Shorter is faster. Pale bars are the original library, orange bars are the Agnes kernel. The kernels use every core and most of the originals use one, so try the one-core view too.";
 }
 for (const [id, set] of [["dt", (v) => (dt = v)], ["cr", (v) => (one = v === "one")]])
   $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v);
     for (const c of $(id).children) c.setAttribute("aria-pressed", c === b); race(true); };
 $("again").onclick = () => race(true);
 race(false);
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); race(true); } }, {threshold: .4}).observe($("lanes"));
 {% endif %}
 {% if journey %}
 // ---- one run: pick a kernel to read why it stopped
@@ -181,5 +155,4 @@ $("rst").onclick = () => { T.value = K; check(); };
 check();
 {% endif %}
 }</script>
-</body>
-</html>
+{% endblock %}

@@ -249,7 +249,7 @@ def test_run_page_shows_candidates_notes_and_memory(monkeypatch):
     assert "accepted, not the one kept" in html and "similar past repair(s)" in html
     graph = server.run_page_context(Store(get_settings().db_path), run_id)["graph"]     # the page has other diagrams
     assert graph.count('class="node stage review pending"') == 1 and graph.count('class="edge repair"') == 1
-    assert "2 alternative Numba kernels" in html
+    assert "2 different Numba kernels" in html
 
 
 def test_graph_survives_a_sanity_failure():

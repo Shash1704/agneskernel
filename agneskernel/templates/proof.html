@@ -1,30 +1,30 @@
 {% extends "base.html" %}
 {# Three facts, counted from saved results by home.proof_facts. The detail is one click away. #}
+{% from "_macros.html" import scene, mark %}
 {% block title %}Proof · AgnesKernel{% endblock %}
 {% block active %}proof{% endblock %}
 
 {% block style %}
 <style>
-  .facts { display: grid; grid-template-columns: repeat({{ [facts|length, 1]|max }}, minmax(0, 1fr)); margin: 56px 0 40px; background: rgba(12, 4, 3, .35); }
-  .facts > div { padding: 30px 32px 34px; display: flex; flex-direction: column; min-height: 420px; }
-  .facts > div + div { border-left: 1px solid var(--line); }
-  .facts b { font-size: 84px; font-weight: 500; letter-spacing: -.027em; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 44px; }
-  .facts b small { font-size: 30px; letter-spacing: -.018em; color: var(--rose); font-weight: 500; }
-  .facts h2 { margin: auto 0 0; padding-top: 40px; font-size: 21px; line-height: 1.1; font-weight: 500; letter-spacing: -.016em; }
-  .facts p { color: var(--muted); margin: 12px 0 0; font-size: 16px; }
-  .ticks { display: flex; gap: 3px; align-items: end; height: 46px; margin-top: 26px; } .ticks i { flex: 1; max-width: 7px; background: var(--orange); height: 100%; } .ticks i.no { background: var(--line-2); height: 45%; }
-  @media (max-width: 860px) { .facts { grid-template-columns: minmax(0, 1fr); } .facts > div { min-height: 0; padding: 24px 22px; } .facts > div + div { border-left: none; border-top: 1px solid var(--line); } .facts b { font-size: 64px; margin-top: 24px; } }
+  .facts { display: grid; grid-template-columns: repeat({{ [facts|length, 1]|max }}, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .facts > div { padding: 28px 32px 34px; display: flex; flex-direction: column; min-height: 520px; box-shadow: 1px 0 0 var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .08), transparent 60%); }
+  .facts b { font-size: clamp(84px, 9.4vw, 132px); font-weight: 400; letter-spacing: -.055em; line-height: .86; font-variant-numeric: tabular-nums; margin: 72px 0 0 -5px; } .facts b small { font-size: 32px; letter-spacing: -.018em; color: var(--rose); }
+  .facts h2 { margin: 30px 0 0; font-size: 27px; line-height: 1.08; letter-spacing: -.016em; } .facts p { color: var(--muted); margin: 10px 0 0; font-size: 18px; }
+  .ticks { display: flex; gap: 4px; align-items: end; height: 92px; margin-top: 46px; } .ticks i { flex: 1; max-width: 1px; margin-right: auto; background: linear-gradient(var(--orange), rgba(255, 106, 51, .35)); height: 100%; min-width: 1px; } .ticks i.no { background: var(--line-2); height: 40%; }
+  .check-us { text-align: center; padding: 96px 20px 104px; }
+  @media (max-width: 860px) { .facts { grid-template-columns: minmax(0, 1fr); } .facts > div { min-height: 0; padding: 24px 20px 30px; box-shadow: 0 1px 0 var(--line); } .facts b { margin-top: 40px; } }
 </style>
 {% endblock %}
 
-{% block main %}
-<main class="wrap showpage">
-  <h1 class="show-h1">Do not trust us. <em>Check us.</em></h1>
-  {% if facts %}<div class="facts frame">{% for f in facts %}
-    <div><span><span class="tag">0{{ loop.index }}</span></span><b>{{ f.count }}<small> of {{ f.total }}</small></b>
+{% block head %}
+<div><span class="tag">Proof</span><h1 class="show-h1">Do not trust us. <em>Check us.</em></h1></div>{{ scene("proof") }}
+{% endblock %}
+
+{% block content %}
+  {% if facts %}<div class="facts">{% for f in facts %}
+    <div data-in style="--i:{{ loop.index }}">{{ mark(loop.index) }}
       <div class="ticks" aria-hidden="true">{% for n in range(f.total) %}<i{% if n >= f.count %} class="no"{% endif %}></i>{% endfor %}</div>
-      <h2>{{ f.title }}</h2><p>{{ f.text }}</p></div>{% endfor %}
-  </div>{% else %}<p class="show-lead" style="margin-bottom:32px">Nothing has been approved yet.</p>{% endif %}
-  <div><a class="big-btn two" href="{{ evidence_url }}">See details</a></div>
-</main>
+      <b>{{ f.count }}<small> of {{ f.total }}</small></b><h2>{{ f.title }}</h2><p>{{ f.text }}</p></div>{% endfor %}
+  </div>{% else %}<div class="card show-lead">Nothing has been approved yet.</div>{% endif %}
+  <div class="check-us"><a class="cta" style="font-size:25px" href="{{ evidence_url }}">See details</a></div>
 {% endblock %}

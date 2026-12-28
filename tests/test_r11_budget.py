@@ -82,7 +82,8 @@ def test_duration_is_shown_on_the_pages(monkeypatch):
     html = server.run_page(page(f"/runs/{run_id}/page"), run_id).body.decode()
     assert "took" in html and 'title="R11 target: under 5 min"' in html
     index = server.dashboard(page("/dashboard")).body.decode()
-    assert "<th class=\"num\">time</th>" in index
+    rows = index.split('class="rows runlist"')[1].split("</section>")[0]
+    assert 'title="R11 target: under 5 min"' in rows                         # and beside every run in the list
 
 
 def test_duration_of_runs_recorded_before_finished_at_existed():

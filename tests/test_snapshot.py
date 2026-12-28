@@ -75,6 +75,17 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     assert SECRET not in broken and "/Users/" not in broken and "proven" not in broken.lower()
 
 
+def test_the_film_is_copied_and_only_the_front_page_loads_it(tmp_path):
+    files = build_snapshot([DEMO], tmp_path)
+    source = Path(__file__).parent.parent / "agneskernel" / "static"
+    for name in ("film.mp4", "film.webp"):
+        assert (tmp_path / "assets" / name).read_bytes() == (source / name).read_bytes()
+    for f in files:
+        html = f.read_text()
+        assert 'id="stage"' in html, f                                        # every page has the same background
+        assert ('data-film="assets/film.mp4"' in html) == (f == tmp_path / "index.html"), f   # 4 MB: one page only
+
+
 def test_snapshot_without_a_fitting_recording_has_no_break_it_page(tmp_path, monkeypatch):
     monkeypatch.setattr("agneskernel.snapshot.recorded_page", lambda: None)
     build_snapshot([DEMO], tmp_path)

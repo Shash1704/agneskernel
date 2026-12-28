@@ -1,104 +1,95 @@
 {% extends "base.html" %}
-{# Front page: what you get, how much faster, what it could save. Every number comes from home.py (signed
-   certificates). The evidence behind it is on /proof and /evidence. #}
+{# Front page: what you get, how it works, how much faster, what it could save. Every number comes from home.py
+   (signed certificates). The evidence behind it is on /proof and /evidence. #}
+{% from "_macros.html" import iso, plaque, alarm, mark %}
+{% set film = true %}
 {% block active %}home{% endblock %}
 
 {% block style %}
 <style>
-  .hero { position: relative; height: calc(100svh - 68px); min-height: 620px; max-height: 1000px; overflow: hidden; border-bottom: 1px solid var(--line);
-          background: linear-gradient(#0c0403, #7a2611); }
-  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(70% 90% at 0 55%, rgba(12, 4, 3, .78), transparent 75%); }
-  .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-                 background: linear-gradient(var(--line-2), var(--line-2)) 62% 0 / 1px 100% no-repeat, linear-gradient(var(--line-2), var(--line-2)) 0 46% / 100% 1px no-repeat; }
-  #cube { position: absolute; z-index: 2; left: 62%; top: 46%; width: 520px; height: 520px; margin: -260px 0 0 -260px; overflow: visible; fill: none; stroke: #f2e3e0; stroke-width: 1.1; stroke-linejoin: round; }
-  #cube .ray { opacity: .5; } #cube .hid { stroke-dasharray: 4 4; opacity: .45; }
-  .hero .say { position: absolute; z-index: 3; left: 40px; top: calc(46% + 26px); }
-  .hero .say h1 { max-width: 11ch; font-size: clamp(48px, 6vw, 84px); }
-  .hero .over { position: absolute; z-index: 3; left: 40px; bottom: calc(54% + 20px); margin: 0; font-size: 19px; color: var(--muted); letter-spacing: 0; }
-  .hero .big-btn { margin-top: 32px; }
-  .hero .under { position: absolute; z-index: 3; right: 24px; bottom: 26px; margin: 0; max-width: 34ch; color: var(--ink); letter-spacing: 0; }
-  .col { max-width: 1240px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-  .blk { border-bottom: 1px solid var(--line); }
-  .blk .head { padding: 96px 40px 56px; }
-  .blk .head .tag { margin-bottom: 26px; }
-  .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
-  .how ol { list-style: none; margin: 0; padding: 0; }
-  .how li { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 30px 40px 32px; border-bottom: 1px solid var(--line); transition: background .3s; }
-  .how li:last-child { border-bottom: none; } .how li:hover { background: var(--card-hi); }
-  .how h3 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.018em; line-height: 1.1; } .how li p { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 34ch; }
-  .orbit { border-left: 1px solid var(--line); position: relative; min-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(214, 74, 30, .5), transparent 62%); }
-  .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(242, 227, 224, .5); overflow: visible; }
-  .orbit text { fill: var(--ink); stroke: none; font: 500 13px var(--sans); text-anchor: middle; letter-spacing: 0; } .orbit .t { fill: #2a0d07; stroke: rgba(242, 227, 224, .5); }
-  .orbit .ring { stroke: #e2532a; }
-  .stage { display: grid; grid-template-columns: 330px minmax(0, 1fr); border-top: 1px solid var(--line); }
-  .pick button { display: flex; text-align: left; width: 100%; padding: 21px 40px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 21px; letter-spacing: -.016em; font-weight: 500; transition: background .2s, color .2s; }
-  .pick button:last-child { border-bottom: none; } .pick button:hover { color: var(--ink); }
-  .pick [aria-pressed=true] { background: var(--card-hi); color: var(--ink); box-shadow: inset 2px 0 0 var(--orange); }
-  .panel { padding: 40px 48px 44px; min-width: 0; font-size: 17px; background: linear-gradient(200deg, rgba(226, 83, 42, .42), rgba(12, 4, 3, .3) 70%); border-left: 1px solid var(--line); }
-  .panel p { margin: 0; } .panel .use { color: var(--muted); }
-  .panel .num { font-size: 148px; line-height: .95; letter-spacing: -.032em; font-weight: 500; margin: 6px 0 34px -8px; font-variant-numeric: tabular-nums; }
-  .panel .num small { font-size: 34px; letter-spacing: -.020em; margin-left: 20px; color: var(--rose); font-weight: 500; }
-  .lane { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
-  .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-  .lane i { height: 40px; min-width: 5px; flex: none; background: repeating-linear-gradient(90deg, #b08d85 0 1px, transparent 1px 5px); }
-  .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 3px, transparent 3px 5px); }
-  .go i { animation: grow var(--t) linear; } @keyframes grow { from { width: 0; } }
-  .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 38px; flex-wrap: wrap; }
-  .tick::before { content: "✓"; color: var(--ok); margin-right: 8px; font-weight: 700; }
-  .snip { border: 1px solid var(--line); padding: 18px 20px; font: 15px/1.7 var(--mono); margin: 24px 0 0; overflow-x: auto; white-space: pre; }
-  .note { margin: 0; padding: 20px 40px 26px; border-top: 1px solid var(--line); max-width: none; }
-  .money { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); font-size: 17px; }
-  .money > div { padding: 44px 40px 52px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: end; background: linear-gradient(160deg, transparent 40%, rgba(226, 83, 42, .35)); }
-  .money label { display: block; color: var(--muted); } .money label + label { margin-top: 40px; } .money output { float: right; color: var(--ink); font-weight: 500; font-size: 21px; letter-spacing: -.013em; }
-  .money input { width: 100%; accent-color: var(--orange); margin-top: 14px; height: 22px; padding: 0; border: none; background: none; }
-  .cash { font-size: clamp(64px, 8.4vw, 116px); font-weight: 500; letter-spacing: -.029em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .end { text-align: center; padding: 130px 20px 140px; } .end .big-btn { margin-top: 36px; }
+  .hero { position: relative; height: 100svh; min-height: 640px; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 74% at 0 66%, rgba(11, 4, 3, .8), transparent 76%), linear-gradient(rgba(11, 4, 3, .55), transparent 130px); }
+  .hero .x, .hero .y { position: absolute; background: rgba(242, 227, 224, .3); animation: open 1.6s .15s var(--ease) both; } .hero .x { left: 0; right: 0; top: 56%; height: 1px; transform-origin: 64% 0; } .hero .y { top: 0; bottom: 0; left: 64%; width: 1px; --s: scaleY(0); transform-origin: 0 56%; }
+  @keyframes open { from { transform: var(--s, scaleX(0)); } }
+  #cube { position: absolute; left: 64%; top: 56%; width: 640px; height: 640px; margin: -320px 0 0 -320px; overflow: visible; fill: none; stroke: #f2e3e0; stroke-width: .9; stroke-linejoin: round; animation: fade 1.8s .5s both; }
+  #cube .ray { opacity: .42; stroke-width: .8; } #cube .hid { stroke-dasharray: 4 4; opacity: .5; } @keyframes fade { from { opacity: 0; } }
+  .hero .say1 { position: absolute; left: 28px; bottom: calc(44% + 18px); margin: 0; font-size: 22px; color: var(--muted); }
+  .hero .main { position: absolute; left: 28px; top: calc(56% + 22px); } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .big-btn { margin-top: 34px; animation-delay: .25s !important; }
+  @keyframes up { from { opacity: 0; transform: translateY(40px); filter: blur(10px); } }
+  .hero .under { position: absolute; right: 28px; bottom: 30px; margin: 0; font-size: 18px; }
+  .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 24px; min-height: 480px; } .case .txt { padding: 28px 32px 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 34px; }
+  .case .txt p { margin: auto 0 0; padding-top: 22px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 19px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 520px; } .case.flip .txt { order: 2; }
+  .dial { height: 420svh; } .dial .pin { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(var(--bar) + 34px); }
+  .dial .pin > p { margin: 0; font-size: 22px; } .dial .n { font-size: clamp(120px, 17vw, 236px); line-height: .82; letter-spacing: -.05em; margin-top: 7vh; background: linear-gradient(#f8ece9 30%, #c98b7d); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .08em; font-variant-numeric: tabular-nums; }
+  .dial .n, .dial .what { transition: opacity .2s, transform .2s; will-change: opacity, transform; } .dial .swap .n, .dial .swap .what { opacity: 0; transform: translateY(var(--way, 14px)); } .dial .what { margin-top: 26px; } .dial .what .tag { font-size: 18px; padding: 5px 11px 6px; } .dial .what p { margin: 18px auto 0; color: var(--muted); font-size: 21px; max-width: 28ch; min-height: 3em; }
+  .dial .ticks { position: absolute; left: 50%; bottom: 0; height: 30vh; width: 0; } .dial .ticks i { position: absolute; bottom: 0; left: 0; width: 1px; height: 100%; background: linear-gradient(var(--ink), rgba(242, 227, 224, .12)); transform-origin: 0 100%; will-change: transform; }
+  .orbit { border-top: 1px solid var(--line); overflow: hidden; } .orbit .art { min-width: 0; }
+  .orbit + .list { border-top: 1px solid var(--line); }
+  .show { display: grid; grid-template-columns: 340px minmax(0, 1fr); } .pick button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 25px 32px 26px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 24px; letter-spacing: -.01em; text-align: left; position: relative; }
+  .pick button:last-child { border: none; } .pick button small { font-size: 18px; opacity: 0; transition: opacity .3s; } .pick button:hover { color: var(--ink); } .pick [aria-pressed=true] { color: var(--ink); background: linear-gradient(90deg, rgba(255, 106, 51, .3), transparent); } .pick [aria-pressed=true] small { opacity: 1; }
+  .panel { padding: 32px 40px 36px; border-left: 1px solid var(--line); min-width: 0; background: radial-gradient(90% 100% at 100% 0, rgba(224, 70, 29, .5), transparent 72%); } .panel p { margin: 0; } .panel .use { color: var(--muted); font-size: 19px; }
+  .panel .num { font-size: clamp(110px, 15.5vw, 208px); line-height: .92; letter-spacing: -.055em; margin: 14px 0 38px -6px; font-variant-numeric: tabular-nums; white-space: nowrap; } .panel .num small { font-size: 34px; letter-spacing: -.01em; margin-left: 26px; color: var(--rose); }
+  .lane { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 10px; font-size: 18px; } .lane div { display: flex; align-items: center; gap: 14px; white-space: nowrap; } .lane span { font-variant-numeric: tabular-nums; }
+  .lane i { height: 46px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 38px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
+  .snip { margin: 24px 0 0; } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
+  .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 40px 32px 44px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 60px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
+  .money label { display: block; font-size: 19px; color: var(--muted); } .money label + label { margin-top: 52px; } .money output { float: right; color: var(--ink); font-size: 27px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 20px; }
+  .cash { font-size: clamp(72px, 9.6vw, 136px); letter-spacing: -.045em; line-height: .9; font-variant-numeric: tabular-nums; margin-left: -4px; }
+  .end { position: relative; text-align: center; padding: 200px 20px 210px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 54px; font-size: 25px; }
+  @media (max-width: 1080px) { .hero .main, .hero .say1 { left: 20px; } }
   @media (max-width: 860px) {
-    .hero { height: 640px; } .hero .say, .hero .over { left: 20px; } .hero::after { background-position: 74% 0, 0 38%; } #cube { left: 74%; top: 38%; width: 300px; height: 300px; margin: -150px 0 0 -150px; }
-    .hero .over { bottom: calc(62% + 14px); font-size: 16px; max-width: 16ch; } .hero .say { top: calc(38% + 90px); } .hero .under { display: none; }
-    .col { border: none; } .blk .head { padding: 60px 20px 34px; }
-    .how, .stage, .money { grid-template-columns: minmax(0, 1fr); } .how li { padding: 24px 20px; grid-template-columns: 54px minmax(0, 1fr); }
-    .orbit { border-left: none; border-top: 1px solid var(--line); min-height: 380px; } .orbit text { font-size: 15px; }
-    .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 17px; padding: 15px 20px; } .panel { padding: 28px 20px; border-left: none; border-top: 1px solid var(--line); }
-    .panel .num { font-size: 92px; } .panel .num small { font-size: 24px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .note { padding: 18px 20px; } .money > div { padding: 32px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 90px 20px; }
+    .hero .x { top: 42%; } .hero .y { left: 72%; } #cube { left: 72%; top: 42%; width: 360px; height: 360px; margin: -180px 0 0 -180px; } .hero .say1 { bottom: calc(58% + 14px); font-size: 18px; max-width: 15ch; } .hero .main { top: calc(42% + 90px); right: 20px; } .hero .under { display: none; }
+    .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .dial { height: 340svh; } .dial .n { margin-top: 5vh; }
+    .orbit .art { width: 170%; margin-left: -35%; }
+    .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 15px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 92px; } .panel .num small { font-size: 25px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .money > div { padding: 30px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 130px 20px; }
   }
 </style>
 {% endblock %}
 
-{% macro start(id) %}{% if static %}{% if race %}<a class="big-btn" href="#ready"{% if id %} id="{{ id }}"{% endif %}>See results <span aria-hidden="true">↓</span></a>{% endif %}
-  {%- else %}<a class="big-btn" href="{{ runs_url }}#start"{% if id %} id="{{ id }}"{% endif %}>Start <span aria-hidden="true">↗</span></a>{% endif %}{% endmacro %}
-
 {% block main %}
 <main>
-<div class="hero"><canvas id="sand" aria-hidden="true"></canvas><svg id="cube" viewBox="-260 -260 520 520" aria-hidden="true"></svg>
-  <p class="over">AI rewrites your slow maths.</p>
-  <div class="say"><h1 class="show-h1">Faster code you can trust</h1>{{ start("go") }}</div>
+<section class="hero" data-light="1"><i class="x"></i><i class="y"></i><svg id="cube" viewBox="-320 -320 640 640" aria-hidden="true"></svg>
+  <p class="say1">AI rewrites your slow maths.</p>
+  <div class="main"><h1 class="show-h1">Faster code<br>you can trust</h1>
+  {% if not static %}<a class="big-btn go" id="go" href="{{ runs_url }}#start">Start</a>{% elif race %}<a class="big-btn go" id="go" href="#ready">See results</a>{% endif %}</div>
   <p class="under">We only keep what passes every test.</p>
-</div>
+</section>
 
-<section class="blk"><div class="col">
-  <div class="head"><span class="tag">How it works</span><h2 class="show-h2">AI writes it. <em>We test it.</em></h2></div>
-  <div class="how"><ol>
-    <li><span><span class="tag">01</span></span><div><h3>Write</h3><p>AI writes a faster version of your code.</p></div></li>
-    <li><span><span class="tag">02</span></span><div><h3>Test</h3><p>We run it on inputs it has never seen.</p></div></li>
-    <li><span><span class="tag">03</span></span><div><h3>Fix</h3><p>If it fails, AI gets the error and tries again.</p></div></li>
-    <li><span><span class="tag">04</span></span><div><h3>Approve</h3><p>Nothing is used until a person says yes.</p></div></li>
-  </ol>
-  <div class="orbit"><svg viewBox="-250 -250 500 500" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
-    <circle class="ring" r="178"/><circle r="92" stroke-dasharray="3 6" opacity=".6"/><path d="M0-240V240M-240 0H240" opacity=".35"/>
-    <path d="M0 0L0-178M0 0L169-55M0 0L105 144M0 0L-105 144M0 0L-169-55" opacity=".8"/>
-    <g fill="#5a1a0c" stroke="#f2e3e0"><path d="M0-40L35-20L0 0L-35-20Z"/><path d="M-35-20L0 0V40L-35 20Z"/><path d="M35-20L0 0V40L35 20Z"/></g>
-    {% for x, y, w, t in [(0, -178, 62, "Safety"), (169, -55, 78, "Accuracy"), (105, 144, 70, "Memory"), (-105, 144, 60, "Speed"), (-169, -55, 72, "A person")] %}
-    <rect class="t" x="{{ x - w / 2 }}" y="{{ y - 13 }}" width="{{ w }}" height="26"/><text x="{{ x }}" y="{{ y + 5 }}">{{ t }}</text>{% endfor %}
-  </svg></div></div>
-</div></section>
+<section class="sec" data-light="1.15">
+  <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
+  {% set cases = [("Your computer sits idle", "Most of the original code uses one core. The others wait."), ("AI code can be wrong", "It runs. It looks right. The answers are off."), ("Fast can be fake", "Some code is only quick because it skips the work.")] %}
+  {% for title, text in cases %}<div class="case plate corner{{ " flip" if loop.index == 2 }}" data-in><div class="txt">{{ mark(loop.index) }}<h3 class="show-h3">{{ title }}</h3><p>{{ text }}</p></div>
+  <div class="pic"><svg class="art" viewBox="0 0 520 440" role="img" aria-label="{{ title }}"><path class="axis" d="M260 20V420M30 220H490"/>
+    {% if loop.index == 1 %}{% for r in range(2) %}{% for c in range(5) %}{{ iso(150 + c * 60 - r * 60 + 20, 130 + c * 34 + r * 34 + 10, 31, "", "hot" if r == 1 and c == 1 else "dim") }}{% endfor %}{% endfor %}{{ plaque(330, 96, "Waiting", 74) }}<path class="dash" d="M330 107H292V150"/>{{ plaque(64, 330, "Working", 78) }}<path class="dash" d="M142 341H190V262"/>
+    {% elif loop.index == 2 %}<circle class="dash" cx="190" cy="236" r="118"/><path class="wire" d="M190 236L372 131"/>{{ iso(190, 236, 56, "Original") }}{{ iso(404, 112, 44, "AI", "bad") }}{{ alarm(292, 177) }}{{ plaque(52, 384, "Answers differ", 110) }}<path class="dash" d="M162 395H222L262 340"/>
+    {% else %}<path class="wire" d="M92 290L428 96"/>{{ iso(110, 290, 44, "Start") }}{{ iso(262, 202, 44, "Work", "dim") }}{{ iso(414, 114, 44, "End") }}<path class="hotline" stroke-dasharray="5 5" d="M110 240C130 120 300 30 400 72"/>{{ alarm(232, 99) }}{{ plaque(178, 40, "Skipped the work", 126) }}{% endif %}
+  </svg></div></div>{% endfor %}
+  <div style="height:90px"></div>
+</section>
+
+<section class="sec dial" id="dial" data-light=".7"><div class="pin"><p>From slow code <em>to code you can use</em></p>
+  <div class="n" id="dn">01</div><div class="what"><span class="tag" id="dt">Write</span><p id="dp">AI writes new versions of your code.</p></div>
+  <div class="ticks" id="ticks" aria-hidden="true"></div></div></section>
+
+<section class="sec" data-light=".75">
+  <div class="head corner" data-in><div><span class="tag">The checks</span><h2 class="show-h2">Five checks. <em>No shortcuts.</em></h2></div></div>
+  <div class="orbit"><svg class="art" viewBox="0 0 1200 520" role="img" aria-label="Every version must pass five checks: safety, accuracy, memory, speed and a person">
+    <circle cx="600" cy="430" r="380" fill="url(#ember)"/><circle class="hotline" cx="600" cy="330" r="372" opacity=".8"/><circle class="hotline" cx="600" cy="430" r="246" opacity=".8"/><path class="axis" d="M0 260H1200M600 0V520"/>
+    {% for x, y, t, w, dx, dy in [(392, 96, "Safety", 58, -58, -22), (262, 214, "Accuracy", 74, -74, -11), (820, 108, "Memory", 66, 0, -22), (938, 246, "Speed", 54, 0, -11), (716, 432, "A person", 74, -20, 0)] %}
+    <path class="wire" id="ray{{ loop.index }}" d="M600 260L{{ x }} {{ y }}" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="{{ 2.6 + loop.index * 0.5 }}s" repeatCount="indefinite" path="M{{ x }} {{ y }}L600 260"/></circle>{{ plaque(x + dx, y + dy, t, w) }}{% endfor %}
+    {{ iso(600, 260, 40, "", "hot") }}</svg></div>
+  <div class="rows spot list">
+    {% for t, p in [("Safety", "We read the code before we run it. If it asks for anything maths does not need, it never runs."), ("Accuracy", "It must be as accurate as the original, on inputs it has never seen."), ("Memory", "It may not touch anything outside its own data."), ("Speed", "It races the original many times. A lucky run does not count."), ("A person", "Nothing is used until someone reads it and says yes.")] %}
+    <div><span>{{ mark(loop.index) }}</span><div><h3 class="show-h3">{{ t }}</h3><p>{{ p }}</p></div></div>{% endfor %}
+  </div>
+</section>
 
 {% if race %}
-<section class="blk" id="ready"><div class="col">
-  <div class="head"><span class="tag">Results</span><h2 class="show-h2">Ready to use. <em>Already checked.</em></h2></div>
-  <div class="stage"><div class="pick" id="pick" role="group" aria-label="Kernel"></div>
+<section class="sec" id="ready" data-light="1">
+  <div class="head corner" data-in><div><span class="tag">Results</span><h2 class="show-h2">Ready to use. <em>Already checked.</em></h2></div></div>
+  <div class="show"><div class="pick" id="pick" role="group" aria-label="Kernel"></div>
     <div class="panel">
       <p class="use" id="use"></p>
       <p class="num"><span id="x"></span><small>faster</small></p>
@@ -107,119 +98,105 @@
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine note">Large arrays, <span id="bits"></span>{% if cores %}, using all {{ cores }} cores{% endif %}. Measured on {{ machines|join("; ") }}.
+  <p class="fine pad">Large arrays, <span id="bits"></span>{% if cores %}, using all {{ cores }} cores{% endif %}. Measured on {{ machines|join("; ") }}.
     {%- if sizes %} On small arrays the original can be faster.{% endif %} <a href="{{ evidence_url }}">All numbers</a></p>
-</div></section>
+</section>
 
-<section class="blk"><div class="col">
-  <div class="head"><span class="tag">Savings</span><h2 class="show-h2">What could <em>you save?</em></h2></div>
+<section class="sec" data-light="1.1">
+  <div class="head corner" data-in><div><span class="tag">Savings</span><h2 class="show-h2">What could <em>you save?</em></h2></div></div>
   <div class="money"><div>
     <label>Yearly computing bill <output id="bo"></output><input id="bill" type="range" min="10000" max="1000000" step="10000" value="200000"></label>
     <label>Spent on this maths <output id="so"></output><input id="share" type="range" min="5" max="60" step="5" value="20"></label></div>
-  <div><div class="cash" id="sv" aria-live="polite"></div>
-    <p class="fine">a year, if it runs {{ "%.2f"|format(typical) }}× faster, our typical result. This is an estimate.</p></div></div>
-</div></section>
+  <div><p class="fine">Saved every year, if it runs {{ "%0.2f"|format(typical) }}× faster, our typical result. This is an estimate.</p><div class="cash" id="sv" aria-live="polite"></div></div></div>
+</section>
 {% endif %}
 
-<section class="end"><h2 class="show-h1">See it catch <em>bad code.</em></h2>
-  {% if lab_url %}<a class="big-btn" href="{{ lab_url }}">Break it <span aria-hidden="true">↗</span></a>{% else %}<a class="big-btn" href="{{ proof_url }}">Proof <span aria-hidden="true">↗</span></a>{% endif %}</section>
+<section class="sec end" data-light="1.2"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
+  <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
+  {% if lab_url %}<a class="cta" href="{{ lab_url }}" data-in style="--i:2">Break it</a>{% else %}<a class="cta" href="{{ proof_url }}">Proof</a>{% endif %}</section>
 </main>
 {% endblock %}
 
 {% block scripts %}
 <script>{
-const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 {% if race %}
 // ---- one kernel at a time; bar length = time
 const K = {{ race|tojson }}.map((o) => { const t = o.dtypes.float64 ? "float64" : "float32"; return {...o, ...o.dtypes[t], bits: t.slice(5)}; })
   .sort((a, b) => b.speedup - a.speedup);
+const ease = (p) => 1 - Math.pow(1 - p, 4), running = {};
+function roll(id, to, show) {          // numbers roll to their new value, and always end on the exact one
+  const from = running[id] ?? 0, t0 = performance.now(), turn = roll[id] = Symbol(); running[id] = to;
+  if (still) return void ($(id).textContent = show(to));
+  (function step(t) { if (roll[id] !== turn) return; const p = Math.min(1, Math.max(0, t - t0) / 700); $(id).textContent = show(p === 1 ? to : from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(step); })(t0);
+}
 function pick(n) {
   const k = K[n];
-  $("use").textContent = k.use; $("x").textContent = k.speedup.toFixed(2) + "×";
+  $("use").textContent = k.use; roll("x", k.speedup, (v) => v.toFixed(2) + "×");
   $("t0").textContent = k.baseline_ms.toFixed(2) + " ms"; $("t1").textContent = k.kernel_ms.toFixed(2) + " ms";
   $("bits").textContent = k.bits + "-bit numbers, against " + k.baseline;
-  const full = innerWidth > 860 ? 78 : 62;      // leaves room for the time beside the bar
+  const full = innerWidth > 860 ? 80 : 62;      // leaves room for the time beside the bar
   $("b0").style.width = full + "%"; $("b1").style.width = full / k.speedup + "%";
-  $("b0").style.setProperty("--t", "1.4s"); $("b1").style.setProperty("--t", 1.4 / k.speedup + "s");
+  $("lanes").style.setProperty("--t", "1.4s"); $("b1").parentElement.style.setProperty("--t", 1.4 / k.speedup + "s");
   $("lanes").classList.remove("go"); void $("lanes").offsetWidth; $("lanes").classList.add("go");   // restart the race
   $("snip").hidden = true;
   $("snip").textContent = `from agneskernel.library import load\n${k.operator} = load("${k.operator}")`;
   [...$("pick").children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
 }
-K.forEach((k, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = k.name; b.onclick = () => pick(i); $("pick").append(b); });
+K.forEach((k, i) => { const b = document.createElement("button"), s = document.createElement("small"); b.type = "button"; s.textContent = k.speedup.toFixed(2) + "×"; b.append(k.name, s); b.onclick = () => pick(i); $("pick").append(b); });
 $("useit").onclick = () => ($("snip").hidden = !$("snip").hidden);
 pick(0);
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); running.x = 0; pick(0); } }, {threshold: .5}).observe($("lanes"));   // race again when it comes into view
 // ---- savings: the same formula as savings.py, saving = bill × share × (1 − 1/speedup)
 const TYPICAL = {{ typical|tojson }}, usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
 function save() {
   const bill = +$("bill").value, share = +$("share").value;
   $("bo").value = usd(bill); $("so").value = share + "%";
-  $("sv").textContent = usd(Math.round(bill * share / 100 * (1 - 1 / TYPICAL) / 100) * 100);
+  roll("sv", Math.round(bill * share / 100 * (1 - 1 / TYPICAL) / 100) * 100, usd);
 }
 $("bill").oninput = $("share").oninput = save; save();
 {% endif %}
-const still = matchMedia("(prefers-reduced-motion:reduce)");
-// ---- the background: four layers of dunes, back to front. Each strand bends with the slope of its crest.
-const C = $("sand"), gl = C.getContext("webgl", {antialias: false, preserveDrawingBuffer: true});
-const FS = `precision highp float; uniform vec2 R; uniform float T;
-float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-float crest(float x, float k) {
-  return .98 - k * .25 + .13 * sin(x * (1.5 + k * .45) + k * 2.1 + T * .11) + .055 * sin(x * (3.9 - k * .5) - k * 1.7 - T * .17); }
-void main() {
-  vec2 p = gl_FragCoord.xy / R.y; vec3 c = vec3(.045, .014, .01);
-  for (float k = 0.; k < 4.; k++) {
-    float y = crest(p.x, k), slope = (crest(p.x + .01, k) - crest(p.x - .01, k)) / .02;
-    float d = y - p.y, edge = d + (n(vec2(p.x * 230., k * 9.)) - .5) * .02 * n(vec2(p.x * 3., k + T * .05));
-    float bend = p.x + slope * d * .85 + .07 * sin(d * 5. + k * 2. + p.x * 2.);
-    float s = .6 * n(vec2(bend * 150., d * 2.2 + k * 7.)) + .4 * n(vec2(bend * 420., d * 4.));
-    float light = exp(-max(d, 0.) * (3.4 - k * .25)) * (.45 + .75 * n(vec2(p.x * 1.7 + k * 3.3, k + T * .07)));
-    float shade = mix(.12, 1.1, smoothstep(.25, .68, n(vec2(p.x * 1.25 + k * 5.1 + 1.6, p.y * 1.1 + k * 2. - T * .04))));   // large dark hollows
-    vec3 v = mix(vec3(.10, .022, .012), vec3(.80, .29, .09), light * 1.05); v = mix(v, vec3(1., .55, .25), pow(light, 4.) * .6);
-    c = mix(c, v * (.28 + 1.05 * s) * shade, smoothstep(-.003, .007, edge));
-  }
-  gl_FragColor = vec4(c + (h(gl_FragCoord.xy) - .5) * .03, 1.);
-}`;
-let U = null, t0 = performance.now(), seen = true, last = 0;
-if (gl) {
-  const pr = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }"], [gl.FRAGMENT_SHADER, FS]]) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s);
-  }
-  gl.linkProgram(pr);
-  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {      // otherwise the plain gradient behind the canvas stays
-    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
-    U = {R: gl.getUniformLocation(pr, "R"), T: gl.getUniformLocation(pr, "T")};
-  }
+// ---- the dial: five steps while you scroll through one screen
+const STEPS = [["Write", "AI writes new versions of your code."], ["Test", "We run each one on inputs it has never seen."], ["Fix", "If one fails, AI gets the error and tries again."], ["Time", "What is left races the original."], ["Approve", "A person reads the winner and says yes or no."]];
+const dial = $("dial"), pin = dial.firstElementChild, GAP = 46, ticks = Array.from({length: 41}, () => $("ticks").appendChild(document.createElement("i")));
+let shown = 0, swap = 0;
+function step(i) {
+  if (i === shown) return; pin.style.setProperty("--way", i > shown ? "26px" : "-26px"); shown = i; pin.classList.add("swap"); clearTimeout(swap);
+  swap = setTimeout(() => { $("dn").textContent = "0" + (shown + 1); $("dt").textContent = STEPS[shown][0]; $("dp").textContent = STEPS[shown][1]; pin.classList.remove("swap"); }, still ? 0 : 200);
 }
-// ---- the cube: a slowly turning box, one arrow per corner
+let pos = 0;
+function dialTurn(k) {
+  const r = dial.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * (STEPS.length - 1); pos += (p - pos) * k; step(Math.round(p));
+  const off = pos * 5;                               // every fifth line belongs to a step
+  ticks.forEach((t, i) => { const d = i - 10 - off, big = (i - 10) % 5 === 0 && i >= 10 && i <= 30, a = Math.exp(-d * d / 42);
+    t.style.transform = `translateX(${(d * GAP).toFixed(2)}px) scaleY(${(.06 + .74 * a + (big ? .2 * Math.exp(-d * d / 3) : 0)).toFixed(4)})`; t.style.opacity = (big ? .35 + .65 * Math.exp(-d * d / 4) : .16 + .3 * a).toFixed(3); });
+}
+// ---- the cube: a slowly turning box, one arrow per corner; it leans towards the pointer
 const NS = "http://www.w3.org/2000/svg", V = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
 const E = V.flatMap((a, i) => V.map((b, j) => [i, j]).filter(([, j]) => j > i && V[i].filter((x, q) => x !== V[j][q]).length === 1));
 const F = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
 const add = (cls, fill) => { const e = document.createElementNS(NS, "path"); if (cls) e.setAttribute("class", cls); if (fill) e.setAttribute("fill", fill); $("cube").append(e); return e; };
-const rays = V.map(() => add("ray")), faces = F.map(() => add("", "#f2e3e0")), edges = E.map(() => add("")); faces.forEach((f) => f.setAttribute("stroke", "none"));
-const LEN = [2.6, 4.1, 3.2, 2.3, 4.3, 2.9, 3.6, 3];
+const rays = V.map(() => add("ray")), faces = F.map((f, i) => add("", `url(#g${"RLTLRL"[i]})`)), edges = E.map(() => add("")); faces.forEach((f) => f.setAttribute("stroke", "none"));
+const LEN = [2.6, 4.3, 3.3, 2.4, 4.6, 3, 3.8, 3.1]; let px = 0, py = 0, tx = 0, ty = 0;
+addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive: true});
 function turn(t) {
-  const a = .62 + t * .14, b = .5 + .1 * Math.sin(t * .23), S = 32;
+  const a = .785 + t * .11 + px * .7, b = .6 + .06 * Math.sin(t * .23) + py * .5, S = 40;
   const P = ([x, y, z]) => { const X = x * Math.cos(a) + z * Math.sin(a), Z = z * Math.cos(a) - x * Math.sin(a); return [X * S, (y * Math.cos(b) - Z * Math.sin(b)) * S, y * Math.sin(b) + Z * Math.cos(b)]; };
-  const q = V.map(P), far = q.reduce((m, v, i) => (v[2] < q[m][2] ? i : m), 0), f1 = (v) => v[0].toFixed(1) + " " + v[1].toFixed(1);
+  const q = V.map(P), far = q.reduce((m, v, i) => (v[2] < q[m][2] ? i : m), 0), f1 = (v) => v[0].toFixed(2) + " " + v[1].toFixed(2);
   E.forEach(([i, j], n) => { edges[n].setAttribute("d", `M${f1(q[i])}L${f1(q[j])}`); edges[n].setAttribute("class", i === far || j === far ? "hid" : ""); });
-  F.forEach((f, n) => { const z = f.reduce((m, i) => m + q[i][2], 0) / 4; faces[n].setAttribute("d", "M" + f.map((i) => f1(q[i])).join("L") + "Z"); faces[n].setAttribute("fill-opacity", z > 0 ? (.06 + .2 * z).toFixed(2) : 0); });
+  F.forEach((f, n) => { const z = f.reduce((m, i) => m + q[i][2], 0) / 4; faces[n].setAttribute("d", "M" + f.map((i) => f1(q[i])).join("L") + "Z"); faces[n].setAttribute("fill-opacity", Math.max(0, Math.min(1, z * 2.4)).toFixed(3)); });
   V.forEach((v, i) => {
-    const e = P(v.map((x) => x * LEN[i])), r = Math.hypot(e[0], e[1]) || 1, u = [e[0] / r, e[1] / r], w = (g) => `${(e[0] - 7 * (u[0] * .8 + g * u[1] * .6)).toFixed(1)} ${(e[1] - 7 * (u[1] * .8 - g * u[0] * .6)).toFixed(1)}`;
+    const e = P(v.map((x) => x * LEN[i])), r = Math.hypot(e[0], e[1]) || 1, u = [e[0] / r, e[1] / r], w = (g) => `${(e[0] - 8 * (u[0] * .8 + g * u[1] * .6)).toFixed(2)} ${(e[1] - 8 * (u[1] * .8 - g * u[0] * .6)).toFixed(2)}`;
     rays[i].setAttribute("d", `M${f1(q[i])}L${f1(e)}M${w(1)}L${f1(e)}L${w(-1)}`);
   });
 }
-function draw() {
-  const t = still.matches ? 6 : (performance.now() - t0) / 1000 + 6; turn(t);
-  if (U) { gl.uniform2f(U.R, C.width, C.height); gl.uniform1f(U.T, t); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+const hero = document.querySelector(".hero"); let was = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - was) / 1000), k = still ? 1 : 1 - Math.exp(-dt * 9), y = scrollY, h = innerHeight; was = now;
+  if (y < h) { px += (tx - px) * (1 - Math.exp(-dt * 3)); py += (ty - py) * (1 - Math.exp(-dt * 3)); turn(still ? 0 : now / 1000); hero.style.opacity = Math.max(0, 1 - y / (h * .62)).toFixed(3); }
+  dialTurn(k); if (!still) requestAnimationFrame(frame);
 }
-function size() { const d = Math.min(1.5, devicePixelRatio || 1); C.width = C.clientWidth * d; C.height = C.clientHeight * d; if (gl) gl.viewport(0, 0, C.width, C.height); draw(); }
-function loop(t) { if (seen && !still.matches && t - last > 32) { last = t; draw(); } requestAnimationFrame(loop); }
-new ResizeObserver(size).observe(C); new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(C);
-size(); requestAnimationFrame(loop);
+if (still) { addEventListener("scroll", () => frame(performance.now()), {passive: true}); frame(performance.now()); } else requestAnimationFrame(frame);
 }</script>
 {% endblock %}

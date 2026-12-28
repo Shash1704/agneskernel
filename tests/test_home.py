@@ -97,6 +97,15 @@ def test_home_page_with_nothing_approved(client, tmp_path, monkeypatch):
     assert client.get("/evidence").status_code == client.get("/proof").status_code == 200
 
 
+def test_the_film_comes_from_this_server_and_only_on_the_front_page(client):
+    r = client.get("/static/film.mp4", headers={"Range": "bytes=0-99"})
+    assert r.status_code == 206 and r.headers["content-type"] == "video/mp4"   # browsers ask for a film in pieces
+    assert 'data-film="/static/film.mp4"' in client.get("/").text
+    for url in ("/dashboard", "/board", "/lab", "/redteam", "/fleet", "/proof", "/evidence"):
+        page = client.get(url).text
+        assert 'id="stage"' in page and "film.mp4" not in page, url
+
+
 def test_dashboard_is_the_working_page(client):
     assert "Kernel runs" in client.get("/dashboard").text
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% from "_macros.html" import status_pill, result_pill, ms, icon, state, took %}
-{% block title %}Run #{{ run.id }} · AgnesKernel{% endblock %}
+{% from "_macros.html" import status_pill, result_pill, ms, state, took %}
+{% block title %}Run #{{ run.id }} · {{ run.operator }} · AgnesKernel{% endblock %}
 
 {# Five tabs, in the order a reviewer needs them: the verdict, the code, how it got there,
    the raw numbers, and other runs. The other pages are in the menu at the top. #}
@@ -16,93 +16,47 @@
 
 {% block style %}
 <style>
-  /* ---- the three checks: accuracy | speed | human review ---- */
-  .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .check { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; min-height: 190px; }
-  .check .step { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-  .check .step b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
-                   font-size: 14px; border: 1px solid var(--line-2); color: var(--muted); }
-  .check.ok .step b { background: var(--ok-bg); border-color: rgba(127, 214, 164, .5); color: var(--ok); }
-  .check.bad .step b { background: var(--bad-bg); border-color: rgba(255, 90, 95, .5); color: var(--bad); }
-  .check.todo { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255, 106, 51, .2), 0 10px 40px rgba(255, 106, 51, .12); }
-  .check.todo .step b { background: rgba(255, 106, 51, .2); border-color: var(--hot); color: #ffb596; }
-  .check .big { font-size: 34px; font-weight: 300; letter-spacing: 0; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
-  .check .big small { font-size: 15px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
-  .check .say { color: var(--muted); font-size: 14px; }
-  .check .foot { margin-top: auto; padding-top: 8px; font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .check .foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-  .check .foot a:hover { color: var(--ink); }
-  .decide { display: flex; gap: 8px; margin-top: 8px; }
-  .decide button { flex: 1; justify-content: center; padding: 10px 14px; font-size: 15px; }
+  /* ---- the three checks side by side: accuracy | speed | a person ---- */
+  .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .check { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 26px 32px 30px; min-height: 430px; box-shadow: 1px 0 0 var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .07), transparent 60%); } .check:last-child { box-shadow: none; }
+  .check .step { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 24px; letter-spacing: -.012em; } .check .step b { width: 30px; height: 30px; display: grid; place-items: center; font-weight: 400; font-size: 16px; border: 1px solid var(--line-2); color: var(--muted); }
+  .check.ok .step b { border-color: var(--ok); color: var(--ok); } .check.bad .step b { border-color: var(--bad); color: var(--bad); }
+  .check.todo { background: radial-gradient(110% 90% at 100% 100%, rgba(224, 70, 29, .6), transparent 78%); } .check.todo .step b { background: var(--orange); border-color: var(--orange); color: #1c0702; }
+  .check .big { font-size: clamp(58px, 6.4vw, 92px); letter-spacing: -.035em; line-height: .92; margin: 40px 0 0 -3px; white-space: nowrap; font-variant-numeric: tabular-nums; } .check .big small { display: block; font-size: 19px; line-height: 1.3; letter-spacing: 0; color: var(--rose); margin: 12px 0 0 3px; } .check .big.word { font-size: 46px; letter-spacing: -.02em; }
+  .check .foot { margin-top: auto; padding-top: 12px; } .check .say b { font-weight: 400; color: var(--ink); } .check .foot { display: flex; gap: 18px; flex-wrap: wrap; font-size: 16px; }
+  .check input, .check textarea { margin-top: 4px; } .decide { display: flex; } .decide button { flex: 1; justify-content: center; padding: 15px 14px; font-size: 19px; } .decide button + button { margin-left: -1px; }
 
-  /* ---- heat map card: map | selected case ---- */
-  .heatcard { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; padding: 18px 20px; }
-  .heatcard h2, .rounds h2 { margin: 0; font-size: 15px; font-weight: 400; }
-  .heatcard .say { color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
-  .heat { position: relative; overflow-x: auto; padding: 6px 6px 4px; }
-  .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 58px); gap: 4px; }
-  .heat-cols { margin-left: 140px; margin-bottom: 6px; }
-  .heat-cols div { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.25; }
-  .heat-cols div span { display: block; color: var(--faint); font-family: var(--mono); font-size: 9.5px; }
-  .heat-main { display: flex; gap: 8px; }
-  .heat-rows { width: 132px; flex: none; display: grid; grid-auto-rows: 34px; gap: 4px; }
-  .heat-rows div { font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-align: right; align-self: center;
-                   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .heat-body { position: relative; }
-  .heat-cells { grid-auto-rows: 34px; position: relative; z-index: 1; }
-  .cell { width: 58px; height: 34px; padding: 0; border-radius: 0; border: 1px solid rgba(242, 227, 224, .25);
-          cursor: pointer; display: grid; place-items: center; color: var(--paper); font-weight: 700; font-size: 15px; }
-  .cell:hover { border-color: var(--ink); }
-  .selbox { position: absolute; border: 1.5px dashed var(--ink); border-radius: 0; pointer-events: none;
-            z-index: 2; transition: all .18s ease; }
-  .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 140px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
-  .legend .scale { width: 150px; height: 6px; border-radius: 0;
-                   background: linear-gradient(90deg, #35150d, #7a2614, #c4502a, #ffb27a); }
-  .inspector { border-left: 1px solid var(--line); padding-left: 20px; }
-  .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0;
-                    border-bottom: 1px solid var(--line); }
-  .inspector .row span:last-child { font-family: var(--mono); color: var(--ink); text-align: right; }
-  .inspector .row span:first-child { color: var(--muted); }
-  .bar { margin: 12px 0 6px; }
-  .bar .top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
-  .bar .top b { color: var(--ink); font-weight: 400; font-family: var(--mono); }
-  .bar .track { height: 4px; background: rgba(242, 227, 224, .1); border-radius: 0; margin-top: 6px; overflow: hidden; }
-  .bar .track i { display: block; height: 100%; border-radius: 0; background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); }
+  /* ---- heat map: map | chosen test ---- */
+  .heatcard { display: grid; grid-template-columns: minmax(0, 1fr) 340px; border-bottom: 1px solid var(--line); } .heatcard > div { padding: 26px 32px 32px; }
+  .heat { position: relative; overflow-x: auto; padding: 6px 6px 4px; margin-top: 22px; }
+  .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 66px); gap: 3px; } .heat-cols { margin-left: 148px; margin-bottom: 8px; } .heat-cols div { font-size: 14px; color: var(--muted); text-align: center; line-height: 1.25; } .heat-cols div span { display: block; color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .heat-main { display: flex; gap: 12px; } .heat-rows { width: 136px; flex: none; display: grid; grid-auto-rows: 40px; gap: 3px; } .heat-rows div { font-size: 15px; color: var(--muted); text-align: right; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .heat-body { position: relative; } .heat-cells { grid-auto-rows: 40px; position: relative; z-index: 1; }
+  .cell { width: 66px; height: 40px; padding: 0; border: 1px solid rgba(242, 227, 224, .16); display: grid; place-items: center; color: var(--paper); font-weight: 700; font-size: 16px; } .cell:hover { border-color: var(--ink); }
+  .selbox { position: absolute; border: 1px solid var(--ink); pointer-events: none; z-index: 2; transition: all .35s var(--ease); }
+  .legend { display: flex; align-items: center; gap: 10px; margin: 16px 0 0 148px; font-size: 14px; color: var(--muted); flex-wrap: wrap; } .legend .scale { width: 150px; height: 6px; background: linear-gradient(90deg, #35150d, #7a2614, #c4502a, #ffb27a); }
+  .inspector { border-left: 1px solid var(--line); padding: 26px 32px 32px; background: rgba(12, 4, 3, .35); } .inspector .row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 10px 0; border-top: 1px solid var(--line); } .inspector .row span:last-child { font-family: var(--mono); font-size: 13px; text-align: right; } .inspector .row span:first-child { color: var(--muted); }
+  .bar { margin: 20px 0 22px; } .bar .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--muted); } .bar .top b { color: var(--ink); font-weight: 400; font-size: 34px; letter-spacing: -.02em; } .bar .track { height: 22px; margin-top: 10px; background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 5px); } .bar .track i { display: block; height: 100%; transition: width .5s var(--ease); background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); }
 
-  /* ---- how the kernel got here: one line of rounds ---- */
-  .rounds { margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; }
-  .rounds .path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
-  .rounds .step-r { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
-  .rounds .arrow { color: var(--faint); }
-  .empty { text-align: center; padding: 34px 20px; }
+  /* ---- how the kernel got here ---- */
+  .got { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; } .got .trip i { flex-basis: 170px; } .got .trip i small { display: block; color: var(--faint); font-size: 14px; }
 
   /* ---- other views ---- */
-  .view-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
-  .view-head h2 { margin: 0; font-size: 18px; font-weight: 300; }
-  .view-say { color: var(--muted); font-size: 14px; max-width: 900px; margin: 0 0 14px; }
-  .attempt-detail { margin-top: 12px; }
-  .usage { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .roundpick { display: flex; flex-wrap: wrap; }
-  .roundpick button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; }
-  .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-  .details-charts .card .minichart { max-width: 420px; margin: 10px auto 0; }
-  .code-edit { display: block; width: 100%; min-height: 460px; margin: 0; border-radius: 0 0 10px 10px; resize: vertical;
-               font-family: var(--mono); font-size: 14px; line-height: 1.65; tab-size: 4; white-space: pre;
-               background: var(--bg); color: var(--ink); padding: 12px 14px; }
+  .view-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 64px 32px 24px; border-bottom: 1px solid var(--line); } .view-head h2 { margin: 0; font-size: clamp(38px, 4.6vw, 64px); line-height: 1; letter-spacing: -.024em; }
+  .view-say { color: var(--muted); font-size: 17px; margin: 0; padding: 22px 32px; border-bottom: 1px solid var(--line); } ul.view-say { padding-left: 52px; } .card .view-say { padding: 22px 0; border: none; }
+  .attempt-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .attempt-title strong { font-weight: 400; font-size: 27px; letter-spacing: -.016em; margin-right: auto; } .usage { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+  .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .details-charts .card + .card { border-left: 1px solid var(--line); } .details-charts .minichart { max-width: 460px; margin: 18px auto 0; } .roofline svg { width: 100%; height: auto; display: block; }
+  .code-edit { display: block; min-height: 460px; margin: 0; font: 14px/1.7 var(--mono); tab-size: 4; white-space: pre; background: rgba(12, 4, 3, .6); border-width: 1px 0; padding: 18px 32px; } .editpad { padding: 0 32px 26px; }
 
-  @media (max-width: 1100px) {
-    .checks { grid-template-columns: minmax(0, 1fr); }
-    .heatcard { grid-template-columns: minmax(0, 1fr); }
-    .inspector { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
-    .details-charts { grid-template-columns: minmax(0, 1fr); }
-  }
+  @media (max-width: 1080px) { .checks, .heatcard, .details-charts { grid-template-columns: minmax(0, 1fr); } .check { min-height: 0; box-shadow: 0 1px 0 var(--line); } .inspector { border-left: none; border-top: 1px solid var(--line); } .details-charts .card + .card { border-left: none; } }
+  @media (max-width: 860px) { .check, .heatcard > div, .inspector, .view-head, .view-say, .editpad { padding-left: 20px; padding-right: 20px; } }
 </style>
 {% endblock %}
 
 {# ================================================================ header #}
 {% block head %}
-<div style="min-width:0">
-  <h1>Run #{{ run.id }} · {{ run.operator }} {{ status_pill(run.status) }}</h1>
+<div><span><span class="tag">Run #{{ run.id }} · {{ run.operator }}</span> {{ status_pill(run.status) }}</span><div>
+  <h1 class="show-h1">{{ display_name(run.operator) }}</h1>
   <div class="sub">Started <time data-ago datetime="{{ run.created_at }}">{{ run.created_at.replace("T", " ")[:16] }} UTC</time>
     · {{ run.dtypes|join(" + ") }} · {{ run.rounds|length }} round(s){% if run.attempts|length > run.rounds|length %}, {{ run.attempts|length }} kernels{% endif %}
     {%- if run.duration_s is not none %} · took {{ took(run.duration_s, run.budget_s) }}{% endif %}</div>
@@ -119,7 +73,7 @@
     {% elif run.status == "rejected" %}No round passed every check, so nothing was accepted.
     {% else %}The run stopped before finishing.{% endif %}
   </div>
-</div>
+</div></div>
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
@@ -145,8 +99,8 @@
 <section data-view="overview" aria-label="Summary">
 <div class="checks">
   {# ---- 1. accuracy #}
-  <div class="card check {{ 'ok' if accurate else ('bad' if gate_attempt or run.status not in ('queued', 'running') else '') }}">
-    <div class="step"><b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b>Accuracy: as accurate as {{ baseline }}?</div>
+  <div class="check {{ 'ok' if accurate else ('bad' if gate_attempt or run.status not in ('queued', 'running') else '') }}">
+    <div class="step">Accuracy<b>{{ "✓" if accurate else ("✕" if gate_attempt else "1") }}</b></div>
     {% if gate_attempt %}
       <div class="big">{{ n_cases - n_failed }}<small>of {{ n_cases }} hidden tests passed</small></div>
       <div class="say">{% if accurate %}Verified within tolerance on fresh random inputs, including extreme values, NaN and Inf{% if gate_attempt.gate.cases|selectattr("check", "equalto", "ulp")|list %}:
@@ -164,8 +118,8 @@
   {# Runs benchmarked before M13 have no "significant" key at all (undefined, not none). #}
   {% set legacy = bench and (bench.significant is not defined or bench.significant is none) %}
   {% set faster = bench and bench.speedup > 1 and not bench.suspicious and (legacy or bench.significant) %}
-  <div class="card check {{ 'ok' if faster else ('bad' if bench else '') }}">
-    <div class="step"><b>{{ "✓" if faster else ("✕" if bench else "2") }}</b>Speed: faster than {{ baseline }}?</div>
+  <div class="check {{ 'ok' if faster else ('bad' if bench else '') }}">
+    <div class="step">Speed<b>{{ "✓" if faster else ("✕" if bench else "2") }}</b></div>
     {% if bench %}
       <div class="big">{{ "%.2f"|format(bench.speedup) }}×<small>{{ "faster" if faster else ("not significant" if bench.speedup > 1 and not bench.suspicious else ("impossible" if bench.suspicious else "slower")) }}</small></div>
       {% if bench.speedup_ci95 %}<div class="say"><b>95% confidence: {{ "%.2f"|format(bench.speedup_ci95[0]) }}×–{{ "%.2f"|format(bench.speedup_ci95[1]) }}×</b>
@@ -183,10 +137,10 @@
 
   {# ---- 3. human review: the decision lives right here, not behind a tab #}
   {% set todo = run.status == "awaiting_review" and not static %}
-  <div class="card check {{ 'todo' if todo else ('ok' if run.status == 'approved' else ('bad' if run.status == 'rejected_by_reviewer' else '')) }}" id="review">
-    <div class="step"><b>{{ "✓" if run.status == "approved" else ("✕" if run.status == "rejected_by_reviewer" else "3") }}</b>Human review: accept it?</div>
+  <div class="check {{ 'todo' if todo else ('ok' if run.status == 'approved' else ('bad' if run.status == 'rejected_by_reviewer' else '')) }}" id="review">
+    <div class="step">Human review<b>{{ "✓" if run.status == "approved" else ("✕" if run.status == "rejected_by_reviewer" else "3") }}</b></div>
     {% if static %}
-      <div class="big" style="font-size: 22px">{{ run.status.replace("_", " ")|capitalize }}</div>
+      <div class="big word">{{ run.status.replace("_", " ")|capitalize }}</div>
       <div class="say">A person signs off in the local app. {% if can_edit %}You can still
         <a href="#edit" style="text-decoration:underline">open the kernel in the editor</a> here.{% endif %}</div>
     {% elif run.status == "awaiting_review" %}
@@ -215,7 +169,7 @@
       <span id="review-msg" class="badtxt" role="status" style="font-size: 14px"></span>
     {% elif run.reviews %}
       {% set r = run.reviews[-1] %}
-      <div class="big" style="font-size: 22px">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
+      <div class="big word">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
       <div class="say">{{ r.created_at.replace("T", " ")[:16] }} UTC{% if r.reviewer %} · {{ r.reviewer }}{% endif %}</div>
       {% if r.note %}<div style="margin-top:4px">“{{ r.note }}”</div>{% endif %}
       {% if run.status == "approved" %}
@@ -236,9 +190,9 @@
 
 {# ---- the heat map: every hidden test as one square #}
 {% if heat %}
-<div class="card heatcard">
+<h2 class="section-title">Hidden tests <em>round {{ gate_attempt.label }}</em></h2>
+<div class="heatcard">
   <div style="min-width:0">
-    <h2>Hidden tests · round {{ gate_attempt.label }}</h2>
     <div class="say">Each square is one test. Dark = the answer was far inside the allowed error; pale = close to the limit; red with “!” = failed.
       Click a square to see its numbers.</div>
     <div class="heat" style="--cols: {{ heat.cols|length }}">
@@ -264,10 +218,10 @@
   {% set c = heat.cells[heat.selected] %}
   <aside class="inspector" id="case-card" aria-live="polite">
     <div class="label">Selected test</div>
-    <div class="mono" id="cc-name" style="margin:8px 0 2px; font-size: 14px; word-break:break-all">{{ c.name }}</div>
+    <div id="cc-name" style="margin:4px 0; font-size:21px; line-height:1.15; letter-spacing:-.014em; overflow-wrap:anywhere">{{ c.name }}</div>
     <div id="cc-state">{{ state("ok", "Passed") if c.passed else state("bad", "Failed: " ~ c.reason) }}</div>
     <div class="bar"><div class="top"><span>Allowed error used</span><b id="cc-used">{{ c.used }}</b></div>
-      <div class="track"><i id="cc-usedbar" style="width:{{ (c.t * 100)|round(1) }}%"></i></div></div>
+      <div class="track"><i id="cc-usedbar"></i></div></div>
     <div class="row"><span>error vs exact (kernel vs {{ baseline }})</span><span id="cc-ulp">{{ c.ulp_text }}</span></div>
     <div class="row"><span>largest error</span><span id="cc-maxabs">{{ "%.2e"|format(c.max_abs) if c.max_abs is not none else "—" }}</span></div>
     <div class="row"><span>overall error (rel-L2)</span><span id="cc-rell2">{{ "%.2e"|format(c.rel_l2) if c.rel_l2 is not none else "—" }}</span></div>
@@ -275,8 +229,8 @@
   </aside>
 </div>
 {% elif run.status not in ("queued", "running") %}
-<div class="card empty" style="margin-top:12px">
-  <div style="font-size: 16px">No round got far enough to be tested</div>
+<div class="card none">
+  <div class="show-h3">No round got far enough to be tested</div>
   <p class="muted">Each round failed earlier: the code could not be read, was unsafe, or crashed.</p>
   <a class="btn" href="#attempts">See what went wrong</a>
 </div>
@@ -284,18 +238,11 @@
 
 {# ---- how it got here, in one line #}
 {% if run.attempts %}
-<div class="card rounds">
-  <h2>How it got here</h2>
-  <div class="path">
-    {% for r in run.rounds %}
-      <span class="step-r">{{ {"edit": "Edited by a person", "write": "Written", "repair": "Repaired", "speed": "Speed round"}[r.kind] }} {{ result_pill(r.result, true) }}
-        {%- if r.size > 1 %} <span class="faint">{{ r.accepted }} of {{ r.size }} accepted</span>{% endif %}</span>
-      {% if not loop.last %}<span class="arrow">→</span>{% endif %}
-    {% endfor %}
-  </div>
-  <span class="muted" style="font-size: 14px">{{ "{:,}".format(run.totals.prompt_tokens + run.totals.completion_tokens) }} tokens
-    · ${{ "%.4f"|format(run.totals.cost_usd) }}</span>
-  <a class="btn" href="#attempts">See each round</a>
+<h2 class="section-title">How it <em>got here</em></h2>
+<div class="card got"><span class="trip">
+    {% for r in run.rounds %}{% set good = r.result is none or r.result == "verified" %}<i class="{{ "ok" if good else ("warn" if r.result == "slower" else "bad") }}">{{ {"edit": "Edited by a person", "write": "Written", "repair": "Repaired", "speed": "Speed round"}[r.kind] }}<small>{{ "verified" if good else r.result }}{% if r.size > 1 %}, {{ r.accepted }} of {{ r.size }} accepted{% endif %}</small></i>{% endfor %}</span>
+  <span class="say">{{ "{:,}".format(run.totals.prompt_tokens + run.totals.completion_tokens) }} tokens · ${{ "%.4f"|format(run.totals.cost_usd) }}</span>
+  <a class="cta" href="#attempts">Each round</a>
 </div>
 {% endif %}
 </section>
@@ -303,9 +250,9 @@
 {# ================================================================ CODE #}
 {% if code_html %}
 <section data-view="code" id="code-view" aria-label="Code" hidden>
-  <div class="card">
+  <div class="card flush">
+    <div class="view-head"><h2>Before <em>and after</em></h2></div>
     <div class="editor-head">
-      <h2 style="margin:0 6px 0 0; font-size: 18px; font-weight:300">Code</h2>
       <div class="tabs" role="tablist">
         <button class="on" data-tab="side">Side by side</button>
         <button data-tab="diff">Changes</button>
@@ -328,10 +275,10 @@
           <textarea class="raw" hidden>{{ a.code }}</textarea>
         </div>
         {% endfor %}
-        <div class="cand-none muted" style="padding:14px" {% if selected_id in code_html %}hidden{% endif %}>This round produced no code.</div>
+        <div class="cand-none muted" style="padding:20px" {% if selected_id in code_html %}hidden{% endif %}>This round produced no code.</div>
       </div>
     </div>
-    <div data-pane="diff" hidden style="overflow-x:auto; border:1px solid var(--line); border-radius: 0">
+    <div data-pane="diff" hidden class="scroll">
       {% for a in run.attempts if a.id in diffs %}{% set against, table = diffs[a.id] %}
       <div class="cand-diff" data-attempt="{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
         <div class="pane-title"><span>round {{ a.label }} vs {{ against }}</span></div>{{ table|safe }}
@@ -341,24 +288,24 @@
     {% if can_edit %}
     {# Edit before approve: the reviewer's version is re-checked like model code before it can be approved. #}
     <div data-pane="edit" id="edit" hidden>
-      <p class="view-say" style="margin-top:0">Change the kernel, then press <strong>Check my edit</strong>. Your version goes
+      <p class="view-say" style="padding:22px 32px; max-width:none">Change the kernel, then press <strong>Check my edit</strong>. Your version goes
         through the same checks as Agnes's code: safety scan, sandbox, {{ n_cases or "all" }} <em>fresh</em> hidden tests and the
         benchmark. Only if it passes and is faster does it become the kernel you approve. If it fails, nothing changes
         and you see why.</p>
-      {% if static %}<div class="banner info" style="font-size: 14px">You can edit the kernel on this page.
+      {% if static %}<div class="banner info">You can edit the kernel on this page.
         <strong>Checking</strong> an edit runs your code in a sandbox, on fresh hidden inputs and in a benchmark,
         which a static web page can't do, so it happens in the local app (<a href="{{ repo_url }}#readme">setup</a>).</div>{% endif %}
-      <div class="pane-title" style="border:1px solid var(--line); border-bottom:none; border-radius: 0 0 0">
+      <div class="pane-title" style="padding:13px 32px; border-top:1px solid var(--line)">
         <span>Editing round {{ shown.label }} · {{ shown.model }}</span><span>Python · Numba</span></div>
       <textarea id="edit-code" class="code-edit" spellcheck="false" autocomplete="off" autocapitalize="off"
         aria-label="Kernel code to edit">{{ shown.code }}</textarea>
-      <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap">
+      <div class="editor-head" style="border:none">
         <button class="primary" id="edit-check">Check my edit</button>
         {% if static %}<button id="edit-copy">Copy my edit</button>{% endif %}
         <button id="edit-reset">Undo my changes</button>
-        <span id="edit-msg" class="muted" style="font-size: 14px"></span>
+        <span id="edit-msg" class="muted"></span>
       </div>
-      <pre class="err" id="edit-err" hidden></pre>
+      <div class="editpad"><pre class="err" id="edit-err" hidden></pre></div>
       <textarea id="edit-original" hidden>{{ shown.code }}</textarea>
     </div>
     {% endif %}
@@ -368,20 +315,18 @@
 
 {# ================================================================ ROUNDS #}
 <section data-view="attempts" aria-label="Rounds" hidden>
-  <div class="view-head"><h2>Rounds</h2></div>
+  <div class="view-head"><h2>Every round, <em>good and bad</em></h2></div>
   <p class="view-say">Round 0 is written by {{ run.attempts[0].model if run.attempts else "the writer model" }}; if
     none is accepted, the one that got furthest is sent back for repair (or to be made faster), up to 3 times.
     {% if run.attempts|length > run.rounds|length %}A, B, C are alternative kernels from the same round; the fastest accepted one is kept.{% endif %}
     Click a kernel to see its error and token use. ✓ passed · ✕ failed · – not reached.</p>
   {% for n in run.notes %}<div class="banner info">{{ n|scrub }}</div>{% endfor %}
-  <div class="card" style="overflow-x:auto">{{ graph }}</div>
+  <div class="card scroll">{{ graph }}</div>
 
   {% for a in run.attempts %}
   <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <strong style="font-weight:400; font-size: 15px">Round {{ a.label }} · {{ {"edit": "human edit", "write": "written", "repair": "repair", "speed": "speed round"}[a.kind] }}</strong>
-      <span class="mono muted">{{ a.model }}</span>
-      <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
+    <div class="attempt-title"><strong>Round {{ a.label }} · {{ {"edit": "human edit", "write": "written", "repair": "repair", "speed": "speed round"}[a.kind] }}</strong>
+      <span class="mono muted">{{ a.model }}</span>{{ result_pill(a.failure_type) }}
       {% if not a.failure_type and run.final_attempt_id and a.id != run.final_attempt_id %}<span class="chip">accepted, not the one kept</span>{% endif %}
       {% if a.finish_reason == "length" %}<span class="chip warn">cut off at token limit</span>{% endif %}
       {% if a.retries %}<span class="chip warn" title="HTTP 429/503 from Agnes: retried with bounded exponential backoff (R10)">
@@ -400,12 +345,12 @@
       {% if a.model != human_edit %}<span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>{% endif %}
       {% if a.code %}<a class="chip" href="#code">open code →</a>{% endif %}
     </div>
-    {% if a.memory %}<p class="muted" style="font-size: 14px; margin:8px 0 0">The prompt showed {{ a.memory|length }} similar past repair(s):
+    {% if a.memory %}<p class="say">The prompt showed {{ a.memory|length }} similar past repair(s):
       {% for m in a.memory %}{{ m.operator }} {{ m.failure_type }} ({{ m.outcome }}, similarity {{ "%.2f"|format(m.similarity) }}){{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
     {% if not a.code and a.response %}
     <details><summary>Model reply (no code could be extracted)</summary><pre>{{ a.response }}</pre></details>
     {% endif %}
-    {% if a.model == human_edit %}<p class="muted" style="font-size: 14px; margin:8px 0 0">{{ a.prompt[-1].content if a.prompt else "" }}</p>
+    {% if a.model == human_edit %}<p class="say">{{ a.prompt[-1].content if a.prompt else "" }}</p>
     {% else %}<details><summary>Prompt sent to the model</summary><pre>{{ a.prompt[-1].content if a.prompt else "" }}</pre></details>{% endif %}
   </article>
   {% endfor %}
@@ -415,7 +360,7 @@
 {% if gate_attempt or bench %}
 <section data-view="details" aria-label="Details" hidden>
   {% if gate_attempt %}
-  <div class="view-head" id="accuracy"><h2>Accuracy · round {{ gate_attempt.label }}</h2>
+  <div class="view-head" id="accuracy"><h2>Accuracy <em>round {{ gate_attempt.label }}</em></h2>
     {% if gate_attempt.gate.passed %}<span class="chip ok">verified within tolerance on all {{ n_cases }} tests</span>
     {% else %}<span class="chip bad">{{ n_failed }} of {{ n_cases }} tests failed</span>{% endif %}</div>
   <p class="view-say">Fresh random inputs every run, never shown to the model. NaN / ±Inf must land in the same places.
@@ -423,15 +368,15 @@
     is at most {{ ulp_k }}× {{ baseline }}'s own worst error: as accurate as {{ baseline }}, measured. Elsewhere every element must be within
     <span class="mono">atol + rtol·|ref|</span>. “Allowed error used” is 100% at the pass/fail line.
     This is a test suite, not a proof of equivalence.</p>
-  {% if coverage %}<ul class="view-say" style="margin-top:-4px">{% for line in coverage %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if coverage %}<ul class="view-say">{% for line in coverage %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
   {% if gate_attempt.gate.metamorphic %}
-  <div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">Properties that must hold</h2>
+  <h3 class="section-title">Properties that must hold</h3><div class="card flush scroll">
     <table><tbody>{% for name, ok in gate_attempt.gate.metamorphic.items() %}
       <tr><td class="mono">{{ name }}</td><td>{% if ok %}<span class="chip ok sm">held</span>{% else %}<span class="chip bad sm">broken</span>{% endif %}</td>
         <td class="muted">{{ gate_attempt.gate.metamorphic_notes.get(name, "") }}</td></tr>{% endfor %}
     </tbody></table></div>
   {% endif %}
-  <div class="card" style="overflow-x:auto"><table>
+  <div class="card flush scroll"><table>
     <thead><tr><th>test</th><th>result</th><th class="num">allowed error used</th><th class="num">ULP: kernel vs {{ baseline }}</th><th class="num">max-abs</th><th class="num">rel-L2</th>
       <th class="num">wrong elements</th><th>reason</th></tr></thead>
     <tbody>
@@ -450,9 +395,9 @@
   {% endif %}
 
   {% if bench %}
-  <div class="view-head" id="benchmark" style="margin-top:28px"><h2>Benchmark</h2>
+  <div class="view-head" id="benchmark"><h2>Benchmark</h2>
     <span class="chip {{ 'ok' if bench.speedup > 1 else 'bad' }}">{{ "%.2f"|format(bench.speedup) }}× (slowest dtype)</span></div>
-  <div class="card" style="overflow-x:auto"><table>
+  <div class="card flush scroll"><table>
     <thead><tr><th>dtype</th><th>shape</th><th class="num">{{ baseline }} ms, median (p10–p90)</th>
       <th class="num">kernel ms, median (p10–p90)</th><th class="num">speedup, {{ bench.threads }} thr</th>
       {% if single %}<th class="num">speedup, 1 thr</th>{% endif %}
@@ -476,7 +421,7 @@
     {% endfor %}
     </tbody>
   </table></div>
-  <p class="view-say" style="margin-top:12px; max-width:1000px">Same process and same input for both ·
+  <p class="view-say">Same process and same input for both ·
     {{ bench.threads }} threads for {{ baseline }} and the kernel ·
     {{ "pinned to fixed cores" if bench.pinned else "not pinned (core pinning is Linux-only)" }} ·
     {{ bench.warmup }} warm-up calls (excludes Numba compile) then {{ bench.repeats }} timed calls, interleaved ·
@@ -491,19 +436,19 @@
     Approval is decided on the {{ bench.threads }}-thread number.{% endif %}</p>
   {% endif %}
 
-  {% if roofline_svg %}<div class="card roofline-card" style="margin-bottom:14px"><div class="card-title"><span>Roofline</span>
-    <span class="muted" style="font-size: 12.5px">grey = {{ baseline }}, orange = this kernel · log-log</span></div>
+  {% if roofline_svg %}<div class="card roofline-card"><div class="card-title"><span>Roofline</span>
+    <span class="muted" style="font-size: 15px">grey = {{ baseline }}, orange = this kernel · log-log</span></div>
     <div class="roofline">{{ roofline_svg }}</div></div>{% endif %}
   <div class="details-charts">
     {% if bench %}<div class="card"><div class="card-title"><span>Timing spread</span>
-      <span class="muted" style="font-size: 12.5px"><span class="key"><i style="background:rgba(242, 227, 224, .3)"></i>{{ baseline }}</span>
+      <span class="muted" style="font-size: 15px"><span class="key"><i style="background:rgba(242, 227, 224, .3)"></i>{{ baseline }}</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>kernel</span> · median, p10–p90</span></div>{{ charts.bench }}</div>{% endif %}
     <div class="card"><div class="card-title"><span>Tokens by round</span>
-      <span class="muted" style="font-size: 12.5px"><span class="key"><i style="background:rgba(242, 227, 224, .22)"></i>prompt</span>
+      <span class="muted" style="font-size: 15px"><span class="key"><i style="background:rgba(242, 227, 224, .22)"></i>prompt</span>
       &nbsp;<span class="key"><i style="background:var(--ink)"></i>output</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>reasoning</span></span></div>{{ charts.tokens }}</div>
   </div>
-  <p class="faint mono" style="font-size: 12.5px; margin: 18px 2px 0">hidden-input seed={{ run.seed }} ·
+  <p class="faint mono pad" style="margin:0">hidden-input seed={{ run.seed }} ·
     {% for k, v in run.machine_info.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </section>
 {% endif %}
@@ -626,7 +571,7 @@ function selectCell(name) {
   set("cc-name", c.name);
   document.getElementById("cc-state").innerHTML = c.passed ? okIcon : badIcon(c.reason || "");
   set("cc-used", c.used);
-  document.getElementById("cc-usedbar").style.width = (c.t * 100).toFixed(1) + "%";
+  document.getElementById("cc-usedbar").style.width = (c.passed ? Math.min(100, parseFloat(c.used.replace(/[^0-9.]/g, "")) || 0) : 100) + "%";
   set("cc-ulp", c.ulp_text);
   set("cc-maxabs", sci(c.max_abs)); set("cc-rell2", sci(c.rel_l2));
   set("cc-tol", `rtol ${c.rtol} · atol ${c.atol}`);

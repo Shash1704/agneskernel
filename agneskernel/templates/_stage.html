@@ -1,0 +1,89 @@
+{# The background of every page: a film of combed strands (tools/render_film.py) fixed behind the content. On Home it
+   starts sharp and melts into ribbed glass as you scroll; the other pages start as glass, and never load the film.
+   Without WebGL, video or motion, the still picture stays. #}
+<div class="stage" id="stage" aria-hidden="true"{% if film is defined and film %} data-film="{{ asset_url }}film.mp4" style="background-image:url({{ asset_url }}film.webp)"{% else %} style="background-image:url({{ film_seed }})"{% endif %}><canvas></canvas></div>
+<script>{
+const box = document.getElementById("stage"), cv = box.firstElementChild, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const gl = cv.getContext("webgl", {antialias: false, alpha: false});
+const FS = `precision highp float; uniform sampler2D film, soft; uniform vec2 R, P; uniform float D, T, M, L;
+float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec2 cover(vec2 u) { float s = R.x / R.y / 1.6; return s > 1. ? vec2(u.x, (u.y - .5) / s + .5) : vec2((u.x - .5) * s + mix(.76, .5, s), u.y); }   // on a phone, keep the bright ridge in view
+vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a smooth (cubic) filter
+  vec2 z = vec2(48., 30.), p = u * z - .5, f = fract(p), i = p - f; f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  return texture2D(soft, (i + f + .5) / z).rgb; }
+void main() {
+  vec2 u = gl_FragCoord.xy / R; float x = gl_FragCoord.x / D;
+  float jag = h(floor(x / 2.)) * .5 + h(floor(x / 7.) + 9.) * .5;
+  float edge = M * 1.75 - .3 - jag * .34 * smoothstep(0., .25, M);          // strands let go one by one, from the bottom up
+  float melt = smoothstep(edge + .015, edge - .1, u.y), glass = smoothstep(edge - .02, edge - .42, u.y);
+  vec3 c = vec3(0.);
+  if (glass < 1.) {
+    vec2 v = cover(u + P * .006); v.y = mix(v.y, cover(vec2(u.x, edge)).y + (u.y - edge) * .12, melt);
+    c = texture2D(film, v).rgb * (1. - .35 * melt); }
+  float rib = fract(x / 13.) - .5;                                        // ribbed glass bends the light sideways
+  vec2 g = u + vec2(rib * .035, 0.) + .06 * vec2(sin(T * .16 + u.y * 2.6), cos(T * .13 + u.x * 2.1)) + P * .02;
+  vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.05, .012, .006); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));
+  c = mix(c, b, glass);
+  gl_FragColor = vec4(c + (h2(gl_FragCoord.xy + fract(T) * 61.) - .5) * .035, 1.); }`;
+const seed = new Image(); seed.src = "{{ film_seed }}";
+let U = null, tex = [], film = null, fresh = false, M = box.dataset.film ? 0 : 1, L = .8, px = 0, py = 0, mx = 0, my = 0, tiny = null, n = 0;
+const goal = {light: .8};
+function program() {
+  const pr = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }"], [gl.FRAGMENT_SHADER, FS]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  tex = ["film", "soft"].map((name, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([20, 5, 3]));
+    gl.uniform1i(gl.getUniformLocation(pr, name), i); return t; });
+  U = Object.fromEntries(["R", "P", "D", "T", "M", "L"].map((k) => [k, gl.getUniformLocation(pr, k)]));
+}
+function put(i, source) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source); }
+function blur(source) {
+  if (!tiny) { tiny = document.createElement("canvas"); tiny.width = 48; tiny.height = 30; }
+  const c = tiny.getContext("2d"); c.imageSmoothingQuality = "high"; c.filter = "blur(2px)"; c.drawImage(source, -3, -3, 54, 36); put(1, tiny); }
+function size() {
+  const d = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * d), ht = Math.round(cv.clientHeight * d);
+  if (cv.width !== w || cv.height !== ht) { cv.width = w; cv.height = ht; gl.viewport(0, 0, w, ht); } return d; }
+function light() {                     // the section in the middle of the screen sets how bright the glow is
+  for (const s of document.querySelectorAll("[data-light]")) { const r = s.getBoundingClientRect();
+    if (r.top < innerHeight * .6 && r.bottom > innerHeight * .4) return +s.dataset.light; } return .8; }
+let was = 0;
+function draw(now) {
+  const dt = Math.min(.05, (now - was) / 1000 || .016); was = now;
+  const m = box.dataset.film ? Math.min(1, scrollY / (innerHeight * 1.05)) : 1, k = calm ? 1 : 1 - Math.exp(-dt * 7);
+  if (n++ % 12 === 0) goal.light = light();
+  M += (m - M) * k; L += (goal.light - L) * (1 - Math.exp(-dt * 2.5)); px += (mx - px) * (1 - Math.exp(-dt * 3)); py += (my - py) * (1 - Math.exp(-dt * 3));
+  if (film) {
+    if (M > .995 && !film.paused) film.pause(); else if (M < .99 && film.paused) film.play().catch(() => {});
+    if (fresh) { fresh = false; put(0, film); if (n % 6 < 2) blur(film); } }
+  const d = size();
+  gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.P, px, py); gl.uniform1f(U.D, d); gl.uniform1f(U.T, calm ? 0 : now / 1000);
+  gl.uniform1f(U.M, M); gl.uniform1f(U.L, L); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!calm) requestAnimationFrame(draw);
+}
+function start() {
+  cv.style.opacity = 1; requestAnimationFrame(draw);
+  if (calm) addEventListener("scroll", () => requestAnimationFrame(draw), {passive: true});
+}
+const plain = () => addEventListener("scroll", () => (box.style.filter = `blur(${Math.min(28, scrollY / innerHeight * 34).toFixed(1)}px)`), {passive: true});   // no WebGL: blur the picture instead
+if (gl) program();
+if (!U && box.dataset.film) plain();
+if (U) {
+  addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - .5; my = .5 - e.clientY / innerHeight; }, {passive: true});
+  if (box.dataset.film) {
+    const still = new Image(); still.src = box.style.backgroundImage.slice(5, -2);
+    still.onload = () => { try { put(0, still); blur(still); } catch (e) { return plain(); } start();      // a page opened from disk may not read pictures
+      if (calm || innerWidth < 700 || navigator.connection?.saveData) return;
+      film = document.createElement("video"); Object.assign(film, {muted: true, loop: true, playsInline: true, src: box.dataset.film});
+      const next = () => { fresh = true; film.requestVideoFrameCallback ? film.requestVideoFrameCallback(next) : setTimeout(next, 33); };
+      film.addEventListener("playing", next, {once: true}); film.play().catch(() => {}); };
+  } else seed.decode().then(() => { blur(seed); start(); }).catch(() => {});
+}
+}</script>

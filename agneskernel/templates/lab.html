@@ -4,64 +4,52 @@
 {% block title %}Break it · AgnesKernel{% endblock %}
 {% block active %}lab{% endblock %}
 
+{% from "_macros.html" import iso, alarm %}
 {% block style %}
 <style>
-  .labtop { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
-  .labtop label { color: var(--muted); font-size: 15px; } .labtop select { font-size: 16px; padding: 10px 12px; margin-left: 8px; }
-  .board { margin-top: 32px; background: rgba(12, 4, 3, .4); }
-  .dmg { display: flex; border-bottom: 1px solid var(--line); min-height: 61px; }
-  .dmg button { flex: 1; border: none; border-left: 1px solid var(--line); padding: 18px 26px; font-weight: 500; font-size: 19px; letter-spacing: -.013em; color: var(--muted); transition: background .2s, color .2s; }
-  .dmg button:first-child { border-left: none; }
-  .dmg button:hover { background: var(--card); color: var(--ink); }
-  .dmg [aria-pressed=true] { background: var(--card-hi); color: var(--ink); box-shadow: inset 0 -2px 0 var(--orange); }
-  .lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .pane { display: flex; flex-direction: column; min-width: 0; }
-  .src { flex: 0 0 340px; overflow: auto; padding: 26px 0; font: 14px/1.8 var(--mono); color: #dcc4be; scrollbar-color: var(--line-2) transparent; }
-  .src span { display: block; padding: 0 26px; min-width: max-content; white-space: pre; min-height: 1.8em; }
-  .src .b { background: rgba(255, 70, 80, .22); color: #ffd6d2; } .src .g { background: rgba(134, 217, 168, .16); color: #c9f3d9; }
-  #code { flex: 0 0 340px; border: none; background: rgba(12, 4, 3, .6); padding: 26px; font: 14px/1.8 var(--mono); white-space: pre; overflow: auto; tab-size: 4; resize: none; }
-  .tools { display: flex; gap: 10px; padding: 12px 26px 20px; }
-  .res { padding: 24px 38px 28px; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--card); font-size: 17px; min-width: 0; transition: background .4s; }
-  .res.bad { background: linear-gradient(200deg, #a3121f, #4a0a10 75%); } .res.good { background: linear-gradient(200deg, #1d6a47, #0f2b1e 75%); }
-  .res .cube { width: 116px; height: 116px; margin: 0 0 14px -10px; flex: none; }
-  .res.bad .top { transform: translate(5px, -15px) rotate(9deg); fill: rgba(255, 120, 120, .6); }
-  .res.good .f { fill: rgba(134, 217, 168, .34); }
-  .res p { color: var(--ink); opacity: .85; margin: 14px 0 0; max-width: 36ch; overflow-wrap: anywhere; }
-  .res .show-h2 { font-size: 40px; }
-  .res .acts { margin-top: auto; padding-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .todo { list-style: none; padding: 0; margin: 18px 0 0; }
-  .todo li { display: grid; grid-template-columns: 26px 1fr auto; padding: 11px 0; color: var(--faint); border-top: 1px solid var(--line); transition: color .2s; }
-  .todo .now, .todo .done { color: var(--ink); }
-  .dot { width: 11px; height: 11px; border: 1px solid var(--faint); margin-top: 7px; }
-  .now .dot { border-color: var(--orange); background: var(--orange); animation: blink 1s steps(2, jump-none) infinite; }
-  .done .dot { border-color: var(--ok); background: var(--ok); } @keyframes blink { to { opacity: .25; } }
-  .det { margin-top: 18px; } .det > summary { font-size: 15px; }
-  .det dl { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 6px 20px; margin: 12px 0; font-size: 14px; }
-  .det dt { color: var(--muted); } .det dd { margin: 0; overflow-wrap: anywhere; }
-  @media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } .dmg { flex-wrap: wrap; } .dmg button { flex: 1 0 50%; padding: 16px 18px; font-size: 17px; margin-top: -1px; border-top: 1px solid var(--line); }
-    .res { padding: 24px 22px; min-height: 240px; order: -1; border-left: none; border-bottom: 1px solid var(--line); } .res .cube { width: 96px; height: 96px; margin-bottom: 12px; }
-    .src span { padding: 0 20px; } .src { flex-basis: 300px; } .det dl { grid-template-columns: minmax(0, 1fr); } }
+  .page > .head { min-height: 0; } .page > .head > div:first-child { min-height: 0; } .field select { font-size: 21px; padding: 13px 40px 13px 16px; }
+  .lab { display: grid; grid-template-columns: 232px minmax(0, 1fr) 372px; border-bottom: 1px solid var(--line); min-height: 520px; }
+  .dmg { display: flex; flex-direction: column; border-right: 1px solid var(--line); counter-reset: n; }
+  .dmg button { flex: 1; border: none; border-bottom: 1px solid var(--line); padding: 18px 20px 20px 32px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px; white-space: normal; text-align: left; font-size: 23px; line-height: 1.1; letter-spacing: -.014em; color: var(--muted); position: relative; counter-increment: n; }
+  .dmg button::before { content: counter(n, decimal-leading-zero); font-size: 14px; letter-spacing: 0; border: 1px solid var(--line-2); padding: 3px 6px 4px; line-height: 1; } .dmg button:last-child { border-bottom: none; }
+  .dmg button:hover { color: var(--ink); background: var(--card-2); } .dmg [aria-pressed=true] { color: var(--ink); background: linear-gradient(90deg, rgba(255, 106, 51, .34), transparent); box-shadow: inset 2px 0 0 var(--orange); }
+  .pane { display: flex; flex-direction: column; min-width: 0; background: rgba(12, 4, 3, .5); }
+  .src { flex: 1 1 0; min-height: 400px; overflow: auto; padding: 24px 0; font: 13.5px/1.8 var(--mono); color: #dcc4be; scrollbar-color: var(--line-2) transparent; }
+  .src span { display: block; padding: 0 26px; min-width: max-content; white-space: pre; min-height: 1.8em; } .src .b { background: rgba(255, 70, 80, .26); color: #ffd6d2; box-shadow: inset 2px 0 0 #ff5a4e; } .src .g { background: rgba(134, 217, 168, .16); color: #c9f3d9; box-shadow: inset 2px 0 0 var(--ok); }
+  #code { flex: 1 1 0; min-height: 400px; border: none; background: rgba(12, 4, 3, .5); padding: 24px 26px; font: 13.5px/1.8 var(--mono); white-space: pre; overflow: auto; tab-size: 4; resize: none; }
+  .tools { display: flex; border-top: 1px solid var(--line); } .tools button { border: none; border-right: 1px solid var(--line); padding: 16px 26px; font-size: 18px; } .tools button:hover { background: var(--card-hi); }
+  .res { position: relative; padding: 0 32px 30px; display: flex; flex-direction: column; border-left: 1px solid var(--line); min-width: 0; overflow: hidden; background: radial-gradient(90% 60% at 50% 22%, rgba(242, 227, 224, .16), transparent 80%); }
+  .res::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .7s; background: radial-gradient(120% 75% at 50% 18%, rgba(216, 32, 38, .85), rgba(110, 14, 20, .55) 55%, transparent); } .res.good::before { background: radial-gradient(120% 75% at 50% 18%, rgba(63, 155, 107, .8), rgba(23, 72, 48, .5) 55%, transparent); } .res.bad::before, .res.good::before { opacity: 1; } .res > * { position: relative; }
+  .res .art { width: calc(100% + 64px); margin: 0 -32px; flex: none; } .res .iso { transition: none; } .res .oops { opacity: 0; transition: opacity .4s; } .res.bad .oops { opacity: 1; }
+  .res.bad .iso .t { fill: url(#bT); transform: translate(10px, -26px) rotate(9deg); } .res.bad .iso .l { fill: url(#bL); } .res.bad .iso .r { fill: url(#bR); } .res.bad .iso path { stroke: #ffc4be; } .res.good .iso .t { fill: url(#oT); } .res.good .iso .l { fill: url(#oL); } .res.good .iso .r { fill: url(#oR); } .res.good .iso path { stroke: #c9f3d9; }
+  .res p { color: var(--ink); opacity: .88; margin: 12px 0 0; font-size: 18px; line-height: 1.4; max-width: 36ch; overflow-wrap: anywhere; } .res .show-h2 { font-size: 42px; margin-top: 4px; } .res .acts { margin-top: auto; padding-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .todo { list-style: none; padding: 0; margin: 16px 0 0; font-size: 18px; } .todo li { display: grid; grid-template-columns: 26px 1fr auto; padding: 12px 0; color: var(--faint); border-top: 1px solid var(--line); transition: color .2s; } .todo .now, .todo .done { color: var(--ink); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--faint); margin-top: 8px; } .now .dot { border-color: var(--orange); background: var(--orange); box-shadow: 0 0 14px var(--orange); animation: blink 1s steps(2, jump-none) infinite; } .done .dot { border-color: var(--ok); background: var(--ok); } @keyframes blink { to { opacity: .25; } }
+  .det { padding: 18px 32px; border-bottom: 1px solid var(--line); } .det dl { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 9px 20px; margin: 16px 0; font-size: 17px; } .det dt { color: var(--muted); } .det dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 1080px) { .lab { grid-template-columns: minmax(0, 1fr); } .res { order: 2; border-left: none; border-bottom: 1px solid var(--line); } .pane { order: 3; } .src, #code { flex-basis: auto; min-height: 0; height: 360px; } .dmg { flex-flow: row wrap; border-right: none; border-bottom: 1px solid var(--line); } .dmg button { flex: 1 0 50%; padding: 14px 20px 16px; font-size: 19px; border-right: 1px solid var(--line); } .res .art { max-height: 210px; } }
+  @media (max-width: 860px) { .res, .det { padding-left: 20px; padding-right: 20px; } .det dl { grid-template-columns: minmax(0, 1fr); } }
 </style>
 {% endblock %}
 
-{% block main %}
-<main class="wrap showpage">
-  <div class="labtop"><div><h1 class="show-h1">Break it. <em>We catch it.</em></h1>
-    <p class="show-lead">Damage good code and see what happens.</p></div>
-    <label>Kernel <select id="op">{% for op, k in kernels.items() if k.breaks or not static %}<option value="{{ op }}">{{ k.name }}</option>{% endfor %}</select></label></div>
-  <div class="board frame"><div class="dmg" id="dmg" role="group" aria-label="Ways to break it"></div>
+{% block head %}
+<div><h1 class="show-h1">Break it. <em>We catch it.</em></h1></div>
+<label class="field">Kernel <select id="op">{% for op, k in kernels.items() if k.breaks or not static %}<option value="{{ op }}">{{ k.name }}</option>{% endfor %}</select></label>
+{% endblock %}
+
+{% block content %}
   <div class="lab">
+    <div class="dmg" id="dmg" role="group" aria-label="Ways to break it"></div>
     <div class="pane"><div class="src" id="src" tabindex="0" aria-label="Code"></div>
       {% if not static %}<textarea id="code" aria-label="Edit the code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000" hidden></textarea>
       <div class="tools"><button id="edit" type="button">Edit</button><button class="primary" id="check" type="button" hidden>Check</button><button id="undo" type="button" hidden>Undo</button></div>{% endif %}
     </div>
-    <div class="res" id="res" role="status">{% include "_cube.html" %}<h2 class="show-h2" id="title"></h2><p id="say"></p><ol class="todo" id="todo" hidden></ol>
+    <div class="res" id="res" role="status"><svg class="art" viewBox="0 0 372 236" aria-hidden="true"><circle class="axis" cx="186" cy="128" r="84"/><circle class="dash" cx="186" cy="128" r="112" opacity=".5"/><path class="axis" d="M0 128H372M186 0V236"/>{{ iso(186, 128, 48) }}<g class="oops">{{ alarm(113, 86, 5) }}{{ alarm(262, 164, 5) }}{{ alarm(247, 70, 4) }}</g></svg>
+      <h2 class="show-h2" id="title"></h2><p id="say"></p><ol class="todo" id="todo" hidden></ol>
       <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button></div></div>
-  </div></div>
+  </div>
   <details class="det" id="det" hidden><summary>Details</summary><dl id="facts"></dl><pre class="err" id="tech"></pre></details>
-  {% if static %}<p class="fine">These are real checks, recorded on {{ recorded_on }} on {{ recorded_at }}. In the <a href="{{ repo_url }}#readme">app</a>, you can edit the code and AI writes the fix live.</p>
-  {% else %}<p class="fine">Nothing here is saved.</p>{% endif %}
-</main>
+  {% if static %}<p class="fine pad">These are real checks, recorded on {{ recorded_on }} on {{ recorded_at }}. In the <a href="{{ repo_url }}#readme">app</a>, you can edit the code and AI writes the fix live.</p>
+  {% else %}<p class="fine pad">Nothing here is saved.</p>{% endif %}
 {% endblock %}
 
 {% block scripts %}
@@ -75,7 +63,7 @@ function draw(text, marks = [], cls = "") {   // text only: code is never treate
   code = text;
   $("src").replaceChildren(...text.replace(/\n+$/, "").split("\n").map((line, i) => el("span", line, marks.includes(i + 1) ? cls : "")));
   const first = $("src").querySelector("." + (cls || "none"));
-  $("src").scrollTop = first ? first.offsetTop - $("src").offsetTop - 120 : 0;
+  $("src").scrollTo({top: first ? first.offsetTop - $("src").offsetTop - 150 : 0, behavior: "smooth"});
 }
 function press(i) { [...$("dmg").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i)); }
 function button(id, label, run) { $(id).hidden = !label; $(id).textContent = label || ""; $(id).onclick = run || null; }

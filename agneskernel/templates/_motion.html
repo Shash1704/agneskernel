@@ -1,0 +1,42 @@
+<script>{
+// Shared movement: eased wheel scrolling, things that arrive on screen, rows that light up, light under the pointer.
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, bar = document.getElementById("bar"), hero = document.querySelector(".hero");
+// ---- the wheel moves a target; the page glides after it. Boxes with their own scrollbar keep theirs.
+let goal = scrollY, at = goal, gliding = false, then = 0;
+const top = () => document.documentElement.scrollHeight - innerHeight;
+function glide(now) {
+  if (!gliding) return;
+  const dt = Math.min(.05, (now - then) / 1000); then = now;
+  at += (goal - at) * (1 - Math.exp(-dt * 8.5));
+  if (Math.abs(goal - at) < .5) { at = goal; gliding = false; }
+  scrollTo({top: at, behavior: "instant"}); if (gliding) requestAnimationFrame(glide);
+}
+function glideTo(y) { goal = Math.max(0, Math.min(top(), y)); if (!gliding) { gliding = true; at = scrollY; then = performance.now(); requestAnimationFrame(glide); } }
+const inner = (e) => { for (let n = e.target; n && n !== document.body; n = n.parentElement) {
+  const s = getComputedStyle(n), y = Math.abs(e.deltaY) > Math.abs(e.deltaX);
+  if (y && /auto|scroll/.test(s.overflowY) && n.scrollHeight > n.clientHeight + 1 && (e.deltaY < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return true;
+  if (!y && /auto|scroll/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 1) return true; } return false; };
+if (!calm) {
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey || e.defaultPrevented || !e.deltaY || inner(e)) return;
+    e.preventDefault(); glideTo((gliding ? goal : scrollY) + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1));
+  }, {passive: false});
+  for (const t of ["keydown", "pointerdown", "touchstart", "hashchange"]) addEventListener(t, () => (gliding = false), {passive: true});
+}
+if (calm) document.querySelectorAll("animateMotion").forEach((a) => a.parentElement.remove());
+// ---- arriving on screen
+const seen = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { x.target.classList.add("in"); x.target.dispatchEvent(new Event("arrive")); seen.unobserve(x.target); } }, {rootMargin: "0px 0px -8% 0px"});
+document.querySelectorAll("[data-in]").forEach((e) => seen.observe(e));
+// ---- on every scroll: the bar, and the row nearest the middle of the screen
+const spots = [...document.querySelectorAll(".rows.spot")]; let held = null;
+function look() {
+  if (hero) bar.classList.toggle("clear", scrollY < 40);
+  for (const g of spots) { if (g === held) continue; let best = null, far = 1e9;
+    for (const r of g.children) { const b = r.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - innerHeight * .52); if (b.height && d < far) { far = d; best = r; } }
+    for (const r of g.children) r.classList.toggle("on", r === best); }
+}
+for (const g of spots) { g.addEventListener("pointerover", (e) => { const r = [...g.children].find((c) => c.contains(e.target)); if (r) { held = g; for (const c of g.children) c.classList.toggle("on", c === r); } }); g.addEventListener("pointerleave", () => { held = null; look(); }); }
+addEventListener("scroll", look, {passive: true}); addEventListener("resize", look); look();
+// ---- light under the pointer
+document.querySelectorAll(".plate").forEach((p) => p.addEventListener("pointermove", (e) => { const b = p.getBoundingClientRect(); p.style.setProperty("--mx", e.clientX - b.left + "px"); p.style.setProperty("--my", e.clientY - b.top + "px"); }));
+}</script>

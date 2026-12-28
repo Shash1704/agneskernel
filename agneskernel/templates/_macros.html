@@ -19,7 +19,7 @@
   {%- endif -%}
 {%- endmacro %}
 
-{% macro ms(ns) -%}{{ "%.3f"|format(ns / 1e6) }}{%- endmacro %}
+{% macro ms(ns) -%}{{ "%0.3f"|format(ns / 1e6) }}{%- endmacro %}
 
 {% macro icon(name) -%}
   {%- if name == "layers" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
@@ -39,4 +39,48 @@
 {# A status line under a card title: ok | bad | warn | (neutral) #}
 {% macro state(kind, text) -%}
   <div class="state {{ kind }}">{{ icon({"ok": "check", "bad": "alert", "warn": "alert"}.get(kind, "info")) }}{{ text }}</div>
+{%- endmacro %}
+
+{# ---------- drawings: glass cubes (a cube is a piece of code), labels and warning dots ---------- #}
+{% macro paint() -%}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  {% for id, top, left, right in [("g", "#f2e3e0", "#c9aea7", "#8f746d"), ("h", "#ff9a6a", "#e2532a", "#8a2a12"), ("b", "#ff8a80", "#c9262c", "#6e0f16"), ("o", "#9fe8bd", "#3f9b6b", "#1d5a3b")] %}
+  <linearGradient id="{{ id }}T" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ top }}" stop-opacity=".62"/><stop offset="1" stop-color="{{ top }}" stop-opacity=".24"/></linearGradient>
+  <linearGradient id="{{ id }}L" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="{{ left }}" stop-opacity=".46"/><stop offset="1" stop-color="{{ left }}" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="{{ id }}R" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="{{ right }}" stop-opacity=".5"/><stop offset="1" stop-color="{{ right }}" stop-opacity=".14"/></linearGradient>{% endfor %}
+  <radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<style>{% for cls, id in [("", "g"), (".hot", "h"), (".bad", "b"), (".ok", "o")] %}.iso{{ cls }} .t { fill: url(#{{ id }}T); } .iso{{ cls }} .l { fill: url(#{{ id }}L); } .iso{{ cls }} .r { fill: url(#{{ id }}R); } {% endfor %}.iso .k { fill: rgba(24, 9, 6, .82); stroke: none; }</style>
+{%- endmacro %}
+
+{# x, y = the corner nearest to you; s = edge length; text sits on the right side, sub on the left side #}
+{% macro iso(x, y, s=48, text="", cls="", sub="") -%}
+{%- set w = (s * 0.866)|round(1) -%}{%- set h = s / 2 -%}
+<g class="iso {{ cls }}" transform="translate({{ x }} {{ y }})"><path class="k" d="M0 {{ -s }}L{{ w }} {{ -h }}V{{ h }}L0 {{ s }}L{{ -w }} {{ h }}V{{ -h }}Z"/><path class="t" d="M0 {{ -s }}L{{ w }} {{ -h }}L0 0L{{ -w }} {{ -h }}Z"/><path class="l" d="M{{ -w }} {{ -h }}L0 0V{{ s }}L{{ -w }} {{ h }}Z"/><path class="r" d="M{{ w }} {{ -h }}L0 0V{{ s }}L{{ w }} {{ h }}Z"/>
+{%- if text %}<text transform="matrix(.866 -.5 0 1 {{ (s * 0.1)|round(1) }} {{ (s * 0.38)|round(1) }})">{{ text }}</text>{% endif %}
+{%- if sub %}<text transform="matrix(.866 .5 0 1 {{ (-s * 0.76)|round(1) }} {{ (s * 0.42)|round(1) }})">{{ sub }}</text>{% endif %}</g>
+{%- endmacro %}
+
+{% macro plaque(x, y, text, w) -%}
+<g class="lbl" transform="translate({{ x }} {{ y }})"><rect width="{{ w }}" height="22"/><text x="{{ w / 2 }}" y="15.5" text-anchor="middle">{{ text }}</text></g>
+{%- endmacro %}
+
+{% macro alarm(x, y, r=6) -%}<circle class="halo" cx="{{ x }}" cy="{{ y }}" r="{{ r * 2.6 }}"/><circle class="pulse" cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/>{%- endmacro %}
+
+{# "•—01" #}
+{% macro mark(n) -%}<span class="mark" aria-hidden="true"><i></i><span class="tag">{{ "%02d"|format(n) if n is number else n }}</span></span>{%- endmacro %}
+
+{# One drawing per page, for the right side of its heading. They are pictures, not data. #}
+{% macro scene(name) -%}
+<svg class="art scene" viewBox="0 0 560 320" aria-hidden="true">
+{%- if name == "runs" %}<path class="axis" d="M0 160H560M300 -300V620"/><path class="wire" d="M40 300L520 23" opacity=".6"/><path class="dash" d="M225 193C270 250 330 280 392 262"/>
+  {{- iso(96, 268, 30, "", "dim") }}{{ iso(182, 218, 30) }}{{ iso(392, 262, 30, "", "bad") }}{{ alarm(300, 256, 4) }}{{ iso(268, 169, 30) }}{{ iso(354, 119, 30) }}{{ iso(440, 69, 34, "", "ok") }}
+{%- elif name == "board" %}<path class="axis" d="M0 236H560M330 -300V620"/>
+  {%- for x, y, n, cls in [(176, 196, 1, ""), (228, 226, 2, ""), (280, 196, 3, ""), (332, 226, 2, ""), (384, 196, 4, ""), (436, 226, 5, "hot")] %}{% for k in range(n) %}{{ iso(x, y - k * 30, 30, "", cls if k == n - 1 else "") }}{% endfor %}{% endfor %}
+{%- elif name == "redteam" %}<circle class="dash" cx="340" cy="170" r="112"/><circle class="hotline" cx="340" cy="170" r="150" opacity=".4"/><path class="axis" d="M0 170H560M340 -300V620"/>
+  {%- for x, y in [(196, 92), (470, 70), (506, 224), (232, 282), (334, 26)] %}<path class="wire" d="M{{ x }} {{ y }}L340 170" opacity=".55"/>{{ alarm(x, y, 4) }}{% endfor %}{{ iso(340, 170, 50) }}
+{%- elif name == "fleet" %}<path class="axis" d="M0 160H560M340 -300V620"/>
+  {%- for x, y in [(420, 60), (486, 206), (262, 272), (214, 78)] %}<path class="wire" d="M340 160L{{ x }} {{ y }}" opacity=".6"/><circle class="run" r="2.6"><animateMotion dur="{{ 2.4 + loop.index * 0.4 }}s" repeatCount="indefinite" path="M340 160L{{ x }} {{ y }}"/></circle>{{ iso(x, y, 27) }}{% endfor %}{{ iso(340, 160, 46, "", "hot") }}
+{%- else %}<circle class="hotline" cx="340" cy="172" r="70" opacity=".8"/><circle class="hotline" cx="340" cy="172" r="116" opacity=".5"/><circle class="dash" cx="340" cy="172" r="160" opacity=".6"/><path class="axis" d="M0 172H560M340 -300V620"/>{{ iso(340, 172, 44, "", "ok") }}{% endif %}
+</svg>
 {%- endmacro %}

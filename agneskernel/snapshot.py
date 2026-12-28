@@ -9,7 +9,7 @@ export files (which already have local paths scrubbed), and write plain HTML:
     out/runs/<id>/index.html   one dashboard per run
     out/board/index.html       the results board of the exported runs (calculator read-only)
     out/lab/index.html         "Break it" with recorded checks (only if results/lab.json is up to date)
-    out/assets/                the bundled font and its licence
+    out/assets/                the film behind the front page and its first picture
 
 GitHub Pages lets browsers keep a page for 10 minutes, so every internal link carries
 ?v=<build hash>: a rebuilt site always gets new URLs and is fetched fresh.
@@ -36,6 +36,7 @@ from agneskernel.server import (
 from agneskernel.store import Store, load_export
 
 REPO_URL = "https://github.com/Shash1704/agneskernel"
+ASSETS = ("film.mp4", "film.webp")
 
 
 def _machine_label(run: dict) -> str:
@@ -51,7 +52,7 @@ def build_version(exports: list[Path]) -> str:
     pkg = Path(__file__).parent
     h = hashlib.sha1()
     for f in [*map(Path, exports), *sorted((pkg / "templates").rglob("*.html")),
-              *sorted((pkg / "static").glob("*.css")),
+              *sorted(f for f in (pkg / "static").glob("*.*") if f.is_file()),
               *sorted(results_dir().glob("*.json")),
               *sorted(f for f in approved_dir().glob("*/*/*") if f.is_file()),
               *sorted(GOOD_DIR.glob("*.py")), pkg / "lab.py",
@@ -70,6 +71,10 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("")  # serve files as-is (no Jinja-like processing by Pages)
 
+    (out_dir / "assets").mkdir()
+    for name in ASSETS:
+        shutil.copyfile(Path(__file__).parent / "static" / name, out_dir / "assets" / name)
+
     written: list[Path] = []
     with closing(Store(":memory:")) as store:
         run_ids = [store.import_run(load_export(e)) for e in exports]
@@ -86,7 +91,7 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
         links = lambda up: {"home": f"{up}index.html{v}", "runs_url": f"{up}runs/{featured}/index.html{v}",
                             "run_url": f"{up}runs/{{}}/index.html{v}", "board_url": f"{up}board/index.html{v}",
                             "proof_url": f"{up}proof/index.html{v}", "evidence_url": f"{up}evidence/index.html{v}",
-                            "lab_url": f"{up}lab/index.html{v}" if lab else None}
+                            "lab_url": f"{up}lab/index.html{v}" if lab else None, "asset_url": f"{up}assets/"}
 
         ctx = {**front, **common, **links("")}
         written.append(_write(out_dir / "index.html", TEMPLATES.get_template("home.html").render(ctx)))

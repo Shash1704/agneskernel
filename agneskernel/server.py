@@ -34,6 +34,7 @@ import hmac
 import json
 import math
 import threading
+from base64 import b64encode
 from collections import defaultdict
 from collections.abc import Callable
 from contextlib import asynccontextmanager, closing, contextmanager
@@ -95,10 +96,13 @@ TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # Tracebacks contain temp-dir and home paths; shorten them so the screen stays readable.
 # Every error shown in a page also passes through redact (R9), even rows stored before it existed.
 TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
+# A 48-pixel copy of the film's first picture: the soft light behind every page except Home, which loads the film.
+_seed = (Path(__file__).parent / "static" / "film_seed.webp").read_bytes()
+FILM_SEED = "data:image/webp;base64," + b64encode(_seed).decode()
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
 TEMPLATES.env.globals.update(home="/", runs_url="/dashboard", run_url="/runs/{}/page", board_url="/board",
                              lab_url="/lab", proof_url="/proof", evidence_url="/evidence",
-                             static=False)
+                             asset_url="/static/", film_seed=FILM_SEED, static=False)
 TEMPLATES.env.globals.update(ui_extensions(), display_name=display_name)
 ACTIVE = {"queued", "running"}
 

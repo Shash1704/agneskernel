@@ -1,64 +1,193 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we know · AgnesKernel</title>
-<style>
 
+<title>How we know · AgnesKernel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a33' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("js");</script>
+<style>
+  
   @font-face { font-family: "Times UI"; font-weight: 400; src: local("Times New Roman"), local("TimesNewRomanPSMT"); size-adjust: 112%; }
   @font-face { font-family: "Times UI"; font-weight: 700; src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"); size-adjust: 112%; }
-:root{color-scheme:dark;--bg:#0c0403;--up:#1a0906;--line:#ffffff24;--ink:#f2e3e0;--soft:#d0ada5;--violet:#b5533c;--orange:#ff6a33;--pink:#f3c7bb;--paper:#f6e9e4;--pi:#1c0702;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-*{box-sizing:border-box;min-width:0}html{background:var(--bg);scroll-padding-top:20px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Times UI","Times New Roman",Times,serif;overflow-x:clip}
-.band{padding:clamp(48px,6.5vw,104px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
-h1,h2{font-weight:500;line-height:1;letter-spacing:-.019em;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,4.7vw,62px);max-width:17ch}h2{font-size:clamp(30px,4vw,52px);max-width:20ch}
-p{margin:0;max-width:62ch}.lead{margin-top:18px;font-size:17px;color:var(--soft)}
-a{color:inherit}button{font:inherit;font-weight:550;color:inherit;min-height:44px;padding:0 18px;border:1px solid #ffffff52;background:none;cursor:pointer;border-radius:0}button:hover{border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-nav{display:flex;flex-wrap:wrap;gap:0 26px;align-items:center;padding:18px max(5vw,16px);max-width:calc(1160px + 2*max(5vw,16px));margin:auto}
-nav b,nav .brand{font-weight:600;font-size:18px;margin-right:auto}nav a{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.top{padding:clamp(20px,4vw,52px) max(5vw,16px) clamp(36px,5vw,64px)}.top .lead{max-width:46ch;color:var(--ink)}
-.race{background:var(--up)}
-.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:30px 0 24px}
-.seg{display:flex}.seg button+button{margin-left:-1px}.seg button{border-radius:0}.seg button:first-child{border-radius:0}.seg button:last-child{border-radius:0}.seg button{color:var(--soft)}.seg [aria-pressed=true]{color:var(--ink);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange);position:relative}
-.go{margin-left:auto;background:var(--ink);color:var(--pi);border-color:var(--ink)}
-.lane{display:grid;grid-template-columns:200px minmax(0,1fr) 128px;gap:0 24px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
-.lane strong{display:block;font-size:18px;font-weight:550;line-height:1.25}.lane small{font-size:13.5px;color:var(--soft)}
-.trk{display:grid;gap:6px}.trk i{display:block;height:12px;width:100%;transform-origin:left}
-.base{background:radial-gradient(circle,#b08d85 1.6px,transparent 2px) 0 0/6px 6px}.kern{background:var(--orange)}.kern.lose{background:var(--pink)}
-.x{font-weight:420;font-size:36px;letter-spacing:0;line-height:1;text-align:right;font-variant-numeric:tabular-nums}.x small{display:block;font:400 13px/1.4 "Times UI","Times New Roman",Times,serif;letter-spacing:0;margin-top:5px}
-.note{font-size:15px;margin-top:22px;color:var(--soft);max-width:82ch}
-@keyframes run{from{transform:scaleX(0)}}
-.gates{display:grid;grid-template-columns:110px repeat(6,minmax(0,1fr)) minmax(210px,1.7fr);margin-top:36px;align-items:stretch}
-.gates>*{padding:0 4px}.hd{font-size:14px;color:var(--soft);padding-bottom:12px;text-align:center}
-.row{display:contents;cursor:pointer}.c{height:46px;display:grid;place-items:center;position:relative;border-left:1px solid #ffffff14}
-.c.on::before{content:"";position:absolute;inset:50% 0 auto;height:2px;margin-top:-1px;background:var(--l,var(--violet))}.c.end::before{right:50%}
-.c s{position:relative;width:20px;height:20px;border-radius:50%;background:var(--pink);color:var(--pi);text-decoration:none;font:700 14px/20px "Times UI","Times New Roman",Times,serif;text-align:center}
-.c s.win{background:var(--orange);width:32px;height:32px;line-height:32px;font-size:17px;box-shadow:0 0 0 7px #ff6a3338}.c s.near{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.lab{all:unset;box-sizing:border-box;cursor:pointer;font-size:15px;height:46px;display:flex;align-items:center;padding:0 4px}.lab:focus-visible{outline:2px solid var(--orange)}
-.why{font-size:14.5px;line-height:1.3;color:var(--soft);display:flex;align-items:center;padding-left:16px!important}
-.row:hover>*{background:#ffffff0a}.row.sel>*{background:#ffffff17}.sel .why{color:var(--ink)}
-.rnd{grid-column:1/-1;font-weight:600;padding:16px 4px 6px;border-top:1px solid var(--line)}
-.tell{border:1px solid var(--violet);border-radius:0;padding:20px 22px;margin-top:28px;min-height:108px}.tell b{font-size:19px;font-weight:550}.tell p{margin-top:6px;overflow-wrap:anywhere}.more{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;text-underline-offset:5px}
-.cert{background:#3f1209}.cert .lead{color:#ecc6bc}.two{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:40px;align-items:start}
-.tkt{background:var(--paper);color:var(--pi);padding:28px 24px 36px;font-size:15px;transform:rotate(-1.4deg);--z:10px;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}
-.tkt h3{margin:0;font-weight:600;font-size:25px}.tkt dl{margin:14px 0;border-block:1.5px dashed var(--pi);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.tkt dd{margin:0;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
-.sha{font:13px/1.5 var(--mono);overflow-wrap:anywhere;margin-top:4px}.sha mark{background:#ffb596;color:var(--pi)}
-.stamp{display:inline-block;margin-top:16px;border:3px solid;padding:3px 12px;font-weight:800;font-size:24px;color:#176640;transform:rotate(-3deg)}.stamp.no{color:#b92a12}
-textarea{width:100%;height:400px;font:13.5px/1.6 var(--mono);color:var(--ink);background:var(--bg);border:1px solid #ffffff3d;border-radius:0;padding:18px;resize:vertical;white-space:pre;overflow:auto;tab-size:4}
-label.t{font:14px var(--mono);overflow-wrap:anywhere;display:block;margin-bottom:10px}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acts button:first-child{background:var(--orange);color:var(--pi);border-color:var(--orange)}
-.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 20px;margin-top:56px}.six div{border-top:1px solid #ffffff5c;padding-top:12px;font-size:14px;line-height:1.5;color:#ecc6bc}.six b{font-size:17px;font-weight:550;display:block;color:var(--ink)}.six span{font-family:var(--mono);font-size:13px}
-.mut{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:clamp(3px,.6vw,8px);margin:40px 0 34px}.mut i{aspect-ratio:1;background:var(--violet);border-radius:50%}.mut .t{background:var(--pink)}.mut .o{background:var(--orange)}.mut .s{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
-.key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 28px}.key div{border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--soft)}.key b{display:block;color:var(--ink);font-weight:420;letter-spacing:0;font-size:46px;line-height:1.15}
-footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}footer .band{padding-block:28px}footer p{max-width:100ch}footer .site-footnote{margin:10px 0 0;padding:0;font-size:13px;max-width:none}
-@media(max-width:860px){.lane{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}.trk{grid-column:1/-1;grid-row:2}.go{margin-left:0}
-.gates{grid-template-columns:44px repeat(6,minmax(0,1fr))}.hd{font-size:13px;writing-mode:vertical-rl;justify-self:center;text-align:left;height:98px;transform:rotate(180deg);padding:0}.hd.w,.why{display:none}.lab{font-size:14px}.lab u{display:none}
-.six{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.tkt{max-width:400px}.mut{grid-template-columns:repeat(28,minmax(0,1fr))}.key{grid-template-columns:1fr 1fr}textarea{height:300px}}
-@media(max-width:600px){.six{grid-template-columns:1fr 1fr}nav b{width:auto}nav{gap:0 18px}nav a{font-size:15px}nav .open{order:1}nav::before{content:"";order:2;flex-basis:100%}nav .jump{order:3}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+  /* ---------- colours: black to deep rust, warm white ink. Orange = our kernel, a win, or the thing to press.
+     Rose = the second voice in headlines. Green and red only ever mean passed and failed. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0403; --paper: #0c0403; --solid: #1d0b07; --card: rgba(242, 227, 224, .055); --card-hi: rgba(242, 227, 224, .11); --card-2: rgba(242, 227, 224, .04);
+    --line: rgba(242, 227, 224, .15); --line-2: rgba(242, 227, 224, .34); --ink: #f2e3e0; --muted: #d3b3ab; --faint: #b8958d; --rose: #c98b7d;
+    --violet: #b5533c; --orange: #ff6a33; --hot: #ff6a33; --pink: #f3c7bb; --red: #ff5a5f; --amber: #f0c05a;
+    --ok: #86d9a8; --ok-bg: rgba(134, 217, 168, .12); --bad: #ff9a94; --bad-bg: rgba(255, 70, 80, .14); --warn: #f0c05a; --warn-bg: rgba(240, 192, 90, .12);
+    --sans: "Times UI", "Times New Roman", Times, serif; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .75, .15, 1); --bar: 72px;
+    --dots: radial-gradient(rgba(242, 227, 224, .085) .7px, transparent 1px) 0 0 / 8px 8px;
+  }
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+  .topbar { view-transition-name: bar; }
+
+  /* ---------- base ---------- */
+  * { box-sizing: border-box; }
+  main { overflow-x: clip; } html { background: var(--bg); scroll-padding-top: calc(var(--bar) + 1px); }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 17px/1.45 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; text-decoration: none; } p a, .say a, .fine a, .foot a, td a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+  p a:hover, .say a:hover, .fine a:hover, .foot a:hover, td a:hover { text-decoration-color: currentColor; }
+  h1, h2, h3 { font-weight: 400; text-wrap: balance; } em { font-style: normal; color: var(--rose); }
+  [hidden] { display: none !important; }  /* class display rules must not override hidden */
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+  .stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #1a0705 center / cover no-repeat; }
+  .stage canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
+  .muted { color: var(--muted); } .faint { color: var(--faint); } .good { color: var(--ok); } .badtxt { color: var(--bad); } .warntxt { color: var(--warn); }
+  .mono, code { font-family: var(--mono); font-size: .84em; } .say { color: var(--muted); font-size: 16px; }
+
+  /* ---------- the bar at the top ---------- */
+  .topbar { position: fixed; inset: 0 0 auto; z-index: 20; border-bottom: 1px solid var(--line); background: rgba(16, 6, 4, .55);
+            backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); transition: background .4s, border-color .4s; }
+  .topbar.clear { background: none; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .barin { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: var(--bar); padding: 0 28px; }
+  .brand { font-size: 22px; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 10px; justify-self: start; }
+  .brand svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; transition: transform .7s var(--ease); } .brand:hover svg { transform: rotate(60deg); }
+  .mainnav { display: flex; gap: 4px; font-size: 18px; } .mainnav a { position: relative; padding: 10px 12px; color: var(--muted); transition: color .25s; }
+  .mainnav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+  .mainnav a:hover, .mainnav a[aria-current] { color: var(--ink); } .mainnav a[aria-current]::after { transform: none; }
+  .cta, .btn.newrun { font: 19px/1.3 var(--sans); color: var(--ink); background: none; border: none; padding: 5px 0; display: inline-flex; align-items: center; gap: 22px; cursor: pointer;
+         background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease); }
+  .cta::after, .newrun::after, .big-btn.go::after { content: ""; width: 11px; height: 11px; flex: none; background: currentColor; clip-path: polygon(18% 0, 100% 0, 100% 82%, 88% 82%, 88% 20%, 9% 100%, 0 91%, 80% 12%, 18% 12%); transition: transform .45s var(--ease); }
+  .cta:hover::after, .newrun:hover::after, .big-btn.go:hover::after { transform: translate(4px, -4px); } .btn.newrun { justify-self: end; }
+  .big-btn { display: inline-flex; align-items: center; gap: 30px; background: var(--orange); color: #1c0702; font: 700 19px/1.3 var(--sans); padding: 17px 24px; border: 1px solid var(--orange); cursor: pointer; transition: background .25s, transform .25s var(--ease), color .25s; }
+  .big-btn:hover { background: #ff8a5c; } .big-btn:active { transform: scale(.98); }
+  .big-btn.two { background: none; color: var(--ink); font-weight: 400; border-color: var(--line-2); } .big-btn.two:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- layout: one column between two thin lines, sections split by lines that fade out at the ends ---------- */
+  .sec, .page { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 0 1px; background: var(--dots); }
+  .page { padding-top: var(--bar); min-height: calc(100vh - 200px); }
+  .rule, .sec + .sec::before { content: ""; display: block; height: 1px; margin: 0 -90px; background: linear-gradient(90deg, transparent, var(--line-2) 90px, var(--line-2) calc(100% - 90px), transparent); }
+  .head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; padding: 44px 32px 40px; min-height: 300px; border-bottom: 1px solid var(--line); }
+  .head > div:first-child { min-height: 216px; display: flex; flex-direction: column; justify-content: space-between; gap: 56px; min-width: 0; align-items: flex-start; }
+  .head h1, .head h2 { margin: 0; } .head p { margin: 16px 0 0; }
+  .head:empty { display: none; } .head > * { position: relative; } .head .scene { position: absolute; right: 0; top: 0; width: 560px; height: 100%; clip-path: inset(0); } .head:has(.scene) > div:first-child { max-width: 660px; }
+  .head.mid { justify-content: center; text-align: center; padding: 130px 32px 110px; border: none; } .head.mid > div:first-child { align-items: center; min-height: 0; gap: 34px; }
+  .corner::before, .corner::after { content: ""; position: absolute; inset: -1px; pointer-events: none; --c: var(--ink); z-index: 1;   /* four bright corner marks */
+    background: linear-gradient(var(--c), var(--c)) 0 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 7px, linear-gradient(var(--c), var(--c)) 100% 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 7px; background-repeat: no-repeat; }
+  .corner::after { transform: scaleY(-1); }
+  .show-h1 { margin: 0; font-size: clamp(46px, 6.1vw, 88px); line-height: .98; letter-spacing: -.028em; }
+  .show-h2 { margin: 0; font-size: clamp(38px, 4.6vw, 64px); line-height: 1; letter-spacing: -.024em; }
+  .show-h3 { margin: 0; font-size: clamp(27px, 2.7vw, 36px); line-height: 1.06; letter-spacing: -.016em; }
+  .show-lead { color: var(--muted); font-size: 20px; line-height: 1.4; max-width: 46ch; }
+  .fine { color: var(--muted); font-size: 16px; margin: 0; max-width: 84ch; } .pad { padding: 24px 32px; }
+  .tag { display: inline-block; border: 1px solid var(--line-2); padding: 3px 7px 4px; font-size: 14px; line-height: 1.1; color: var(--ink); background: rgba(12, 4, 3, .25); white-space: nowrap; }
+  .mark { display: inline-flex; align-items: center; } .mark i { width: 20px; height: 1px; background: linear-gradient(90deg, var(--line-2), var(--ink)); position: relative; } .mark i::before { content: ""; position: absolute; left: 0; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+
+  /* a pane of smoked glass; a soft light follows the pointer */
+  .plate { position: relative; border: 1px solid var(--line); background: radial-gradient(420px circle at var(--mx, 78%) var(--my, 110%), rgba(242, 227, 224, .13), transparent 70%), rgba(242, 227, 224, .05); }
+  .plate.deep { background-color: rgba(12, 4, 3, .42); }
+
+  /* rows that light up one at a time */
+  .rows > * { position: relative; transition: opacity .5s, background .5s; border-bottom: 1px solid var(--line); } .rows > *:last-child { border-bottom: none; }
+  .js .rows.spot > *:not(.on) { opacity: .5; } .rows.spot > .on, .rows > a:hover { background: radial-gradient(70% 160% at 60% 120%, rgba(242, 227, 224, .2), transparent), rgba(242, 227, 224, .06); }
+  .rows > .on::before, .rows > .on::after { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 8px; pointer-events: none;
+    background: linear-gradient(var(--ink), var(--ink)) 0 0 / 11px 1px, linear-gradient(var(--ink), var(--ink)) 0 0 / 1px 7px, linear-gradient(var(--ink), var(--ink)) 100% 0 / 11px 1px, linear-gradient(var(--ink), var(--ink)) 100% 0 / 1px 7px; background-repeat: no-repeat; }
+  .rows > .on::after { top: auto; bottom: -1px; transform: scaleY(-1); }
+
+  /* numbers side by side in one strip */
+  .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-bottom: 1px solid var(--line); }
+  .strip > div { padding: 26px 32px 30px; min-height: 230px; display: flex; flex-direction: column; box-shadow: 1px 0 0 var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .07), transparent 60%); }
+  .strip .what { color: var(--ink); font-size: 18px; } .strip .say { margin-top: 12px; } .strip .metric { margin-top: auto; padding-top: 34px; }
+  .metric { font-size: clamp(46px, 4.7vw, 66px); line-height: .95; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; } .metric small { font-size: .42em; letter-spacing: -.01em; color: var(--rose); }
+
+  /* numbered rows: a tag, then a title and a line of text */
+  .list > div { display: grid; grid-template-columns: 286px minmax(0, 1fr); min-height: 178px; } .list > div > * { padding: 26px 32px; } .list > div > div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
+  .list p { margin: 0; color: var(--muted); font-size: 19px; max-width: 62ch; }
+
+  /* cubes, links and pulses: the drawings */
+  .art { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
+  .art .axis { stroke: rgba(242, 227, 224, .28); fill: none; } .art .dash { stroke: rgba(242, 227, 224, .75); stroke-dasharray: 5 5; fill: none; } .art .wire { stroke: rgba(242, 227, 224, .75); fill: none; } .art .hotline { stroke: var(--orange); fill: none; }
+  .iso path { stroke: rgba(242, 227, 224, .85); stroke-width: .9; stroke-linejoin: round; transition: fill .5s, transform .6s var(--ease); } .iso text { fill: var(--ink); font-size: 13px; }
+  .iso.hot path { stroke: #ff8a5c; } .iso.bad path { stroke: #ff7a72; } .iso.bad text { fill: #ffd0cb; } .iso.ok path { stroke: #a5e8c0; } .iso.dim { opacity: .38; }
+  .art .lbl rect { fill: #1b0b07; stroke: rgba(242, 227, 224, .6); stroke-width: .8; } .art .lbl text { fill: var(--ink); font-size: 14px; }
+  .art .run { fill: #fff; } .art .pulse { fill: #ff3b2e; } .art .halo { fill: rgba(255, 59, 46, .28); transform-box: fill-box; transform-origin: center; animation: halo 2.4s ease-out infinite; } @keyframes halo { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+
+  /* arriving on screen */
+  .js [data-in] { opacity: 0; transform: translateY(26px); filter: blur(7px); transition: opacity 1s var(--ease), transform 1.1s var(--ease), filter .9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+  .js [data-in].in { opacity: 1; transform: none; filter: none; }
+
+  /* ---------- tabs of one page, and its heading ---------- */
+  .navtabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .navtabs a { padding: 17px 24px 18px; color: var(--muted); font-size: 17px; white-space: nowrap; border-right: 1px solid var(--line); transition: color .25s, background .25s; } .navtabs a:hover { color: var(--ink); }
+  .navtabs a.on { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); }
+  .on-runs .page > .head { display: none; }   /* the list of runs is not about the run in the heading */
+  .sub { color: var(--muted); font-size: 18px; margin-top: 16px; max-width: 74ch; }
+  .head-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .next { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 18px; } .next .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 106, 51, .2); flex: none; }
+  .section-title { font-size: clamp(27px, 2.7vw, 36px); line-height: 1.06; letter-spacing: -.016em; margin: 0; padding: 72px 32px 26px; border-bottom: 1px solid var(--line); }
+
+  /* ---------- boxes, chips, tables, forms ---------- */
+  .card { position: relative; padding: 26px 32px; border-bottom: 1px solid var(--line); background: linear-gradient(200deg, rgba(242, 227, 224, .06), transparent 70%); }
+  .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 18px; } .label { font-size: 15px; color: var(--muted); }
+  .state { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; color: var(--muted); margin: 10px 0 2px; } .state svg { width: 15px; height: 15px; }
+  .state.ok svg { color: var(--ok); } .state.bad svg { color: var(--bad); } .state.warn svg { color: var(--warn); }
+  .banner { padding: 15px 32px; font-size: 16px; border-bottom: 1px solid var(--line); color: var(--muted); } .banner.bad { background: var(--bad-bg); color: var(--bad); } .banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 15px; line-height: 1.15; color: var(--ink); border: 1px solid var(--line-2); white-space: nowrap; }
+  .chip.ok { color: var(--ok); border-color: rgba(134, 217, 168, .45); } .chip.bad { color: var(--bad); border-color: rgba(255, 122, 114, .5); } .chip.warn { color: var(--warn); border-color: rgba(240, 192, 90, .5); } .chip.muted { color: var(--muted); } .chip.sm { font-size: 14px; padding: 2px 7px 3px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 15px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; } th { font-size: 15px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  th:first-child, td:first-child { padding-left: 32px; } th:last-child, td:last-child { padding-right: 32px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr { transition: background .3s; } tbody tr:hover td { background: rgba(242, 227, 224, .05); }
+  .card.flush { padding: 0; }
+  button, .btn { font: inherit; font-size: 17px; padding: 10px 18px; border: 1px solid var(--line-2); background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: background .25s, color .25s, border-color .25s; }
+  button:hover, .btn:hover { border-color: var(--ink); } button:disabled { opacity: .45; cursor: default; }
+  button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); } button.approve { background: var(--orange); color: #1c0702; border-color: var(--orange); font-weight: 700; } button.reject { color: var(--bad); border-color: rgba(255, 122, 114, .6); }
+  select, textarea, input { font: inherit; font-size: 17px; padding: 10px 12px; color: var(--ink); background: rgba(12, 4, 3, .5); border: 1px solid var(--line-2); border-radius: 0; } textarea { width: 100%; resize: vertical; } select option { background: var(--solid); }
+  select { appearance: none; padding-right: 34px; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 18px) 55% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 13px) 55% / 5px 5px no-repeat, rgba(12, 4, 3, .5); }
+  .field { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+  input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: none; cursor: grab;   /* a ruler */
+    background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 2.5%) 0 100% / 100% 14px no-repeat, linear-gradient(var(--line-2), var(--line-2)) 0 100% / 100% 1px no-repeat; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 44px; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 106, 51, .16), 0 0 26px 4px rgba(255, 106, 51, .6); } input[type=range]::-moz-range-thumb { width: 3px; height: 44px; border: none; border-radius: 0; background: var(--orange); }
+  pre { background: rgba(12, 4, 3, .5); border: 1px solid var(--line); padding: 16px 18px; margin: 10px 0; overflow-x: auto; font: 14px/1.6 var(--mono); white-space: pre-wrap; } pre.err { max-height: 260px; overflow-y: auto; }
+  details > summary { cursor: pointer; color: var(--muted); font-size: 17px; margin: 8px 0 4px; } details > summary:hover { color: var(--ink); }
+
+  /* ---------- small charts (SVG from ui.py) ---------- */
+  svg rect { rx: 0; }
+  .minichart { width: 100%; height: auto; display: block; font-family: var(--sans); } .minichart .grid { stroke: rgba(242, 227, 224, .05); } .minichart .line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+  .minichart circle.ok { fill: var(--ink); } .minichart circle.bad { fill: var(--paper); stroke: var(--red); stroke-width: 1.6; } .minichart .lbl { fill: var(--muted); font-size: 11px; } .minichart .ax { fill: var(--faint); font-size: 11px; }
+  .minichart .base { fill: rgba(242, 227, 224, .3); } .minichart .cand, .minichart .reason { fill: var(--hot); } .minichart .whisker { stroke: var(--ink); stroke-width: 1.2; opacity: .8; } .minichart .prompt { fill: rgba(242, 227, 224, .22); } .minichart .out { fill: var(--ink); }
+  .key { display: inline-flex; align-items: center; gap: 6px; } .key i { width: 9px; height: 9px; display: inline-block; }
+
+  /* ---------- code ---------- */
+  .editor-head { display: flex; align-items: center; gap: 12px; padding: 20px 32px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .tabs, .roundpick { display: flex; flex-wrap: wrap; } .tabs button, .roundpick button { color: var(--muted); margin-left: -1px; } .tabs button.on, .roundpick button.on { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); }
+  .editor-grid { display: grid; grid-template-columns: 1fr 1fr; background: rgba(12, 4, 3, .5); } .editor-grid > div { min-width: 0; overflow-x: auto; } .editor-grid > div + div { border-left: 1px solid var(--line); }
+  .pane-title { font-size: 15px; color: var(--muted); padding: 13px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .code { font: 14px/1.7 var(--mono); padding: 14px 0; } .code .ln { display: flex; white-space: pre; } .code .no { width: 48px; flex: none; text-align: right; padding-right: 18px; color: var(--faint); opacity: .7; user-select: none; } .code .src { padding-right: 20px; }
+  .tk-keyword, .tk-decorator { color: #ff9a70; } .tk-string { color: #e0c2a0; } .tk-number { color: #ffd0a8; } .tk-comment { color: #a98a83; font-style: italic; } .tk-module { color: #f3c7bb; }
+  table.diff { font: 14px/1.6 var(--mono); background: rgba(12, 4, 3, .5); } table.diff td, table.diff th { border: none; padding: 1px 8px; white-space: pre-wrap; } table.diff th { color: var(--muted); padding: 8px; } table.diff td.diff_header { color: var(--faint); text-align: right; } table.diff td.diff_next { display: none; }
+  .diff_add { background: rgba(127, 214, 164, .14); } .diff_chg { background: rgba(240, 192, 90, .18); } .diff_sub { background: rgba(255, 106, 85, .14); }
+
+  /* ---------- the flow of a run (SVG from ui.pipeline_graph) ---------- */
+  .graph { display: block; font-family: var(--sans); width: 100%; height: auto; } .graph .node rect { fill: rgba(20, 8, 6, .55); stroke: var(--line-2); } .graph .node .t1 { fill: var(--ink); font-size: 15px; } .graph .node .t2 { fill: var(--muted); font-size: 13px; } .graph .node .mark { font-size: 15px; font-weight: 700; }
+  .graph .attempt { cursor: pointer; } .graph .attempt:hover rect { stroke: var(--ink); } .graph .attempt.selected rect { fill: rgba(255, 106, 51, .18); stroke: var(--hot); }
+  .graph .stage.pass .mark { fill: var(--ok); } .graph .stage.fail rect { stroke: var(--red); fill: rgba(255, 106, 85, .1); } .graph .stage.fail .mark, .graph .stage.fail .t2 { fill: var(--bad); } .graph .stage.skip { opacity: .35; } .graph .stage.skip .mark { fill: var(--faint); }
+  .graph .stage.review.pending rect { stroke-dasharray: 4 3; stroke: rgba(242, 227, 224, .7); } .graph .stage.review.pass rect { stroke: var(--ok); } .graph .stage.review.fail rect { stroke: var(--bad); }
+  .graph .edge { stroke: rgba(242, 227, 224, .5); stroke-width: 1.2; fill: none; } .graph .edge.dim { stroke: rgba(242, 227, 224, .2); stroke-dasharray: 3 4; } .graph .edge.repair { stroke: var(--hot); stroke-width: 1.5; } .graph .arrowhead { fill: rgba(242, 227, 224, .7); } .graph .chip rect { fill: var(--solid); stroke: var(--hot); } .graph .chip text { fill: #ffb596; font-size: 14px; }
+
+  /* ---------- the end of every page ---------- */
+  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .bottom > div { padding: 40px 32px 48px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 24px; font-size: 20px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
+  .bottom .site-footnote { margin: 22px 0 0; padding: 0; max-width: 52ch; color: var(--muted); font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js [data-in] { opacity: 1; transform: none; filter: none; } }
+  @media (max-width: 1080px) {
+    .topbar { position: absolute; } :root { --bar: 118px; } html { scroll-padding-top: 12px; } .barin { grid-template-columns: 1fr auto; padding: 14px 20px 8px; gap: 2px 16px; height: auto; min-height: var(--bar); }
+    .mainnav { grid-column: 1 / -1; grid-row: 2; margin: 0 -20px; padding: 0 8px; overflow-x: auto; scrollbar-width: none; } .mainnav a { white-space: nowrap; }
+    .editor-grid { grid-template-columns: minmax(0, 1fr); } .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 860px) {
+    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head { min-height: 0; } .head > div:first-child { min-height: 0; gap: 40px; } .head.mid { padding: 90px 20px 70px; }
+    .head .scene { display: none; } .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 20px; }
+    .strip > div { min-height: 170px; } .section-title { padding-top: 52px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
+  }
 </style>
 <style>/* static/theme.css (add-on) */
 /* UI add-on (extension point). Inlined after the built-in styles, so rules here win.
@@ -73,88 +202,321 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
   font-size: 12px;
 }
 </style>
+
+<style>
+  .sec.first { padding-top: var(--bar); } .fine.pad { max-width: none; } .more { padding: 26px 32px 34px; }
+  .switches { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); } .seg { display: flex; } .switches button { border: none; border-right: 1px solid var(--line); padding: 18px 28px; font-size: 18px; color: var(--muted); } .switches [aria-pressed=true] { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); } .switches .go { margin-left: auto; border: none; border-left: 1px solid var(--line); color: var(--ink); }
+  .lane { display: grid; grid-template-columns: 254px minmax(0, 1fr) 190px; gap: 0 24px; align-items: center; padding: 20px 32px; border-bottom: 1px solid var(--line); transition: background .3s; } .lane:hover { background: var(--card); } .lane b { display: block; font-weight: 400; font-size: 27px; letter-spacing: -.016em; line-height: 1.1; } .lane small { font-size: 15px; color: var(--muted); }
+  .trk { display: grid; gap: 7px; } .trk i { display: block; height: 20px; width: 100%; } .base { background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .7) 0 1px, transparent 1px 5px); } .kern { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .kern.lose { background: repeating-linear-gradient(90deg, var(--pink) 0 2px, transparent 2px 5px); }
+  .x { font-size: 46px; letter-spacing: -.035em; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; } .x small { display: block; letter-spacing: 0; line-height: 1.4; margin-top: 4px; } @keyframes run { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .gates { display: grid; grid-template-columns: 132px repeat(6, minmax(0, 1fr)) minmax(210px, 1.9fr); align-items: stretch; } .hd { font-size: 15px; color: var(--muted); padding: 20px 4px 16px; text-align: center; border-left: 1px solid var(--line); } .hd.c0 { border: none; }
+  .row { display: contents; cursor: pointer; } .row > * { transition: background .3s; } .c { height: 58px; display: grid; place-items: center; position: relative; border-left: 1px solid var(--line); } .c.on::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--l, #ff5a4e); } .c.end::before { right: 50%; }
+  .c s { position: relative; width: 22px; height: 22px; border-radius: 50%; background: #ff5a4e; color: #2b0705; text-decoration: none; font: 700 13px/22px var(--sans); text-align: center; box-shadow: 0 0 0 6px rgba(255, 90, 78, .2); } .c s.win { background: var(--ok); color: #0d2a1b; width: 32px; height: 32px; line-height: 32px; font-size: 17px; box-shadow: 0 0 0 7px rgba(134, 217, 168, .2), 0 0 34px rgba(134, 217, 168, .5); } .c s.near { background: #2a100b; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .pickk { all: unset; box-sizing: border-box; cursor: pointer; font-size: 19px; height: 58px; display: flex; align-items: center; padding-left: 32px; } .pickk:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; } .why { font-size: 16px; line-height: 1.3; color: var(--muted); display: flex; align-items: center; padding: 0 32px 0 18px; border-left: 1px solid var(--line); }
+  .row:hover > * { background: var(--card-2); } .row.sel > * { background: var(--card-hi); } .sel .why { color: var(--ink); } .rnd { grid-column: 1 / -1; font-size: 21px; letter-spacing: -.01em; padding: 26px 32px 12px; border-block: 1px solid var(--line); }
+  .tell { padding: 30px 32px; min-height: 150px; border-block: 1px solid var(--line); background: radial-gradient(70% 160% at 70% 130%, rgba(242, 227, 224, .2), transparent), rgba(242, 227, 224, .05); } .tell b { font-size: 27px; font-weight: 400; letter-spacing: -.016em; } .tell p { margin: 8px 0 0; color: var(--muted); font-size: 18px; overflow-wrap: anywhere; max-width: 88ch; }
+  .two { display: grid; grid-template-columns: 420px minmax(0, 1fr); border-bottom: 1px solid var(--line); } .tkt { padding: 30px 32px 34px; font-size: 16px; border-right: 1px solid var(--line); background: radial-gradient(100% 70% at 0 100%, rgba(224, 70, 29, .5), transparent 80%); color: var(--muted); } .tkt h3 { margin: 0; font-size: 36px; line-height: 1.05; letter-spacing: -.02em; color: var(--ink); }
+  .tkt dl { margin: 22px 0; display: grid; grid-template-columns: 1fr auto; } .tkt dt, .tkt dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); } .tkt dd { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; } .sha { font: 13px/1.55 var(--mono); overflow-wrap: anywhere; margin-top: 4px; color: var(--ink); } .sha mark { background: #ff5a4e; color: #2b0705; }
+  .stamp { display: inline-block; margin-top: 26px; border: 1px solid; padding: 8px 20px 10px; font-size: 34px; line-height: 1; letter-spacing: -.016em; color: var(--ok); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px currentColor; transition: color .25s; } .stamp.no { color: var(--bad); }
+  .ed { min-width: 0; display: flex; flex-direction: column; } .ed label { font: 14px var(--mono); overflow-wrap: anywhere; padding: 16px 24px; border-bottom: 1px solid var(--line); color: var(--muted); } .ed textarea { flex: 1; min-height: 440px; font: 13.5px/1.7 var(--mono); border: none; padding: 20px 24px; resize: none; white-space: pre; overflow: auto; tab-size: 4; } .ed .acts { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); } .ed .acts button { border: none; border-right: 1px solid var(--line); padding: 18px 26px; font-size: 18px; } .ed .acts button:first-child { background: var(--orange); color: #1c0702; font-weight: 700; }
+  .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); } .six div { padding: 22px 12px 26px 20px; font-size: 15px; line-height: 1.5; color: var(--muted); box-shadow: 1px 0 0 var(--line); } .six b { font-size: 19px; line-height: 1.15; font-weight: 400; display: block; color: var(--ink); min-height: 2.5em; } .six span { font-family: var(--mono); font-size: 12px; }
+  .mut { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 8px; padding: 36px 32px; border-bottom: 1px solid var(--line); } .mut i { aspect-ratio: 1; background: #b3341b; border-radius: 50%; } .mut .t { background: var(--pink); } .mut .o { background: var(--warn); } .mut .s { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+  @media (max-width: 1080px) { .two { grid-template-columns: minmax(0, 1fr); } .tkt { border-right: none; border-bottom: 1px solid var(--line); } .six { grid-template-columns: repeat(3, minmax(0, 1fr)); } .six div { border-bottom: 1px solid var(--line); } }
+  @media (max-width: 860px) { .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px 20px; } .trk { grid-column: 1 / -1; grid-row: 2; } .switches .go { margin: 0; border-left: none; } .switches button { padding: 15px 20px; } .more, .rnd, .tell, .tkt { padding-left: 20px; padding-right: 20px; }
+    .gates { grid-template-columns: 58px repeat(6, minmax(0, 1fr)); } .hd { font-size: 14px; writing-mode: vertical-rl; justify-self: center; text-align: left; height: 104px; transform: rotate(180deg); padding: 0; border: none; } .hd.w, .why, .pickk u { display: none; } .pickk { padding-left: 20px; } .mut { grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 5px; padding: 24px 20px; } }
+</style>
+
 </head>
 <body>
-<header><nav aria-label="Main"><a class="brand" href="../index.html?v=a7acf5ab50"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>&nbsp;AgnesKernel</a>
 
 
-    <a href="../index.html?v=a7acf5ab50">Home</a>
+<div class="stage" id="stage" aria-hidden="true" style="background-image:url(data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAACwBwCdASowAB4APi0Sh0KhoQ1WAwAMAWJQBAwpJPgOPhd7gZgYx+H5vig2I/hopnAvdqsWzIysakqePwuf1pL9fxtJU3SsAP7//iyGTDzDGbR3wmn8v+Ep1+af/4pEZKbBIRa/k0cC4kJyUszEOPKt5JrKFnWHiP10Pg8yPegMVP/x/0yL94iRgA7EhVZ70MhUpWRuGwjme3hE6/6Arvn/JpHsx/73ExaN2+1MmIXMseCRivx/uGvG4ZD3/bdyV1EdZBcJ0eSfC3ewJrRd+VyqHr+v2YSxo72AlZqP5QMR5UAac3IuIVq/nIJfASl6DRmEbpuLmvhjXyYtdpz+q9EB2qUifpX8cX481aycunN+VBr6N8mldGyauwAAAA==)"><canvas></canvas></div>
+<script>{
+const box = document.getElementById("stage"), cv = box.firstElementChild, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const gl = cv.getContext("webgl", {antialias: false, alpha: false});
+const FS = `precision highp float; uniform sampler2D film, soft; uniform vec2 R, P; uniform float D, T, M, L;
+float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec2 cover(vec2 u) { float s = R.x / R.y / 1.6; return s > 1. ? vec2(u.x, (u.y - .5) / s + .5) : vec2((u.x - .5) * s + mix(.76, .5, s), u.y); }   // on a phone, keep the bright ridge in view
+vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a smooth (cubic) filter
+  vec2 z = vec2(48., 30.), p = u * z - .5, f = fract(p), i = p - f; f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  return texture2D(soft, (i + f + .5) / z).rgb; }
+void main() {
+  vec2 u = gl_FragCoord.xy / R; float x = gl_FragCoord.x / D;
+  float jag = h(floor(x / 2.)) * .5 + h(floor(x / 7.) + 9.) * .5;
+  float edge = M * 1.75 - .3 - jag * .34 * smoothstep(0., .25, M);          // strands let go one by one, from the bottom up
+  float melt = smoothstep(edge + .015, edge - .1, u.y), glass = smoothstep(edge - .02, edge - .42, u.y);
+  vec3 c = vec3(0.);
+  if (glass < 1.) {
+    vec2 v = cover(u + P * .006); v.y = mix(v.y, cover(vec2(u.x, edge)).y + (u.y - edge) * .12, melt);
+    c = texture2D(film, v).rgb * (1. - .35 * melt); }
+  float rib = fract(x / 13.) - .5;                                        // ribbed glass bends the light sideways
+  vec2 g = u + vec2(rib * .035, 0.) + .06 * vec2(sin(T * .16 + u.y * 2.6), cos(T * .13 + u.x * 2.1)) + P * .02;
+  vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.05, .012, .006); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));
+  c = mix(c, b, glass);
+  gl_FragColor = vec4(c + (h2(gl_FragCoord.xy + fract(T) * 61.) - .5) * .035, 1.); }`;
+const seed = new Image(); seed.src = "data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAACwBwCdASowAB4APi0Sh0KhoQ1WAwAMAWJQBAwpJPgOPhd7gZgYx+H5vig2I/hopnAvdqsWzIysakqePwuf1pL9fxtJU3SsAP7//iyGTDzDGbR3wmn8v+Ep1+af/4pEZKbBIRa/k0cC4kJyUszEOPKt5JrKFnWHiP10Pg8yPegMVP/x/0yL94iRgA7EhVZ70MhUpWRuGwjme3hE6/6Arvn/JpHsx/73ExaN2+1MmIXMseCRivx/uGvG4ZD3/bdyV1EdZBcJ0eSfC3ewJrRd+VyqHr+v2YSxo72AlZqP5QMR5UAac3IuIVq/nIJfASl6DRmEbpuLmvhjXyYtdpz+q9EB2qUifpX8cX481aycunN+VBr6N8mldGyauwAAAA==";
+let U = null, tex = [], film = null, fresh = false, M = box.dataset.film ? 0 : 1, L = .8, px = 0, py = 0, mx = 0, my = 0, tiny = null, n = 0;
+const goal = {light: .8};
+function program() {
+  const pr = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }"], [gl.FRAGMENT_SHADER, FS]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  tex = ["film", "soft"].map((name, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([20, 5, 3]));
+    gl.uniform1i(gl.getUniformLocation(pr, name), i); return t; });
+  U = Object.fromEntries(["R", "P", "D", "T", "M", "L"].map((k) => [k, gl.getUniformLocation(pr, k)]));
+}
+function put(i, source) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source); }
+function blur(source) {
+  if (!tiny) { tiny = document.createElement("canvas"); tiny.width = 48; tiny.height = 30; }
+  const c = tiny.getContext("2d"); c.imageSmoothingQuality = "high"; c.filter = "blur(2px)"; c.drawImage(source, -3, -3, 54, 36); put(1, tiny); }
+function size() {
+  const d = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * d), ht = Math.round(cv.clientHeight * d);
+  if (cv.width !== w || cv.height !== ht) { cv.width = w; cv.height = ht; gl.viewport(0, 0, w, ht); } return d; }
+function light() {                     // the section in the middle of the screen sets how bright the glow is
+  for (const s of document.querySelectorAll("[data-light]")) { const r = s.getBoundingClientRect();
+    if (r.top < innerHeight * .6 && r.bottom > innerHeight * .4) return +s.dataset.light; } return .8; }
+let was = 0;
+function draw(now) {
+  const dt = Math.min(.05, (now - was) / 1000 || .016); was = now;
+  const m = box.dataset.film ? Math.min(1, scrollY / (innerHeight * 1.05)) : 1, k = calm ? 1 : 1 - Math.exp(-dt * 7);
+  if (n++ % 12 === 0) goal.light = light();
+  M += (m - M) * k; L += (goal.light - L) * (1 - Math.exp(-dt * 2.5)); px += (mx - px) * (1 - Math.exp(-dt * 3)); py += (my - py) * (1 - Math.exp(-dt * 3));
+  if (film) {
+    if (M > .995 && !film.paused) film.pause(); else if (M < .99 && film.paused) film.play().catch(() => {});
+    if (fresh) { fresh = false; put(0, film); if (n % 6 < 2) blur(film); } }
+  const d = size();
+  gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.P, px, py); gl.uniform1f(U.D, d); gl.uniform1f(U.T, calm ? 0 : now / 1000);
+  gl.uniform1f(U.M, M); gl.uniform1f(U.L, L); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!calm) requestAnimationFrame(draw);
+}
+function start() {
+  cv.style.opacity = 1; requestAnimationFrame(draw);
+  if (calm) addEventListener("scroll", () => requestAnimationFrame(draw), {passive: true});
+}
+const plain = () => addEventListener("scroll", () => (box.style.filter = `blur(${Math.min(28, scrollY / innerHeight * 34).toFixed(1)}px)`), {passive: true});   // no WebGL: blur the picture instead
+if (gl) program();
+if (!U && box.dataset.film) plain();
+if (U) {
+  addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - .5; my = .5 - e.clientY / innerHeight; }, {passive: true});
+  if (box.dataset.film) {
+    const still = new Image(); still.src = box.style.backgroundImage.slice(5, -2);
+    still.onload = () => { try { put(0, still); blur(still); } catch (e) { return plain(); } start();      // a page opened from disk may not read pictures
+      if (calm || innerWidth < 700 || navigator.connection?.saveData) return;
+      film = document.createElement("video"); Object.assign(film, {muted: true, loop: true, playsInline: true, src: box.dataset.film});
+      const next = () => { fresh = true; film.requestVideoFrameCallback ? film.requestVideoFrameCallback(next) : setTimeout(next, 33); };
+      film.addEventListener("playing", next, {once: true}); film.play().catch(() => {}); };
+  } else seed.decode().then(() => { blur(seed); start(); }).catch(() => {});
+}
+}</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  
+  <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2e3e0" stop-opacity=".62"/><stop offset="1" stop-color="#f2e3e0" stop-opacity=".24"/></linearGradient>
+  <linearGradient id="gL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#c9aea7" stop-opacity=".46"/><stop offset="1" stop-color="#c9aea7" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="gR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#8f746d" stop-opacity=".5"/><stop offset="1" stop-color="#8f746d" stop-opacity=".14"/></linearGradient>
+  <linearGradient id="hT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a6a" stop-opacity=".62"/><stop offset="1" stop-color="#ff9a6a" stop-opacity=".24"/></linearGradient>
+  <linearGradient id="hL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#e2532a" stop-opacity=".46"/><stop offset="1" stop-color="#e2532a" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="hR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#8a2a12" stop-opacity=".5"/><stop offset="1" stop-color="#8a2a12" stop-opacity=".14"/></linearGradient>
+  <linearGradient id="bT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a80" stop-opacity=".62"/><stop offset="1" stop-color="#ff8a80" stop-opacity=".24"/></linearGradient>
+  <linearGradient id="bL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#c9262c" stop-opacity=".46"/><stop offset="1" stop-color="#c9262c" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="bR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#6e0f16" stop-opacity=".5"/><stop offset="1" stop-color="#6e0f16" stop-opacity=".14"/></linearGradient>
+  <linearGradient id="oT" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fe8bd" stop-opacity=".62"/><stop offset="1" stop-color="#9fe8bd" stop-opacity=".24"/></linearGradient>
+  <linearGradient id="oL" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#3f9b6b" stop-opacity=".46"/><stop offset="1" stop-color="#3f9b6b" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="oR" x1="1" y1="0" x2=".2" y2="1"><stop stop-color="#1d5a3b" stop-opacity=".5"/><stop offset="1" stop-color="#1d5a3b" stop-opacity=".14"/></linearGradient>
+  <radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<style>.iso .t { fill: url(#gT); } .iso .l { fill: url(#gL); } .iso .r { fill: url(#gR); } .iso.hot .t { fill: url(#hT); } .iso.hot .l { fill: url(#hL); } .iso.hot .r { fill: url(#hR); } .iso.bad .t { fill: url(#bT); } .iso.bad .l { fill: url(#bL); } .iso.bad .r { fill: url(#bR); } .iso.ok .t { fill: url(#oT); } .iso.ok .l { fill: url(#oL); } .iso.ok .r { fill: url(#oR); } .iso .k { fill: rgba(24, 9, 6, .82); stroke: none; }</style>
+<header class="topbar" id="bar"><div class="barin">
+  <a class="brand" href="../index.html?v=9c9e136041" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>AgnesKernel</a>
+  <nav class="mainnav" aria-label="Main">
+    
 
-    <a href="../runs/24/index.html?v=a7acf5ab50#runs">Runs</a>
+    <a href="../index.html?v=9c9e136041">Home</a>
 
-    <a href="../board/index.html?v=a7acf5ab50">Board</a>
+    <a href="../runs/24/index.html?v=9c9e136041#runs">Runs</a>
 
-    <a href="../lab/index.html?v=a7acf5ab50">Break it</a>
+    <a href="../board/index.html?v=9c9e136041">Board</a>
 
-    <a href="../proof/index.html?v=a7acf5ab50" aria-current="page">Proof</a>
-</nav>
-<div class="top"><div class="in"><h1>How we know</h1>
-<p class="lead">AI writes the code. Hidden tests decide if it is accurate enough, a benchmark decides if it is faster, and a person signs it off. This page shows all of it.</p></div></div></header>
+    <a href="../lab/index.html?v=9c9e136041">Break it</a>
+
+    <a href="../proof/index.html?v=9c9e136041" aria-current="page">Proof</a>
+
+  </nav>
+  
+</div></header>
+
+
+
 <main>
+<section class="sec first" data-light=".7"><div class="head corner"><div><span class="tag">Evidence</span><div><h1 class="show-h1">How we <em>know</em></h1>
+  <p class="show-lead">Hidden tests decide if it is accurate. A race decides if it is faster. A person signs it off.</p></div></div><svg class="art scene" viewBox="0 0 560 320" aria-hidden="true"><circle class="hotline" cx="340" cy="172" r="70" opacity=".8"/><circle class="hotline" cx="340" cy="172" r="116" opacity=".5"/><circle class="dash" cx="340" cy="172" r="160" opacity=".6"/><path class="axis" d="M0 172H560M340 -300V620"/><g class="iso ok" transform="translate(340 172)"><path class="k" d="M0 -44L38.1 -22.0V22.0L0 44L-38.1 22.0V-22.0Z"/><path class="t" d="M0 -44L38.1 -22.0L0 0L-38.1 -22.0Z"/><path class="l" d="M-38.1 -22.0L0 0V44L-38.1 22.0Z"/><path class="r" d="M38.1 -22.0L0 0V44L38.1 22.0Z"/></g>
+</svg></div></section>
 
 
-<section class="race" id="race"><div class="band"><div class="in">
-<h2>Six kernels raced against the originals</h2>
-<div class="bar"><div class="seg" id="dt" role="group" aria-label="Number type"><button data-v="float64" aria-pressed="true">float64</button><button data-v="float32" aria-pressed="false">float32</button></div>
+<section class="sec" id="race" data-light=".85">
+<div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h2 class="show-h2">Six kernels raced <em>against the originals</em></h2></div></div>
+<div class="switches"><div class="seg" id="dt" role="group" aria-label="Number type"><button data-v="float64" aria-pressed="true">64-bit</button><button data-v="float32" aria-pressed="false">32-bit</button></div>
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All 10 cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
-<div id="lanes"></div><p class="note" id="rn" aria-live="polite"></p>
-<p class="note">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=a7acf5ab50#sizes">see from what size each kernel wins</a>.</p>
-<a class="more" href="../board/index.html?v=a7acf5ab50">Every result on the board</a></div></div></section>
+<div id="lanes"></div><p class="fine pad" id="rn" aria-live="polite"></p>
+<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=9c9e136041#sizes">see from what size each kernel wins</a>.</p>
+<div class="more"><a class="cta" href="../board/index.html?v=9c9e136041">Every result</a></div></section>
 
 
 
-<section class="band" id="journey"><div class="in"><h2>Nine kernels tried. One was kept.</h2>
-<p class="lead">Run 24, sparse matrix multiply. Each line is one kernel Agnes wrote, and it stops at the check that caught it. Pick a line to see why.</p>
+<section class="sec" id="journey" data-light=".7">
+<div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">02</span></span><div><h2 class="show-h2">Nine kernels tried. <em>One was kept.</em></h2>
+<p class="show-lead">Run 24, sparse matrix multiply. Each line stops at the check that caught it. Pick one to see why.</p></div></div></div>
 <div class="gates" id="gates"><div class="hd c0"></div><div class="hd">Safety</div><div class="hd">Compile</div><div class="hd">Accuracy</div><div class="hd">Speed</div><div class="hd">Re-check</div><div class="hd">Approval</div><div class="hd w"></div>
 <div class="rnd">First try</div>
-<div class="row" data-title="Not accurate enough" data-text="47 of 54 hidden cases failed. The worst one: less accurate than the reference: worst error 8.96e+15 ULP vs the reference&#39;s 0.604 ULP (allowed: 2 x max(reference, 1) = 2 ULP)." data-label="0A"><button class="lab" aria-label="Kernel 0A: Not accurate enough"><span><u style="text-decoration:none">Kernel </u>0A</span></button><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="why">Not accurate enough</div></div>
-<div class="row" data-title="Did not compile" data-text="Numba could not compile it, so it never reached the tests." data-label="0B"><button class="lab" aria-label="Kernel 0B: Did not compile"><span><u style="text-decoration:none">Kernel </u>0B</span></button><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="why">Did not compile</div></div>
-<div class="row" data-title="NaN in the wrong place" data-text="2 of 54 hidden cases failed. The worst one: NaN positions differ (6 elements)." data-label="0C"><button class="lab" aria-label="Kernel 0C: NaN in the wrong place"><span><u style="text-decoration:none">Kernel </u>0C</span></button><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="why">NaN in the wrong place</div></div>
+<div class="row" data-title="Not accurate enough" data-text="47 of 54 hidden cases failed. The worst one: less accurate than the reference: worst error 8.96e+15 ULP vs the reference&#39;s 0.604 ULP (allowed: 2 x max(reference, 1) = 2 ULP)." data-label="0A"><button class="pickk" aria-label="Kernel 0A: Not accurate enough"><span><u style="text-decoration:none">Kernel </u>0A</span></button><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="why">Not accurate enough</div></div>
+<div class="row" data-title="Did not compile" data-text="Numba could not compile it, so it never reached the tests." data-label="0B"><button class="pickk" aria-label="Kernel 0B: Did not compile"><span><u style="text-decoration:none">Kernel </u>0B</span></button><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="why">Did not compile</div></div>
+<div class="row" data-title="NaN in the wrong place" data-text="2 of 54 hidden cases failed. The worst one: NaN positions differ (6 elements)." data-label="0C"><button class="pickk" aria-label="Kernel 0C: NaN in the wrong place"><span><u style="text-decoration:none">Kernel </u>0C</span></button><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="why">NaN in the wrong place</div></div>
 <div class="rnd">Repair</div>
-<div class="row sel" data-title="Passed once by luck" data-text="It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP)." data-label="1A"><button class="lab" aria-label="Kernel 1A: Passed once by luck"><span><u style="text-decoration:none">Kernel </u>1A</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="why">Passed once by luck</div></div>
-<div class="row" data-title="Accurate, but not faster" data-text="It gave accurate results, but float32 ran at 0.71× the speed of SciPy." data-label="1B"><button class="lab" aria-label="Kernel 1B: Accurate, but not faster"><span><u style="text-decoration:none">Kernel </u>1B</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="why">Accurate, but not faster</div></div>
-<div class="row" data-title="Passed once by luck" data-text="It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP)." data-label="1C"><button class="lab" aria-label="Kernel 1C: Passed once by luck"><span><u style="text-decoration:none">Kernel </u>1C</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="why">Passed once by luck</div></div>
+<div class="row sel" data-title="Passed once by luck" data-text="It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP)." data-label="1A"><button class="pickk" aria-label="Kernel 1A: Passed once by luck"><span><u style="text-decoration:none">Kernel </u>1A</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="why">Passed once by luck</div></div>
+<div class="row" data-title="Accurate, but not faster" data-text="It gave accurate results, but float32 ran at 0.71× the speed of SciPy." data-label="1B"><button class="pickk" aria-label="Kernel 1B: Accurate, but not faster"><span><u style="text-decoration:none">Kernel </u>1B</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="c"></div><div class="why">Accurate, but not faster</div></div>
+<div class="row" data-title="Passed once by luck" data-text="It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP)." data-label="1C"><button class="pickk" aria-label="Kernel 1C: Passed once by luck"><span><u style="text-decoration:none">Kernel </u>1C</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="">✕</s></div><div class="c"></div><div class="why">Passed once by luck</div></div>
 <div class="rnd">Make it faster</div>
-<div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.66× faster. Only the fastest kernel of a round moves on." data-label="2A"><button class="lab" aria-label="Kernel 2A: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2A</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="near">–</s></div><div class="c"></div><div class="c"></div><div class="why">Good, but not the fastest</div></div>
-<div class="row" data-title="Kept and approved" data-text="3.44× faster (95% interval 3.37–3.60×). It also passed 12 more fresh sets of hidden inputs. Approved by Shashwat Prakash." data-label="2B"><button class="lab" aria-label="Kernel 2B: Kept and approved"><span><u style="text-decoration:none">Kernel </u>2B</span></button><div class="c on" style="--l:var(--orange)"></div><div class="c on" style="--l:var(--orange)"></div><div class="c on" style="--l:var(--orange)"></div><div class="c on" style="--l:var(--orange)"></div><div class="c on" style="--l:var(--orange)"></div><div class="c on end" style="--l:var(--orange)"><s class="win">✓</s></div><div class="why">Kept and approved</div></div>
-<div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="lab" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on"></div><div class="c on"></div><div class="c on"></div><div class="c on end"><s class="near">–</s></div><div class="c"></div><div class="c"></div><div class="why">Good, but not the fastest</div></div>
+<div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.66× faster. Only the fastest kernel of a round moves on." data-label="2A"><button class="pickk" aria-label="Kernel 2A: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2A</span></button><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on end" style="--l:var(--ink)"><s class="near">–</s></div><div class="c" style="--l:var(--ink)"></div><div class="c" style="--l:var(--ink)"></div><div class="why">Good, but not the fastest</div></div>
+<div class="row" data-title="Kept and approved" data-text="3.44× faster (95% interval 3.37–3.60×). It also passed 12 more fresh sets of hidden inputs. Approved by Shashwat Prakash." data-label="2B"><button class="pickk" aria-label="Kernel 2B: Kept and approved"><span><u style="text-decoration:none">Kernel </u>2B</span></button><div class="c on" style="--l:var(--ok)"></div><div class="c on" style="--l:var(--ok)"></div><div class="c on" style="--l:var(--ok)"></div><div class="c on" style="--l:var(--ok)"></div><div class="c on" style="--l:var(--ok)"></div><div class="c on end" style="--l:var(--ok)"><s class="win">✓</s></div><div class="why">Kept and approved</div></div>
+<div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="pickk" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on end" style="--l:var(--ink)"><s class="near">–</s></div><div class="c" style="--l:var(--ink)"></div><div class="c" style="--l:var(--ink)"></div><div class="why">Good, but not the fastest</div></div>
 </div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel 1A: Passed once by luck</b><p>It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP).</p></div>
-<a class="more" href="../runs/24/index.html?v=a7acf5ab50">Open run 24, with every kernel's code</a></div></section>
+<div class="more"><a class="cta" href="../runs/24/index.html?v=9c9e136041">Open run 24</a></div></section>
 
 
 
-<section class="band cert" id="cert"><div class="in"><h2>Change one character and the certificate breaks</h2>
-<p class="lead">This is the real approved kernel. Its fingerprint is computed here, in your browser, and compared with the one that was signed.</p>
+<section class="sec" id="cert" data-light=".8">
+<div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">03</span></span><div><h2 class="show-h2">Change one character <em>and the certificate breaks</em></h2>
+<p class="show-lead">This is the real approved kernel. Your browser works out its fingerprint and compares it with the signed one.</p></div></div></div>
 <div class="two"><div class="tkt"><h3>Stencil, float64</h3><div>Certificate from run 25</div>
 <dl><dt>Speedup</dt><dd>5.37×</dd><dt>95% interval</dt><dd>5.32–5.41×</dd><dt>Hidden cases passed</dt><dd>27 of 27</dd><dt>Error, ours / NumPy</dt><dd>1.5 / 1.5 ULP</dd><dt>Written by</dt><dd>agnes-2.5-flash</dd><dt>Approved by</dt><dd>Shashwat Prakash</dd></dl>
-<div>Signed fingerprint<div class="sha" id="s0">f791fe90dd7db3aeaf1452dedcea309bfda3cfdafb34c0d954e46731a47adf44</div></div><div style="margin-top:8px">Code in the editor<div class="sha" id="s1">computing…</div></div>
+<div>Signed fingerprint<div class="sha" id="s0">f791fe90dd7db3aeaf1452dedcea309bfda3cfdafb34c0d954e46731a47adf44</div></div><div style="margin-top:10px">Code in the editor<div class="sha" id="s1">computing…</div></div>
 <div class="stamp" id="stamp" aria-live="polite">Checking</div></div>
-<div><label class="t" for="code">kernels/approved/stencil5/float64/kernel.py</label><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-<div class="acts"><button id="tam">Change 0.25 to 0.26</button><button id="rst">Restore the signed code</button></div>
-<p class="note" style="color:#ecc6bc">This page compares fingerprints only. The signature itself is checked by <code>cli verify-cert</code>, and GitHub checks both on every change to an approved kernel.</p></div></div>
-<div class="six" id="six"><div><b>GELU</b>Run 26, agnes-3.0-flash<br>6.21× and 9.35×<br><span>4bb545add76a…</span></div><div><b>Stencil</b>Run 25, agnes-2.5-flash<br>5.11× and 5.37×<br><span>f791fe90dd7d…</span></div><div><b>Sparse matrix multiply</b>Run 24, agnes-2.5-flash<br>3.44× and 4.14×<br><span>80986daf3888…</span></div><div><b>LayerNorm</b>Run 19, agnes-2.5-flash<br>2.33× and 4.07×<br><span>a445ba873b64…</span></div><div><b>Softmax</b>Run 23, agnes-3.0-flash<br>2.09× and 3.16×<br><span>510747fc51d0…</span></div><div><b>RMSNorm</b>Run 22, agnes-2.5-flash<br>1.58× and 1.68×<br><span>c21585a94109…</span></div></div></div></section>
+<div class="ed"><label for="code">kernels/approved/stencil5/float64/kernel.py</label><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div class="acts"><button id="tam">Change 0.25 to 0.26</button><button id="rst">Restore the signed code</button></div></div></div>
+<p class="fine pad">This page compares fingerprints only. The signature itself is checked by <code>cli verify-cert</code>, and GitHub checks both on every change to an approved kernel.</p>
+<div class="six" id="six"><div><b>GELU</b>Run 26, agnes-3.0-flash<br>6.21× and 9.35×<br><span>4bb545add76a…</span></div><div><b>Stencil</b>Run 25, agnes-2.5-flash<br>5.11× and 5.37×<br><span>f791fe90dd7d…</span></div><div><b>Sparse matrix multiply</b>Run 24, agnes-2.5-flash<br>3.44× and 4.14×<br><span>80986daf3888…</span></div><div><b>LayerNorm</b>Run 19, agnes-2.5-flash<br>2.33× and 4.07×<br><span>a445ba873b64…</span></div><div><b>Softmax</b>Run 23, agnes-3.0-flash<br>2.09× and 3.16×<br><span>510747fc51d0…</span></div><div><b>RMSNorm</b>Run 22, agnes-2.5-flash<br>1.58× and 1.68×<br><span>c21585a94109…</span></div></div></section>
 
 
 
-<section class="band red" id="red"><div class="in"><h2>We attacked our own checks</h2>
-<p class="lead">353 small sabotages were made to correct kernels, one dot each. The checks rejected the dark red ones.</p>
+<section class="sec" id="red" data-light=".9">
+<div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">04</span></span><div><h2 class="show-h2">We attacked <em>our own checks</em></h2>
+<p class="show-lead">We made 353 small changes to good kernels. One dot is one change.</p></div></div><svg class="art scene" viewBox="0 0 560 320" aria-hidden="true"><circle class="dash" cx="340" cy="170" r="112"/><circle class="hotline" cx="340" cy="170" r="150" opacity=".4"/><path class="axis" d="M0 170H560M340 -300V620"/><path class="wire" d="M196 92L340 170" opacity=".55"/><circle class="halo" cx="196" cy="92" r="10.4"/><circle class="pulse" cx="196" cy="92" r="4"/><path class="wire" d="M470 70L340 170" opacity=".55"/><circle class="halo" cx="470" cy="70" r="10.4"/><circle class="pulse" cx="470" cy="70" r="4"/><path class="wire" d="M506 224L340 170" opacity=".55"/><circle class="halo" cx="506" cy="224" r="10.4"/><circle class="pulse" cx="506" cy="224" r="4"/><path class="wire" d="M232 282L340 170" opacity=".55"/><circle class="halo" cx="232" cy="282" r="10.4"/><circle class="pulse" cx="232" cy="282" r="4"/><path class="wire" d="M334 26L340 170" opacity=".55"/><circle class="halo" cx="334" cy="26" r="10.4"/><circle class="pulse" cx="334" cy="26" r="4"/><g class="iso " transform="translate(340 170)"><path class="k" d="M0 -50L43.3 -25.0V25.0L0 50L-43.3 25.0V-25.0Z"/><path class="t" d="M0 -50L43.3 -25.0L0 0L-43.3 -25.0Z"/><path class="l" d="M-43.3 -25.0L0 0V50L-43.3 25.0Z"/><path class="r" d="M43.3 -25.0L0 0V50L43.3 25.0Z"/></g>
+</svg></div>
 <div class="mut" role="img" aria-label="353 mutants: 315 rejected, 31 still within the allowed error, 7 identical in behaviour"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i></div>
-<div class="key"><div><b>315</b>rejected (dark red)</div><div><b>31</b>accepted, because their error stayed within the limit (pale)</div><div><b>7</b>accepted, because they behave exactly like the original (outlined)</div><div><b>45 / 45</b>hand-written broken kernels caught at the expected check</div></div>
-</div></section>
+<div class="strip"><div><span class="what">Rejected</span><span class="say">Filled dots.</span><span class="metric">315</span></div>
+<div><span class="what">Still accurate enough</span><span class="say">Pale dots. Their error stayed inside the limit.</span><span class="metric">31</span></div>
+<div><span class="what">No real change</span><span class="say">Outlined dots. They behave exactly like the original.</span><span class="metric">7</span></div>
+<div><span class="what">Planted bugs caught</span><span class="say">Each at the check meant for it.</span><span class="metric">45<small> / 45</small></span></div></div>
+</section>
 
+
+<section class="sec"><p class="fine pad">Speeds measured on Apple M5, 10 cores, macOS-26.4, at least 30 timed runs each. “Accurate” means verified within tolerance on the test suite.
+ This is a read-only snapshot: nothing runs here. To start runs and approve kernels, use the local server (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</p></section>
 </main>
 
-<footer><div class="band"><div class="in"><p>Speeds measured on Apple M5, 10 cores, macOS-26.4, at least 30 timed runs each. “Accurate” means verified within tolerance on the test suite.
- This is a read-only snapshot: nothing runs here. To start runs and approve kernels, use the local server (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</p>
+
+<footer class="bottom" data-light=".95"><div><a class="brand" href="../index.html?v=9c9e136041"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7zM3.3 7L12 12l8.7-5M12 12v10"/></svg>AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
   suite, faster under a fair benchmark, and approved by a person. Passing tests is evidence,
   not a formal proof.
 </footer>
-</div></div></footer>
+</div><div class="links">
+
+    <a href="../index.html?v=9c9e136041">Home</a>
+
+    <a href="../runs/24/index.html?v=9c9e136041#runs">Runs</a>
+
+    <a href="../board/index.html?v=9c9e136041">Board</a>
+
+    <a href="../lab/index.html?v=9c9e136041">Break it</a>
+
+    <a href="../proof/index.html?v=9c9e136041" aria-current="page">Proof</a>
+</div></footer>
+
+<script>{
+// Shared movement: eased wheel scrolling, things that arrive on screen, rows that light up, light under the pointer.
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, bar = document.getElementById("bar"), hero = document.querySelector(".hero");
+// ---- the wheel moves a target; the page glides after it. Boxes with their own scrollbar keep theirs.
+let goal = scrollY, at = goal, gliding = false, then = 0;
+const top = () => document.documentElement.scrollHeight - innerHeight;
+function glide(now) {
+  if (!gliding) return;
+  const dt = Math.min(.05, (now - then) / 1000); then = now;
+  at += (goal - at) * (1 - Math.exp(-dt * 8.5));
+  if (Math.abs(goal - at) < .5) { at = goal; gliding = false; }
+  scrollTo({top: at, behavior: "instant"}); if (gliding) requestAnimationFrame(glide);
+}
+function glideTo(y) { goal = Math.max(0, Math.min(top(), y)); if (!gliding) { gliding = true; at = scrollY; then = performance.now(); requestAnimationFrame(glide); } }
+const inner = (e) => { for (let n = e.target; n && n !== document.body; n = n.parentElement) {
+  const s = getComputedStyle(n), y = Math.abs(e.deltaY) > Math.abs(e.deltaX);
+  if (y && /auto|scroll/.test(s.overflowY) && n.scrollHeight > n.clientHeight + 1 && (e.deltaY < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return true;
+  if (!y && /auto|scroll/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 1) return true; } return false; };
+if (!calm) {
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey || e.defaultPrevented || !e.deltaY || inner(e)) return;
+    e.preventDefault(); glideTo((gliding ? goal : scrollY) + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1));
+  }, {passive: false});
+  for (const t of ["keydown", "pointerdown", "touchstart", "hashchange"]) addEventListener(t, () => (gliding = false), {passive: true});
+}
+if (calm) document.querySelectorAll("animateMotion").forEach((a) => a.parentElement.remove());
+// ---- arriving on screen
+const seen = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { x.target.classList.add("in"); x.target.dispatchEvent(new Event("arrive")); seen.unobserve(x.target); } }, {rootMargin: "0px 0px -8% 0px"});
+document.querySelectorAll("[data-in]").forEach((e) => seen.observe(e));
+// ---- on every scroll: the bar, and the row nearest the middle of the screen
+const spots = [...document.querySelectorAll(".rows.spot")]; let held = null;
+function look() {
+  if (hero) bar.classList.toggle("clear", scrollY < 40);
+  for (const g of spots) { if (g === held) continue; let best = null, far = 1e9;
+    for (const r of g.children) { const b = r.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - innerHeight * .52); if (b.height && d < far) { far = d; best = r; } }
+    for (const r of g.children) r.classList.toggle("on", r === best); }
+}
+for (const g of spots) { g.addEventListener("pointerover", (e) => { const r = [...g.children].find((c) => c.contains(e.target)); if (r) { held = g; for (const c of g.children) c.classList.toggle("on", c === r); } }); g.addEventListener("pointerleave", () => { held = null; look(); }); }
+addEventListener("scroll", look, {passive: true}); addEventListener("resize", look); look();
+// ---- light under the pointer
+document.querySelectorAll(".plate").forEach((p) => p.addEventListener("pointermove", (e) => { const b = p.getBoundingClientRect(); p.style.setProperty("--mx", e.clientX - b.left + "px"); p.style.setProperty("--my", e.clientY - b.top + "px"); }));
+}</script>
+<script>
+// Tabs are sections of one page, picked by the URL hash (#code, #accuracy, ...), so links,
+// the back button and refreshes keep the user on the same view.
+(function () {
+  const panes = [...document.querySelectorAll("[data-view]")];
+  if (!panes.length) return;
+  const names = panes.map((p) => p.dataset.view);
+  function show() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    let view = names.includes(id) ? id : null;
+    const target = !view && id ? document.getElementById(id) : null;  // e.g. #review inside a view
+    if (!view) view = target ? (target.closest("[data-view]") || panes[0]).dataset.view : names[0];
+    panes.forEach((p) => (p.hidden = p.dataset.view !== view));
+    document.body.classList.toggle("on-runs", names.length > 2 && (view === "runs" || view === "how"));
+    document.querySelectorAll(".navtabs a").forEach((a) => a.classList.toggle("on", a.hash === "#" + view));
+    if (target && id !== "start") target.scrollIntoView({block: "center"});
+    else if (id) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+// "3 h ago" from an ISO timestamp, computed in the browser so the static snapshot stays right.
+document.querySelectorAll("time[data-ago]").forEach((t) => {
+  const s = (Date.now() - Date.parse(t.getAttribute("datetime"))) / 1000;
+  if (!(s >= 0)) return;
+  const [n, u] = s < 90 ? [Math.round(s), "s"] : s < 5400 ? [Math.round(s / 60), "min"]
+               : s < 172800 ? [Math.round(s / 3600), "h"] : [Math.round(s / 86400), "days"];
+  t.textContent = `${n} ${u} ago`;
+});
+</script>
+
 <script>{
 const $ = (id) => document.getElementById(id);
 
@@ -168,23 +530,24 @@ function race(go) {
   const rows = O.filter((o) => o.dtypes[dt]).map((o) => ({o, d: o.dtypes[dt]})).sort((a, b) => b.d.speedup - a.d.speedup);
   $("lanes").replaceChildren(...rows.map(({o, d}) => {
     const x = one ? d.single : d.speedup;
-    if (!x) return make("div", "lane", make("div", "", text(make("strong"), o.name), text(make("small"), "not measured on one core")));
+    if (!x) return make("div", "lane", make("div", "", text(make("b"), o.name), text(make("small"), "not measured on one core")));
     const longest = Math.max(1, 1 / x), slower = x < 1;
     return make("div", "lane",
-      make("div", "", text(make("strong"), o.name), text(make("small"), "against " + o.baseline)),
+      make("div", "", text(make("b"), o.name), text(make("small"), "against " + o.baseline)),
       make("div", "trk", pickBar("base", 100 / longest, go), pickBar("kern" + (slower ? " lose" : ""), 100 / x / longest, go)),
       make("div", "x", x.toFixed(2) + "×", text(make("small"), one ? (slower ? "slower" : "faster") : `${d.baseline_ms.toFixed(2)} → ${d.kernel_ms.toFixed(2)} ms`)));
   }));
   const n = rows.filter((r) => r.d.single && r.d.single < 1).length;
   $("rn").textContent = one
     ? `On one core, ${n} of these ${rows.length} kernels ${n === 1 ? "is" : "are"} slower than the original (pale). Much of the gain comes from using every core, and the app always shows both numbers.`
-    : "Shorter is faster. Dotted bars are the original library, orange bars are the Agnes kernel. The kernels use every core and most of the originals use one, so try the one-core view too.";
+    : "Shorter is faster. Pale bars are the original library, orange bars are the Agnes kernel. The kernels use every core and most of the originals use one, so try the one-core view too.";
 }
 for (const [id, set] of [["dt", (v) => (dt = v)], ["cr", (v) => (one = v === "one")]])
   $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v);
     for (const c of $(id).children) c.setAttribute("aria-pressed", c === b); race(true); };
 $("again").onclick = () => race(true);
 race(false);
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); race(true); } }, {threshold: .4}).observe($("lanes"));
 
 
 // ---- one run: pick a kernel to read why it stopped
@@ -215,5 +578,6 @@ $("rst").onclick = () => { T.value = K; check(); };
 check();
 
 }</script>
+
 </body>
 </html>

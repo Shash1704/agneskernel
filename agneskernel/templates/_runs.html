@@ -1,6 +1,6 @@
 {# "All runs" and "How it works" views, shared by the dashboard (run.html) and the empty
    runs page (index.html). Expects: runs, operators, writer_model, repair_model, run_url, static. #}
-{% from "_macros.html" import status_pill, result_pill, icon, state, took %}
+{% from "_macros.html" import status_pill, took, scene, iso, plaque, alarm, mark %}
 {% set waiting_all = runs|selectattr("status", "equalto", "awaiting_review")|list %}
 {# Runs recorded before benchmarking existed can only be rejected: keep them out of the way. #}
 {% set waiting = waiting_all|selectattr("speedup")|list %}
@@ -8,146 +8,97 @@
 {% set verified = runs|selectattr("speedup")|list %}
 {% set best = verified|map(attribute="speedup")|max if verified else none %}
 
+{# One dot per round, joined by a line: red = stopped by a check, green = passed them all. #}
+{% macro trip(path) -%}
+<span class="trip">{% for p in path %}{% set good = p is none or p == "verified" %}<i class="{{ "ok" if good else ("warn" if p == "slower" else "bad") }}">{{ "verified" if good else p }}</i>{% else %}<span class="faint">no rounds yet</span>{% endfor %}</span>
+{%- endmacro %}
+
 <section data-view="runs" aria-label="All runs" {% if run is defined %}hidden{% endif %}>
   {# ---------------- start a run #}
-  <div class="card start-card" id="start">
-    <div>
-      <h2 class="show-h2">Speed something up</h2>
-      <div class="muted" style="margin-top:6px">AI writes the code. We test it. You decide. Takes about a minute.</div>
-    </div>
+  <div class="head corner"><div><span class="tag">Kernel runs</span><div><h2 class="show-h1">Speed <em>something up</em></h2>
+    <p class="sub">AI writes the code. We test it. You decide.</p></div></div>{{ scene("runs") }}</div>
+  <div class="startrow" id="start">
     {% if static %}
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
-        <span class="muted" style="font-size: 14px">Runs start in the app:</span>
-        <code class="mono chip">python -m agneskernel.cli run softmax</code></div>
+      <div class="cell2"><span>Runs start in the app</span><code>python -m agneskernel.cli run softmax</code></div>
     {% else %}
-      <div class="start">
-        <label class="field">Kernel <select id="operator">{% for op in operators %}<option value="{{ op }}">{{ display_name(op) }}</option>{% endfor %}</select></label>
-        <label class="field">Numbers <select id="dtype"><option value="both">32 and 64-bit</option><option value="float32">32-bit</option><option value="float64">64-bit</option></select></label>
-        <button class="big-btn" id="start-btn">Start</button>
-      </div>
+      <label class="cell2"><span>Kernel</span><select id="operator">{% for op in operators %}<option value="{{ op }}">{{ display_name(op) }}</option>{% endfor %}</select></label>
+      <label class="cell2"><span>Numbers</span><select id="dtype"><option value="both">32 and 64-bit</option><option value="float32">32-bit</option><option value="float64">64-bit</option></select></label>
+      <button class="big-btn go" id="start-btn">Start</button>
     {% endif %}
   </div>
-  <div id="start-msg" class="banner info" hidden style="margin-top:10px"></div>
+  <div id="start-msg" class="banner info" role="status" hidden></div>
 
-  {# One line of totals instead of four cards: the numbers matter less than the runs below. #}
-  {% if runs %}<p class="totals">{{ runs|length }} runs · {{ verified|length }} accurate and benchmarked
-    {%- if best %} · best {{ "%.2f"|format(best) }}× faster than its baseline{% endif %}
-    · ${{ "%.4f"|format(runs|sum(attribute="cost")) }} spent on Agnes</p>{% endif %}
+  {% if runs %}<div class="strip">
+    <div><span class="what">Runs so far</span><span class="metric">{{ runs|length }}</span></div>
+    <div><span class="what">Accurate and timed</span><span class="metric">{{ verified|length }}</span></div>
+    {% if best %}<div><span class="what">Best speed</span><span class="metric">{{ "%.2f"|format(best) }}×</span></div>{% endif %}
+    <div><span class="what">Spent on Agnes</span><span class="metric">${{ "%.2f"|format(runs|sum(attribute="cost")) }}</span></div>
+  </div>{% endif %}
 
   {% if waiting %}
-  <h2 class="section-title">Waiting for you</h2>
-  <div class="review-cards">
-    {% for r in waiting %}
-    <a class="card review-card" href="{{ run_url.format(r.id) }}#review">
-      <div class="card-title"><span>Run #{{ r.id }} · {{ r.operator }}</span>{{ icon("out") }}</div>
-      <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
-        <span class="metric">{{ "%.2f"|format(r.speedup) }}×</span>
-        <span class="muted" style="font-size: 14px">faster than its baseline{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
-      </div>
-      <div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}</div>
-      <span class="btn primary" style="justify-content:center">Open and decide</span>
-    </a>
-    {% endfor %}
+  <h2 class="section-title">Waiting <em>for you</em></h2>
+  <div class="rows decide-rows">{% for r in waiting %}
+    <a class="on" href="{{ run_url.format(r.id) }}#review"><span class="who"><b>{{ display_name(r.operator) }}</b><small>Run #{{ r.id }}{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</small></span>
+      {{ trip(r.path) }}<span class="fast">{{ "%.2f"|format(r.speedup) }}×</span><span class="cta">Decide</span></a>{% endfor %}
   </div>
   {% endif %}
   {% if unbenched %}
-  <p class="muted" style="font-size: 14px; margin:12px 2px 0">
-    {{ unbenched|length }} older run(s) are also awaiting review but have no benchmark (recorded before it existed), so
+  <p class="fine pad">{{ unbenched|length }} older run(s) are also awaiting review but have no benchmark (recorded before it existed), so
     they can only be rejected:
-    {% for r in unbenched %}<a href="{{ run_url.format(r.id) }}#review" style="text-decoration:underline">#{{ r.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% for r in unbenched %}<a href="{{ run_url.format(r.id) }}#review">#{{ r.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
   {% endif %}
 
   <h2 class="section-title">All runs</h2>
   {% if runs %}
-  <div class="card" style="overflow-x:auto; padding: 6px 12px">
-  <table>
-    <thead><tr><th>run</th><th>status</th><th>how it went</th><th class="num">speedup</th>
-      <th class="num">time</th><th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
-    <tbody>
+  <div class="rows runlist">
     {% for r in runs %}
-      <tr class="link{{ ' current' if run is defined and r.id == run.id else '' }}" data-href="{{ run_url.format(r.id) }}">
-        <td><a href="{{ run_url.format(r.id) }}">Run #{{ r.id }} · {{ r.operator }}</a></td>
-        <td>{{ status_pill(r.status) }}</td>
-        <td><div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}
-          {% if not r.path %}<span class="faint" style="font-size: 14px">none yet</span>{% endif %}</div></td>
-        <td class="num {{ 'good' if r.speedup and r.speedup > 1 else ('badtxt' if r.speedup else 'faint') }}">{{ "%.2f×"|format(r.speedup) if r.speedup else "—" }}</td>
-        <td class="num">{{ took(r.duration_s) }}</td>
-        <td class="num">${{ "%.6f"|format(r.cost) }}</td>
-        <td class="num muted">{{ r.created_at.replace("T", " ")[:16] }}</td>
-      </tr>
+    <a href="{{ run_url.format(r.id) }}"{% if run is defined and r.id == run.id %} class="current"{% endif %}>
+      <span class="who"><b>{{ display_name(r.operator) }}</b><small>Run #{{ r.id }} · {{ r.operator }}</small></span>
+      {{ trip(r.path) }}
+      <span class="fast{{ "" if r.speedup and r.speedup > 1 else " faint" }}">{{ "%.2f×"|format(r.speedup) if r.speedup else "—" }}</span>
+      <span class="how"><span>{{ status_pill(r.status) }}</span><small>{{ took(r.duration_s) }} · ${{ "%.4f"|format(r.cost) }} · {{ r.created_at.replace("T", " ")[:16] }}</small></span>
+    </a>
     {% endfor %}
-    </tbody>
-  </table>
   </div>
   {% else %}
-  <div class="card" style="text-align:center; padding:40px">
-    <div class="metric" style="font-size: 20px">No runs yet</div>
-    <p class="muted">Pick a kernel above and press <strong>Start</strong>. It takes about a minute.</p>
-  </div>
+  <div class="card none"><p class="show-h3">No runs yet</p>
+    <p class="say">Pick a kernel above and press <strong>Start</strong>. It takes about a minute.</p></div>
   {% endif %}
 </section>
 
 <section data-view="how" aria-label="How it works" hidden>
-  <div class="card">
-    <svg class="graph flow" viewBox="0 0 1000 250" role="img" aria-label="Pipeline overview">
-      <defs><marker id="arr-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
-      {% set nodes = [(12, 110, "Spec", "<operator>.yaml"), (148, 150, "Writer", writer_model),
-                      (324, 100, "Safety", "AST scan"), (450, 100, "Sandbox", "hidden inputs"),
-                      (576, 120, "Accuracy gate", "hidden cases"), (722, 120, "Benchmark", "vs NumPy / SciPy"),
-                      (868, 120, "Human review", "approve / reject")] %}
-      {% for x, w, t, sub in nodes %}{% if not loop.last %}{% set nx = nodes[loop.index][0] %}
-        <line class="edge" x1="{{ x + w }}" y1="60" x2="{{ nx }}" y2="60" marker-end="url(#arr-flow)"/>{% endif %}{% endfor %}
-      {% for x, w, t, sub in nodes %}
-        <g class="node {{ 'hero' if t == 'Writer' else '' }} {{ 'stage review pending' if t == 'Human review' else '' }}">
-          <rect x="{{ x }}" y="30" width="{{ w }}" height="60" rx="12"/>
-          <text class="t1" x="{{ x + 14 }}" y="56">{{ t }}</text>
-          <text class="t2" x="{{ x + 14 }}" y="75">{{ sub }}</text>
-        </g>
-      {% endfor %}
-      {% for fx in [374, 500, 636, 782] %}<path class="edge fail" d="M{{ fx }},90 C{{ fx }},140 580,130 580,170"/>{% endfor %}
-      <g class="node"><rect x="480" y="170" width="200" height="56" rx="12"/>
-        <text class="t1" x="494" y="194">Repair</text><text class="t2" x="494" y="213">{{ repair_model }}</text></g>
-      <path class="edge repair" marker-end="url(#arr-flow)" d="M480,198 C300,198 223,170 223,93"/>
-      <g class="chip"><rect x="262" y="176" width="118" height="20" rx="10"/><text x="321" y="190" text-anchor="middle">fix &amp; retry ≤ 3</text></g>
-    </svg>
-  </div>
-  <div class="steps">
-    <div class="card"><div class="num">01</div><div class="card-title" style="margin:4px 0">Write</div>
-      <div class="muted" style="font-size: 14px">{{ writer_model }} rewrites the reference (NumPy, or SciPy for sparse) as {{ "a Numba kernel" if candidates == 1 else candidates ~ " alternative Numba kernels" }}.</div></div>
-    <div class="card"><div class="num">02</div><div class="card-title" style="margin:4px 0">Check</div>
-      <div class="muted" style="font-size: 14px">A safety scan, then a sandbox runs it on dozens of hidden inputs (60 for softmax) and compares
-        every element with the reference.</div></div>
-    <div class="card"><div class="num">03</div><div class="card-title" style="margin:4px 0">Repair</div>
-      <div class="muted" style="font-size: 14px">If no kernel is accepted, the one that got furthest goes to {{ repair_model }} with its error and similar past repairs, up to 3 rounds.</div></div>
-    <div class="card"><div class="num">04</div><div class="card-title" style="margin:4px 0">Benchmark &amp; review</div>
-      <div class="muted" style="font-size: 14px">Verified kernels are timed against the reference; the fastest is kept, and a person approves or rejects it.</div></div>
+  <div class="head corner"><div><span class="tag">How it works</span><h2 class="show-h1">Write, test, fix, <em>time, approve</em></h2></div></div>
+  <div class="scroll flowbox"><svg class="art" viewBox="0 0 1200 430" role="img" aria-label="AI writes a kernel. It is scanned, tested and timed, then a person decides. A kernel that fails goes back to be repaired, up to three times.">
+    <path class="axis" d="M0 180H1200M600 0V430"/><path class="wire" d="M90 180H1110"/>
+    {% set stops = [("Original", ""), ("Writer", "hot"), ("Safety", ""), ("Tests", ""), ("Speed", ""), ("A person", "ok")] %}
+    {% for i in (2, 3, 4) %}<path class="dash" d="M{{ 90 + i * 204 }} 210V318H498"/>{% endfor %}<path class="hotline" d="M498 318H294V214M289 224l5-10 5 10"/>{{ alarm(702, 318, 5) }}
+    <circle class="run" r="3"><animateMotion dur="7s" repeatCount="indefinite" path="M90 180H1110"/></circle><circle class="pulse" r="3"><animateMotion dur="4s" repeatCount="indefinite" path="M702 210V318H294V214"/></circle>
+    {% for name, cls in stops %}{{ iso(90 + loop.index0 * 204, 180, 40, "", cls) }}{{ plaque(90 + loop.index0 * 204 - 42, 96, name, 84) }}{% endfor %}{{ plaque(436, 307, "Fix it, 3 tries at most", 150) }}
+  </svg></div>
+  <div class="rows spot list">
+    {% for t, p in [("Write", writer_model ~ " rewrites the original (NumPy, or SciPy for sparse) as " ~ ("a Numba kernel" if candidates == 1 else candidates ~ " different Numba kernels") ~ "."),
+      ("Test", "We scan the code, then a sandbox runs it on dozens of hidden inputs (60 for softmax) and compares every number with the original."),
+      ("Fix", "If none passes, the best one goes to " ~ repair_model ~ " with its error and similar past fixes. It gets 3 tries."),
+      ("Time", "The ones that pass race the original. We keep the fastest."), ("Approve", "A person reads it and says yes or no.")] %}
+    <div><span>{{ mark(loop.index) }}</span><div><h3 class="show-h3">{{ t }}</h3><p>{{ p }}</p></div></div>{% endfor %}
   </div>
 </section>
 
 <style>
-  .start-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-                padding: 32px 36px; margin-bottom: 10px; }
-  .start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .totals { color: var(--muted); font-size: 14px; margin: 14px 2px 0; }
-  .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-  .review-card { display: flex; flex-direction: column; gap: 10px; border-color: rgba(255, 106, 51, .35); }
-  .review-card:hover { border-color: rgba(255, 106, 51, .7); text-decoration: none; }
-  .path { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-  .path .arrow { color: var(--faint); font-size: 12.5px; }
-  tr.current td { background: rgba(255, 106, 51, .06); }
-  .flow .node .t1 { font-size: 15px; } .flow .node .t2 { font-size: 10.5px; }
-  .flow { width: 100%; height: auto; display: block; max-width: 1000px; margin: 0 auto; }
-  .flow .hero rect { fill: rgba(255, 106, 51, .16); stroke: var(--hot); stroke-width: 1.5; }
-  .flow .edge.fail { stroke: var(--red); stroke-dasharray: 3 4; opacity: .55; }
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-  .steps .num { font-family: var(--mono); color: var(--hot); font-size: 14px; }
-  @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .startrow { display: grid; grid-template-columns: 1fr 1fr auto; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .42); } .startrow .cell2 { padding: 20px 32px 22px; border-right: 1px solid var(--line); display: grid; gap: 6px; color: var(--muted); font-size: 16px; }
+  .startrow .cell2:first-child:last-child { grid-column: 1 / -1; border: none; } .startrow select { font-size: 25px; letter-spacing: -.01em; border: none; padding: 2px 34px 2px 0; background-color: transparent; background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%, 0 0; } .startrow code { color: var(--ink); overflow-wrap: anywhere; } .startrow .big-btn { font-size: 25px; padding: 0 44px; min-height: 98px; border: none; gap: 54px; }
+  .strip .what { margin: 0; }
+  .rows > a { display: grid; align-items: center; gap: 24px; padding: 22px 32px 24px; } .decide-rows > a { grid-template-columns: 250px minmax(0, 1fr) auto 130px; } .decide-rows > a .cta { justify-self: end; }
+  .runlist > a { grid-template-columns: 230px minmax(0, 1fr) 132px 292px; } .rows > .current { background: rgba(255, 106, 51, .09); box-shadow: inset 2px 0 0 var(--orange); }
+  .who b, .fast { font-weight: 400; font-size: 27px; letter-spacing: -.016em; line-height: 1.1; display: block; } .rows small { font-size: 15px; color: var(--muted); } .who small { display: block; margin-top: 6px; } .fast { font-size: 42px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-align: right; } .runlist .fast.faint { font-size: 27px; } .decide-rows .fast { font-size: 64px; }
+  .how { display: grid; gap: 8px; justify-items: end; text-align: right; }
+  .trip { display: flex; min-width: 0; } .trip i { position: relative; font-style: normal; font-size: 15px; color: var(--muted); padding: 22px 0 0; flex: 0 1 104px; min-width: 62px; white-space: nowrap; }
+  .trip i::before { content: ""; position: absolute; left: 0; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--ok)); box-shadow: 0 0 12px var(--c, var(--ok)); } .trip i.bad { --c: #ff5a4e; } .trip i.warn { --c: var(--warn); } .trip i:not(:last-child)::after { content: ""; position: absolute; left: 15px; right: 6px; top: 8px; height: 1px; background: var(--line-2); }
+  .none { text-align: center; padding: 90px 32px; } .flowbox { border-bottom: 1px solid var(--line); } .flowbox .art { min-width: 860px; }
+  @media (max-width: 1080px) { .runlist > a, .decide-rows > a { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; } .trip { grid-column: 1 / -1; grid-row: 2; } .how { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; justify-items: start; } .decide-rows > a .cta { justify-self: start; } }
+  @media (max-width: 860px) { .startrow { grid-template-columns: minmax(0, 1fr); } .startrow .cell2 { padding: 16px 20px; border-right: none; border-bottom: 1px solid var(--line); } .startrow .big-btn { min-height: 74px; justify-content: space-between; padding: 0 20px; } .rows > a { padding: 20px; } .trip { overflow-x: auto; } }
 </style>
 <script>
-// Whole table rows open their run.
-document.querySelectorAll("tr[data-href]").forEach((tr) => tr.addEventListener("click", (e) => {
-  if (!e.target.closest("a")) window.location = tr.dataset.href;
-}));
 {% if not static %}
 document.getElementById("start-btn").addEventListener("click", async (e) => {
   e.target.disabled = true;

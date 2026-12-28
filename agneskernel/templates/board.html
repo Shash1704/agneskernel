@@ -3,10 +3,9 @@
    verified kernel, the savings calculator and the model comparison. Built to be read on a
    projector: big type, few colours, every speedup with its confidence interval. #}
 
-{% block title %}Results · AgnesKernel{% endblock %}
+{% block title %}Results board · AgnesKernel{% endblock %}
 
-{% block active %}proof{% endblock %}
-{% block tabs %}{% set tab = "board" %}{% include "_details.html" %}{% endblock %}
+{% block active %}board{% endblock %}
 
 {% block style %}
 <style>
@@ -42,7 +41,7 @@
 
 {% block head %}
 <div style="min-width:0">
-  <h1>Results</h1>
+  <h1>Results board</h1>
   <div class="sub">The approved kernel for every operator and dtype, or the newest result where none is approved. A speedup is shown only when the kernel was verified within
     tolerance, passed the sanity check, and its 95% confidence interval is above 1×, all in the same run.</div>
 </div>

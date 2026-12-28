@@ -3,7 +3,8 @@
 {% block title %}Run #{{ run.id }} · AgnesKernel{% endblock %}
 
 {# Five tabs, in the order a reviewer needs them: the verdict, the code, how it got there,
-   the raw numbers, and other runs. Results, bad code and other computers are reached from Proof. #}
+   the raw numbers, and other runs. The other pages are in the menu at the top. #}
+{% block active %}runs{% endblock %}
 {% block tabs %}
 <a href="#overview" class="on">Summary</a>
 {% if code_html %}<a href="#code">Code</a>{% endif %}

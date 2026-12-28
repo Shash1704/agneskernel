@@ -228,7 +228,9 @@
   .brand { font-weight: 600; font-size: 19px; margin-right: auto; color: var(--ink); }
   .brand:hover, .mainnav a:hover { text-decoration: none; }
   .mainnav { display: flex; gap: 2px; font-size: 17px; }
-  .mainnav a { padding: 9px 16px; border-radius: 99px; color: var(--muted); }
+  .newrun { margin-left: 12px; background: var(--orange); border-color: var(--orange); color: #1a0f08; font-weight: 600; }
+  .newrun:hover { background: #ff9456; text-decoration: none; }
+  .mainnav a { padding: 9px 14px; border-radius: 99px; color: var(--muted); }
   .mainnav a:hover { color: var(--ink); }
   .mainnav a[aria-current] { background: var(--card-hi); color: var(--ink); }
   .page { max-width: 1180px; padding: 4px 40px 64px; }
@@ -259,7 +261,7 @@
     .barin, .wrap, .page { padding-left: 20px; padding-right: 20px; }
     .barin { height: auto; padding-top: 14px; padding-bottom: 10px; flex-wrap: wrap; gap: 4px; }
     .brand { width: 100%; }
-    .mainnav { margin-left: -14px; } .mainnav a { padding: 9px 14px; }
+    .mainnav { margin-left: -14px; flex-wrap: wrap; } .newrun { margin-left: 0; } .mainnav a { padding: 9px 14px; }
     .show-h1 { font-size: 42px; } .show-h2 { font-size: 28px; } .show-lead { font-size: 18px; }
     .showpage { padding-top: 32px; padding-bottom: 60px; }
   }
@@ -314,14 +316,23 @@
 </head>
 <body>
 
-
 <header class="topbar"><div class="barin">
-  <a class="brand" href="../index.html?v=e857d80bfa" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=5637096a8b" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
-    <a href="../index.html?v=e857d80bfa">Home</a>
-    <a href="../lab/index.html?v=e857d80bfa" aria-current="page">Break it</a>
-    <a href="../proof/index.html?v=e857d80bfa">Proof</a>
+    
+
+    <a href="../index.html?v=5637096a8b">Home</a>
+
+    <a href="../runs/24/index.html?v=5637096a8b#runs">Runs</a>
+
+    <a href="../board/index.html?v=5637096a8b">Board</a>
+
+    <a href="../lab/index.html?v=5637096a8b" aria-current="page">Break it</a>
+
+    <a href="../proof/index.html?v=5637096a8b">Proof</a>
+
   </nav>
+  
 </div></header>
 
 
@@ -359,7 +370,7 @@
     panes.forEach((p) => (p.hidden = p.dataset.view !== view));
     document.body.classList.toggle("on-runs", names.length > 2 && (view === "runs" || view === "how"));
     document.querySelectorAll(".navtabs a").forEach((a) => a.classList.toggle("on", a.hash === "#" + view));
-    if (target) target.scrollIntoView({block: "center"});
+    if (target && id !== "start") target.scrollIntoView({block: "center"});
     else window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", show);

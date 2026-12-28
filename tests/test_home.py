@@ -74,7 +74,7 @@ def test_home_page_without_any_runs_still_shows_the_kernels(client):
     assert 'id="race"' in html and 'id="cert"' in html and 'id="red"' in html
     assert 'id="journey"' not in html                       # no recorded run in this database
     front = client.get("/").text
-    assert 'href="/dashboard#runs"' in front and "9.347" in front and 'load("${k.operator}")' in front
+    assert 'href="/dashboard#start"' in front and "9.347" in front and 'load("${k.operator}")' in front
     assert "proven" not in html.lower() + front.lower()
     assert "https://fonts" not in html                      # works offline: the font is bundled
     font = client.get(re.search(r'src: url\("([^"]+)"\)', html)[1])
@@ -101,11 +101,13 @@ def test_dashboard_is_the_working_page(client):
     assert "Kernel runs" in client.get("/dashboard").text
 
 
-def test_every_page_has_the_same_three_places(client):
-    for path in ("/", "/lab", "/proof", "/board", "/redteam", "/fleet", "/dashboard"):
+def test_every_page_links_to_every_other_page(client):
+    for path in ("/", "/lab", "/proof", "/evidence", "/board", "/redteam", "/fleet", "/dashboard"):
         menu = client.get(path).text.split('aria-label="Main"')[1].split("</nav>")[0]
         links = re.findall(r'href="([^"]+)"[^>]*>([^<]+)<', menu)
-        assert links == [("/", "Home"), ("/lab", "Break it"), ("/proof", "Proof")], path
+        links = [x for x in links if x[1] != "AgnesKernel"]        # the logo
+        assert links == [("/", "Home"), ("/dashboard#runs", "Runs"), ("/board", "Board"), ("/lab", "Break it"),
+                         ("/redteam", "Red team"), ("/fleet", "Fleet"), ("/proof", "Proof")], path
 
 
 def test_home_savings_use_the_same_formula_as_savings_py(client):

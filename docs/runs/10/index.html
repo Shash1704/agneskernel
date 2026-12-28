@@ -228,7 +228,9 @@
   .brand { font-weight: 600; font-size: 19px; margin-right: auto; color: var(--ink); }
   .brand:hover, .mainnav a:hover { text-decoration: none; }
   .mainnav { display: flex; gap: 2px; font-size: 17px; }
-  .mainnav a { padding: 9px 16px; border-radius: 99px; color: var(--muted); }
+  .newrun { margin-left: 12px; background: var(--orange); border-color: var(--orange); color: #1a0f08; font-weight: 600; }
+  .newrun:hover { background: #ff9456; text-decoration: none; }
+  .mainnav a { padding: 9px 14px; border-radius: 99px; color: var(--muted); }
   .mainnav a:hover { color: var(--ink); }
   .mainnav a[aria-current] { background: var(--card-hi); color: var(--ink); }
   .page { max-width: 1180px; padding: 4px 40px 64px; }
@@ -259,7 +261,7 @@
     .barin, .wrap, .page { padding-left: 20px; padding-right: 20px; }
     .barin { height: auto; padding-top: 14px; padding-bottom: 10px; flex-wrap: wrap; gap: 4px; }
     .brand { width: 100%; }
-    .mainnav { margin-left: -14px; } .mainnav a { padding: 9px 14px; }
+    .mainnav { margin-left: -14px; flex-wrap: wrap; } .newrun { margin-left: 0; } .mainnav a { padding: 9px 14px; }
     .show-h1 { font-size: 42px; } .show-h2 { font-size: 28px; } .show-lead { font-size: 18px; }
     .showpage { padding-top: 32px; padding-bottom: 60px; }
   }
@@ -364,28 +366,35 @@
 </head>
 <body>
 
-
 <header class="topbar"><div class="barin">
-  <a class="brand" href="../../index.html?v=e857d80bfa" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=5637096a8b" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
-    <a href="../../index.html?v=e857d80bfa">Home</a>
-    <a href="../../lab/index.html?v=e857d80bfa">Break it</a>
-    <a href="../../proof/index.html?v=e857d80bfa">Proof</a>
+    
+
+    <a href="../../index.html?v=5637096a8b">Home</a>
+
+    <a href="../../runs/24/index.html?v=5637096a8b#runs" aria-current="page">Runs</a>
+
+    <a href="../../board/index.html?v=5637096a8b">Board</a>
+
+    <a href="../../lab/index.html?v=5637096a8b">Break it</a>
+
+    <a href="../../proof/index.html?v=5637096a8b">Proof</a>
+
   </nav>
+  
 </div></header>
 
 
 
 
 <main class="page">
-  <nav class="navtabs" aria-label="Sections">
-<a href="#overview" class="on">Summary</a>
+  <nav class="navtabs" aria-label="Sections"><a href="#overview" class="on">Summary</a>
 <a href="#code">Code</a>
 <a href="#attempts">Rounds <span class="faint">3</span></a>
 <a href="#details">Details</a>
 <a href="#runs">All runs <span class="faint">7</span></a>
-<a href="#how">How it works</a>
-</nav>
+<a href="#how">How it works</a></nav>
   <div class="banner info"><strong>Read-only snapshot</strong> of runs recorded on macOS-26.4-arm64-arm-64bit · 10 cores.
     Nothing runs here: starting runs, calling Agnes and approving kernels need the local server
     (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</div>
@@ -404,13 +413,13 @@
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/26/index.html?v=e857d80bfa" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=e857d80bfa" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=e857d80bfa" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=e857d80bfa" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=e857d80bfa" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=e857d80bfa" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=e857d80bfa" selected>
+      <option value="../../runs/26/index.html?v=5637096a8b" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=5637096a8b" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=5637096a8b" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=5637096a8b" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=5637096a8b" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=5637096a8b" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=5637096a8b" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -2530,7 +2539,7 @@ Rules (a violation means the kernel is rejected):
   <h2 class="section-title">Waiting for you</h2>
   <div class="review-cards">
     
-    <a class="card review-card" href="../../runs/10/index.html?v=e857d80bfa#review">
+    <a class="card review-card" href="../../runs/10/index.html?v=5637096a8b#review">
       <div class="card-title"><span>Run #10 · softmax</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg></div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">1.69×</span>
@@ -2552,8 +2561,8 @@ Rules (a violation means the kernel is rejected):
       <th class="num">time</th><th class="num">cost</th><th class="num">started (UTC)</th></tr></thead>
     <tbody>
     
-      <tr class="link" data-href="../../runs/26/index.html?v=e857d80bfa">
-        <td><a href="../../runs/26/index.html?v=e857d80bfa">Run #26 · gelu</a></td>
+      <tr class="link" data-href="../../runs/26/index.html?v=5637096a8b">
+        <td><a href="../../runs/26/index.html?v=5637096a8b">Run #26 · gelu</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip ok sm">verified</span>
           </div></td>
@@ -2563,8 +2572,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:52</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/25/index.html?v=e857d80bfa">
-        <td><a href="../../runs/25/index.html?v=e857d80bfa">Run #25 · stencil5</a></td>
+      <tr class="link" data-href="../../runs/25/index.html?v=5637096a8b">
+        <td><a href="../../runs/25/index.html?v=5637096a8b">Run #25 · stencil5</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2574,8 +2583,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:51</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/24/index.html?v=e857d80bfa">
-        <td><a href="../../runs/24/index.html?v=e857d80bfa">Run #24 · spmm_csr</a></td>
+      <tr class="link" data-href="../../runs/24/index.html?v=5637096a8b">
+        <td><a href="../../runs/24/index.html?v=5637096a8b">Run #24 · spmm_csr</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">accuracy</span><span class="arrow">→</span><span class="chip warn sm">slower</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2585,8 +2594,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:48</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/23/index.html?v=e857d80bfa">
-        <td><a href="../../runs/23/index.html?v=e857d80bfa">Run #23 · softmax</a></td>
+      <tr class="link" data-href="../../runs/23/index.html?v=5637096a8b">
+        <td><a href="../../runs/23/index.html?v=5637096a8b">Run #23 · softmax</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip ok sm">verified</span>
           </div></td>
@@ -2596,8 +2605,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 09:47</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/22/index.html?v=e857d80bfa">
-        <td><a href="../../runs/22/index.html?v=e857d80bfa">Run #22 · rmsnorm</a></td>
+      <tr class="link" data-href="../../runs/22/index.html?v=5637096a8b">
+        <td><a href="../../runs/22/index.html?v=5637096a8b">Run #22 · rmsnorm</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">accuracy</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2607,8 +2616,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 05:06</td>
       </tr>
     
-      <tr class="link" data-href="../../runs/19/index.html?v=e857d80bfa">
-        <td><a href="../../runs/19/index.html?v=e857d80bfa">Run #19 · layernorm</a></td>
+      <tr class="link" data-href="../../runs/19/index.html?v=5637096a8b">
+        <td><a href="../../runs/19/index.html?v=5637096a8b">Run #19 · layernorm</a></td>
         <td><span class="chip ok">approved</span></td>
         <td><div class="path"><span class="chip bad sm">accuracy</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2618,8 +2627,8 @@ Rules (a violation means the kernel is rejected):
         <td class="num muted">2026-12-22 04:59</td>
       </tr>
     
-      <tr class="link current" data-href="../../runs/10/index.html?v=e857d80bfa">
-        <td><a href="../../runs/10/index.html?v=e857d80bfa">Run #10 · softmax</a></td>
+      <tr class="link current" data-href="../../runs/10/index.html?v=5637096a8b">
+        <td><a href="../../runs/10/index.html?v=5637096a8b">Run #10 · softmax</a></td>
         <td><span class="chip ">awaiting review</span></td>
         <td><div class="path"><span class="chip bad sm">runtime</span><span class="arrow">→</span><span class="chip bad sm">compile</span><span class="arrow">→</span><span class="chip ok sm">verified</span>
           </div></td>
@@ -2755,7 +2764,7 @@ document.querySelectorAll("tr[data-href]").forEach((tr) => tr.addEventListener("
     panes.forEach((p) => (p.hidden = p.dataset.view !== view));
     document.body.classList.toggle("on-runs", names.length > 2 && (view === "runs" || view === "how"));
     document.querySelectorAll(".navtabs a").forEach((a) => a.classList.toggle("on", a.hash === "#" + view));
-    if (target) target.scrollIntoView({block: "center"});
+    if (target && id !== "start") target.scrollIntoView({block: "center"});
     else window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", show);

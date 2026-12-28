@@ -193,8 +193,9 @@ def test_summary_puts_the_three_checks_and_the_decision_up_front(monkeypatch):
                      'data-decision="approve"', 'data-decision="reject"', 'class="cell"'):
         assert expected in summary, expected                       # no tab-hopping to approve
     nav = html.split('aria-label="Sections"')[1].split("</nav>")[0]
-    # Summary, Code, Rounds, Details, All runs, How it works. The other pages are reached from Proof.
+    # Summary, Code, Rounds, Details, All runs, How it works. The other pages are in the main menu.
     assert nav.count("<a ") == 6
+    assert 'href="/dashboard#start"' in html and "New run" in html
 
 
 def test_a_run_benchmarked_before_m13_still_shows_as_faster(monkeypatch):

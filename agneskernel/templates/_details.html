@@ -1,6 +1,0 @@
-{# Tabs of the detail pages, reached from Proof. `tab` says which one is open. #}
-<a href="{{ evidence_url }}">How we know</a>
-<a href="{{ board_url }}"{% if tab == "board" %} class="on"{% endif %}>Results</a>
-<a href="{{ runs_url }}#runs">Runs</a>
-{% if not static %}<a href="/redteam"{% if tab == "redteam" %} class="on"{% endif %}>Bad code</a>
-<a href="/fleet"{% if tab == "fleet" %} class="on"{% endif %}>Computers</a>{% endif %}

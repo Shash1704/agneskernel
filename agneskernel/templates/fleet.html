@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 {# The verification fleet (M15): every approved kernel x every machine that checked it. #}
 
-{% block title %}Computers · AgnesKernel{% endblock %}
+{% block title %}Fleet · AgnesKernel{% endblock %}
 
-{% block active %}proof{% endblock %}
-{% block tabs %}{% set tab = "fleet" %}{% include "_details.html" %}{% endblock %}
+{% block active %}fleet{% endblock %}
 
 {% block style %}
 <style>
@@ -23,7 +22,7 @@
 
 {% block head %}
 <div style="min-width:0">
-  <h1>Computers</h1>
+  <h1>Verification fleet</h1>
   <div class="sub">The same approved kernels, checked again on other machines: certificate first, then the accuracy gate on
     fresh hidden inputs, then the benchmark. Speeds are each machine's own and are not comparable across columns.</div>
 </div>

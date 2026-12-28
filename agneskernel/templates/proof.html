@@ -22,8 +22,6 @@
   {% if facts %}<div class="facts">{% for f in facts %}
     <div><b>{{ f.count }} of {{ f.total }}</b><span><h2>{{ f.title }}</h2><p>{{ f.text }}</p></span></div>{% endfor %}
   </div>{% else %}<p class="show-lead" style="margin-bottom:32px">Nothing has been approved yet.</p>{% endif %}
-  <div class="more"><a class="big-btn two" href="{{ evidence_url }}">See details</a>
-    <a href="{{ board_url }}">Results</a><a href="{{ runs_url }}#runs">Runs</a>
-    {% if not static %}<a href="/redteam">Bad code</a><a href="/fleet">Computers</a>{% endif %}</div>
+  <div class="more"><a class="big-btn two" href="{{ evidence_url }}">See details</a></div>
 </main>
 {% endblock %}

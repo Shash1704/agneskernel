@@ -16,7 +16,7 @@ h1{font-size:clamp(34px,4.7vw,62px);max-width:17ch}h2{font-size:clamp(30px,4vw,5
 p{margin:0;max-width:62ch}.lead{margin-top:18px;font-size:17px;color:var(--soft)}
 a{color:inherit}button{font:inherit;font-weight:550;color:inherit;min-height:44px;padding:0 18px;border:1px solid #ffffff52;background:none;cursor:pointer;border-radius:12px}button:hover{border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-nav{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;padding:18px max(5vw,16px);max-width:calc(1100px + 2*max(5vw,16px));margin:auto}
+nav{display:flex;flex-wrap:wrap;gap:0 26px;align-items:center;padding:18px max(5vw,16px);max-width:calc(1100px + 2*max(5vw,16px));margin:auto}
 nav b,nav .brand{font-stretch:112%;font-weight:600;font-size:18px;margin-right:auto}nav a{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .top{padding:clamp(20px,4vw,52px) max(5vw,16px) clamp(36px,5vw,64px)}.top .lead{max-width:46ch;color:var(--ink)}
 .race{background:var(--up)}
@@ -63,7 +63,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}foote
 </head>
 <body>
 <header><nav aria-label="Main"><a class="brand" href="{{ home }}">AgnesKernel</a>
-<a href="{{ home }}">Home</a>{% if lab_url %}<a href="{{ lab_url }}">Break it</a>{% endif %}<a href="{{ proof_url }}">Proof</a></nav>
+{% set at = "proof" %}{% include "_menu.html" %}</nav>
 <div class="top"><div class="in"><h1>How we know</h1>
 <p class="lead">AI writes the code. Hidden tests decide if it is accurate enough, a benchmark decides if it is faster, and a person signs it off. This page shows all of it.</p></div></div></header>
 <main>

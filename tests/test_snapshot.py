@@ -33,10 +33,13 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     proof = (tmp_path / "proof/index.html").read_text()
     evidence = (tmp_path / "evidence/index.html").read_text()
     page = (tmp_path / "runs/10/index.html").read_text()
-    # Links carry a build version (cache-busting). Runs are reached from Proof.
+    # Links carry a build version (cache-busting). Every page links to the runs and the board.
     assert re.search(r'href="proof/index\.html\?v=[0-9a-f]{10}', index)
-    assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}', proof)
-    assert re.search(r'href="\.\./board/index\.html\?v=[0-9a-f]{10}', proof)
+    assert re.search(r'href="runs/10/index\.html\?v=[0-9a-f]{10}#runs', index)
+    assert re.search(r'href="board/index\.html\?v=[0-9a-f]{10}', index)
+    for html in (proof, evidence):
+        assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}#runs', html)
+        assert re.search(r'href="\.\./board/index\.html\?v=[0-9a-f]{10}', html)
     assert re.search(r'href="\.\./\.\./index\.html\?v=[0-9a-f]{10}', page)
     assert 'class="cell"' in page and "Run #10" in page
     assert "read-only snapshot" in evidence and ">Start</a>" not in index       # nothing can be started here

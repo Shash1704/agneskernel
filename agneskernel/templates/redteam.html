@@ -3,10 +3,9 @@
    Reads the results saved by `python -m agneskernel.cli redteam` (it takes minutes, so the
    page never reruns it). #}
 
-{% block title %}Bad code · AgnesKernel{% endblock %}
+{% block title %}Red team · AgnesKernel{% endblock %}
 
-{% block active %}proof{% endblock %}
-{% block tabs %}{% set tab = "redteam" %}{% include "_details.html" %}{% endblock %}
+{% block active %}redteam{% endblock %}
 
 {% block style %}
 <style>
@@ -21,7 +20,7 @@
 
 {% block head %}
 <div style="min-width:0">
-  <h1>Bad code</h1>
+  <h1>Red team</h1>
   <div class="sub">Kernels we broke on purpose. A check is only worth something if it catches these, at the stage meant to.</div>
 </div>
 {% endblock %}

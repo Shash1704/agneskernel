@@ -95,6 +95,16 @@ that wrote past the end of an array; index checking now catches it.
 - **Selection.** The table shows approved kernels. In ten live runs (17 to 26), one produced nothing to review and we
   rejected two more.
 
+## What comes next
+
+- **More machines**, and a repeat of the Intel run.
+- **Linux protection** equal to the Mac's, for example with a container.
+- **An outside review** of the checks.
+- **Proof for small kernels.** Our tests are evidence, not proof. [Rattle](https://github.com/anthropics/rattle), a research
+  preview from Anthropic, requires code to come with a machine-checked proof. We would start with the stencil, the simplest of
+  our operators, and keep measuring speed as we do now. We have not tried it. Today it supports only x86-64 Linux, and its
+  authors advise against production use.
+
 ## Repeat it
 
 ```bash

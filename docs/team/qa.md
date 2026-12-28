@@ -140,3 +140,9 @@ inputs, so we added the 12 extra sets.)*
 
 **What would you do next?**
 Measure on more machines, give Linux the same protection as the Mac, and have someone outside the team attack the checks.
+Later, we would like to try proving a small kernel, such as the stencil, in a language like Rattle.
+
+**What is Rattle, and why not use it now?**
+A new language from Anthropic in which code must come with a machine-checked proof that it does what it claims. It is an early
+research preview, supports only Intel/AMD Linux for now, and its authors say not to use it in production. We test ordinary
+Python kernels and measure their speed. We have not tried Rattle yet.

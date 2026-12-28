@@ -2,7 +2,8 @@
 
 Everything is computed here with NumPy and Numba (no stock footage, no 3D package). Each strand is walked in small
 steps over a height field, lit, and drawn into a depth buffer, so near hills hide far ones. Time only enters as a
-point on a circle, so the last frame runs into the first one and the film loops without a jump.
+point on a circle, so the last frame runs into the first one and the film loops without a jump. The app shows it out of
+focus, as soft moving light, so the film is blurred and shrunk while it is written (--blur 0 keeps it sharp).
 
     python tools/render_film.py --still out.png         # one frame, to judge the look
     python tools/render_film.py --out agneskernel/static/film.mp4     # needs ffmpeg
@@ -147,7 +148,8 @@ def main() -> None:
     p.add_argument("--strands", type=int, default=150_000)
     p.add_argument("--seconds", type=float, default=12)
     p.add_argument("--fps", type=int, default=30)
-    p.add_argument("--crf", type=int, default=30)
+    p.add_argument("--crf", type=int, default=16)
+    p.add_argument("--blur", type=float, default=34, help="blur in pixels; the result is stored at a quarter size")
     p.add_argument("--workers", type=int, default=8)
     a = p.parse_args()
     if a.still:
@@ -155,8 +157,9 @@ def main() -> None:
         Image.fromarray(frame(a.turn, a.height, a.strands)).save(a.still)
         return
     n = int(a.seconds * a.fps)
+    soften = ["-vf", f"gblur=sigma={a.blur}:steps=3,scale=trunc(iw/8)*2:trunc(ih/8)*2:flags=area"] if a.blur else []
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", f"{int(a.height * ASPECT)}x{a.height}", "-r", str(a.fps), "-i", "-", "-c:v", "libx264",
+           "-s", f"{int(a.height * ASPECT)}x{a.height}", "-r", str(a.fps), "-i", "-", *soften, "-c:v", "libx264",
            "-preset", "slow", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(a.out)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as ff, ProcessPoolExecutor(a.workers) as pool:
         for i, data in enumerate(pool.map(_job, [(i / n, a.height, a.strands) for i in range(n)])):

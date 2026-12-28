@@ -205,6 +205,7 @@
 <style>
   .hero { position: relative; height: 100svh; min-height: 640px; }
   .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 74% at 0 66%, rgba(11, 4, 3, .8), transparent 76%), linear-gradient(rgba(11, 4, 3, .55), transparent 130px); }
+  .hero .web { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: fade 1.8s .15s var(--ease) both; }
   @keyframes fade { from { opacity: 0; } }
   .hero .say1 { position: absolute; left: 28px; bottom: calc(44% + 18px); margin: 0; font-size: 20px; color: var(--muted); }
   .hero .main { position: absolute; left: 28px; top: 56%; } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .show-h1 { font-size: clamp(40px, 4.9vw, 70px); line-height: 1; } .hero .big-btn { margin-top: 26px; animation-delay: .25s !important; }
@@ -249,7 +250,6 @@
 const box = document.getElementById("stage"), cv = box.firstElementChild, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const gl = cv.getContext("webgl", {antialias: false, alpha: false});
 const FS = `precision highp float; uniform sampler2D film, soft; uniform vec2 R, P; uniform float D, T, M, L;
-float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 cover(vec2 u) { float s = R.x / R.y / 1.6; return s > 1. ? vec2(u.x, (u.y - .5) / s + .5) : vec2((u.x - .5) * s + mix(.76, .5, s), u.y); }   // on a phone, keep the bright ridge in view
 vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a smooth (cubic) filter
@@ -257,13 +257,9 @@ vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a sm
   return texture2D(soft, (i + f + .5) / z).rgb; }
 void main() {
   vec2 u = gl_FragCoord.xy / R; float x = gl_FragCoord.x / D;
-  float jag = h(floor(x / 2.)) * .5 + h(floor(x / 7.) + 9.) * .5;
-  float edge = M * 1.75 - .3 - jag * .34 * smoothstep(0., .25, M);          // strands let go one by one, from the bottom up
-  float melt = smoothstep(edge + .015, edge - .1, u.y), glass = smoothstep(edge - .02, edge - .42, u.y);
+  float edge = M * 1.75 - .3, glass = smoothstep(edge - .02, edge - .42, u.y);                    // from the bottom up
   vec3 c = vec3(0.);
-  if (glass < 1.) {
-    vec2 v = cover(u + P * .006); v.y = mix(v.y, cover(vec2(u.x, edge)).y + (u.y - edge) * .12, melt);
-    c = texture2D(film, v).rgb * (1. - .35 * melt); }
+  if (glass < 1.) c = texture2D(film, cover(u + P * .012)).rgb * .66;
   float rib = fract(x / 13.) - .5;                                        // ribbed glass bends the light sideways
   vec2 g = u + vec2(rib * .035, 0.) + .06 * vec2(sin(T * .16 + u.y * 2.6), cos(T * .13 + u.x * 2.1)) + P * .02;
   vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.05, .012, .006); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));
@@ -332,19 +328,19 @@ if (U) {
 }</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient></defs></svg>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=1b002592d2" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="index.html?v=919e3fb720" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="index.html?v=1b002592d2" aria-current="page">Home</a>
+    <a href="index.html?v=919e3fb720" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=1b002592d2#runs">Runs</a>
+    <a href="runs/24/index.html?v=919e3fb720#runs">Runs</a>
 
-    <a href="board/index.html?v=1b002592d2">Board</a>
+    <a href="board/index.html?v=919e3fb720">Board</a>
 
-    <a href="lab/index.html?v=1b002592d2">Break it</a>
+    <a href="lab/index.html?v=919e3fb720">Break it</a>
 
-    <a href="proof/index.html?v=1b002592d2">Proof</a>
+    <a href="proof/index.html?v=919e3fb720">Proof</a>
 
   </nav>
   
@@ -354,6 +350,7 @@ if (U) {
 
 <main>
 <section class="hero" data-light="1">
+  <canvas class="web" id="web" aria-hidden="true"></canvas>
   <p class="say1">AI rewrites your slow maths.</p>
   <div class="main"><h1 class="show-h1">Faster code<br>you can trust</h1>
   <a class="big-btn go" id="go" href="#ready">See results</a></div>
@@ -415,7 +412,7 @@ if (U) {
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=1b002592d2">All numbers</a></p>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=919e3fb720">All numbers</a></p>
 </section>
 
 <section class="sec" data-light=".68">
@@ -429,11 +426,11 @@ if (U) {
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=1b002592d2" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=919e3fb720" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=1b002592d2">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=919e3fb720">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -442,15 +439,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=1b002592d2" aria-current="page">Home</a>
+    <a href="index.html?v=919e3fb720" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=1b002592d2#runs">Runs</a>
+    <a href="runs/24/index.html?v=919e3fb720#runs">Runs</a>
 
-    <a href="board/index.html?v=1b002592d2">Board</a>
+    <a href="board/index.html?v=919e3fb720">Board</a>
 
-    <a href="lab/index.html?v=1b002592d2">Break it</a>
+    <a href="lab/index.html?v=919e3fb720">Break it</a>
 
-    <a href="proof/index.html?v=1b002592d2">Proof</a>
+    <a href="proof/index.html?v=919e3fb720">Proof</a>
 </div></footer>
 
 <script>{
@@ -581,13 +578,50 @@ function dialTurn(k) {
   ticks.forEach((t, i) => { const d = i - 10 - off, big = (i - 10) % 5 === 0 && i >= 10 && i <= 30, a = Math.exp(-d * d / 42);
     t.style.transform = `translateX(${(d * GAP).toFixed(2)}px) scaleY(${(.06 + .74 * a + (big ? .2 * Math.exp(-d * d / 3) : 0)).toFixed(4)})`; t.style.opacity = (big ? .35 + .65 * Math.exp(-d * d / 4) : .16 + .3 * a).toFixed(3); });
 }
+// ---- the web: points in a slowly turning ball, each tied to its neighbours. A lit path walks from point to point.
+const web = $("web"), pen = web.getContext("2d");
+let dice = 11; const rnd = () => ((dice = Math.imul(dice ^ dice >>> 15, 1 | dice)) ^ (dice += Math.imul(dice ^ dice >>> 7, 61 | dice)), ((dice ^ dice >>> 14) >>> 0) / 4294967296);   // the same web on every visit
+const dots = Array.from({length: 165}, (_, i) => {
+  const a = i * 2.4 + rnd() * .9, b = Math.acos(1 - 2 * ((i * 71 % 165) + rnd()) / 165), hub = i < 13, r = hub ? .1 + .34 * rnd() : (.34 + .66 * Math.sqrt(rnd())) * (.96 + .1 * Math.sin(3 * a + 1));
+  return {x: r * Math.sin(b) * Math.cos(a), y: r * Math.cos(b), z: r * Math.sin(b) * Math.sin(a), hub, near: [], sx: 0, sy: 0, d: 0}; });
+const specks = Array.from({length: 46}, () => { const a = rnd() * 6.283, r = .95 + .4 * rnd(); return [Math.cos(a) * r, Math.sin(a) * r, rnd()]; });
+const ties = [], gap = (p, q) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2;
+dots.forEach((p, i) => { const by = dots.map((q, j) => [gap(p, q), j]).sort((m, n) => m[0] - n[0]);
+  for (const [, j] of p.hub ? by.slice(1, 40).filter((_, n) => n % 4 === 0) : by.slice(1, 3 + i % 2)) if (!p.near.includes(j)) { p.near.push(j); dots[j].near.push(i); ties.push([i, j]); } });
+let trail = [], trailAt = 0, lean = [0, 0], want = [0, 0];
+const STEP = 380, LONG = 9;                           // ms from one point to the next, and points in a walk
+function walk(now) { let at = Math.floor(Math.random() * dots.length); trail = [at]; trailAt = now;
+  while (trail.length < LONG) { const go = dots[at].near.filter((j) => !trail.includes(j)); if (!go.length) break; trail.push(at = go[Math.floor(Math.random() * go.length)]); } }
+function weave(now) {
+  const ratio = Math.min(2, devicePixelRatio || 1), W = web.clientWidth, H = web.clientHeight, thin = W < 860;
+  if (web.width !== Math.round(W * ratio)) web.width = Math.round(W * ratio); if (web.height !== Math.round(H * ratio)) web.height = Math.round(H * ratio);
+  const size = thin ? Math.min(W * .43, H * .17) : Math.min(H * .4, W * .27), cx = thin ? W * .5 : W * .69, cy = thin ? H * .8 : H * .515;
+  lean = lean.map((v, i) => v + (want[i] - v) * .04);
+  const spin = now * .00006 + lean[0] * .5, tip = .22 * Math.sin(now * .00011) + lean[1] * .4, c = Math.cos(spin), s = Math.sin(spin), ct = Math.cos(tip), st = Math.sin(tip);
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, W, H);
+  for (const p of dots) { const x = p.x * c + p.z * s, z = p.z * c - p.x * s, y = p.y * ct - z * st, far = p.y * st + z * ct, f = 2.6 / (2.6 - far); p.sx = cx + x * size * f; p.sy = cy + y * size * f; p.d = (far + 1.05) / 2.1; }
+  const bins = Array.from({length: 7}, () => new Path2D());
+  for (const [i, j] of ties) { const p = dots[i], q = dots[j], b = bins[Math.max(0, Math.min(6, Math.floor((p.d + q.d) * 3.5)))]; b.moveTo(p.sx, p.sy); b.lineTo(q.sx, q.sy); }
+  pen.lineWidth = 1; bins.forEach((b, i) => { pen.strokeStyle = `rgba(242, 227, 224, ${(.07 + .062 * i).toFixed(3)})`; pen.stroke(b); });
+  pen.fillStyle = "rgb(242, 227, 224)";
+  for (const [x, y, t] of specks) { pen.globalAlpha = .12 + .22 * t; pen.fillRect(cx + (x + lean[0] * .1) * size, cy + y * size, 2, 2); }
+  for (const p of dots) { const w = (p.hub ? 5 : 3) + 3 * p.d; pen.globalAlpha = Math.max(.12, Math.min(1, .16 + .72 * p.d)); pen.fillRect(p.sx - w / 2, p.sy - w / 2, w, w); }
+  const age = (now - trailAt) / STEP; if (!trail.length || age > trail.length + 6) walk(now);
+  pen.strokeStyle = pen.fillStyle = "#ff6a33"; pen.lineWidth = 1.6;
+  trail.forEach((j, i) => { const on = (now - trailAt) / STEP - i, a = Math.min(1, on * 4) * Math.max(0, Math.min(1, (6 - on) / 2)); if (on <= 0 || a <= 0) return;
+    const p = dots[j]; pen.globalAlpha = a; pen.fillRect(p.sx - 4, p.sy - 4, 8, 8);
+    if (i + 1 < trail.length) { const q = dots[trail[i + 1]], k = Math.min(1, on); pen.beginPath(); pen.moveTo(p.sx, p.sy); pen.lineTo(p.sx + (q.sx - p.sx) * k, p.sy + (q.sy - p.sy) * k); pen.stroke(); } });
+  pen.globalAlpha = 1;
+}
+if (!still) addEventListener("pointermove", (e) => { want = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, {passive: true});
 const hero = document.querySelector(".hero"); let was = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - was) / 1000), k = still ? 1 : 1 - Math.exp(-dt * 9), y = scrollY, h = innerHeight; was = now;
   if (y < h) hero.style.opacity = Math.max(0, 1 - y / (h * .62)).toFixed(3);
+  if (y < h * .62) weave(still ? 6000 : now);                          // only while it can be seen
   dialTurn(k); if (!still) requestAnimationFrame(frame);
 }
-if (still) { addEventListener("scroll", () => frame(performance.now()), {passive: true}); frame(performance.now()); } else requestAnimationFrame(frame);
+if (still) { for (const e of ["scroll", "resize"]) addEventListener(e, () => frame(performance.now()), {passive: true}); frame(performance.now()); } else requestAnimationFrame(frame);
 }</script>
 
 </body>

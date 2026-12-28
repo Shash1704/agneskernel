@@ -1,12 +1,11 @@
-{# The background of every page: a film of combed strands (tools/render_film.py) fixed behind the content. On Home it
-   starts sharp and melts into ribbed glass as you scroll; the other pages start as glass, and never load the film.
+{# The background of every page: soft moving light, from an out-of-focus film (tools/render_film.py), fixed behind the
+   content. On Home it turns into ribbed glass as you scroll; the other pages start as glass, and never load the film.
    Without WebGL, video or motion, the still picture stays. #}
 <div class="stage" id="stage" aria-hidden="true"{% if film is defined and film %} data-film="{{ asset_url }}film.mp4" style="background-image:url({{ asset_url }}film.webp)"{% else %} style="background-image:url({{ film_seed }})"{% endif %}><canvas></canvas></div>
 <script>{
 const box = document.getElementById("stage"), cv = box.firstElementChild, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const gl = cv.getContext("webgl", {antialias: false, alpha: false});
 const FS = `precision highp float; uniform sampler2D film, soft; uniform vec2 R, P; uniform float D, T, M, L;
-float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 cover(vec2 u) { float s = R.x / R.y / 1.6; return s > 1. ? vec2(u.x, (u.y - .5) / s + .5) : vec2((u.x - .5) * s + mix(.76, .5, s), u.y); }   // on a phone, keep the bright ridge in view
 vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a smooth (cubic) filter
@@ -14,13 +13,9 @@ vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a sm
   return texture2D(soft, (i + f + .5) / z).rgb; }
 void main() {
   vec2 u = gl_FragCoord.xy / R; float x = gl_FragCoord.x / D;
-  float jag = h(floor(x / 2.)) * .5 + h(floor(x / 7.) + 9.) * .5;
-  float edge = M * 1.75 - .3 - jag * .34 * smoothstep(0., .25, M);          // strands let go one by one, from the bottom up
-  float melt = smoothstep(edge + .015, edge - .1, u.y), glass = smoothstep(edge - .02, edge - .42, u.y);
+  float edge = M * 1.75 - .3, glass = smoothstep(edge - .02, edge - .42, u.y);                    // from the bottom up
   vec3 c = vec3(0.);
-  if (glass < 1.) {
-    vec2 v = cover(u + P * .006); v.y = mix(v.y, cover(vec2(u.x, edge)).y + (u.y - edge) * .12, melt);
-    c = texture2D(film, v).rgb * (1. - .35 * melt); }
+  if (glass < 1.) c = texture2D(film, cover(u + P * .012)).rgb * .66;
   float rib = fract(x / 13.) - .5;                                        // ribbed glass bends the light sideways
   vec2 g = u + vec2(rib * .035, 0.) + .06 * vec2(sin(T * .16 + u.y * 2.6), cos(T * .13 + u.x * 2.1)) + P * .02;
   vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.05, .012, .006); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));

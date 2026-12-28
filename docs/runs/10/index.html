@@ -248,7 +248,6 @@
 const box = document.getElementById("stage"), cv = box.firstElementChild, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const gl = cv.getContext("webgl", {antialias: false, alpha: false});
 const FS = `precision highp float; uniform sampler2D film, soft; uniform vec2 R, P; uniform float D, T, M, L;
-float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 cover(vec2 u) { float s = R.x / R.y / 1.6; return s > 1. ? vec2(u.x, (u.y - .5) / s + .5) : vec2((u.x - .5) * s + mix(.76, .5, s), u.y); }   // on a phone, keep the bright ridge in view
 vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a smooth (cubic) filter
@@ -256,13 +255,9 @@ vec3 glow(vec2 u) {                     // the tiny blurred copy, read with a sm
   return texture2D(soft, (i + f + .5) / z).rgb; }
 void main() {
   vec2 u = gl_FragCoord.xy / R; float x = gl_FragCoord.x / D;
-  float jag = h(floor(x / 2.)) * .5 + h(floor(x / 7.) + 9.) * .5;
-  float edge = M * 1.75 - .3 - jag * .34 * smoothstep(0., .25, M);          // strands let go one by one, from the bottom up
-  float melt = smoothstep(edge + .015, edge - .1, u.y), glass = smoothstep(edge - .02, edge - .42, u.y);
+  float edge = M * 1.75 - .3, glass = smoothstep(edge - .02, edge - .42, u.y);                    // from the bottom up
   vec3 c = vec3(0.);
-  if (glass < 1.) {
-    vec2 v = cover(u + P * .006); v.y = mix(v.y, cover(vec2(u.x, edge)).y + (u.y - edge) * .12, melt);
-    c = texture2D(film, v).rgb * (1. - .35 * melt); }
+  if (glass < 1.) c = texture2D(film, cover(u + P * .012)).rgb * .66;
   float rib = fract(x / 13.) - .5;                                        // ribbed glass bends the light sideways
   vec2 g = u + vec2(rib * .035, 0.) + .06 * vec2(sin(T * .16 + u.y * 2.6), cos(T * .13 + u.x * 2.1)) + P * .02;
   vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.05, .012, .006); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));
@@ -331,19 +326,19 @@ if (U) {
 }</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient></defs></svg>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../../index.html?v=1b002592d2" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=919e3fb720" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=1b002592d2">Home</a>
+    <a href="../../index.html?v=919e3fb720">Home</a>
 
-    <a href="../../runs/24/index.html?v=1b002592d2#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=919e3fb720#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=1b002592d2">Board</a>
+    <a href="../../board/index.html?v=919e3fb720">Board</a>
 
-    <a href="../../lab/index.html?v=1b002592d2">Break it</a>
+    <a href="../../lab/index.html?v=919e3fb720">Break it</a>
 
-    <a href="../../proof/index.html?v=1b002592d2">Proof</a>
+    <a href="../../proof/index.html?v=919e3fb720">Proof</a>
 
   </nav>
   
@@ -377,13 +372,13 @@ if (U) {
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/26/index.html?v=1b002592d2" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=1b002592d2" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=1b002592d2" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=1b002592d2" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=1b002592d2" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=1b002592d2" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=1b002592d2" selected>
+      <option value="../../runs/26/index.html?v=919e3fb720" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=919e3fb720" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=919e3fb720" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=919e3fb720" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=919e3fb720" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=919e3fb720" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=919e3fb720" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -2486,7 +2481,7 @@ Rules (a violation means the kernel is rejected):
   
   <h2 class="section-title">Waiting <em>for you</em></h2>
   <div class="rows decide-rows">
-    <a class="on" href="../../runs/10/index.html?v=1b002592d2#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
+    <a class="on" href="../../runs/10/index.html?v=919e3fb720#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span><span class="fast">1.69×</span><span class="cta">Decide</span></a>
   </div>
   
@@ -2496,49 +2491,49 @@ Rules (a violation means the kernel is rejected):
   
   <div class="rows runlist">
     
-    <a href="../../runs/26/index.html?v=1b002592d2">
+    <a href="../../runs/26/index.html?v=919e3fb720">
       <span class="who"><b>GELU</b><small>Run #26 · gelu</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">6.21×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 23 s</span> · $0.0012 · 2026-12-22 09:52</small></span>
     </a>
     
-    <a href="../../runs/25/index.html?v=1b002592d2">
+    <a href="../../runs/25/index.html?v=919e3fb720">
       <span class="who"><b>Stencil</b><small>Run #25 · stencil5</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="ok">verified</i></span>
       <span class="fast">5.11×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 43 s</span> · $0.0012 · 2026-12-22 09:51</small></span>
     </a>
     
-    <a href="../../runs/24/index.html?v=1b002592d2">
+    <a href="../../runs/24/index.html?v=919e3fb720">
       <span class="who"><b>Sparse matrix multiply</b><small>Run #24 · spmm_csr</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="warn">slower</i><i class="ok">verified</i></span>
       <span class="fast">3.44×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">2 min 51 s</span> · $0.0013 · 2026-12-22 09:48</small></span>
     </a>
     
-    <a href="../../runs/23/index.html?v=1b002592d2">
+    <a href="../../runs/23/index.html?v=919e3fb720">
       <span class="who"><b>Softmax</b><small>Run #23 · softmax</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">2.09×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">40 s</span> · $0.0012 · 2026-12-22 09:47</small></span>
     </a>
     
-    <a href="../../runs/22/index.html?v=1b002592d2">
+    <a href="../../runs/22/index.html?v=919e3fb720">
       <span class="who"><b>RMSNorm</b><small>Run #22 · rmsnorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">1.58×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 18 s</span> · $0.0010 · 2026-12-22 05:06</small></span>
     </a>
     
-    <a href="../../runs/19/index.html?v=1b002592d2">
+    <a href="../../runs/19/index.html?v=919e3fb720">
       <span class="who"><b>LayerNorm</b><small>Run #19 · layernorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">2.33×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 34 s</span> · $0.0011 · 2026-12-22 04:59</small></span>
     </a>
     
-    <a href="../../runs/10/index.html?v=1b002592d2" class="current">
+    <a href="../../runs/10/index.html?v=919e3fb720" class="current">
       <span class="who"><b>Softmax</b><small>Run #10 · softmax</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span>
       <span class="fast">1.69×</span>
@@ -2589,7 +2584,7 @@ Rules (a violation means the kernel is rejected):
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=1b002592d2">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=919e3fb720">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -2598,15 +2593,15 @@ Rules (a violation means the kernel is rejected):
 </footer>
 </div><div class="links">
 
-    <a href="../../index.html?v=1b002592d2">Home</a>
+    <a href="../../index.html?v=919e3fb720">Home</a>
 
-    <a href="../../runs/24/index.html?v=1b002592d2#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=919e3fb720#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=1b002592d2">Board</a>
+    <a href="../../board/index.html?v=919e3fb720">Board</a>
 
-    <a href="../../lab/index.html?v=1b002592d2">Break it</a>
+    <a href="../../lab/index.html?v=919e3fb720">Break it</a>
 
-    <a href="../../proof/index.html?v=1b002592d2">Proof</a>
+    <a href="../../proof/index.html?v=919e3fb720">Proof</a>
 </div></footer>
 
 <script>{

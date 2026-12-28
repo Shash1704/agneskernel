@@ -83,7 +83,7 @@ def test_the_film_is_copied_and_only_the_front_page_loads_it(tmp_path):
     for f in files:
         html = f.read_text()
         assert 'id="stage"' in html, f                                        # every page has the same background
-        assert ('data-film="assets/film.mp4"' in html) == (f == tmp_path / "index.html"), f   # 4 MB: one page only
+        assert ('data-film="assets/film.mp4"' in html) == (f == tmp_path / "index.html"), f   # one page only
 
 
 def test_snapshot_without_a_fitting_recording_has_no_break_it_page(tmp_path, monkeypatch):

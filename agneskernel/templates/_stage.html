@@ -23,9 +23,7 @@ void main() {
     c = texture2D(film, v).rgb * (1. - .35 * melt); }
   float rib = fract(x / 13.) - .5;                                        // ribbed glass bends the light sideways
   vec2 g = u + vec2(rib * .035, 0.) + .06 * vec2(sin(T * .16 + u.y * 2.6), cos(T * .13 + u.x * 2.1)) + P * .02;
-  vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.03, .003, .004); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));
-  float t = b.r;                          // hold the glow to burgundy, so words on it stay readable
-  b = mix(mix(vec3(.066, .010, .014), vec3(.349, .035, .027), smoothstep(.04, .5, t)), vec3(.47, .155, .125), smoothstep(.45, 1.15, t));
+  vec3 b = glow(cover(g)); b = b * 1.5 + vec3(.05, .012, .006); b *= 1. + rib * .16; b *= L * (.72 + .5 * (1. - u.y));
   c = mix(c, b, glass);
   gl_FragColor = vec4(c + (h2(gl_FragCoord.xy + fract(T) * 61.) - .5) * .035, 1.); }`;
 const seed = new Image(); seed.src = "{{ film_seed }}";

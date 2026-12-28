@@ -132,7 +132,7 @@ def _esc(s: str) -> str:
 def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | None,
                    final_id: int | None = None) -> Markup:
     """One row per attempt: [Round n] -> Extract -> Safety -> Sandbox -> Gate -> Benchmark,
-    with a cream curve from the failed stage of the candidate a round started from to that
+    with an orange curve from the failed stage of the candidate a round started from to that
     round, and a Review node after the kernel up for approval (`final_id`; without it, after
     every verified, faster attempt)."""
     if not attempts:
@@ -218,14 +218,14 @@ def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | Non
 # kernel used at its worst element: |out - ref| / (atol + rtol * |ref|). 1.0 is the
 # pass/fail line, so dark cells are far inside tolerance and red cells failed.
 
-# From dark burgundy to cream: the paler the cell, the closer to the limit. A failed cell leaves the
+# One hue from dark to pale rust: the paler the cell, the closer to the limit. A failed cell leaves the
 # scale altogether (crimson, and the page adds a "!").
-HEAT_STOPS = [(0.0, (42, 5, 6)), (0.35, (110, 15, 12)), (0.62, (168, 106, 86)), (0.9, (232, 210, 181))]
+HEAT_STOPS = [(0.0, (53, 21, 13)), (0.35, (122, 38, 20)), (0.62, (196, 80, 42)), (0.9, (255, 178, 122))]
 HEAT_FAILED = "#ff2f4b"
 
 
 def heat_color(t: float) -> str:
-    """t in [0, 0.9] -> hex colour from dark burgundy to cream; above that the case failed."""
+    """t in [0, 0.9] -> hex colour from dark to pale rust; above that the case failed."""
     t = min(max(t, 0.0), 1.0)
     for (t0, c0), (t1, c1) in itertools.pairwise(HEAT_STOPS):
         if t <= t1:

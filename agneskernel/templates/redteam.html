@@ -10,7 +10,7 @@
 {% block style %}
 <style>
   .verdict-equivalent { color: var(--ok); } .verdict-within_tolerance { color: var(--warn); } .verdict-weakness, .verdict-untriaged { color: var(--bad); }
-  .field-of { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 8px; padding: 22px 32px 10px; } .field-of i { aspect-ratio: 1; border-radius: 50%; background: var(--sage); } .field-of i.s { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+  .field-of { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 8px; padding: 22px 32px 10px; } .field-of i { aspect-ratio: 1; border-radius: 50%; background: #b3341b; } .field-of i.s { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
   .bugs > div { display: grid; grid-template-columns: 150px minmax(0, 1fr) 210px; gap: 24px; align-items: center; padding: 11px 32px 12px; } .bugs p { margin: 0; font-size: 17px; line-height: 1.3; } .bugs small { font: 13px var(--mono); color: var(--faint); overflow-wrap: anywhere; } .bugs .at { text-align: right; color: var(--muted); font-size: 16px; }
   .fine.pad { max-width: none; border-bottom: 1px solid var(--line); } td.big { font-size: 20px; letter-spacing: -.014em; }
   @media (max-width: 860px) { .field-of { grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 5px; padding: 24px 20px 8px; } .bugs > div { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; padding: 16px 20px; } .bugs > div > div { grid-column: 1 / -1; grid-row: 1; } }

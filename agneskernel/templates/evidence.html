@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {# The evidence behind the front page. All numbers come from home.py (signed certificates, a recorded run, saved red-team results). #}
-{% from "_macros.html" import scene, mark %}
+{% from "_macros.html" import mark %}
 {% block title %}How we know · AgnesKernel{% endblock %}
 {% block active %}proof{% endblock %}
 
@@ -32,7 +32,7 @@
 {% block main %}
 <main>
 <section class="sec first" data-light=".7"><div class="head corner"><div><span class="tag">Evidence</span><div><h1 class="show-h1">How we <em>know</em></h1>
-  <p class="show-lead">Hidden tests decide if it is accurate. A race decides if it is faster. A person signs it off.</p></div></div>{{ scene("proof") }}</div></section>
+  <p class="show-lead">Hidden tests decide if it is accurate. A race decides if it is faster. A person signs it off.</p></div></div></div></section>
 
 {% if race %}
 <section class="sec" id="race" data-light=".7">
@@ -77,7 +77,7 @@
 {% if red %}
 <section class="sec" id="red" data-light=".72">
 <div class="head corner" data-in><div>{{ mark(4) }}<div><h2 class="show-h2">We attacked <em>our own checks</em></h2>
-<p class="show-lead">We made {{ red.total }} small changes to good kernels. One dot is one change.</p></div></div>{{ scene("redteam") }}</div>
+<p class="show-lead">We made {{ red.total }} small changes to good kernels. One dot is one change.</p></div></div></div>
 <div class="mut" role="img" aria-label="{{ red.total }} mutants: {{ red.killed }} rejected, {{ red.within }} still within the allowed error, {{ red.equivalent }} identical in behaviour{% if red.open %}, {{ red.open }} missed{% endif %}">
 {%- for n, c in ((red.killed, ""), (red.within, "t"), (red.equivalent, "s"), (red.open, "o")) %}{% for _ in range(n) %}<i{% if c %} class="{{ c }}"{% endif %}></i>{% endfor %}{% endfor %}</div>
 <div class="strip"><div><span class="what">Rejected</span><span class="say">Filled dots.</span><span class="metric">{{ red.killed }}</span></div>

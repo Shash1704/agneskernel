@@ -15,11 +15,11 @@
 </style>
 {% endblock %}
 
-{% from "_macros.html" import scene, mark %}
+{% from "_macros.html" import mark %}
 {% block head %}
 <div><span class="tag">Verification fleet</span><div><h1 class="show-h1">Checked again <em>on other computers</em></h1>
   <p class="sub">Each one checks the signature, tests the kernel on its own hidden inputs, then times it. Speeds belong to each computer, so do not compare columns.</p>
-  {% if rows and workers and not static %}<button class="btn" id="requeue" type="button" style="margin-top:14px">Check everything again</button>{% endif %}</div></div>{{ scene("fleet") }}
+  {% if rows and workers and not static %}<button class="btn" id="requeue" type="button" style="margin-top:14px">Check everything again</button>{% endif %}</div></div>
 {% endblock %}
 
 {% macro ci(pair) %}{% if pair %}95% CI {{ "%.2f"|format(pair[0]) }}–{{ "%.2f"|format(pair[1]) }}{% endif %}{% endmacro %}

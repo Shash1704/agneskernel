@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>How we know · AgnesKernel</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a33' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath transform='rotate(-28 12 12)' d='M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23160806'/%3E%3Ctext x='12' y='18.5' font-family='Times New Roman,serif' font-size='20' fill='%23ff6a33' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.classList.add("js");</script>
 <style>
   
@@ -47,7 +47,7 @@
   .topbar.clear { background: none; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .barin { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: var(--bar); padding: 0 28px; }
   .brand { font-size: 22px; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 10px; justify-self: start; }
-  .brand svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; transition: transform .7s var(--ease); } .brand:hover svg { transform: rotate(60deg); }
+
   .mainnav { display: flex; gap: 4px; font-size: 18px; } .mainnav a { position: relative; padding: 10px 12px; color: var(--muted); transition: color .25s; }
   .mainnav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
   .mainnav a:hover, .mainnav a[aria-current] { color: var(--ink); } .mainnav a[aria-current]::after { transform: none; }
@@ -66,7 +66,7 @@
   .head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding: 26px 32px 28px; border-bottom: 1px solid var(--line); }
   .head > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; align-items: flex-start; }
   .head h1, .head h2 { margin: 0; } .head p { margin: 10px 0 0; }
-  .head:empty { display: none; } .head > * { position: relative; } .head .scene { position: absolute; right: 0; top: 0; width: 560px; height: 100%; clip-path: inset(0); } .head:has(.scene) > div:first-child { max-width: 660px; min-height: 150px; }
+  .head:empty { display: none; } .head > * { position: relative; }
   .head.mid { justify-content: center; text-align: center; padding: 76px 32px 52px; border: none; } .head.mid > div:first-child { align-items: center; min-height: 0; gap: 20px; }
   .corner::before, .corner::after { content: ""; position: absolute; inset: -1px; pointer-events: none; --c: var(--ink); z-index: 1;   /* four bright corner marks */
     background: linear-gradient(var(--c), var(--c)) 0 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 7px, linear-gradient(var(--c), var(--c)) 100% 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 7px; background-repeat: no-repeat; }
@@ -100,11 +100,10 @@
   .list > div { display: grid; grid-template-columns: 286px minmax(0, 1fr); } .list > div > * { padding: 20px 32px 22px; } .list > div > div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
   .list p { margin: 0; color: var(--muted); font-size: 18px; max-width: 62ch; }
 
-  /* balls of thread, links and pulses: the drawings */
+  /* the drawings: lines, dots and labels */
   .art { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
   .art .axis { stroke: rgba(242, 227, 224, .28); fill: none; } .art .dash { stroke: rgba(242, 227, 224, .75); stroke-dasharray: 5 5; fill: none; } .art .wire { stroke: rgba(242, 227, 224, .75); fill: none; } .art .hotline { stroke: var(--orange); fill: none; }
-  .orb path { stroke: rgba(242, 227, 224, .8); stroke-width: .8; fill: none; transition: fill .5s, stroke .5s; } .orb .k { fill: rgba(24, 9, 6, .8); stroke: none; } .orb .s { opacity: .62; } .orb text { fill: var(--ink); font-size: 15px; }
-  .orb.hot path { stroke: #ff9a6a; } .orb.bad path { stroke: #ff7a72; } .orb.bad text { fill: #ffd0cb; } .orb.ok path { stroke: #a5e8c0; } .orb .k { stroke: none !important; } .orb.dim { opacity: .42; }
+  .art .node { fill: var(--ink); } .art .node.hot { fill: var(--orange); } .art .node.ok { fill: var(--ok); }
   .art .lbl rect { fill: #1b0b07; stroke: rgba(242, 227, 224, .6); stroke-width: .8; } .art .lbl text { fill: var(--ink); font-size: 14px; }
   .art .run { fill: #fff; } .art .pulse { fill: #ff3b2e; } .art .halo { fill: rgba(255, 59, 46, .28); transform-box: fill-box; transform-origin: center; animation: halo 2.4s ease-out infinite; } @keyframes halo { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
@@ -184,8 +183,8 @@
     .editor-grid { grid-template-columns: minmax(0, 1fr); } .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
   }
   @media (max-width: 860px) {
-    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head:has(.scene) > div:first-child { min-height: 0; } .head.mid { padding: 56px 20px 40px; }
-    .head .scene { display: none; } .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
+    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head.mid { padding: 56px 20px 40px; }
+    .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
     .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
   }
 </style>
@@ -316,37 +315,21 @@ if (U) {
   } else seed.decode().then(() => { blur(seed); start(); }).catch(() => {});
 }
 }</script>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  
-  <linearGradient id="gT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#f2e3e0" stop-opacity=".5"/><stop offset="1" stop-color="#8f746d" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="gL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#8f746d" stop-opacity=".3"/><stop offset="1" stop-color="#8f746d" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="gC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#f2e3e0" stop-opacity=".95"/><stop offset="1" stop-color="#f2e3e0" stop-opacity="0"/></radialGradient>
-  <linearGradient id="hT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#ff9a6a" stop-opacity=".5"/><stop offset="1" stop-color="#a8351a" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="hL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#a8351a" stop-opacity=".3"/><stop offset="1" stop-color="#a8351a" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="hC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff9a6a" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a6a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="bT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#8e161d" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="bL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#8e161d" stop-opacity=".3"/><stop offset="1" stop-color="#8e161d" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="bC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff8a80" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a80" stop-opacity="0"/></radialGradient>
-  <linearGradient id="oT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#9fe8bd" stop-opacity=".5"/><stop offset="1" stop-color="#24704a" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="oL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#24704a" stop-opacity=".3"/><stop offset="1" stop-color="#24704a" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="oC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#9fe8bd" stop-opacity=".95"/><stop offset="1" stop-color="#9fe8bd" stop-opacity="0"/></radialGradient>
-  <radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient>
-</defs></svg>
-<style>.orb .t .f { fill: url(#gT); } .orb .l .f { fill: url(#gL); } .orb .c { fill: url(#gC); } .orb.hot .t .f { fill: url(#hT); } .orb.hot .l .f { fill: url(#hL); } .orb.hot .c { fill: url(#hC); } .orb.bad .t .f { fill: url(#bT); } .orb.bad .l .f { fill: url(#bL); } .orb.bad .c { fill: url(#bC); } .orb.ok .t .f { fill: url(#oT); } .orb.ok .l .f { fill: url(#oL); } .orb.ok .c { fill: url(#oC); } </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient></defs></svg>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=4c00834723" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-28 12 12)" d="M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0"/></svg>AgnesKernel</a>
+  <a class="brand" href="../index.html?v=1b002592d2" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=4c00834723">Home</a>
+    <a href="../index.html?v=1b002592d2">Home</a>
 
-    <a href="../runs/24/index.html?v=4c00834723#runs">Runs</a>
+    <a href="../runs/24/index.html?v=1b002592d2#runs">Runs</a>
 
-    <a href="../board/index.html?v=4c00834723">Board</a>
+    <a href="../board/index.html?v=1b002592d2">Board</a>
 
-    <a href="../lab/index.html?v=4c00834723">Break it</a>
+    <a href="../lab/index.html?v=1b002592d2">Break it</a>
 
-    <a href="../proof/index.html?v=4c00834723" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=1b002592d2" aria-current="page">Proof</a>
 
   </nav>
   
@@ -356,8 +339,7 @@ if (U) {
 
 <main>
 <section class="sec first" data-light=".7"><div class="head corner"><div><span class="tag">Evidence</span><div><h1 class="show-h1">How we <em>know</em></h1>
-  <p class="show-lead">Hidden tests decide if it is accurate. A race decides if it is faster. A person signs it off.</p></div></div><svg class="art scene" viewBox="0 0 560 320" preserveAspectRatio="xMaxYMid" aria-hidden="true"><circle class="hotline" cx="340" cy="172" r="70" opacity=".8"/><circle class="hotline" cx="340" cy="172" r="116" opacity=".5"/><circle class="dash" cx="340" cy="172" r="160" opacity=".6"/><path class="axis" d="M-700 172H1300M340 -400V720"/><g class="orb ok" transform="translate(340 172)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-39 0A39 39 0 0 1 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 1 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 1 39 0M-39 0A39 13.3 0 0 1 39 0M-39 0A39 21.1 0 0 1 39 0M-39 0A39 28.5 0 0 1 39 0M-39 0A39 34.7 0 0 1 39 0"/></g><g class="l"><path class="k" d="M-39 0A39 39 0 0 0 39 0Z"/><path class="f" d="M-39 0A39 39 0 0 0 39 0"/><path class="s" d="M-39 0A39 5.5 0 0 0 39 0M-39 0A39 13.3 0 0 0 39 0M-39 0A39 21.1 0 0 0 39 0M-39 0A39 28.5 0 0 0 39 0M-39 0A39 34.7 0 0 0 39 0"/></g></g><circle class="c" r="16.4"/></g>
-</svg></div></section>
+  <p class="show-lead">Hidden tests decide if it is accurate. A race decides if it is faster. A person signs it off.</p></div></div></div></section>
 
 
 <section class="sec" id="race" data-light=".7">
@@ -366,8 +348,8 @@ if (U) {
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All 10 cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
 <div id="lanes"></div><p class="fine pad" id="rn" aria-live="polite"></p>
-<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=4c00834723#sizes">see from what size each kernel wins</a>.</p>
-<div class="more"><a class="cta" href="../board/index.html?v=4c00834723">Every result</a></div></section>
+<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=1b002592d2#sizes">see from what size each kernel wins</a>.</p>
+<div class="more"><a class="cta" href="../board/index.html?v=1b002592d2">Every result</a></div></section>
 
 
 
@@ -389,7 +371,7 @@ if (U) {
 <div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="pickk" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on end" style="--l:var(--ink)"><s class="near">–</s></div><div class="c" style="--l:var(--ink)"></div><div class="c" style="--l:var(--ink)"></div><div class="why">Good, but not the fastest</div></div>
 </div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel 1A: Passed once by luck</b><p>It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP).</p></div>
-<div class="more"><a class="cta" href="../runs/24/index.html?v=4c00834723">Open run 24</a></div></section>
+<div class="more"><a class="cta" href="../runs/24/index.html?v=1b002592d2">Open run 24</a></div></section>
 
 
 
@@ -409,8 +391,7 @@ if (U) {
 
 <section class="sec" id="red" data-light=".72">
 <div class="head corner" data-in><div><span class="mark" aria-hidden="true"><i></i><span class="tag">04</span></span><div><h2 class="show-h2">We attacked <em>our own checks</em></h2>
-<p class="show-lead">We made 353 small changes to good kernels. One dot is one change.</p></div></div><svg class="art scene" viewBox="0 0 560 320" preserveAspectRatio="xMaxYMid" aria-hidden="true"><circle class="dash" cx="340" cy="170" r="112"/><circle class="hotline" cx="340" cy="170" r="150" opacity=".4"/><path class="axis" d="M-700 170H1300M340 -400V720"/><path class="wire" d="M196 92L340 170" opacity=".55"/><circle class="halo" cx="196" cy="92" r="10.4"/><circle class="pulse" cx="196" cy="92" r="4"/><path class="wire" d="M470 70L340 170" opacity=".55"/><circle class="halo" cx="470" cy="70" r="10.4"/><circle class="pulse" cx="470" cy="70" r="4"/><path class="wire" d="M506 224L340 170" opacity=".55"/><circle class="halo" cx="506" cy="224" r="10.4"/><circle class="pulse" cx="506" cy="224" r="4"/><path class="wire" d="M232 282L340 170" opacity=".55"/><circle class="halo" cx="232" cy="282" r="10.4"/><circle class="pulse" cx="232" cy="282" r="4"/><path class="wire" d="M334 26L340 170" opacity=".55"/><circle class="halo" cx="334" cy="26" r="10.4"/><circle class="pulse" cx="334" cy="26" r="4"/><g class="orb " transform="translate(340 170)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-44 0A44 44 0 0 1 44 0Z"/><path class="f" d="M-44 0A44 44 0 0 1 44 0"/><path class="s" d="M-44 0A44 6.2 0 0 1 44 0M-44 0A44 15.0 0 0 1 44 0M-44 0A44 23.8 0 0 1 44 0M-44 0A44 32.1 0 0 1 44 0M-44 0A44 39.2 0 0 1 44 0"/></g><g class="l"><path class="k" d="M-44 0A44 44 0 0 0 44 0Z"/><path class="f" d="M-44 0A44 44 0 0 0 44 0"/><path class="s" d="M-44 0A44 6.2 0 0 0 44 0M-44 0A44 15.0 0 0 0 44 0M-44 0A44 23.8 0 0 0 44 0M-44 0A44 32.1 0 0 0 44 0M-44 0A44 39.2 0 0 0 44 0"/></g></g><circle class="c" r="18.5"/></g>
-</svg></div>
+<p class="show-lead">We made 353 small changes to good kernels. One dot is one change.</p></div></div></div>
 <div class="mut" role="img" aria-label="353 mutants: 315 rejected, 31 still within the allowed error, 7 identical in behaviour"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i></div>
 <div class="strip"><div><span class="what">Rejected</span><span class="say">Filled dots.</span><span class="metric">315</span></div>
 <div><span class="what">Still accurate enough</span><span class="say">Pale dots. Their error stayed inside the limit.</span><span class="metric">31</span></div>
@@ -424,7 +405,7 @@ if (U) {
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=4c00834723"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-28 12 12)" d="M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0"/></svg>AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=1b002592d2">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -433,15 +414,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="../index.html?v=4c00834723">Home</a>
+    <a href="../index.html?v=1b002592d2">Home</a>
 
-    <a href="../runs/24/index.html?v=4c00834723#runs">Runs</a>
+    <a href="../runs/24/index.html?v=1b002592d2#runs">Runs</a>
 
-    <a href="../board/index.html?v=4c00834723">Board</a>
+    <a href="../board/index.html?v=1b002592d2">Board</a>
 
-    <a href="../lab/index.html?v=4c00834723">Break it</a>
+    <a href="../lab/index.html?v=1b002592d2">Break it</a>
 
-    <a href="../proof/index.html?v=4c00834723" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=1b002592d2" aria-current="page">Proof</a>
 </div></footer>
 
 <script>{

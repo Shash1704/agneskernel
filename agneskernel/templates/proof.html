@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {# Three facts, counted from saved results by home.proof_facts. The detail is one click away. #}
-{% from "_macros.html" import scene, mark %}
+{% from "_macros.html" import mark %}
 {% block title %}Proof · AgnesKernel{% endblock %}
 {% block active %}proof{% endblock %}
 
@@ -17,7 +17,7 @@
 {% endblock %}
 
 {% block head %}
-<div><span class="tag">Proof</span><h1 class="show-h1">Do not trust us. <em>Check us.</em></h1></div>{{ scene("proof") }}
+<div><span class="tag">Proof</span><h1 class="show-h1">Do not trust us. <em>Check us.</em></h1></div>
 {% endblock %}
 
 {% block content %}

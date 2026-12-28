@@ -1,6 +1,6 @@
 {# "All runs" and "How it works" views, shared by the dashboard (run.html) and the empty
    runs page (index.html). Expects: runs, operators, writer_model, repair_model, run_url, static. #}
-{% from "_macros.html" import status_pill, took, scene, orb, plaque, alarm, mark %}
+{% from "_macros.html" import status_pill, took, plaque, alarm, mark %}
 {% set waiting_all = runs|selectattr("status", "equalto", "awaiting_review")|list %}
 {# Runs recorded before benchmarking existed can only be rejected: keep them out of the way. #}
 {% set waiting = waiting_all|selectattr("speedup")|list %}
@@ -16,7 +16,7 @@
 <section data-view="runs" aria-label="All runs" {% if run is defined %}hidden{% endif %}>
   {# ---------------- start a run #}
   <div class="head corner"><div><span class="tag">Kernel runs</span><div><h2 class="show-h1">Speed <em>something up</em></h2>
-    <p class="sub">AI writes the code. We test it. You decide.</p></div></div>{{ scene("runs") }}</div>
+    <p class="sub">AI writes the code. We test it. You decide.</p></div></div></div>
   <div class="startrow" id="start">
     {% if static %}
       <div class="cell2"><span>Runs start in the app</span><code>python -m agneskernel.cli run softmax</code></div>
@@ -68,12 +68,12 @@
 
 <section data-view="how" aria-label="How it works" hidden>
   <div class="head corner"><div><span class="tag">How it works</span><h2 class="show-h1">Write, test, fix, <em>time, approve</em></h2></div></div>
-  <div class="scroll flowbox"><svg class="art" viewBox="0 74 1200 280" role="img" aria-label="AI writes a kernel. It is scanned, tested and timed, then a person decides. A kernel that fails goes back to be repaired, up to three times.">
-    <path class="axis" d="M0 180H1200M600 0V430"/><path class="wire" d="M90 180H1110"/>
+  <div class="scroll flowbox"><svg class="art" viewBox="0 106 1200 250" role="img" aria-label="AI writes a kernel. It is scanned, tested and timed, then a person decides. A kernel that fails goes back to be repaired, up to three times.">
+    <path class="wire" d="M90 180H1110"/>
     {% set stops = [("Original", ""), ("Writer", "hot"), ("Safety", ""), ("Tests", ""), ("Speed", ""), ("A person", "ok")] %}
-    {% for i in (2, 3, 4) %}<path class="dash" d="M{{ 90 + i * 204 }} 210V318H498"/>{% endfor %}<path class="hotline" d="M498 318H294V214M289 224l5-10 5 10"/>{{ alarm(702, 318, 5) }}
-    <circle class="run" r="3"><animateMotion dur="7s" repeatCount="indefinite" path="M90 180H1110"/></circle><circle class="pulse" r="3"><animateMotion dur="4s" repeatCount="indefinite" path="M702 210V318H294V214"/></circle>
-    {% for name, cls in stops %}{{ orb(90 + loop.index0 * 204, 180, 35, cls) }}{{ plaque(90 + loop.index0 * 204 - 42, 96, name, 84) }}{% endfor %}{{ plaque(436, 307, "Fix it, 3 tries at most", 150) }}
+    {% for i in (2, 3, 4) %}<path class="dash" d="M{{ 90 + i * 204 }} 194V318H498"/>{% endfor %}<path class="hotline" d="M498 318H294V196M289 206l5-10 5 10"/>{{ alarm(702, 318, 5) }}
+    <circle class="run" r="3"><animateMotion dur="7s" repeatCount="indefinite" path="M90 180H1110"/></circle><circle class="pulse" r="3"><animateMotion dur="4s" repeatCount="indefinite" path="M702 194V318H294V196"/></circle>
+    {% for name, cls in stops %}<circle class="node {{ cls }}" cx="{{ 90 + loop.index0 * 204 }}" cy="180" r="7"/>{{ plaque(90 + loop.index0 * 204 - 42, 132, name, 84) }}{% endfor %}{{ plaque(436, 307, "Fix it, 3 tries at most", 150) }}
   </svg></div>
   <div class="rows spot list">
     {% for t, p in [("Write", writer_model ~ " rewrites the original (NumPy, or SciPy for sparse) as " ~ ("a Numba kernel" if candidates == 1 else candidates ~ " different Numba kernels") ~ "."),

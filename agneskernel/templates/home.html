@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {# Front page: what you get, how it works, how much faster, what it could save. Every number comes from home.py
    (signed certificates). The evidence behind it is on /proof and /evidence. #}
-{% from "_macros.html" import orb, plaque, alarm, mark %}
+{% from "_macros.html" import plaque, alarm, mark %}
 {% set film = true %}
 {% block active %}home{% endblock %}
 
@@ -9,16 +9,13 @@
 <style>
   .hero { position: relative; height: 100svh; min-height: 640px; }
   .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 74% at 0 66%, rgba(11, 4, 3, .8), transparent 76%), linear-gradient(rgba(11, 4, 3, .55), transparent 130px); }
-  .hero .x, .hero .y { position: absolute; background: rgba(242, 227, 224, .3); animation: open 1.6s .15s var(--ease) both; } .hero .x { left: 0; right: 0; top: 56%; height: 1px; transform-origin: 64% 0; } .hero .y { top: 0; bottom: 0; left: 64%; width: 1px; --s: scaleY(0); transform-origin: 0 56%; }
-  @keyframes open { from { transform: var(--s, scaleX(0)); } }
-  #ball { position: absolute; left: 64%; top: 56%; width: 480px; height: 480px; margin: -240px 0 0 -240px; overflow: visible; fill: none; stroke: #f8ece9; stroke-width: .8; animation: fade 1.8s .5s both; }
-  #ball .glass { fill: rgba(24, 7, 4, .5); stroke: none; } #ball .core { fill: url(#hC); stroke: none; } #ball .back { opacity: .26; } #ball .front { opacity: .8; } @keyframes fade { from { opacity: 0; } }
+  @keyframes fade { from { opacity: 0; } }
   .hero .say1 { position: absolute; left: 28px; bottom: calc(44% + 18px); margin: 0; font-size: 20px; color: var(--muted); }
-  .hero .main { position: absolute; left: 28px; top: calc(56% + 22px); } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .show-h1 { font-size: clamp(40px, 4.9vw, 70px); line-height: 1; } .hero .big-btn { margin-top: 26px; animation-delay: .25s !important; }
+  .hero .main { position: absolute; left: 28px; top: 56%; } .hero .main > * { animation: up 1.3s var(--ease) both; } .hero .show-h1 { font-size: clamp(40px, 4.9vw, 70px); line-height: 1; } .hero .big-btn { margin-top: 26px; animation-delay: .25s !important; }
   @keyframes up { from { opacity: 0; transform: translateY(40px); filter: blur(10px); } }
   .hero .under { position: absolute; right: 28px; bottom: 30px; margin: 0; font-size: 18px; }
   .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 16px; min-height: 300px; } .case .txt { padding: 24px 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-  .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; } .case .pic .orb text { font-size: 18px; } .case.flip .txt { order: 2; }
+  .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; fill: var(--ink); } .case .pic .bad { fill: #ffb08c; } .core { fill: rgba(242, 227, 224, .6); } .core.hot { fill: var(--orange); } .slot { fill: none; stroke: rgba(242, 227, 224, .4); stroke-dasharray: 3 4; } .art .line { fill: none; stroke: var(--ink); stroke-width: 1.5; } .art .line.hot { stroke: var(--orange); stroke-width: 2; } .case.flip .txt { order: 2; }
   .dial { height: 340svh; } .dial .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(var(--bar) + 28px); }
   .dial .pin > p { margin: 0; font-size: 20px; } .dial .n { font-size: clamp(92px, 10.5vw, 150px); line-height: .86; letter-spacing: -.045em; margin-top: 9vh; background: linear-gradient(#f8ece9 30%, #c98b7d); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .08em; font-variant-numeric: tabular-nums; }
   .dial .n, .dial .what { transition: opacity .2s, transform .2s; will-change: opacity, transform; } .dial .swap .n, .dial .swap .what { opacity: 0; transform: translateY(var(--way, 14px)); } .dial .what { margin-top: 20px; } .dial .what .tag { font-size: 17px; padding: 4px 10px 5px; } .dial .what p { margin: 14px auto 0; color: var(--muted); font-size: 19px; max-width: 28ch; min-height: 3em; }
@@ -39,7 +36,7 @@
   .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
   @media (max-width: 1080px) { .hero .main, .hero .say1 { left: 20px; } }
   @media (max-width: 860px) {
-    .hero .x { top: 42%; } .hero .y { left: 72%; } #ball { left: 72%; top: 42%; width: 290px; height: 290px; margin: -145px 0 0 -145px; } .hero .say1 { bottom: calc(58% + 14px); font-size: 18px; max-width: 15ch; } .hero .main { top: calc(42% + 90px); right: 20px; } .hero .under { display: none; }
+    .hero .say1 { bottom: calc(58% + 14px); font-size: 18px;  } .hero .main { top: 42%; right: 20px; } .hero .under { display: none; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; } .dial { height: 300svh; } .dial .n { margin-top: 8vh; }
     .orbit .art { width: 170%; margin-left: -35%; }
     .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -50,7 +47,7 @@
 
 {% block main %}
 <main>
-<section class="hero" data-light="1"><i class="x"></i><i class="y"></i><svg id="ball" viewBox="-240 -240 480 480" aria-hidden="true"><circle class="glass" r="118"/><path class="back" id="back"/><circle class="core" r="46"/><path class="front" id="front"/></svg>
+<section class="hero" data-light="1">
   <p class="say1">AI rewrites your slow maths.</p>
   <div class="main"><h1 class="show-h1">Faster code<br>you can trust</h1>
   {% if not static %}<a class="big-btn go" id="go" href="{{ runs_url }}#start">Start</a>{% elif race %}<a class="big-btn go" id="go" href="#ready">See results</a>{% endif %}</div>
@@ -61,10 +58,10 @@
   <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
   {% set cases = [("Your computer sits idle", "Most of the original code uses one core. The others wait."), ("AI code can be wrong", "It runs. It looks right. The answers are off."), ("Fast can be fake", "Some code is only quick because it skips the work.")] %}
   {% for title, text in cases %}<div class="case plate corner{{ " flip" if loop.index == 2 }}" data-in><div class="txt">{{ mark(loop.index) }}<h3 class="show-h3">{{ title }}</h3><p>{{ text }}</p></div>
-  <div class="pic"><svg class="art" viewBox="20 32 480 376" role="img" aria-label="{{ title }}"><path class="axis" d="M260 20V420M30 220H490"/>
-    {% if loop.index == 1 %}{% for r in range(2) %}{% for c in range(5) %}{{ orb(150 + c * 60 - r * 60 + 20, 130 + c * 34 + r * 34 + 10, 27, "hot" if r == 1 and c == 1 else "dim") }}{% endfor %}{% endfor %}{{ plaque(330, 96, "Waiting", 74) }}<path class="dash" d="M330 107H292V150"/>{{ plaque(64, 330, "Working", 78) }}<path class="dash" d="M142 341H190V262"/>
-    {% elif loop.index == 2 %}<circle class="dash" cx="190" cy="236" r="118"/><path class="wire" d="M190 236L372 131"/>{{ orb(190, 236, 49, "", "Original") }}{{ orb(404, 112, 39, "bad", "AI") }}{{ alarm(292, 177) }}{{ plaque(52, 384, "Answers differ", 118) }}<path class="dash" d="M170 395H226L262 340"/>
-    {% else %}<path class="wire" d="M92 290L428 96"/>{{ orb(110, 290, 39, "", "Start") }}{{ orb(262, 202, 39, "dim", "Work") }}{{ orb(414, 114, 39, "", "End") }}<path class="hotline" stroke-dasharray="5 5" d="M110 240C130 120 300 30 400 72"/>{{ alarm(232, 99) }}{{ plaque(178, 40, "Skipped the work", 138) }}{% endif %}
+  <div class="pic"><svg class="art" viewBox="20 70 480 280" role="img" aria-label="{{ title }}">
+    {% if loop.index == 1 %}<path class="axis" d="M50 330H470"/>{% for c in range(10) %}<rect class="core{{ ' hot' if c == 2 }}" x="{{ 68 + c * 40 }}" y="{{ 130 if c == 2 else 318 }}" width="24" height="{{ 200 if c == 2 else 12 }}"/>{% if c != 2 %}<rect class="slot" x="{{ 68 + c * 40 }}" y="130" width="24" height="200"/>{% endif %}{% endfor %}{{ plaque(121, 90, "Working", 78) }}{{ plaque(311, 90, "Waiting", 74) }}<path class="dash" d="M385 101H454V122"/>
+    {% elif loop.index == 2 %}<path class="axis" d="M50 330H470M50 110V330"/><path class="line" d="M50 300C130 300 170 240 240 218S360 190 470 180"/><path class="line hot" d="M50 304C130 304 170 244 240 222S350 262 470 292"/>{{ alarm(240, 220) }}<text x="470" y="168" text-anchor="end">Original</text><text class="bad" x="470" y="316" text-anchor="end">AI</text>{{ plaque(150, 122, "Answers differ", 118) }}<path class="dash" d="M209 144V170L234 208"/>
+    {% else %}{% for k in range(43) %}<path class="line" d="M{{ 50 + k * 10 }} 150V198" opacity=".75"/>{% endfor %}{% for k in range(43) if k < 5 or k > 37 %}<path class="line hot" d="M{{ 50 + k * 10 }} 270V318"/>{% endfor %}<path class="hotline" stroke-dasharray="5 5" d="M96 294H424"/>{{ alarm(150, 294) }}<text x="50" y="136">Real work</text><text x="50" y="256">Fake</text>{{ plaque(191, 283, "Skipped the work", 138) }}{% endif %}
   </svg></div></div>{% endfor %}
   <div style="height:44px"></div>
 </section>
@@ -79,7 +76,7 @@
     <circle cx="600" cy="430" r="380" fill="url(#ember)"/><circle class="hotline" cx="600" cy="330" r="372" opacity=".8"/><circle class="hotline" cx="600" cy="430" r="246" opacity=".8"/><path class="axis" d="M0 260H1200M600 0V520"/>
     {% for x, y, t, w, dx, dy in [(392, 96, "Safety", 58, -58, -22), (262, 214, "Accuracy", 74, -74, -11), (820, 108, "Memory", 66, 0, -22), (938, 246, "Speed", 54, 0, -11), (716, 432, "A person", 74, -20, 0)] %}
     <path class="wire" id="ray{{ loop.index }}" d="M600 260L{{ x }} {{ y }}" opacity=".7"/><circle class="run" r="2.6"><animateMotion dur="{{ 2.6 + loop.index * 0.5 }}s" repeatCount="indefinite" path="M{{ x }} {{ y }}L600 260"/></circle>{{ plaque(x + dx, y + dy, t, w) }}{% endfor %}
-    {{ orb(600, 260, 35, "hot") }}</svg></div>
+    <circle class="node hot" cx="600" cy="260" r="7"/></svg></div>
   <div class="rows spot list">
     {% for t, p in [("Safety", "We read the code before we run it. If it asks for anything maths does not need, it never runs."), ("Accuracy", "It must be as accurate as the original, on inputs it has never seen."), ("Memory", "It may not touch anything outside its own data."), ("Speed", "It races the original many times. A lucky run does not count."), ("A person", "Nothing is used until someone reads it and says yes.")] %}
     <div><span>{{ mark(loop.index) }}</span><div><h3 class="show-h3">{{ t }}</h3><p>{{ p }}</p></div></div>{% endfor %}
@@ -172,28 +169,10 @@ function dialTurn(k) {
   ticks.forEach((t, i) => { const d = i - 10 - off, big = (i - 10) % 5 === 0 && i >= 10 && i <= 30, a = Math.exp(-d * d / 42);
     t.style.transform = `translateX(${(d * GAP).toFixed(2)}px) scaleY(${(.06 + .74 * a + (big ? .2 * Math.exp(-d * d / 3) : 0)).toFixed(4)})`; t.style.opacity = (big ? .35 + .65 * Math.exp(-d * d / 4) : .16 + .3 * a).toFixed(3); });
 }
-// ---- the ball of thread: twisted lines turning slowly; the far side is fainter; it leans towards the pointer
-const THREADS = 30, DOTS = 34, SIZE = 118; let px = 0, py = 0, tx = 0, ty = 0;
-addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive: true});
-function turn(t) {
-  const b = .5 + .08 * Math.sin(t * .23) + py * .6, cb = Math.cos(b), sb = Math.sin(b), roll = -.5 + px * .5, cr = Math.cos(roll), sr = Math.sin(roll), wind = 1.25 + .35 * Math.sin(t * .17);
-  let front = "", back = "";
-  for (let i = 0; i < THREADS; i++) {
-    let last = 0;                                    // 1 = drawing in front, -1 = behind
-    for (let j = 0; j <= DOTS; j++) {
-      const v = Math.PI * (j / DOTS - .5), a = i / THREADS * 2 * Math.PI + t * .14 + px * .7 + wind * Math.sin(v), c = Math.cos(v) * SIZE;
-      const x = c * Math.cos(a), y0 = Math.sin(v) * SIZE, z0 = c * Math.sin(a), y = y0 * cb - z0 * sb, z = y0 * sb + z0 * cb, side = z >= 0 ? 1 : -1;
-      const at = (x * cr - y * sr).toFixed(1) + " " + (x * sr + y * cr).toFixed(1);
-      if (side === last) { if (side > 0) front += "L" + at; else back += "L" + at; }
-      else { if (last > 0) front += "L" + at; else if (last < 0) back += "L" + at; if (side > 0) front += "M" + at; else back += "M" + at; last = side; }
-    }
-  }
-  $("front").setAttribute("d", front); $("back").setAttribute("d", back);
-}
 const hero = document.querySelector(".hero"); let was = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - was) / 1000), k = still ? 1 : 1 - Math.exp(-dt * 9), y = scrollY, h = innerHeight; was = now;
-  if (y < h) { px += (tx - px) * (1 - Math.exp(-dt * 3)); py += (ty - py) * (1 - Math.exp(-dt * 3)); turn(still ? 0 : now / 1000); hero.style.opacity = Math.max(0, 1 - y / (h * .62)).toFixed(3); }
+  if (y < h) hero.style.opacity = Math.max(0, 1 - y / (h * .62)).toFixed(3);
   dialTurn(k); if (!still) requestAnimationFrame(frame);
 }
 if (still) { addEventListener("scroll", () => frame(performance.now()), {passive: true}); frame(performance.now()); } else requestAnimationFrame(frame);

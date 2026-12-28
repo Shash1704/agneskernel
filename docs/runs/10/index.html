@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Run #10 · softmax · AgnesKernel</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a33' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath transform='rotate(-28 12 12)' d='M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23160806'/%3E%3Ctext x='12' y='18.5' font-family='Times New Roman,serif' font-size='20' fill='%23ff6a33' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.classList.add("js");</script>
 <style>
   
@@ -47,7 +47,7 @@
   .topbar.clear { background: none; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .barin { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: var(--bar); padding: 0 28px; }
   .brand { font-size: 22px; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 10px; justify-self: start; }
-  .brand svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; transition: transform .7s var(--ease); } .brand:hover svg { transform: rotate(60deg); }
+
   .mainnav { display: flex; gap: 4px; font-size: 18px; } .mainnav a { position: relative; padding: 10px 12px; color: var(--muted); transition: color .25s; }
   .mainnav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
   .mainnav a:hover, .mainnav a[aria-current] { color: var(--ink); } .mainnav a[aria-current]::after { transform: none; }
@@ -66,7 +66,7 @@
   .head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding: 26px 32px 28px; border-bottom: 1px solid var(--line); }
   .head > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; align-items: flex-start; }
   .head h1, .head h2 { margin: 0; } .head p { margin: 10px 0 0; }
-  .head:empty { display: none; } .head > * { position: relative; } .head .scene { position: absolute; right: 0; top: 0; width: 560px; height: 100%; clip-path: inset(0); } .head:has(.scene) > div:first-child { max-width: 660px; min-height: 150px; }
+  .head:empty { display: none; } .head > * { position: relative; }
   .head.mid { justify-content: center; text-align: center; padding: 76px 32px 52px; border: none; } .head.mid > div:first-child { align-items: center; min-height: 0; gap: 20px; }
   .corner::before, .corner::after { content: ""; position: absolute; inset: -1px; pointer-events: none; --c: var(--ink); z-index: 1;   /* four bright corner marks */
     background: linear-gradient(var(--c), var(--c)) 0 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 7px, linear-gradient(var(--c), var(--c)) 100% 0 / 11px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 7px; background-repeat: no-repeat; }
@@ -100,11 +100,10 @@
   .list > div { display: grid; grid-template-columns: 286px minmax(0, 1fr); } .list > div > * { padding: 20px 32px 22px; } .list > div > div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
   .list p { margin: 0; color: var(--muted); font-size: 18px; max-width: 62ch; }
 
-  /* balls of thread, links and pulses: the drawings */
+  /* the drawings: lines, dots and labels */
   .art { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
   .art .axis { stroke: rgba(242, 227, 224, .28); fill: none; } .art .dash { stroke: rgba(242, 227, 224, .75); stroke-dasharray: 5 5; fill: none; } .art .wire { stroke: rgba(242, 227, 224, .75); fill: none; } .art .hotline { stroke: var(--orange); fill: none; }
-  .orb path { stroke: rgba(242, 227, 224, .8); stroke-width: .8; fill: none; transition: fill .5s, stroke .5s; } .orb .k { fill: rgba(24, 9, 6, .8); stroke: none; } .orb .s { opacity: .62; } .orb text { fill: var(--ink); font-size: 15px; }
-  .orb.hot path { stroke: #ff9a6a; } .orb.bad path { stroke: #ff7a72; } .orb.bad text { fill: #ffd0cb; } .orb.ok path { stroke: #a5e8c0; } .orb .k { stroke: none !important; } .orb.dim { opacity: .42; }
+  .art .node { fill: var(--ink); } .art .node.hot { fill: var(--orange); } .art .node.ok { fill: var(--ok); }
   .art .lbl rect { fill: #1b0b07; stroke: rgba(242, 227, 224, .6); stroke-width: .8; } .art .lbl text { fill: var(--ink); font-size: 14px; }
   .art .run { fill: #fff; } .art .pulse { fill: #ff3b2e; } .art .halo { fill: rgba(255, 59, 46, .28); transform-box: fill-box; transform-origin: center; animation: halo 2.4s ease-out infinite; } @keyframes halo { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
@@ -184,8 +183,8 @@
     .editor-grid { grid-template-columns: minmax(0, 1fr); } .editor-grid > div + div { border-left: none; border-top: 1px solid var(--line); }
   }
   @media (max-width: 860px) {
-    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head:has(.scene) > div:first-child { min-height: 0; } .head.mid { padding: 56px 20px 40px; }
-    .head .scene { display: none; } .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
+    .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head.mid { padding: 56px 20px 40px; }
+    .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
     .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
   }
 </style>
@@ -330,37 +329,21 @@ if (U) {
   } else seed.decode().then(() => { blur(seed); start(); }).catch(() => {});
 }
 }</script>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  
-  <linearGradient id="gT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#f2e3e0" stop-opacity=".5"/><stop offset="1" stop-color="#8f746d" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="gL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#8f746d" stop-opacity=".3"/><stop offset="1" stop-color="#8f746d" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="gC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#f2e3e0" stop-opacity=".95"/><stop offset="1" stop-color="#f2e3e0" stop-opacity="0"/></radialGradient>
-  <linearGradient id="hT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#ff9a6a" stop-opacity=".5"/><stop offset="1" stop-color="#a8351a" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="hL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#a8351a" stop-opacity=".3"/><stop offset="1" stop-color="#a8351a" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="hC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff9a6a" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a6a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="bT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#8e161d" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="bL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#8e161d" stop-opacity=".3"/><stop offset="1" stop-color="#8e161d" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="bC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff8a80" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a80" stop-opacity="0"/></radialGradient>
-  <linearGradient id="oT" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#9fe8bd" stop-opacity=".5"/><stop offset="1" stop-color="#24704a" stop-opacity=".3"/></linearGradient>
-  <linearGradient id="oL" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#24704a" stop-opacity=".3"/><stop offset="1" stop-color="#24704a" stop-opacity=".06"/></linearGradient>
-  <radialGradient id="oC"><stop stop-color="#fff"/><stop offset=".28" stop-color="#9fe8bd" stop-opacity=".95"/><stop offset="1" stop-color="#9fe8bd" stop-opacity="0"/></radialGradient>
-  <radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient>
-</defs></svg>
-<style>.orb .t .f { fill: url(#gT); } .orb .l .f { fill: url(#gL); } .orb .c { fill: url(#gC); } .orb.hot .t .f { fill: url(#hT); } .orb.hot .l .f { fill: url(#hL); } .orb.hot .c { fill: url(#hC); } .orb.bad .t .f { fill: url(#bT); } .orb.bad .l .f { fill: url(#bL); } .orb.bad .c { fill: url(#bC); } .orb.ok .t .f { fill: url(#oT); } .orb.ok .l .f { fill: url(#oL); } .orb.ok .c { fill: url(#oC); } </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ember"><stop stop-color="#e0461d" stop-opacity=".85"/><stop offset=".55" stop-color="#8a2410" stop-opacity=".42"/><stop offset="1" stop-color="#3a0d06" stop-opacity="0"/></radialGradient></defs></svg>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../../index.html?v=4c00834723" aria-label="AgnesKernel home"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-28 12 12)" d="M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0"/></svg>AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=1b002592d2" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=4c00834723">Home</a>
+    <a href="../../index.html?v=1b002592d2">Home</a>
 
-    <a href="../../runs/24/index.html?v=4c00834723#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=1b002592d2#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=4c00834723">Board</a>
+    <a href="../../board/index.html?v=1b002592d2">Board</a>
 
-    <a href="../../lab/index.html?v=4c00834723">Break it</a>
+    <a href="../../lab/index.html?v=1b002592d2">Break it</a>
 
-    <a href="../../proof/index.html?v=4c00834723">Proof</a>
+    <a href="../../proof/index.html?v=1b002592d2">Proof</a>
 
   </nav>
   
@@ -394,13 +377,13 @@ if (U) {
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/26/index.html?v=4c00834723" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=4c00834723" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=4c00834723" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=4c00834723" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=4c00834723" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=4c00834723" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=4c00834723" selected>
+      <option value="../../runs/26/index.html?v=1b002592d2" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=1b002592d2" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=1b002592d2" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=1b002592d2" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=1b002592d2" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=1b002592d2" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=1b002592d2" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -2485,8 +2468,7 @@ Rules (a violation means the kernel is rejected):
 <section data-view="runs" aria-label="All runs" hidden>
   
   <div class="head corner"><div><span class="tag">Kernel runs</span><div><h2 class="show-h1">Speed <em>something up</em></h2>
-    <p class="sub">AI writes the code. We test it. You decide.</p></div></div><svg class="art scene" viewBox="0 0 560 320" preserveAspectRatio="xMaxYMid" aria-hidden="true"><path class="axis" d="M-700 160H1300M300 -400V720"/><path class="wire" d="M40 300L520 23" opacity=".6"/><path class="dash" d="M225 193C270 250 330 280 392 262"/><g class="orb dim" transform="translate(96 268)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-26 0A26 26 0 0 1 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 1 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 1 26 0M-26 0A26 13.5 0 0 1 26 0M-26 0A26 20.8 0 0 1 26 0"/></g><g class="l"><path class="k" d="M-26 0A26 26 0 0 0 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 0 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 0 26 0M-26 0A26 13.5 0 0 0 26 0M-26 0A26 20.8 0 0 0 26 0"/></g></g><circle class="c" r="10.9"/></g><g class="orb " transform="translate(182 218)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-26 0A26 26 0 0 1 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 1 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 1 26 0M-26 0A26 13.5 0 0 1 26 0M-26 0A26 20.8 0 0 1 26 0"/></g><g class="l"><path class="k" d="M-26 0A26 26 0 0 0 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 0 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 0 26 0M-26 0A26 13.5 0 0 0 26 0M-26 0A26 20.8 0 0 0 26 0"/></g></g><circle class="c" r="10.9"/></g><g class="orb bad" transform="translate(392 262)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-26 0A26 26 0 0 1 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 1 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 1 26 0M-26 0A26 13.5 0 0 1 26 0M-26 0A26 20.8 0 0 1 26 0"/></g><g class="l"><path class="k" d="M-26 0A26 26 0 0 0 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 0 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 0 26 0M-26 0A26 13.5 0 0 0 26 0M-26 0A26 20.8 0 0 0 26 0"/></g></g><circle class="c" r="10.9"/></g><circle class="halo" cx="300" cy="256" r="10.4"/><circle class="pulse" cx="300" cy="256" r="4"/><g class="orb " transform="translate(268 169)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-26 0A26 26 0 0 1 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 1 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 1 26 0M-26 0A26 13.5 0 0 1 26 0M-26 0A26 20.8 0 0 1 26 0"/></g><g class="l"><path class="k" d="M-26 0A26 26 0 0 0 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 0 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 0 26 0M-26 0A26 13.5 0 0 0 26 0M-26 0A26 20.8 0 0 0 26 0"/></g></g><circle class="c" r="10.9"/></g><g class="orb " transform="translate(354 119)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-26 0A26 26 0 0 1 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 1 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 1 26 0M-26 0A26 13.5 0 0 1 26 0M-26 0A26 20.8 0 0 1 26 0"/></g><g class="l"><path class="k" d="M-26 0A26 26 0 0 0 26 0Z"/><path class="f" d="M-26 0A26 26 0 0 0 26 0"/><path class="s" d="M-26 0A26 5.2 0 0 0 26 0M-26 0A26 13.5 0 0 0 26 0M-26 0A26 20.8 0 0 0 26 0"/></g></g><circle class="c" r="10.9"/></g><g class="orb ok" transform="translate(440 69)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-30 0A30 30 0 0 1 30 0Z"/><path class="f" d="M-30 0A30 30 0 0 1 30 0"/><path class="s" d="M-30 0A30 6.0 0 0 1 30 0M-30 0A30 15.6 0 0 1 30 0M-30 0A30 24.0 0 0 1 30 0"/></g><g class="l"><path class="k" d="M-30 0A30 30 0 0 0 30 0Z"/><path class="f" d="M-30 0A30 30 0 0 0 30 0"/><path class="s" d="M-30 0A30 6.0 0 0 0 30 0M-30 0A30 15.6 0 0 0 30 0M-30 0A30 24.0 0 0 0 30 0"/></g></g><circle class="c" r="12.6"/></g>
-</svg></div>
+    <p class="sub">AI writes the code. We test it. You decide.</p></div></div></div>
   <div class="startrow" id="start">
     
       <div class="cell2"><span>Runs start in the app</span><code>python -m agneskernel.cli run softmax</code></div>
@@ -2504,7 +2486,7 @@ Rules (a violation means the kernel is rejected):
   
   <h2 class="section-title">Waiting <em>for you</em></h2>
   <div class="rows decide-rows">
-    <a class="on" href="../../runs/10/index.html?v=4c00834723#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
+    <a class="on" href="../../runs/10/index.html?v=1b002592d2#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span><span class="fast">1.69×</span><span class="cta">Decide</span></a>
   </div>
   
@@ -2514,49 +2496,49 @@ Rules (a violation means the kernel is rejected):
   
   <div class="rows runlist">
     
-    <a href="../../runs/26/index.html?v=4c00834723">
+    <a href="../../runs/26/index.html?v=1b002592d2">
       <span class="who"><b>GELU</b><small>Run #26 · gelu</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">6.21×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 23 s</span> · $0.0012 · 2026-12-22 09:52</small></span>
     </a>
     
-    <a href="../../runs/25/index.html?v=4c00834723">
+    <a href="../../runs/25/index.html?v=1b002592d2">
       <span class="who"><b>Stencil</b><small>Run #25 · stencil5</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="ok">verified</i></span>
       <span class="fast">5.11×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 43 s</span> · $0.0012 · 2026-12-22 09:51</small></span>
     </a>
     
-    <a href="../../runs/24/index.html?v=4c00834723">
+    <a href="../../runs/24/index.html?v=1b002592d2">
       <span class="who"><b>Sparse matrix multiply</b><small>Run #24 · spmm_csr</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="warn">slower</i><i class="ok">verified</i></span>
       <span class="fast">3.44×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">2 min 51 s</span> · $0.0013 · 2026-12-22 09:48</small></span>
     </a>
     
-    <a href="../../runs/23/index.html?v=4c00834723">
+    <a href="../../runs/23/index.html?v=1b002592d2">
       <span class="who"><b>Softmax</b><small>Run #23 · softmax</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">2.09×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">40 s</span> · $0.0012 · 2026-12-22 09:47</small></span>
     </a>
     
-    <a href="../../runs/22/index.html?v=4c00834723">
+    <a href="../../runs/22/index.html?v=1b002592d2">
       <span class="who"><b>RMSNorm</b><small>Run #22 · rmsnorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">1.58×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 18 s</span> · $0.0010 · 2026-12-22 05:06</small></span>
     </a>
     
-    <a href="../../runs/19/index.html?v=4c00834723">
+    <a href="../../runs/19/index.html?v=1b002592d2">
       <span class="who"><b>LayerNorm</b><small>Run #19 · layernorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">2.33×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 34 s</span> · $0.0011 · 2026-12-22 04:59</small></span>
     </a>
     
-    <a href="../../runs/10/index.html?v=4c00834723" class="current">
+    <a href="../../runs/10/index.html?v=1b002592d2" class="current">
       <span class="who"><b>Softmax</b><small>Run #10 · softmax</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span>
       <span class="fast">1.69×</span>
@@ -2569,12 +2551,12 @@ Rules (a violation means the kernel is rejected):
 
 <section data-view="how" aria-label="How it works" hidden>
   <div class="head corner"><div><span class="tag">How it works</span><h2 class="show-h1">Write, test, fix, <em>time, approve</em></h2></div></div>
-  <div class="scroll flowbox"><svg class="art" viewBox="0 74 1200 280" role="img" aria-label="AI writes a kernel. It is scanned, tested and timed, then a person decides. A kernel that fails goes back to be repaired, up to three times.">
-    <path class="axis" d="M0 180H1200M600 0V430"/><path class="wire" d="M90 180H1110"/>
+  <div class="scroll flowbox"><svg class="art" viewBox="0 106 1200 250" role="img" aria-label="AI writes a kernel. It is scanned, tested and timed, then a person decides. A kernel that fails goes back to be repaired, up to three times.">
+    <path class="wire" d="M90 180H1110"/>
     
-    <path class="dash" d="M498 210V318H498"/><path class="dash" d="M702 210V318H498"/><path class="dash" d="M906 210V318H498"/><path class="hotline" d="M498 318H294V214M289 224l5-10 5 10"/><circle class="halo" cx="702" cy="318" r="13.0"/><circle class="pulse" cx="702" cy="318" r="5"/>
-    <circle class="run" r="3"><animateMotion dur="7s" repeatCount="indefinite" path="M90 180H1110"/></circle><circle class="pulse" r="3"><animateMotion dur="4s" repeatCount="indefinite" path="M702 210V318H294V214"/></circle>
-    <g class="orb " transform="translate(90 180)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g><g class="lbl" transform="translate(48 96)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Original</text></g><g class="orb hot" transform="translate(294 180)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g><g class="lbl" transform="translate(252 96)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Writer</text></g><g class="orb " transform="translate(498 180)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g><g class="lbl" transform="translate(456 96)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Safety</text></g><g class="orb " transform="translate(702 180)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g><g class="lbl" transform="translate(660 96)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Tests</text></g><g class="orb " transform="translate(906 180)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g><g class="lbl" transform="translate(864 96)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Speed</text></g><g class="orb ok" transform="translate(1110 180)"><g transform="rotate(-28)"><g class="t"><path class="k" d="M-35 0A35 35 0 0 1 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 1 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 1 35 0M-35 0A35 11.9 0 0 1 35 0M-35 0A35 18.9 0 0 1 35 0M-35 0A35 25.6 0 0 1 35 0M-35 0A35 31.2 0 0 1 35 0"/></g><g class="l"><path class="k" d="M-35 0A35 35 0 0 0 35 0Z"/><path class="f" d="M-35 0A35 35 0 0 0 35 0"/><path class="s" d="M-35 0A35 4.9 0 0 0 35 0M-35 0A35 11.9 0 0 0 35 0M-35 0A35 18.9 0 0 0 35 0M-35 0A35 25.6 0 0 0 35 0M-35 0A35 31.2 0 0 0 35 0"/></g></g><circle class="c" r="14.7"/></g><g class="lbl" transform="translate(1068 96)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">A person</text></g><g class="lbl" transform="translate(436 307)"><rect width="150" height="22"/><text x="75.0" y="15.5" text-anchor="middle">Fix it, 3 tries at most</text></g>
+    <path class="dash" d="M498 194V318H498"/><path class="dash" d="M702 194V318H498"/><path class="dash" d="M906 194V318H498"/><path class="hotline" d="M498 318H294V196M289 206l5-10 5 10"/><circle class="halo" cx="702" cy="318" r="13.0"/><circle class="pulse" cx="702" cy="318" r="5"/>
+    <circle class="run" r="3"><animateMotion dur="7s" repeatCount="indefinite" path="M90 180H1110"/></circle><circle class="pulse" r="3"><animateMotion dur="4s" repeatCount="indefinite" path="M702 194V318H294V196"/></circle>
+    <circle class="node " cx="90" cy="180" r="7"/><g class="lbl" transform="translate(48 132)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Original</text></g><circle class="node hot" cx="294" cy="180" r="7"/><g class="lbl" transform="translate(252 132)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Writer</text></g><circle class="node " cx="498" cy="180" r="7"/><g class="lbl" transform="translate(456 132)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Safety</text></g><circle class="node " cx="702" cy="180" r="7"/><g class="lbl" transform="translate(660 132)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Tests</text></g><circle class="node " cx="906" cy="180" r="7"/><g class="lbl" transform="translate(864 132)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">Speed</text></g><circle class="node ok" cx="1110" cy="180" r="7"/><g class="lbl" transform="translate(1068 132)"><rect width="84" height="22"/><text x="42.0" y="15.5" text-anchor="middle">A person</text></g><g class="lbl" transform="translate(436 307)"><rect width="150" height="22"/><text x="75.0" y="15.5" text-anchor="middle">Fix it, 3 tries at most</text></g>
   </svg></div>
   <div class="rows spot list">
     
@@ -2607,7 +2589,7 @@ Rules (a violation means the kernel is rejected):
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=4c00834723"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-28 12 12)" d="M2.5 12a9.5 9.5 0 0 0 19 0a9.5 9.5 0 0 0-19 0a9.5 6 0 0 0 19 0a9.5 6 0 0 0-19 0a9.5 2 0 0 0 19 0a9.5 2 0 0 0-19 0"/></svg>AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=1b002592d2">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -2616,15 +2598,15 @@ Rules (a violation means the kernel is rejected):
 </footer>
 </div><div class="links">
 
-    <a href="../../index.html?v=4c00834723">Home</a>
+    <a href="../../index.html?v=1b002592d2">Home</a>
 
-    <a href="../../runs/24/index.html?v=4c00834723#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=1b002592d2#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=4c00834723">Board</a>
+    <a href="../../board/index.html?v=1b002592d2">Board</a>
 
-    <a href="../../lab/index.html?v=4c00834723">Break it</a>
+    <a href="../../lab/index.html?v=1b002592d2">Break it</a>
 
-    <a href="../../proof/index.html?v=4c00834723">Proof</a>
+    <a href="../../proof/index.html?v=1b002592d2">Proof</a>
 </div></footer>
 
 <script>{

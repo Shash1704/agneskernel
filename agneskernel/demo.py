@@ -50,7 +50,21 @@ def prepare(scratch: Path = SCRATCH) -> dict[str, str]:
     shutil.copy(DEMO_DB, scratch / "demo.db")
     if source.exists():
         shutil.copytree(source, scratch / "approved")
+    _add_other_computers(scratch)
     return {"AGNES_DB_PATH": str(scratch / "demo.db"), "AGNES_APPROVED_DIR": str(scratch / "approved")}
+
+
+def _add_other_computers(scratch: Path) -> None:
+    """Put the saved results of other computers (results/fleet-*.json) into the demo copy, through the same
+    check as an upload on /fleet: results for a kernel that is not the approved one are ignored."""
+    from agneskernel.fleet.coordinator import FleetStore, approved_bundles
+    from agneskernel.fleet.protocol import OfflineResults
+    from agneskernel.results import results_dir
+
+    bundles, _ = approved_bundles(scratch / "approved")
+    with closing(FleetStore(scratch / "demo.db")) as fleet:
+        for f in sorted(results_dir().glob("fleet-*.json")):
+            fleet.add_offline(OfflineResults.model_validate_json(f.read_text(encoding="utf-8")), set(bundles))
 
 
 def serve(port: int = 8000) -> None:

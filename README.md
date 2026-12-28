@@ -166,16 +166,22 @@ Start the web UI, then open http://127.0.0.1:8000:
 .venv/bin/uvicorn agneskernel.server:app --port 8000
 ```
 
-- **`/`**: the front page. The race against NumPy/SciPy (all cores or one), one run's kernels and why each
-  stopped, a certificate you can try to break, and the red-team results. Every number is read from the signed
-  certificates, a recorded run or the saved red-team file.
-- **`/dashboard`**: the run that needs attention. Its tabs are **Summary** (accuracy, speed and the Approve /
+The menu has three places: **Home**, **Break it** and **Proof**.
+
+- **`/`** (**Home**): each approved kernel with its speed, how to use it, and a savings estimate. **Start** opens
+  the form that starts a run.
+- **`/proof`** (**Proof**): three facts counted from saved results, and links to all the detail pages below.
+- **`/evidence`** (**See details** on Proof): the race against NumPy/SciPy (all cores or one), one run's kernels and
+  why each stopped, a certificate you can try to break, and the red-team results. Every number is read from the
+  signed certificates, a recorded run or the saved red-team file.
+- **`/dashboard`** (**Runs**): the newest run that is approved or waiting for a decision. Its tabs are **Summary** (accuracy, speed and the Approve /
   Reject decision, with a heat map of every hidden test), **Code** (side by side, changes, or edit before
-  approving), **Rounds**, **Details** (every test and timing) and **All runs**, with **New run** at the top right.
-- **`/lab`** (**Break it**): start from a good kernel and damage it, by hand or with a ready-made break. An alert
-  names the check that stopped it. **Show what was broken** shows the changed lines and works offline; **Ask Agnes
-  to fix it** calls the real repair model (up to 3 tries), and each answer goes through the same checks. Nothing
-  here is saved or approved. The public site has this page too, but it cannot run code: it shows real checks
+  approving), **Rounds**, **Details** (every test and timing), **All runs** and **How it works**.
+- **`/lab`** (**Break it**): start from a good kernel and damage it with one click, or press **Edit**. The changed
+  lines turn red and the page says what is wrong; **Details** names the check that stopped it and the numbers.
+  **Fix it** calls the real repair model (up to 3 tries), and each answer goes through the same checks. The steps
+  shown while you wait are what the server is doing at that moment. If Agnes cannot be reached, **Show our fix**
+  works offline. Nothing here is saved or approved. The public site has this page too, but it cannot run code: it shows real checks
   recorded with `cli lab-record`, for the ready-made breaks only. Record again after changing a break, a check or an
   example kernel, then rebuild the site.
 - **`/board`**, **`/redteam`** and **`/fleet`** are described below.
@@ -265,10 +271,10 @@ Start the app on throwaway copies, so nothing done on stage can change the real 
 .venv/bin/python -m agneskernel.cli demo
 ```
 
-1. **Front page:** the race. Switch to one core and say plainly that most of the gain is from using every core.
+1. **Proof → See details:** the race. Switch to one core and say plainly that most of the gain is from using every core.
 2. **Nine kernels tried, one kept:** pick 1A, which passed every check once and then failed on fresh inputs.
 3. **Certificate:** change one character and it is rejected.
-4. **Open the app → New run:** a live run (needs the Agnes API). Or open run #10, which is waiting for a decision,
+4. **Home → Start:** a live run (needs the Agnes API). Or open run #10, which is waiting for a decision,
    and approve it. The app asks for your name and warns that this replaces a faster approved kernel: a good moment
    to show. Confirming signs a new certificate if this laptop has the private key, in the copy only.
    Run #10 is old, so it is re-checked and timed again first: allow half a minute.
@@ -302,13 +308,13 @@ rebuild it:
 Stay in `cli demo`: a live run, its approval and its certificate then go to the throwaway copy only.
 
 1. **A judge suggests an operator** that is one NumPy expression of a 2D array. Add it, then restart `cli demo` so it
-   appears under **New run**:
+   appears in the list after **Start**:
 
 ```bash
 .venv/bin/python -m agneskernel.cli new-op swish --expr "x / (1.0 + np.exp(-x))" --flops 4
 ```
 
-2. **The suggestion does not fit, or takes too long:** use the backup. **New run → pairdist** (every point's distance to
+2. **The suggestion does not fit, or takes too long:** use the backup. **Start → Pairwise distance** (every point's distance to
    every other, the step behind nearest-neighbour search). It is already in the app, with its hidden cases, three
    properties and five planted bugs. Three live runs on 24 Dec 2026 all ended with a kernel for review:
 

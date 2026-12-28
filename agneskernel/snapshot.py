@@ -5,6 +5,7 @@ review. Instead we render the same templates and view code the live server uses,
 export files (which already have local paths scrubbed), and write plain HTML:
 
     out/index.html             the front page (home.py), like the server's "/"
+    out/proof/index.html       three facts, linking to out/evidence/index.html (all of the evidence)
     out/runs/<id>/index.html   one dashboard per run
     out/board/index.html       the results board of the exported runs (calculator read-only)
     out/lab/index.html         "Break it" with recorded checks (only if results/lab.json is up to date)
@@ -64,10 +65,8 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
     """Render the front page, the board and one page per exported run into out_dir. Returns the files written."""
     out_dir = Path(out_dir)
     # Only replace what we generate; anything else in the folder is left alone.
-    shutil.rmtree(out_dir / "runs", ignore_errors=True)
-    shutil.rmtree(out_dir / "board", ignore_errors=True)
-    shutil.rmtree(out_dir / "lab", ignore_errors=True)
-    shutil.rmtree(out_dir / "assets", ignore_errors=True)
+    for name in ("runs", "board", "lab", "proof", "evidence", "assets"):
+        shutil.rmtree(out_dir / name, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("")  # serve files as-is (no Jinja-like processing by Pages)
 
@@ -79,13 +78,14 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
 
         # Links are relative so the site works under github.io/<repo>/ and from disk.
         v = f"?v={build_version(exports)}"
-        # What "See the runs" opens: the run the front page tells, else the newest. (The server's
+        # What "Runs" opens: the run the front page tells, else the newest. (The server's
         # /dashboard prefers a run waiting for review, but nobody can review anything here.)
         front = home_context(store)
         featured = front["journey"]["run_id"] if front["journey"] else max(run_ids)
         lab = recorded_page()
         links = lambda up: {"home": f"{up}index.html{v}", "runs_url": f"{up}runs/{featured}/index.html{v}",
                             "run_url": f"{up}runs/{{}}/index.html{v}", "board_url": f"{up}board/index.html{v}",
+                            "proof_url": f"{up}proof/index.html{v}", "evidence_url": f"{up}evidence/index.html{v}",
                             "lab_url": f"{up}lab/index.html{v}" if lab else None,
                             "font_url": f"{up}assets/archivo-latin.woff2"}
         for name in ("archivo-latin.woff2", "archivo-OFL.txt"):
@@ -94,6 +94,10 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
 
         ctx = {**front, **common, **links("")}
         written.append(_write(out_dir / "index.html", TEMPLATES.get_template("home.html").render(ctx)))
+        for name in ("proof", "evidence"):
+            ctx = {**front, **common, **links("../")}
+            html = TEMPLATES.get_template(f"{name}.html").render(ctx)
+            written.append(_write(out_dir / name / "index.html", html))
 
         for run_id in run_ids:
             ctx = run_page_context(store, run_id, run_url=links("../../")["run_url"])

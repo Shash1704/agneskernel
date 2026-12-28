@@ -58,6 +58,29 @@ def test_break_that_no_longer_fits_the_good_kernel_is_an_error():
         lab.BREAKS[0].apply("def kernel(u):\n    return u\n")
 
 
+def test_the_damaged_lines_are_marked():
+    k = lab.page_data()["stencil5"]
+    for b in k["breaks"]:
+        marked = [b["code"].splitlines()[n - 1] for n in b["marks"]]
+        # Taking the marked lines out leaves only lines of the good kernel, so nothing damaged goes unmarked.
+        rest = [ln for i, ln in enumerate(b["code"].splitlines(), 1) if i not in b["marks"]]
+        assert marked and all(ln in k["code"].splitlines() for ln in rest if ln.strip()), b["label"]
+        assert any(ln not in k["code"].splitlines() for ln in marked), b["label"]
+
+
+def test_progress_follows_the_real_work(monkeypatch):
+    """The steps on the page are what the server is doing, in order, and end when it ends."""
+    seen = []
+    monkeypatch.setattr(server, "_phase", lambda name: seen.append(name))
+    use_fake(monkeypatch, [reply(GOOD)])
+    first = server.lab_check(LabCheck(operator="stencil5", code=BAD))
+    assert seen == ["testing", ""]                                  # wrong answers: never timed
+    seen.clear()
+    assert server.lab_repair(LabRepair(check_id=first["check_id"]))["passed"]
+    assert seen == ["writing", "testing", "timing", ""]
+    assert server.lab_progress() == {"phase": ""}
+
+
 def test_nan_and_infinity_are_shown_as_text():
     assert (lab._number(float("nan")), lab._number(float("inf")), lab._number(None)) == ("NaN", "inf", None)
 
@@ -73,7 +96,7 @@ def test_page_offers_every_example_kernel_and_never_the_key():
     html = server.lab_page(page("/lab")).body.decode()
     assert SECRET not in html
     for op in lab.operators():
-        assert f"<option>{op}</option>" in html
+        assert f'<option value="{op}">' in html
 
 
 def test_check_shows_the_fix_and_stores_nothing():
@@ -189,7 +212,7 @@ def test_recording_is_saved_and_only_shown_for_the_same_code(tmp_path, monkeypat
     lab.record(fake_bench(3.0), 60, path=path)
     k = lab.recorded_page(path)["kernels"]["stencil5"]
     assert k["recorded"]["passed"] and k["recorded"]["fix"] == []
-    wrong = next(b["recorded"] for b in k["breaks"] if b["label"] == "Change one number")
+    wrong = next(b["recorded"] for b in k["breaks"] if b["label"] == "Wrong number")
     assert wrong["failure_type"] == "accuracy" and wrong["fix"]
     monkeypatch.setattr(lab, "good_code", lambda op: GOOD + "# changed\n")
     assert lab.recorded_page(path) is None and lab.recorded_page(tmp_path / "none.json") is None

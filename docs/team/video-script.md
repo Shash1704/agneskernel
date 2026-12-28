@@ -6,15 +6,15 @@ programs first. The words are about 220, which leaves room to breathe. Check any
 | Time | On screen | Say |
 |---|---|---|
 | 0:00 | Slide 2, the 41.97× | "This AI-style shortcut looked forty-two times faster than NumPy, and every answer was correct. It was cheating: it had saved its last answer. So how do you trust fast code that you didn't write?" |
-| 0:15 | Front page, the title | "This is AgnesKernel. Agnes AI models rewrite slow numerical code, and nothing is accepted until it has been checked." |
-| 0:25 | Front page, the race. Press play | "Here are six approved kernels against the originals. GELU is nine point three five times faster on sixty-four-bit numbers, on this Apple M5." |
+| 0:15 | Home, the title | "This is AgnesKernel. Agnes AI models rewrite slow numerical code, and nothing is accepted until it has been checked." |
+| 0:25 | Proof, See details, the race. Press play | "Here are six approved kernels against the originals. GELU is nine point three five times faster on sixty-four-bit numbers, on this Apple M5." |
 | 0:38 | Switch the race to one core | "Most of that comes from using all ten cores. On one core, some are no faster, and we show that too." |
 | 0:48 | The run with nine kernels, pick 1A | "Agnes wrote nine kernels here and we kept one. This one passed every check once, then failed on fresh inputs." |
-| 1:00 | Open the app, New run, choose pairdist, start | "Let's do one live. Agnes writes three versions. We read each one before it runs, run it with no access to our files, and test it on inputs it has never seen." |
+| 1:00 | Home, Start, choose Pairwise distance, start | "Let's do one live. Agnes writes three versions. We read each one before it runs, run it with no access to our files, and test it on inputs it has never seen." |
 | 1:15 | The rounds filling in (speed this part up, and say so on screen) | "When one fails, the error goes back to Agnes, and it repairs its own code." |
 | 1:28 | The result, then the approve box | "This one passed, so now a person decides. If I approve, the evidence is signed." |
-| 1:38 | Front page, certificate. Change one character | "Change a single character and the certificate no longer matches. It is rejected." |
-| 1:48 | Red team page | "We attack our own checks too. All forty-five broken kernels we wrote are caught." |
+| 1:38 | Same page, certificate. Change one character | "Change a single character and the certificate no longer matches. It is rejected." |
+| 1:48 | Proof, then Bad code | "We attack our own checks too. All forty-five broken kernels we wrote are caught." |
 | 1:56 | Last slide | "AI writes it faster. We check it is right. We are The Companions." |
 
 **Before you record**

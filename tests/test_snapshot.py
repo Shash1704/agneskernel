@@ -25,20 +25,25 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     monkeypatch.setenv("AGNES_RESULTS_DIR", str(DEMO.parent.parent / "results"))     # read only: the real recording
     files = build_snapshot([DEMO], tmp_path)
     assert {p.relative_to(tmp_path).as_posix() for p in files} == {"index.html", "runs/10/index.html",
-                                                                   "board/index.html", "lab/index.html"}
+                                                                   "board/index.html", "lab/index.html",
+                                                                   "proof/index.html", "evidence/index.html"}
     assert (tmp_path / ".nojekyll").exists()
 
     index = (tmp_path / "index.html").read_text()
+    proof = (tmp_path / "proof/index.html").read_text()
+    evidence = (tmp_path / "evidence/index.html").read_text()
     page = (tmp_path / "runs/10/index.html").read_text()
-    # Front page = the results; "See the runs" opens the featured run. Links carry a build version (cache-busting).
-    assert re.search(r'href="runs/10/index\.html\?v=[0-9a-f]{10}', index)
+    # Links carry a build version (cache-busting). Runs are reached from Proof.
+    assert re.search(r'href="proof/index\.html\?v=[0-9a-f]{10}', index)
+    assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}', proof)
+    assert re.search(r'href="\.\./board/index\.html\?v=[0-9a-f]{10}', proof)
     assert re.search(r'href="\.\./\.\./index\.html\?v=[0-9a-f]{10}', page)
     assert 'class="cell"' in page and "Run #10" in page
-    assert "read-only snapshot" in index and "See the runs" in index
+    assert "read-only snapshot" in evidence and ">Start</a>" not in index       # nothing can be started here
     assert 'src: url("assets/archivo-latin.woff2")' in index and 'url("../../assets/archivo-latin.woff2")' in page
     assert (tmp_path / "assets/archivo-latin.woff2").stat().st_size > 10_000
     assert (tmp_path / "assets/archivo-OFL.txt").exists()             # the licence travels with the font
-    for html in (index, page):
+    for html in (index, page, proof, evidence):
         assert 'href="/' not in html and 'src="/' not in html   # works under github.io/<repo>/
         assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html
         assert SECRET not in html and "/Users/" not in html
@@ -52,19 +57,19 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
 
     # M11: the board is in the snapshot too, with relative links and a read-only calculator.
     board = (tmp_path / "board/index.html").read_text()
-    assert re.search(r'href="board/index\.html\?v=[0-9a-f]{10}', index)
     assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}', board)
     assert 'href="/' not in board and 'src="/' not in board and "fetch(" not in board
     assert "Read-only snapshot" in board and "66,667 / year" in board and 'type="submit"' not in board
     assert SECRET not in board and "/Users/" not in board and "proven" not in board.lower()
 
 
-    # "Break it" shows recorded checks: labelled as such, no server calls, no Agnes button, nothing to type into.
+    # "Break it" shows recorded checks: labelled as such, no server calls, nothing to type into, and the fix it
+    # shows is called our own, not the AI's.
     broken = (tmp_path / "lab/index.html").read_text()
-    for html in (index, page, board):
+    for html in (index, page, board, proof, evidence):
         assert re.search(r'href="(\.\./)*lab/index\.html\?v=[0-9a-f]{10}', html)
-    assert "were recorded on" in broken and "Show the recorded check" in broken and "readonly" in broken
-    assert 'href="/' not in broken and "fetch(" not in broken and 'id="agnes"' not in broken
+    assert "real checks, recorded on" in broken and "our own good version" in broken and "<textarea" not in broken
+    assert 'href="/' not in broken and "fetch(" not in broken and "AI wrote new code" not in broken
     assert SECRET not in broken and "/Users/" not in broken and "proven" not in broken.lower()
 
 

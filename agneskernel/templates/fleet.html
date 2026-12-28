@@ -1,15 +1,10 @@
 {% extends "base.html" %}
 {# The verification fleet (M15): every approved kernel x every machine that checked it. #}
 
-{% block title %}Fleet · AgnesKernel{% endblock %}
+{% block title %}Computers · AgnesKernel{% endblock %}
 
-{% block tabs %}
-<a href="{{ runs_url }}">Runs</a>
-<a href="{{ board_url }}">Board</a>
-<a href="/lab">Break it</a>
-<a href="/redteam">Red team</a>
-<a href="#fleet" class="on">Fleet</a>
-{% endblock %}
+{% block active %}proof{% endblock %}
+{% block tabs %}{% set tab = "fleet" %}{% include "_details.html" %}{% endblock %}
 
 {% block style %}
 <style>
@@ -21,14 +16,14 @@
   table.fleet th, table.fleet td { padding: 10px; vertical-align: top; text-align: left; }
   table.fleet th { text-transform: none; min-width: 170px; }
   table.fleet .speed { font-size: 24px; font-variant-numeric: tabular-nums; }
-  table.fleet .small { font-size: 12px; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+  table.fleet .small { font-size: 14px; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
   .fl-cmd { display: block; overflow-x: auto; white-space: pre; padding: 8px 10px; margin: 6px 0; background: var(--card-2); }
 </style>
 {% endblock %}
 
 {% block head %}
 <div style="min-width:0">
-  <h1>Verification fleet</h1>
+  <h1>Computers</h1>
   <div class="sub">The same approved kernels, checked again on other machines: certificate first, then the accuracy gate on
     fresh hidden inputs, then the benchmark. Speeds are each machine's own and are not comparable across columns.</div>
 </div>

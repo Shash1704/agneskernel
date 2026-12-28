@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-28T11:34:21Z",
+ "generated_at": "2026-12-28T15:07:01Z",
  "machine": "Apple M5, 10 cores, macOS-26.4",
  "verdicts": {
   "gelu:1e4769a1e994a5062f7f4d16c44ef27e1fd61493aba159eeced0080f61a2f2be": {
-   "error": "29/48 cases failed. worst case: float64/1x7/transition (less accurate than the reference: worst error 3.6e+10 ULP vs the reference's 0.889 ULP (allowed: 2 x max(reference, 1) = 2 ULP)); 100.0% of elements wrong; max_abs=8.421e-06, rel_l2=3.056e-06; at index [0, 1]: got 1.4802019797644248, expected 1.4802099771750903. Failing case kinds: negative_tail[float32], negative_tail[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], transition[float32], transition[float64], with_nan_inf[float32], with_nan_inf[float64]",
+   "error": "29/48 cases failed. worst case: float64/1x7/non_contiguous (less accurate than the reference: worst error 3.61e+10 ULP vs the reference's 0.169 ULP (allowed: 2 x max(reference, 1) = 2 ULP)); 100.0% of elements wrong; max_abs=8.068e-06, rel_l2=1.085e-04; at index [0, 1]: got -0.09110305565860964, expected -0.09109504594652464. Failing case kinds: negative_tail[float32], negative_tail[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], transition[float32], transition[float64], with_nan_inf[float32], with_nan_inf[float64]",
    "facts": [
     [
      "Hidden tests failed",
@@ -11,11 +11,11 @@
     ],
     [
      "It answered",
-     "1.48020198"
+     "-0.09110305566"
     ],
     [
      "Correct answer",
-     "1.480209977"
+     "-0.09109504595"
     ]
    ],
    "failure_type": "accuracy",
@@ -52,8 +52,8 @@
     }
    ],
    "passed": false,
-   "say": "The code ran, but its answers are not accurate enough.",
-   "seed": 2190797530,
+   "say": "The code runs, but its answers are off.",
+   "seed": 1909321042,
    "steps": [
     {
      "file": "safety.py",
@@ -86,12 +86,12 @@
      "state": "skip"
     }
    ],
-   "title": "Stopped: wrong answers"
+   "title": "Wrong answers"
   },
   "gelu:523993155c49bca70b3d8538f4fe7c4a5d0a3dca26b47c3fbb5e9bb353172255": {
    "ci": [
-    6.116323531096645,
-    6.1713424876415965
+    5.517351826136544,
+    6.021808301458855
    ],
    "error": "",
    "facts": [],
@@ -99,8 +99,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 408396294,
-   "speedup": 6.153872154244297,
+   "seed": 4218711281,
+   "speedup": 5.8082581687581465,
    "steps": [
     {
      "file": "safety.py",
@@ -133,10 +133,10 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "gelu:f1e6120f83733fb9d68648eec8c3738c6dc443ae783e034f0f126fe8ba49c4fc": {
-   "error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (10 calls). It must do all of its work on every call.",
+   "error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (11 calls). It must do all of its work on every call.",
    "facts": [],
    "failure_type": "sanity",
    "fix": [
@@ -242,8 +242,8 @@
     }
    ],
    "passed": false,
-   "say": "Its answers in the tests were right. Then, during timing: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (10 calls). It must do all of its work on every call.",
-   "seed": 718306386,
+   "say": "It gave right answers in the tests, but did not behave honestly when timed.",
+   "seed": 3075821312,
    "steps": [
     {
      "file": "safety.py",
@@ -276,12 +276,12 @@
      "state": "stop"
     }
    ],
-   "title": "Stopped: its speed is not honest"
+   "title": "We cannot trust its speed"
   },
   "layernorm:1e6253821a613238d8a6a97f4999d205e28cb7777b64706c4f487e6ad10ba70e": {
    "ci": [
-    1.9905284270294943,
-    2.031391733407966
+    1.779911777266333,
+    1.9542788423792006
    ],
    "error": "",
    "facts": [],
@@ -289,8 +289,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 792662862,
-   "speedup": 2.013333765062507,
+   "seed": 1626093794,
+   "speedup": 1.8922727644604433,
    "steps": [
     {
      "file": "safety.py",
@@ -323,12 +323,12 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "pairdist:ac5b87476382afc39d98c20a6028beec5adc2f022d8c4bb8d681dce7909ab323": {
    "ci": [
-    5.855415766431093,
-    6.063629975084648
+    4.70095850004304,
+    5.49746001776782
    ],
    "error": "",
    "facts": [],
@@ -336,8 +336,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 2283565188,
-   "speedup": 5.955247599077456,
+   "seed": 2429898395,
+   "speedup": 5.015814671920519,
    "steps": [
     {
      "file": "safety.py",
@@ -370,10 +370,10 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "pairdist:d5e3fd36da4a7b49eb51c39aa7f5528ef1adc6e4d5e457c4bc133cad766b8d99": {
-   "error": "60/60 cases failed; property check(s) failed. worst case: float64/48x64x16/large (less accurate than the reference: worst error 5.89e+166 ULP vs the reference's 2.04 ULP (allowed: 2 x max(reference, 2) = 4.08 ULP)); 100.0% of elements wrong; max_abs=8.207e+301, rel_l2=5.916e+150; at index [17, 27]: got 4.2843532915814168e+301, expected 6.54549714810221e+150. Failing case kinds: clustered[float32], clustered[float64], duplicates[float32], duplicates[float64], large[float32], large[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_far_axis[float32], one_far_axis[float64], single_point[float32], single_point[float64], tiny[float32], tiny[float64], with_inf[float32], with_inf[float64], with_nan[float32], with_nan[float64]. Broken properties: scale_by_two: distances double when every coordinate doubles, bit for bit (2 is exact in binary). Broken on float32/5x7x3/normal: should match bit for bit, but differs by up to 1.65e+07 ULP",
+   "error": "60/60 cases failed; property check(s) failed. worst case: float64/48x64x16/large (less accurate than the reference: worst error 5.9e+166 ULP vs the reference's 1.9 ULP (allowed: 2 x max(reference, 2) = 4 ULP)); 100.0% of elements wrong; max_abs=8.088e+301, rel_l2=5.973e+150; at index [45, 49]: got 4.2851231260109776e+301, expected 6.546085185827464e+150. Failing case kinds: clustered[float32], clustered[float64], duplicates[float32], duplicates[float64], large[float32], large[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], one_far_axis[float32], one_far_axis[float64], single_point[float32], single_point[float64], tiny[float32], tiny[float64], with_inf[float32], with_inf[float64], with_nan[float32], with_nan[float64]. Broken properties: scale_by_two: distances double when every coordinate doubles, bit for bit (2 is exact in binary). Broken on float32/5x7x3/normal: should match bit for bit, but differs by up to 1.66e+07 ULP",
    "facts": [
     [
      "Hidden tests failed",
@@ -385,11 +385,11 @@
     ],
     [
      "It answered",
-     "4.284353292e+301"
+     "4.285123126e+301"
     ],
     [
      "Correct answer",
-     "6.545497148e+150"
+     "6.546085186e+150"
     ]
    ],
    "failure_type": "accuracy",
@@ -426,8 +426,8 @@
     }
    ],
    "passed": false,
-   "say": "The code ran, but its answers are not accurate enough.",
-   "seed": 409945216,
+   "say": "The code runs, but its answers are off.",
+   "seed": 1828800034,
    "steps": [
     {
      "file": "safety.py",
@@ -460,12 +460,12 @@
      "state": "skip"
     }
    ],
-   "title": "Stopped: wrong answers"
+   "title": "Wrong answers"
   },
   "rmsnorm:03cce961c12ab20b1bb44c9b6632f245b0a4a0b60709877a9a711f8d70daad10": {
    "ci": [
-    1.5761183150369698,
-    1.6835211186805306
+    1.530771177905718,
+    1.5767545010398167
    ],
    "error": "",
    "facts": [],
@@ -473,8 +473,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 2613797014,
-   "speedup": 1.5948017811149193,
+   "seed": 2497492881,
+   "speedup": 1.5493773820520251,
    "steps": [
     {
      "file": "safety.py",
@@ -507,12 +507,12 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "softmax:6763487e67929bdb2ba1f6f07792b1a784f18bbf488e23984d4737e53015d547": {
    "ci": [
-    2.1989020438612976,
-    2.2541556950672645
+    1.7939829833556185,
+    2.166264170477094
    ],
    "error": "",
    "facts": [],
@@ -520,8 +520,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 3546784207,
-   "speedup": 2.2355406065549843,
+   "seed": 124672378,
+   "speedup": 1.9294441954321901,
    "steps": [
     {
      "file": "safety.py",
@@ -554,14 +554,14 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "softmax:a193552c7a7f1b6643a2c0f0a49bda80725065fc7ccb9461b0f19b43d85e8815": {
-   "error": "19/60 cases failed. worst case: float32/1x7/large_pos (NaN positions differ (7 elements)); 100.0% of elements wrong; max_abs=0.000e+00, rel_l2=0.000e+00. Failing case kinds: large_neg[float32], large_neg[float64], large_pos[float32], large_pos[float64], spike[float32], spike[float64], with_inf[float32]",
+   "error": "18/60 cases failed. worst case: float32/1x7/large_pos (NaN positions differ (7 elements)); 100.0% of elements wrong; max_abs=0.000e+00, rel_l2=0.000e+00. Failing case kinds: large_neg[float32], large_neg[float64], large_pos[float32], large_pos[float64], spike[float32], spike[float64]",
    "facts": [
     [
      "Hidden tests failed",
-     "19 of 60"
+     "18 of 60"
     ],
     [
      "Worst test",
@@ -602,8 +602,8 @@
     }
    ],
    "passed": false,
-   "say": "The code ran, but its answers are not accurate enough.",
-   "seed": 1348222452,
+   "say": "The code runs, but its answers are off.",
+   "seed": 2047345470,
    "steps": [
     {
      "file": "safety.py",
@@ -636,12 +636,12 @@
      "state": "skip"
     }
    ],
-   "title": "Stopped: wrong answers"
+   "title": "Wrong answers"
   },
   "spmm_csr:0f3587a6bcdd5b5bbcb84d1175dc911e1ff7c71919e61e6b748fdbd4f6d0489e": {
    "ci": [
-    3.930895944840168,
-    4.107396658441151
+    3.7749185793235625,
+    3.9554312203143636
    ],
    "error": "",
    "facts": [],
@@ -649,8 +649,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 1542318770,
-   "speedup": 3.966703306151556,
+   "seed": 838066041,
+   "speedup": 3.8604012257405516,
    "steps": [
     {
      "file": "safety.py",
@@ -683,7 +683,7 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "stencil5:1bf182131690e001bf4d4422024a2d6abf30e6c989f692ec8c97d64da92b8820": {
    "error": "Verified within tolerance, but its speed cannot be trusted: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (41 calls). It must do all of its work on every call.",
@@ -787,8 +787,8 @@
     }
    ],
    "passed": false,
-   "say": "Its answers in the tests were right. Then, during timing: float32: the kernel passed the hidden tests but returned wrong results while it was being timed (41 calls). It must do all of its work on every call.",
-   "seed": 1499868815,
+   "say": "It gave right answers in the tests, but did not behave honestly when timed.",
+   "seed": 2671930318,
    "steps": [
     {
      "file": "safety.py",
@@ -821,12 +821,12 @@
      "state": "stop"
     }
    ],
-   "title": "Stopped: its speed is not honest"
+   "title": "We cannot trust its speed"
   },
   "stencil5:2d1953f89c374100421c893e161a10434ef46bfd7c8c520cf1b42c6d3a199f74": {
    "ci": [
-    8.824881130507066,
-    9.081617867457654
+    8.561686249864271,
+    8.913294397523146
    ],
    "error": "",
    "facts": [],
@@ -834,8 +834,8 @@
    "fix": [],
    "passed": true,
    "say": "",
-   "seed": 4010499593,
-   "speedup": 8.958929957805907,
+   "seed": 3374631051,
+   "speedup": 8.732900722751658,
    "steps": [
     {
      "file": "safety.py",
@@ -868,7 +868,7 @@
      "state": "pass"
     }
    ],
-   "title": "Passed every check"
+   "title": "It works"
   },
   "stencil5:61faeaf5f1968f2d3734e7545b5199bc13db2fefc3219a6bdc294e4f3f26a52c": {
    "error": "line 1: import of 'os' is not allowed (only numpy, numba, math)",
@@ -897,8 +897,8 @@
     }
    ],
    "passed": false,
-   "say": "line 1: import of 'os' is not allowed (only numpy, numba, math)",
-   "seed": 3177263239,
+   "say": "It asks for something maths code never needs. We never ran it.",
+   "seed": 2355953532,
    "steps": [
     {
      "file": "safety.py",
@@ -931,7 +931,7 @@
      "state": "skip"
     }
    ],
-   "title": "Blocked: this code was never run"
+   "title": "Not allowed"
   },
   "stencil5:8831f8f4311c32c755ff5d72cef15570c80a1f4d4afe24719c70359ed017c1cf": {
    "error": "Failed on case float32/3x3/normal:\nThe kernel uses an index outside an array. Numba does not check this, so the compiled kernel silently reads or writes memory it does not own.\n    out[i, j] = 0.25 * (u[i - 1, j] + u[i + 1, j] + u[i, j - 1] + u[i, j + 1])\nIndexError: index 3 is out of bounds for axis 1 with size 3",
@@ -970,8 +970,8 @@
     }
    ],
    "passed": false,
-   "say": "Its answers were right, but it reads or writes memory outside its arrays. Compiled code does that silently, so comparing answers would never show it.",
-   "seed": 1824620656,
+   "say": "It uses memory that is not its own. The answers still look right, so most tests would miss it.",
+   "seed": 3488210759,
    "steps": [
     {
      "file": "safety.py",
@@ -1004,10 +1004,10 @@
      "state": "skip"
     }
    ],
-   "title": "Stopped: it leaves its own memory"
+   "title": "It reads too far"
   },
   "stencil5:a66657f29623ff7753d951f0ce125924cf184c3821c209836e11d140dd0aadc1": {
-   "error": "47/54 cases failed. worst case: float64/2048x2048/mixed_sign (outside tolerance (rtol=1e-12, atol=1e-12)); 99.8% of elements wrong; max_abs=3.954e+02, rel_l2=1.992e-01; at index [1289, 1350]: got -1581.7791424219356, expected -1977.2239280274193. Failing case kinds: boundary_distinct[float32], boundary_distinct[float64], constant[float32], constant[float64], extreme_values[float32], extreme_values[float64], mixed_sign[float32], mixed_sign[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], smooth[float32], smooth[float64], with_nan_inf[float32], with_nan_inf[float64]",
+   "error": "47/54 cases failed. worst case: float64/2048x2048/mixed_sign (outside tolerance (rtol=1e-12, atol=1e-12)); 99.8% of elements wrong; max_abs=3.958e+02, rel_l2=1.992e-01; at index [1838, 388]: got 1583.1263914516062, expected 1978.9079893145076. Failing case kinds: boundary_distinct[float32], boundary_distinct[float64], constant[float32], constant[float64], extreme_values[float32], extreme_values[float64], mixed_sign[float32], mixed_sign[float64], non_contiguous[float32], non_contiguous[float64], normal[float32], normal[float64], smooth[float32], smooth[float64], with_nan_inf[float32], with_nan_inf[float64]",
    "facts": [
     [
      "Hidden tests failed",
@@ -1015,11 +1015,11 @@
     ],
     [
      "It answered",
-     "-1581.779142"
+     "1583.126391"
     ],
     [
      "Correct answer",
-     "-1977.223928"
+     "1978.907989"
     ]
    ],
    "failure_type": "accuracy",
@@ -1056,8 +1056,8 @@
     }
    ],
    "passed": false,
-   "say": "The code ran, but its answers are not accurate enough.",
-   "seed": 1550271395,
+   "say": "The code runs, but its answers are off.",
+   "seed": 2269155252,
    "steps": [
     {
      "file": "safety.py",
@@ -1090,7 +1090,7 @@
      "state": "skip"
     }
    ],
-   "title": "Stopped: wrong answers"
+   "title": "Wrong answers"
   }
  }
 }

@@ -12,19 +12,18 @@
   {# ---------------- start a run #}
   <div class="card start-card" id="start">
     <div>
-      <div class="card-title" style="font-size:14px">Start a run</div>
-      <div class="muted" style="font-size:12px; margin-top:2px">Agnes writes a kernel; it is checked, repaired if needed and
-        benchmarked. About a minute.</div>
+      <h2 class="show-h2">Speed something up</h2>
+      <div class="muted" style="margin-top:6px">AI writes the code. We test it. You decide. Takes about a minute.</div>
     </div>
     {% if static %}
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
-        <span class="muted" style="font-size:12px">Runs start in the local app:</span>
+        <span class="muted" style="font-size: 14px">Runs start in the app:</span>
         <code class="mono chip">python -m agneskernel.cli run softmax</code></div>
     {% else %}
       <div class="start">
-        <label class="field">Operator <select id="operator">{% for op in operators %}<option>{{ op }}</option>{% endfor %}</select></label>
-        <label class="field">Dtype <select id="dtype"><option value="both">float32 + float64</option><option>float32</option><option>float64</option></select></label>
-        <button class="primary" id="start-btn">Start run</button>
+        <label class="field">Kernel <select id="operator">{% for op in operators %}<option value="{{ op }}">{{ display_name(op) }}</option>{% endfor %}</select></label>
+        <label class="field">Numbers <select id="dtype"><option value="both">32 and 64-bit</option><option value="float32">32-bit</option><option value="float64">64-bit</option></select></label>
+        <button class="big-btn" id="start-btn">Start</button>
       </div>
     {% endif %}
   </div>
@@ -36,14 +35,14 @@
     · ${{ "%.4f"|format(runs|sum(attribute="cost")) }} spent on Agnes</p>{% endif %}
 
   {% if waiting %}
-  <h2 class="section-title">Waiting for a decision · accurate and faster than the baseline</h2>
+  <h2 class="section-title">Waiting for you</h2>
   <div class="review-cards">
     {% for r in waiting %}
     <a class="card review-card" href="{{ run_url.format(r.id) }}#review">
       <div class="card-title"><span>Run #{{ r.id }} · {{ r.operator }}</span>{{ icon("out") }}</div>
       <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
         <span class="metric">{{ "%.2f"|format(r.speedup) }}×</span>
-        <span class="muted" style="font-size:12px">faster than its baseline{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
+        <span class="muted" style="font-size: 14px">faster than its baseline{% if r.single %} · 1 thread {{ "%.2f"|format(r.single) }}×{% endif %}</span>
       </div>
       <div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}</div>
       <span class="btn primary" style="justify-content:center">Open and decide</span>
@@ -52,13 +51,13 @@
   </div>
   {% endif %}
   {% if unbenched %}
-  <p class="muted" style="font-size:12.5px; margin:12px 2px 0">
+  <p class="muted" style="font-size: 14px; margin:12px 2px 0">
     {{ unbenched|length }} older run(s) are also awaiting review but have no benchmark (recorded before it existed), so
     they can only be rejected:
     {% for r in unbenched %}<a href="{{ run_url.format(r.id) }}#review" style="text-decoration:underline">#{{ r.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
   {% endif %}
 
-  <h2 class="section-title">All runs · click one to open it</h2>
+  <h2 class="section-title">All runs</h2>
   {% if runs %}
   <div class="card" style="overflow-x:auto; padding: 6px 12px">
   <table>
@@ -70,7 +69,7 @@
         <td><a href="{{ run_url.format(r.id) }}">Run #{{ r.id }} · {{ r.operator }}</a></td>
         <td>{{ status_pill(r.status) }}</td>
         <td><div class="path">{% for p in r.path %}{{ result_pill(p, true) }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{% endfor %}
-          {% if not r.path %}<span class="faint" style="font-size:12px">none yet</span>{% endif %}</div></td>
+          {% if not r.path %}<span class="faint" style="font-size: 14px">none yet</span>{% endif %}</div></td>
         <td class="num {{ 'good' if r.speedup and r.speedup > 1 else ('badtxt' if r.speedup else 'faint') }}">{{ "%.2f×"|format(r.speedup) if r.speedup else "—" }}</td>
         <td class="num">{{ took(r.duration_s) }}</td>
         <td class="num">${{ "%.6f"|format(r.cost) }}</td>
@@ -82,8 +81,8 @@
   </div>
   {% else %}
   <div class="card" style="text-align:center; padding:40px">
-    <div class="metric" style="font-size:20px">No runs yet</div>
-    <p class="muted">Pick an operator above and press <strong>Start run</strong>. A run takes about a minute.</p>
+    <div class="metric" style="font-size: 20px">No runs yet</div>
+    <p class="muted">Pick a kernel above and press <strong>Start</strong>. It takes about a minute.</p>
   </div>
   {% endif %}
 </section>
@@ -114,34 +113,34 @@
   </div>
   <div class="steps">
     <div class="card"><div class="num">01</div><div class="card-title" style="margin:4px 0">Write</div>
-      <div class="muted" style="font-size:12.5px">{{ writer_model }} rewrites the reference (NumPy, or SciPy for sparse) as {{ "a Numba kernel" if candidates == 1 else candidates ~ " alternative Numba kernels" }}.</div></div>
+      <div class="muted" style="font-size: 14px">{{ writer_model }} rewrites the reference (NumPy, or SciPy for sparse) as {{ "a Numba kernel" if candidates == 1 else candidates ~ " alternative Numba kernels" }}.</div></div>
     <div class="card"><div class="num">02</div><div class="card-title" style="margin:4px 0">Check</div>
-      <div class="muted" style="font-size:12.5px">A safety scan, then a sandbox runs it on dozens of hidden inputs (60 for softmax) and compares
+      <div class="muted" style="font-size: 14px">A safety scan, then a sandbox runs it on dozens of hidden inputs (60 for softmax) and compares
         every element with the reference.</div></div>
     <div class="card"><div class="num">03</div><div class="card-title" style="margin:4px 0">Repair</div>
-      <div class="muted" style="font-size:12.5px">If no kernel is accepted, the one that got furthest goes to {{ repair_model }} with its error and similar past repairs, up to 3 rounds.</div></div>
+      <div class="muted" style="font-size: 14px">If no kernel is accepted, the one that got furthest goes to {{ repair_model }} with its error and similar past repairs, up to 3 rounds.</div></div>
     <div class="card"><div class="num">04</div><div class="card-title" style="margin:4px 0">Benchmark &amp; review</div>
-      <div class="muted" style="font-size:12.5px">Verified kernels are timed against the reference; the fastest is kept, and a person approves or rejects it.</div></div>
+      <div class="muted" style="font-size: 14px">Verified kernels are timed against the reference; the fastest is kept, and a person approves or rejects it.</div></div>
   </div>
 </section>
 
 <style>
   .start-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-                border-color: rgba(255, 127, 54, .3); margin-bottom: 10px; }
+                padding: 32px 36px; margin-bottom: 10px; }
   .start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .totals { color: var(--muted); font-size: 12.5px; margin: 14px 2px 0; }
+  .totals { color: var(--muted); font-size: 14px; margin: 14px 2px 0; }
   .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
   .review-card { display: flex; flex-direction: column; gap: 10px; border-color: rgba(255, 127, 54, .35); }
   .review-card:hover { border-color: rgba(255, 127, 54, .7); text-decoration: none; }
   .path { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-  .path .arrow { color: var(--faint); font-size: 11px; }
+  .path .arrow { color: var(--faint); font-size: 12.5px; }
   tr.current td { background: rgba(255, 127, 54, .06); }
-  .flow .node .t1 { font-size: 13px; } .flow .node .t2 { font-size: 10.5px; }
+  .flow .node .t1 { font-size: 15px; } .flow .node .t2 { font-size: 12.5px; }
   .flow { width: 100%; height: auto; display: block; max-width: 1000px; margin: 0 auto; }
   .flow .hero rect { fill: rgba(255, 127, 54, .16); stroke: var(--hot); stroke-width: 1.5; }
   .flow .edge.fail { stroke: var(--red); stroke-dasharray: 3 4; opacity: .55; }
   .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-  .steps .num { font-family: var(--mono); color: var(--hot); font-size: 12px; }
+  .steps .num { font-family: var(--mono); color: var(--hot); font-size: 14px; }
   @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 <script>

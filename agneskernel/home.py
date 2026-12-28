@@ -1,25 +1,32 @@
-"""The front page: what AgnesKernel achieved, told from evidence that is already on disk.
+"""The front page, /proof and /evidence: what AgnesKernel achieved, told from evidence that is already on disk.
 
-Nothing here is typed in by hand. Every number comes from one of three places:
+Nothing here is typed in by hand. Every number comes from one of these places:
   * kernels/approved/*/*/certificate.json   speeds, errors, authors (only if the certificate checks out)
   * the run log (or an exported run)        what happened to each kernel of one approved run
   * agneskernel/redteam/latest.json         the saved red-team results
+  * results/fleet-*.json                    the approved kernels checked on another computer
 A part whose data is missing is left out of the page.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 
 from agneskernel import sizes
 from agneskernel.certify import approved_dir, approved_folders, verify_dir
+from agneskernel.results import results_dir
 from agneskernel.store import Store
 from agneskernel.ui import FAIL_STAGE, kind_of, round_label
 
 NAMES = {"gelu": "GELU", "stencil5": "Stencil", "spmm_csr": "Sparse matrix multiply", "layernorm": "LayerNorm",
          "softmax": "Softmax", "rmsnorm": "RMSNorm", "pairdist": "Pairwise distance"}
+USES = {"gelu": "Used in AI language models", "stencil5": "Used to simulate heat and weather",
+        "spmm_csr": "Used in search and recommendations", "layernorm": "Used to keep AI models stable",
+        "softmax": "Used to turn scores into percentages", "rmsnorm": "A lighter version of LayerNorm",
+        "pairdist": "Used to find similar items"}
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 STAGES = ["Safety", "Compile", "Accuracy", "Speed", "Re-check", "Approval"]
 ROUND_TITLES = {"write": "First try", "repair": "Repair", "speed": "Make it faster", "edit": "Human edit"}
@@ -62,7 +69,8 @@ def approved_kernels(root: Path | None = None) -> list[dict]:
 def race_data(kernels: list[dict]) -> list[dict]:
     """What the page's script needs to draw the race (plain JSON)."""
     keys = ("speedup", "single", "baseline_ms", "kernel_ms")
-    return [{"name": k["name"], "baseline": k["baseline"],
+    return [{"operator": k["operator"], "name": k["name"], "use": USES.get(k["operator"], ""),
+             "baseline": k["baseline"],
              "dtypes": {d: {key: v[key] for key in keys} for d, v in k["dtypes"].items()}} for k in kernels]
 
 
@@ -186,9 +194,47 @@ def redteam_summary() -> dict | None:
             "bugs": len(bugs), "bugs_caught": sum(bool(b["caught"]) for b in bugs)}
 
 
+def other_computers(kernels: list[dict]) -> list[dict]:
+    """Per saved fleet file: how many of today's approved kernels were verified and faster on that computer.
+    A result for a kernel that has changed since is left out."""
+    sha = {(k["operator"], d): v["sha"] for k in kernels for d, v in k["dtypes"].items()}
+    out = []
+    for f in sorted(results_dir().glob("fleet-*.json")):
+        data = json.loads(f.read_text())
+        status = [r["status"] for r in data["results"] if sha.get((r["operator"], r["dtype"])) == r["kernel_sha256"]]
+        if status:
+            out.append({"cpu": data["worker"]["cpu"].split(",")[0], "total": len(status),
+                        **{s: status.count(s) for s in ("verified", "not_faster", "failed")}})
+    return out
+
+
+def proof_facts(kernels: list[dict]) -> list[dict]:
+    """The three facts on /proof, each {count, total, title, text}. One without saved results is left out."""
+    facts, red = [], redteam_summary()
+    if red and red["bugs"]:
+        every = red["bugs_caught"] == red["bugs"]
+        facts.append({"count": red["bugs_caught"], "total": red["bugs"], "title": "Bad kernels caught",
+                      "text": "We wrote broken and cheating code on purpose. "
+                              + ("Every one was stopped." if every else "Not every one was stopped.")})
+    signed, folders = sum(len(k["dtypes"]) for k in kernels), len(approved_folders(approved_dir()))
+    if folders:
+        facts.append({"count": signed, "total": folders, "title": "Kernels signed",
+                      "text": "A person approved each one. If a single letter changes, the signature stops matching."})
+    for c in other_computers(kernels):
+        maker = next((m for m in ("Intel", "AMD") if m in c["cpu"]), None)
+        slow = "was not faster there" if c["not_faster"] == 1 else "were not faster there"
+        rest = [f"{in_words(n)} {what}" for n, what in ((c["not_faster"], slow), (c["failed"], "failed a check")) if n]
+        facts.append({"count": c["verified"], "total": c["total"],
+                      "title": f"Also faster on an {maker} computer" if maker else f"Also faster on {c['cpu']}",
+                      "text": (f"{' and '.join(rest).capitalize()}. That is why we test on each computer." if rest
+                               else f"Measured on {c['cpu']}.")})
+    return facts
+
+
 def home_context(store: Store) -> dict:
     kernels = approved_kernels()
     cells = [d for k in kernels for d in k["dtypes"].values()]
+    typical = math.exp(sum(math.log(d["speedup"]) for d in cells) / len(cells)) if cells else None   # geometric mean
     return {
         "nav": "home", "kernels": kernels, "race": race_data(kernels),
         "count_word": in_words(len(kernels)), "best": max((d["speedup"] for d in cells), default=None),
@@ -196,5 +242,6 @@ def home_context(store: Store) -> dict:
         "repeats": min((d["repeats"] for d in cells), default=None),
         "dates": sorted({d["date"] for d in cells}),
         "cert": certificate_demo(kernels), "journey": kernel_journey(store, kernels),
-        "red": redteam_summary(), "in_words": in_words, "sizes": bool(sizes.approved_only(sizes.load())),
+        "red": redteam_summary(), "typical": typical, "facts": proof_facts(kernels),
+        "in_words": in_words, "sizes": bool(sizes.approved_only(sizes.load())),
     }

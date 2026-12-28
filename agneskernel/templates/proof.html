@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{# Three facts, counted from saved results by home.proof_facts. The detail is one click away. #}
+{% block title %}Proof · AgnesKernel{% endblock %}
+{% block active %}proof{% endblock %}
+
+{% block style %}
+<style>
+  .facts { margin: 44px 0 40px; border-bottom: 1px solid var(--line); }
+  .facts > div { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; align-items: center; padding: 34px 0; border-top: 1px solid var(--line); }
+  .facts b { font-size: 72px; font-weight: 500; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .facts h2 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.015em; }
+  .facts p { color: var(--muted); margin: 6px 0 0; max-width: 52ch; font-size: 17px; }
+  .more { display: flex; gap: 10px 28px; align-items: center; flex-wrap: wrap; font-size: 17px; }
+  .more a:not(.big-btn) { color: var(--muted); padding: 10px 0; } .more a:not(.big-btn):hover { color: var(--ink); }
+  @media (max-width: 860px) { .facts > div { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 26px 0; } .facts b { font-size: 54px; } }
+</style>
+{% endblock %}
+
+{% block main %}
+<main class="wrap showpage">
+  <h1 class="show-h1">Proof</h1>
+  {% if facts %}<div class="facts">{% for f in facts %}
+    <div><b>{{ f.count }} of {{ f.total }}</b><span><h2>{{ f.title }}</h2><p>{{ f.text }}</p></span></div>{% endfor %}
+  </div>{% else %}<p class="show-lead" style="margin-bottom:32px">Nothing has been approved yet.</p>{% endif %}
+  <div class="more"><a class="big-btn two" href="{{ evidence_url }}">See details</a>
+    <a href="{{ board_url }}">Results</a><a href="{{ runs_url }}#runs">Runs</a>
+    {% if not static %}<a href="/redteam">Bad code</a><a href="/fleet">Computers</a>{% endif %}</div>
+</main>
+{% endblock %}

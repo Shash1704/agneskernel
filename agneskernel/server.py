@@ -49,7 +49,7 @@ from markupsafe import Markup
 from pydantic import BaseModel, Field
 
 from agneskernel import lab, roofline, sizes
-from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
+from agneskernel.agnes_client import AgnesClient, AgnesConfigError, AgnesReply, ChatClient
 from agneskernel.budget import time_budget
 from agneskernel.certify import CertifyError, approved_dir, certify_run, shown, verify_dir
 from agneskernel.config import get_settings
@@ -57,9 +57,9 @@ from agneskernel.energy import NOT_MEASURED
 from agneskernel.fleet.coordinator import LanGuard, fleet_context
 from agneskernel.fleet.coordinator import router as fleet_router
 from agneskernel.gate import GateReport, coverage_lines
-from agneskernel.home import home_context
+from agneskernel.home import display_name, home_context
 from agneskernel.inputs import new_seed
-from agneskernel.pipeline import HUMAN_EDIT, check_human_edit, default_benchmark, run_pipeline
+from agneskernel.pipeline import HUMAN_EDIT, Benchmark, check_human_edit, default_benchmark, run_pipeline
 from agneskernel.prompts import scrub_paths
 from agneskernel.redact import redact
 from agneskernel.registry import discover
@@ -97,8 +97,9 @@ TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 TEMPLATES.env.filters["scrub"] = lambda text: redact(scrub_paths(text))
 # Link targets. The static snapshot (snapshot.py) overrides these with relative paths.
 TEMPLATES.env.globals.update(home="/", runs_url="/dashboard", run_url="/runs/{}/page", board_url="/board",
-                             lab_url="/lab", font_url="/static/archivo-latin.woff2", static=False)
-TEMPLATES.env.globals.update(ui_extensions())
+                             lab_url="/lab", proof_url="/proof", evidence_url="/evidence",
+                             font_url="/static/archivo-latin.woff2", static=False)
+TEMPLATES.env.globals.update(ui_extensions(), display_name=display_name)
 ACTIVE = {"queued", "running"}
 
 @asynccontextmanager
@@ -399,6 +400,20 @@ def home_page(request: Request):
         return TEMPLATES.TemplateResponse(request, "home.html", home_context(store))
 
 
+@app.get("/proof", response_class=HTMLResponse)
+def proof_page(request: Request):
+    """Three facts for a visitor, with links to the detail pages."""
+    with closing(open_store()) as store:
+        return TEMPLATES.TemplateResponse(request, "proof.html", home_context(store))
+
+
+@app.get("/evidence", response_class=HTMLResponse)
+def evidence_page(request: Request):
+    """Every kernel raced, one run step by step, a certificate to tamper with, the red team."""
+    with closing(open_store()) as store:
+        return TEMPLATES.TemplateResponse(request, "evidence.html", home_context(store))
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
     """Working page: the dashboard of the run that most needs attention (all runs are a tab).
@@ -412,8 +427,9 @@ def dashboard(request: Request):
 
 
 def featured_run_id(runs: list[dict]) -> int | None:
-    """Newest run waiting for review that has a benchmark (so it can be approved), else the newest run."""
-    ready = [r for r in runs if r["status"] == "awaiting_review" and r["speedup"]]
+    """Newest run that is approved, or waiting and approvable (it has a benchmark), else the newest run.
+    An old run nobody decided on must not hide a newer finished one: it stays listed under All runs."""
+    ready = [r for r in runs if r["status"] in ("awaiting_review", "approved") and r["speedup"]]
     return (ready or runs)[0]["id"] if runs else None
 
 
@@ -460,6 +476,35 @@ def redteam_page(request: Request):
 # --- /lab: break a kernel and watch the checks (nothing is stored or approved) --------------
 
 _lab = lab.Memory()
+_lab_phase = ""     # "writing" | "testing" | "timing" while /lab works, else "": what the page shows as steps
+
+
+def _phase(name: str) -> None:
+    global _lab_phase
+    _lab_phase = name
+
+
+def _lab_benchmark() -> Benchmark:
+    """The normal benchmark; reaching it tells the page that the answers passed and timing has begun."""
+    timed = default_benchmark(get_settings().bench_threads)
+
+    def run(*args, **kwargs):
+        _phase("timing")
+        return timed(*args, **kwargs)
+    return run
+
+
+class _Writing:
+    """The normal client; its reply tells the page that writing is over and testing has begun."""
+
+    def __init__(self, client: ChatClient) -> None:
+        self._client = client
+
+    def chat(self, *args, **kwargs) -> AgnesReply:
+        _phase("writing")
+        reply = self._client.chat(*args, **kwargs)
+        _phase("testing")
+        return reply
 
 
 class LabCheck(BaseModel):
@@ -485,15 +530,21 @@ def _one_check_at_a_time():
     try:
         yield
     finally:
+        _phase("")
         _run_lock.release()
+
+
+@app.get("/lab/progress")
+def lab_progress() -> dict:
+    """What /lab is doing right now. The page asks while it waits, so its steps are real."""
+    return {"phase": _lab_phase}
 
 
 @app.get("/lab", response_class=HTMLResponse)
 def lab_page(request: Request):
     settings = get_settings()
     return TEMPLATES.TemplateResponse(request, "lab.html", {
-        "kernels": lab.page_data(), "steps": lab.STEPS, "repair_model": settings.repair_model,
-        "max_rounds": settings.max_repair_rounds})
+        "kernels": lab.page_data(), "max_rounds": settings.max_repair_rounds})
 
 
 @app.post("/lab/check")
@@ -501,7 +552,8 @@ def lab_check(body: LabCheck) -> dict:
     """Synchronous like an edit: the page waits, usually 5 to 20 seconds."""
     spec, settings = _lab_spec(body.operator), get_settings()
     with _one_check_at_a_time():
-        ev, seed = lab.check(body.code, spec, default_benchmark(settings.bench_threads), settings.sandbox_timeout_s)
+        _phase("testing")
+        ev, seed = lab.check(body.code, spec, _lab_benchmark(), settings.sandbox_timeout_s)
     good = lab.good_code(body.operator)
     return {**lab.verdict(ev, seed),
             "check_id": _lab.add(lab.Entry(body.operator, body.code, ev)),
@@ -525,7 +577,7 @@ def lab_repair(body: LabRepair) -> dict:
         except AgnesConfigError as e:
             raise HTTPException(503, redact(str(e))) from None
         try:
-            reply, code, ev, seed = lab.repair_round(entry, spec, client, default_benchmark(settings.bench_threads),
+            reply, code, ev, seed = lab.repair_round(entry, spec, _Writing(client), _lab_benchmark(),
                                                      settings.sandbox_timeout_s)
         except Exception as e:      # no internet, bad key, rate limit: the page still has our own fix to show
             why = redact(scrub_paths(f"The repair by Agnes did not finish. {type(e).__name__}: {e}"))

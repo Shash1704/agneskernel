@@ -169,6 +169,8 @@ def test_featured_run_prefers_reviewable_runs():
     assert server.featured_run_id(runs) == 1
     assert server.featured_run_id(runs[:2]) == 3          # nothing reviewable -> newest run
     assert server.featured_run_id([]) is None
+    newer = {"id": 4, "status": "approved", "speedup": 3.0}
+    assert server.featured_run_id([newer, *runs]) == 4     # an old undecided run does not hide a newer finished one
 
 
 def test_dashboard_is_the_featured_run(monkeypatch):
@@ -191,9 +193,8 @@ def test_summary_puts_the_three_checks_and_the_decision_up_front(monkeypatch):
                      'data-decision="approve"', 'data-decision="reject"', 'class="cell"'):
         assert expected in summary, expected                       # no tab-hopping to approve
     nav = html.split('aria-label="Sections"')[1].split("</nav>")[0]
-    # Summary, Code, Rounds, Details, All runs, Board (M11), Break it (/lab), Red team (M10), Fleet (M15)
-    assert nav.count("<a ") == 9
-    assert 'href="#start"' in html and "New run" in html           # labelled actions, not bare icons
+    # Summary, Code, Rounds, Details, All runs, How it works. The other pages are reached from Proof.
+    assert nav.count("<a ") == 6
 
 
 def test_a_run_benchmarked_before_m13_still_shows_as_faster(monkeypatch):

@@ -3,17 +3,14 @@
 {% block title %}Run #{{ run.id }} · AgnesKernel{% endblock %}
 
 {# Five tabs, in the order a reviewer needs them: the verdict, the code, how it got there,
-   the raw numbers, and other runs. "How it works" lives in the top bar. #}
+   the raw numbers, and other runs. Results, bad code and other computers are reached from Proof. #}
 {% block tabs %}
 <a href="#overview" class="on">Summary</a>
 {% if code_html %}<a href="#code">Code</a>{% endif %}
 <a href="#attempts">Rounds <span class="faint">{{ run.rounds|length }}</span></a>
 {% if gate_attempt or bench %}<a href="#details">Details</a>{% endif %}
 <a href="#runs">All runs <span class="faint">{{ runs|length }}</span></a>
-<a href="{{ board_url }}">Board</a>
-{% if lab_url %}<a href="{{ lab_url }}">Break it</a>{% endif %}
-{% if not static %}<a href="/redteam">Red team</a>
-<a href="/fleet">Fleet</a>{% endif %}
+<a href="#how">How it works</a>
 {% endblock %}
 
 {% block style %}
@@ -21,52 +18,52 @@
   /* ---- the three checks: accuracy | speed | human review ---- */
   .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .check { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; min-height: 190px; }
-  .check .step { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .check .step { display: flex; align-items: center; gap: 10px; font-size: 15px; }
   .check .step b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
-                   font-size: 12px; border: 1px solid var(--line-2); color: var(--muted); }
+                   font-size: 14px; border: 1px solid var(--line-2); color: var(--muted); }
   .check.ok .step b { background: var(--ok-bg); border-color: rgba(127, 214, 164, .5); color: var(--ok); }
   .check.bad .step b { background: var(--bad-bg); border-color: rgba(255, 106, 85, .5); color: var(--bad); }
   .check.todo { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255, 127, 54, .2), 0 10px 40px rgba(255, 127, 54, .12); }
   .check.todo .step b { background: rgba(255, 127, 54, .2); border-color: var(--hot); color: #ffb48a; }
   .check .big { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
-  .check .big small { font-size: 13px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
-  .check .say { color: var(--muted); font-size: 12.5px; }
-  .check .foot { margin-top: auto; padding-top: 8px; font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .check .big small { font-size: 15px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .check .say { color: var(--muted); font-size: 14px; }
+  .check .foot { margin-top: auto; padding-top: 8px; font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
   .check .foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .check .foot a:hover { color: var(--ink); }
   .decide { display: flex; gap: 8px; margin-top: 8px; }
-  .decide button { flex: 1; justify-content: center; padding: 10px 14px; font-size: 13px; }
+  .decide button { flex: 1; justify-content: center; padding: 10px 14px; font-size: 15px; }
 
   /* ---- heat map card: map | selected case ---- */
   .heatcard { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; padding: 18px 20px; }
   .heatcard h2, .rounds h2 { margin: 0; font-size: 15px; font-weight: 400; }
-  .heatcard .say { color: var(--muted); font-size: 12.5px; margin: 2px 0 14px; }
+  .heatcard .say { color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
   .heat { position: relative; overflow-x: auto; padding: 6px 6px 4px; }
   .heat-cols, .heat-cells { display: grid; grid-template-columns: repeat(var(--cols), 58px); gap: 4px; }
-  .heat-cols { margin-left: 120px; margin-bottom: 6px; }
-  .heat-cols div { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.25; }
+  .heat-cols { margin-left: 140px; margin-bottom: 6px; }
+  .heat-cols div { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.25; }
   .heat-cols div span { display: block; color: var(--faint); font-family: var(--mono); font-size: 9.5px; }
   .heat-main { display: flex; gap: 8px; }
-  .heat-rows { width: 112px; flex: none; display: grid; grid-auto-rows: 34px; gap: 4px; }
-  .heat-rows div { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: right; align-self: center;
+  .heat-rows { width: 132px; flex: none; display: grid; grid-auto-rows: 34px; gap: 4px; }
+  .heat-rows div { font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-align: right; align-self: center;
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .heat-body { position: relative; }
   .heat-cells { grid-auto-rows: 34px; position: relative; z-index: 1; }
   .cell { width: 58px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid rgba(246, 239, 230, .25);
-          cursor: pointer; display: grid; place-items: center; color: var(--paper); font-weight: 700; font-size: 13px; }
+          cursor: pointer; display: grid; place-items: center; color: var(--paper); font-weight: 700; font-size: 15px; }
   .cell:hover { border-color: var(--ink); }
   .selbox { position: absolute; border: 1.5px dashed var(--ink); border-radius: 6px; pointer-events: none;
             z-index: 2; transition: all .18s ease; }
-  .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 120px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+  .legend { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 140px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
   .legend .scale { width: 150px; height: 6px; border-radius: 3px;
                    background: linear-gradient(90deg, #33246a, #7c5cff, #f2a0f7, #ff7f36, #ff4a36); }
   .inspector { border-left: 1px solid var(--line); padding-left: 20px; }
-  .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 0;
+  .inspector .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0;
                     border-bottom: 1px solid var(--line); }
   .inspector .row span:last-child { font-family: var(--mono); color: var(--ink); text-align: right; }
   .inspector .row span:first-child { color: var(--muted); }
   .bar { margin: 12px 0 6px; }
-  .bar .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  .bar .top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
   .bar .top b { color: var(--ink); font-weight: 400; font-family: var(--mono); }
   .bar .track { height: 4px; background: rgba(246, 239, 230, .1); border-radius: 2px; margin-top: 6px; overflow: hidden; }
   .bar .track i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); }
@@ -74,14 +71,14 @@
   /* ---- how the kernel got here: one line of rounds ---- */
   .rounds { margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; }
   .rounds .path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
-  .rounds .step-r { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .rounds .step-r { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
   .rounds .arrow { color: var(--faint); }
   .empty { text-align: center; padding: 34px 20px; }
 
   /* ---- other views ---- */
   .view-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
   .view-head h2 { margin: 0; font-size: 18px; font-weight: 300; }
-  .view-say { color: var(--muted); font-size: 12.5px; max-width: 900px; margin: 0 0 14px; }
+  .view-say { color: var(--muted); font-size: 14px; max-width: 900px; margin: 0 0 14px; }
   .attempt-detail { margin-top: 12px; }
   .usage { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .roundpick { display: flex; flex-wrap: wrap; }
@@ -89,7 +86,7 @@
   .details-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   .details-charts .card .minichart { max-width: 420px; margin: 10px auto 0; }
   .code-edit { display: block; width: 100%; min-height: 460px; margin: 0; border-radius: 0 0 10px 10px; resize: vertical;
-               font-family: var(--mono); font-size: 12.5px; line-height: 1.65; tab-size: 4; white-space: pre;
+               font-family: var(--mono); font-size: 14px; line-height: 1.65; tab-size: 4; white-space: pre;
                background: var(--bg); color: var(--ink); padding: 12px 14px; }
 
   @media (max-width: 1100px) {
@@ -188,14 +185,14 @@
   <div class="card check {{ 'todo' if todo else ('ok' if run.status == 'approved' else ('bad' if run.status == 'rejected_by_reviewer' else '')) }}" id="review">
     <div class="step"><b>{{ "✓" if run.status == "approved" else ("✕" if run.status == "rejected_by_reviewer" else "3") }}</b>Human review: accept it?</div>
     {% if static %}
-      <div class="big" style="font-size:22px">{{ run.status.replace("_", " ")|capitalize }}</div>
+      <div class="big" style="font-size: 22px">{{ run.status.replace("_", " ")|capitalize }}</div>
       <div class="say">A person signs off in the local app. {% if can_edit %}You can still
         <a href="#edit" style="text-decoration:underline">open the kernel in the editor</a> here.{% endif %}</div>
     {% elif run.status == "awaiting_review" %}
       {% if can_approve %}<div class="say">Nothing is accepted until a person approves it.
         <a href="#code" style="text-decoration:underline">Read the code</a> first, or
         <a href="#edit" style="text-decoration:underline">edit it</a> (your edit is re-checked before you can approve).</div>
-      {% else %}<div class="banner warn" style="font-size:12px; margin:4px 0 0">This run has no benchmark result, so it
+      {% else %}<div class="banner warn" style="font-size: 14px; margin:4px 0 0">This run has no benchmark result, so it
         cannot be approved. It can still be rejected.</div>{% endif %}
       <input id="reviewer-name" maxlength="80" placeholder="Your name (signs the certificate and any edit)"
         style="width:100%; margin:8px 0 6px" autocomplete="name">
@@ -205,7 +202,7 @@
         <button class="reject" data-decision="reject">Reject</button>
       </div>
       <div id="replace-box" class="banner warn" role="alertdialog" aria-labelledby="replace-title" tabindex="-1" hidden
-        style="margin:10px 0 0; font-size:12.5px">
+        style="margin:10px 0 0; font-size: 14px">
         <b id="replace-title"></b>
         <div id="replace-rows" style="margin:6px 0"></div>
         <div id="replace-why" style="margin-bottom:10px"></div>
@@ -214,10 +211,10 @@
           <button type="button" class="reject" id="replace-go"></button>
         </div>
       </div>
-      <span id="review-msg" class="badtxt" role="status" style="font-size:12px"></span>
+      <span id="review-msg" class="badtxt" role="status" style="font-size: 14px"></span>
     {% elif run.reviews %}
       {% set r = run.reviews[-1] %}
-      <div class="big" style="font-size:22px">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
+      <div class="big" style="font-size: 22px">{{ "Approved" if r.decision == "approve" else "Rejected" }}</div>
       <div class="say">{{ r.created_at.replace("T", " ")[:16] }} UTC{% if r.reviewer %} · {{ r.reviewer }}{% endif %}</div>
       {% if r.note %}<div style="margin-top:4px">“{{ r.note }}”</div>{% endif %}
       {% if run.status == "approved" %}
@@ -266,7 +263,7 @@
   {% set c = heat.cells[heat.selected] %}
   <aside class="inspector" id="case-card" aria-live="polite">
     <div class="label">Selected test</div>
-    <div class="mono" id="cc-name" style="margin:8px 0 2px; font-size:12px; word-break:break-all">{{ c.name }}</div>
+    <div class="mono" id="cc-name" style="margin:8px 0 2px; font-size: 14px; word-break:break-all">{{ c.name }}</div>
     <div id="cc-state">{{ state("ok", "Passed") if c.passed else state("bad", "Failed: " ~ c.reason) }}</div>
     <div class="bar"><div class="top"><span>Allowed error used</span><b id="cc-used">{{ c.used }}</b></div>
       <div class="track"><i id="cc-usedbar" style="width:{{ (c.t * 100)|round(1) }}%"></i></div></div>
@@ -278,7 +275,7 @@
 </div>
 {% elif run.status not in ("queued", "running") %}
 <div class="card empty" style="margin-top:12px">
-  <div style="font-size:16px">No round got far enough to be tested</div>
+  <div style="font-size: 16px">No round got far enough to be tested</div>
   <p class="muted">Each round failed earlier: the code could not be read, was unsafe, or crashed.</p>
   <a class="btn" href="#attempts">See what went wrong</a>
 </div>
@@ -295,7 +292,7 @@
       {% if not loop.last %}<span class="arrow">→</span>{% endif %}
     {% endfor %}
   </div>
-  <span class="muted" style="font-size:12px">{{ "{:,}".format(run.totals.prompt_tokens + run.totals.completion_tokens) }} tokens
+  <span class="muted" style="font-size: 14px">{{ "{:,}".format(run.totals.prompt_tokens + run.totals.completion_tokens) }} tokens
     · ${{ "%.4f"|format(run.totals.cost_usd) }}</span>
   <a class="btn" href="#attempts">See each round</a>
 </div>
@@ -307,7 +304,7 @@
 <section data-view="code" id="code-view" aria-label="Code" hidden>
   <div class="card">
     <div class="editor-head">
-      <h2 style="margin:0 6px 0 0; font-size:18px; font-weight:300">Code</h2>
+      <h2 style="margin:0 6px 0 0; font-size: 18px; font-weight:300">Code</h2>
       <div class="tabs" role="tablist">
         <button class="on" data-tab="side">Side by side</button>
         <button data-tab="diff">Changes</button>
@@ -347,7 +344,7 @@
         through the same checks as Agnes's code: safety scan, sandbox, {{ n_cases or "all" }} <em>fresh</em> hidden tests and the
         benchmark. Only if it passes and is faster does it become the kernel you approve. If it fails, nothing changes
         and you see why.</p>
-      {% if static %}<div class="banner info" style="font-size:12.5px">You can edit the kernel on this page.
+      {% if static %}<div class="banner info" style="font-size: 14px">You can edit the kernel on this page.
         <strong>Checking</strong> an edit runs your code in a sandbox, on fresh hidden inputs and in a benchmark,
         which a static web page can't do, so it happens in the local app (<a href="{{ repo_url }}#readme">setup</a>).</div>{% endif %}
       <div class="pane-title" style="border:1px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0">
@@ -358,7 +355,7 @@
         <button class="primary" id="edit-check">Check my edit</button>
         {% if static %}<button id="edit-copy">Copy my edit</button>{% endif %}
         <button id="edit-reset">Undo my changes</button>
-        <span id="edit-msg" class="muted" style="font-size:12.5px"></span>
+        <span id="edit-msg" class="muted" style="font-size: 14px"></span>
       </div>
       <pre class="err" id="edit-err" hidden></pre>
       <textarea id="edit-original" hidden>{{ shown.code }}</textarea>
@@ -381,7 +378,7 @@
   {% for a in run.attempts %}
   <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <strong style="font-weight:400; font-size:15px">Round {{ a.label }} · {{ {"edit": "human edit", "write": "written", "repair": "repair", "speed": "speed round"}[a.kind] }}</strong>
+      <strong style="font-weight:400; font-size: 15px">Round {{ a.label }} · {{ {"edit": "human edit", "write": "written", "repair": "repair", "speed": "speed round"}[a.kind] }}</strong>
       <span class="mono muted">{{ a.model }}</span>
       <span style="flex:1"></span>{{ result_pill(a.failure_type) }}
       {% if not a.failure_type and run.final_attempt_id and a.id != run.final_attempt_id %}<span class="chip">accepted, not the one kept</span>{% endif %}
@@ -402,12 +399,12 @@
       {% if a.model != human_edit %}<span class="chip muted">${{ "%.6f"|format(a.cost_usd) }}</span>{% endif %}
       {% if a.code %}<a class="chip" href="#code">open code →</a>{% endif %}
     </div>
-    {% if a.memory %}<p class="muted" style="font-size:12.5px; margin:8px 0 0">The prompt showed {{ a.memory|length }} similar past repair(s):
+    {% if a.memory %}<p class="muted" style="font-size: 14px; margin:8px 0 0">The prompt showed {{ a.memory|length }} similar past repair(s):
       {% for m in a.memory %}{{ m.operator }} {{ m.failure_type }} ({{ m.outcome }}, similarity {{ "%.2f"|format(m.similarity) }}){{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
     {% if not a.code and a.response %}
     <details><summary>Model reply (no code could be extracted)</summary><pre>{{ a.response }}</pre></details>
     {% endif %}
-    {% if a.model == human_edit %}<p class="muted" style="font-size:12.5px; margin:8px 0 0">{{ a.prompt[-1].content if a.prompt else "" }}</p>
+    {% if a.model == human_edit %}<p class="muted" style="font-size: 14px; margin:8px 0 0">{{ a.prompt[-1].content if a.prompt else "" }}</p>
     {% else %}<details><summary>Prompt sent to the model</summary><pre>{{ a.prompt[-1].content if a.prompt else "" }}</pre></details>{% endif %}
   </article>
   {% endfor %}
@@ -494,18 +491,18 @@
   {% endif %}
 
   {% if roofline_svg %}<div class="card roofline-card" style="margin-bottom:14px"><div class="card-title"><span>Roofline</span>
-    <span class="muted" style="font-size:11.5px">grey = {{ baseline }}, orange = this kernel · log-log</span></div>
+    <span class="muted" style="font-size: 12.5px">grey = {{ baseline }}, orange = this kernel · log-log</span></div>
     <div class="roofline">{{ roofline_svg }}</div></div>{% endif %}
   <div class="details-charts">
     {% if bench %}<div class="card"><div class="card-title"><span>Timing spread</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(246, 239, 230, .3)"></i>{{ baseline }}</span>
+      <span class="muted" style="font-size: 12.5px"><span class="key"><i style="background:rgba(246, 239, 230, .3)"></i>{{ baseline }}</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>kernel</span> · median, p10–p90</span></div>{{ charts.bench }}</div>{% endif %}
     <div class="card"><div class="card-title"><span>Tokens by round</span>
-      <span class="muted" style="font-size:11.5px"><span class="key"><i style="background:rgba(246, 239, 230, .22)"></i>prompt</span>
+      <span class="muted" style="font-size: 12.5px"><span class="key"><i style="background:rgba(246, 239, 230, .22)"></i>prompt</span>
       &nbsp;<span class="key"><i style="background:var(--ink)"></i>output</span>
       &nbsp;<span class="key"><i style="background:var(--hot)"></i>reasoning</span></span></div>{{ charts.tokens }}</div>
   </div>
-  <p class="faint mono" style="font-size:11px; margin: 18px 2px 0">hidden-input seed={{ run.seed }} ·
+  <p class="faint mono" style="font-size: 12.5px; margin: 18px 2px 0">hidden-input seed={{ run.seed }} ·
     {% for k, v in run.machine_info.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </section>
 {% endif %}

@@ -3,15 +3,10 @@
    verified kernel, the savings calculator and the model comparison. Built to be read on a
    projector: big type, few colours, every speedup with its confidence interval. #}
 
-{% block title %}Results board · AgnesKernel{% endblock %}
+{% block title %}Results · AgnesKernel{% endblock %}
 
-{% block tabs %}
-<a href="{{ runs_url }}">Runs</a>
-<a href="#board" class="on">Board</a>
-{% if lab_url %}<a href="{{ lab_url }}">Break it</a>{% endif %}
-{% if not static %}<a href="/redteam">Red team</a>
-<a href="/fleet">Fleet</a>{% endif %}
-{% endblock %}
+{% block active %}proof{% endblock %}
+{% block tabs %}{% set tab = "board" %}{% include "_details.html" %}{% endblock %}
 
 {% block style %}
 <style>
@@ -26,8 +21,8 @@
   table.board th[aria-sort="descending"]::after { content: " ▼"; }
   table.board .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   table.board .speed { font-size: 24px; font-weight: 400; }
-  table.board .ci { font-size: 12px; color: var(--muted); }
-  table.board .note { font-size: 12px; color: var(--muted); min-width: 150px; }
+  table.board .ci { font-size: 14px; color: var(--muted); }
+  table.board .note { font-size: 14px; color: var(--muted); min-width: 150px; }
   table.board td:last-child { white-space: normal; }
   .bd-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
   @media (max-width: 1100px) { .bd-grid { grid-template-columns: 1fr; } }
@@ -36,9 +31,9 @@
   table.sizes td.pt.up { background: var(--ok-bg); }
   table.sizes td.pt.up b { color: var(--ok); }
   table.sizes td.pt.down { color: var(--faint); }
-  table.sizes td.pt .ci { font-size: 11px; white-space: nowrap; }
+  table.sizes td.pt .ci { font-size: 12.5px; white-space: nowrap; }
   .roof svg { width: 100%; height: auto; display: block; }
-  .calc label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .calc label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
   .calc input, .calc select { width: 100%; box-sizing: border-box; font-size: 15px; }
   .calc .answer { font-size: 34px; font-weight: 300; margin: 8px 0 2px; }
   .calc .answer.loss { color: var(--bad); }
@@ -47,14 +42,14 @@
 
 {% block head %}
 <div style="min-width:0">
-  <h1>Results board</h1>
+  <h1>Results</h1>
   <div class="sub">The approved kernel for every operator and dtype, or the newest result where none is approved. A speedup is shown only when the kernel was verified within
     tolerance, passed the sanity check, and its 95% confidence interval is above 1×, all in the same run.</div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div data-view="board">
+<div>
 {% if not rows %}
 <div class="card">No finished runs yet. Start one from the Runs page or with
   <span class="mono">python -m agneskernel.cli run softmax</span>, then come back.</div>

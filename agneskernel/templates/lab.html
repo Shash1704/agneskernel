@@ -1,272 +1,179 @@
 {% extends "base.html" %}
-{# Break a kernel, get an alert naming the check that stopped it, see the fix. Logic: lab.py. #}
-
+{# Break a kernel, see it caught, press Fix it. Logic: lab.py. The public site cannot run code: there the page
+   shows the checks saved by `cli lab-record`, and Fix it shows our own good version. #}
 {% block title %}Break it · AgnesKernel{% endblock %}
-
-{% block tabs %}
-<a href="{{ runs_url }}">Runs</a>
-<a href="{{ board_url }}">Board</a>
-<a href="{{ lab_url }}" class="on">Break it</a>
-{% if not static %}<a href="/redteam">Red team</a>
-<a href="/fleet">Fleet</a>{% endif %}
-{% endblock %}
+{% block active %}lab{% endblock %}
 
 {% block style %}
 <style>
-  .lab { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-  .lab-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
-  .lab-row > .label { width: 100%; }
-  .breaks button.on { box-shadow: inset 0 0 0 1.5px var(--orange); }
-  #code { min-height: 520px; font-family: var(--mono); font-size: 13px; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 4; }
-  .alert { border: 1px solid var(--red); border-left-width: 6px; background: var(--bad-bg); padding: 16px 18px; border-radius: var(--r); }
-  .alert h2 { margin: 0 0 6px; font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--bad); }
-  .alert p { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
-  .alert.warn { border-color: var(--amber); background: var(--warn-bg); } .alert.warn h2 { color: var(--warn); }
-  .alert.ok { border-color: var(--ok); background: var(--ok-bg); } .alert.ok h2 { color: var(--ok); }
-  .alert.idle { border-color: var(--line-2); background: none; } .alert.idle h2 { color: var(--ink); }
-  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0 0; font-size: 13.5px; }
-  .facts dt { color: var(--muted); } .facts dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
-  .steps { list-style: none; margin: 14px 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); }
-  .steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
-  .steps li:last-child { border-bottom: none; }
-  .steps .how { grid-column: 2 / -1; color: var(--muted); font-size: 12.5px; }
-  .steps .file { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
-  .steps .st { font-size: 12px; color: var(--muted); }
-  .steps .pass .m { color: var(--ok); } .steps .stop .m, .steps .stop .st { color: var(--bad); }
-  .steps .stop { background: var(--bad-bg); } .steps .skip { opacity: .6; }
-  .fix { margin-top: 16px; }
-  .fix h3 { margin: 0 0 4px; font-size: 17px; font-weight: 450; }
-  .difflines { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); margin: 10px 0; background: var(--bg);
-               font-family: var(--mono); font-size: 13px; line-height: 1.7; }
-  .difflines > div { min-width: max-content; padding: 0 14px 0 0; white-space: pre; border-left: 3px solid transparent; }
-  .difflines .no { display: inline-block; width: 42px; padding-right: 10px; text-align: right; color: var(--faint); user-select: none; }
-  .difflines .sign { display: inline-block; width: 18px; }
-  .difflines .same, .difflines .gap { color: var(--muted); }
-  .difflines .del { background: var(--bad-bg); border-left-color: var(--red); } .difflines .del .sign { color: var(--bad); }
-  .difflines .add { background: var(--ok-bg); border-left-color: var(--ok); } .difflines .add .sign { color: var(--ok); }
-  .difflines .key { padding: 0 10px; color: var(--muted); font-family: var(--sans); font-size: 12.5px; }
-  @media (max-width: 1000px) { .lab { grid-template-columns: minmax(0, 1fr); } #code { min-height: 340px; } }
+  .labtop { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+  .labtop label { color: var(--muted); font-size: 15px; } .labtop select { font-size: 16px; padding: 10px 12px; margin-left: 8px; }
+  .dmg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 32px 0 12px; }
+  .dmg button { background: var(--card); border: none; border-radius: 14px; padding: 18px 20px; font-weight: 500; font-size: 18px; transition: background .15s; }
+  .dmg button:hover { background: var(--card-hi); }
+  .dmg [aria-pressed=true] { background: var(--card-hi); box-shadow: 0 0 0 2px var(--orange) inset; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-radius: 22px; overflow: hidden; background: var(--card); min-height: 400px; }
+  .pane { display: flex; flex-direction: column; min-width: 0; }
+  .src { flex: 1; max-height: 500px; overflow: auto; padding: 26px 0; font: 14px/1.8 var(--mono); color: #cfc6de; }
+  .src span { display: block; padding: 0 30px; min-width: max-content; white-space: pre; min-height: 1.8em; }
+  .src .b { background: #ff7f6a26; color: #ffc4ba; } .src .g { background: #7fd6a422; color: #c4f1d6; }
+  #code { flex: 1; min-height: 400px; border: none; border-radius: 0; background: #0b090f66; padding: 26px 30px; font: 14px/1.8 var(--mono); white-space: pre; overflow: auto; tab-size: 4; resize: none; }
+  .tools { display: flex; gap: 10px; padding: 12px 24px 18px; } .tools button { border: none; background: var(--card-hi); }
+  .tools .primary { background: var(--ink); }
+  .res { padding: 40px 44px; display: flex; flex-direction: column; background: var(--card-hi); font-size: 17px; min-width: 0; }
+  .res.bad { background: radial-gradient(120% 100% at 100% 0, #6b2418, #33161a 70%); }
+  .res.good { background: radial-gradient(120% 100% at 100% 0, #1f5a41, #16291f 70%); }
+  .res p { color: #d9d0e2; margin: 14px 0 0; max-width: 36ch; overflow-wrap: anywhere; }
+  .res .acts { margin-top: auto; padding-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .todo { list-style: none; padding: 0; margin: 26px 0 0; }
+  .todo li { display: grid; grid-template-columns: 26px 1fr auto; padding: 9px 0; color: #a197b3; transition: color .2s; }
+  .todo .now, .todo .done { color: var(--ink); }
+  .dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #5a5170; margin-top: 6px; }
+  .now .dot { border-color: var(--orange); border-top-color: #0000; animation: turn .8s linear infinite; }
+  .done .dot { border-color: var(--ok); background: var(--ok); } @keyframes turn { to { transform: rotate(1turn); } }
+  .det { margin-top: 18px; } .det > summary { font-size: 15px; }
+  .det dl { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 6px 20px; margin: 12px 0; font-size: 14px; }
+  .det dt { color: var(--muted); } .det dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } .dmg { grid-template-columns: 1fr 1fr; }
+    .res { padding: 28px 22px; min-height: 240px; order: -1; } .src span { padding: 0 20px; } .src { max-height: 340px; } .det dl { grid-template-columns: minmax(0, 1fr); } }
 </style>
 {% endblock %}
 
-{% block head %}
-<div style="min-width:0">
-  <h1>Break it</h1>
-  <div class="sub">Start from a good kernel and damage it. You will see which check stops it, and how it is fixed.
-    {% if static %}The checks shown here were recorded on {{ recorded_on }} on {{ recorded_at }}.{% else %}Nothing here is saved or approved.{% endif %}</div>
-</div>
-{% endblock %}
-
-{% block content %}
-<div class="lab">
-  <section class="card">
-    <div class="lab-row">
-      <label class="field">Kernel <select id="op">{% for op in kernels %}<option>{{ op }}</option>{% endfor %}</select></label>
-      <button id="reset" type="button">Put the good version back</button>
+{% block main %}
+<main class="wrap showpage">
+  <div class="labtop"><div><h1 class="show-h1">Break it</h1>
+    <p class="show-lead">Damage good code. See if we catch it.</p></div>
+    <label>Kernel <select id="op">{% for op, k in kernels.items() if k.breaks or not static %}<option value="{{ op }}">{{ k.name }}</option>{% endfor %}</select></label></div>
+  <div class="dmg" id="dmg" role="group" aria-label="Ways to break it"></div>
+  <div class="lab">
+    <div class="pane"><div class="src" id="src" tabindex="0" aria-label="Code"></div>
+      {% if not static %}<textarea id="code" aria-label="Edit the code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000" hidden></textarea>
+      <div class="tools"><button id="edit" type="button">Edit</button><button class="primary" id="check" type="button" hidden>Check</button><button id="undo" type="button" hidden>Undo</button></div>{% endif %}
     </div>
-    <div class="lab-row breaks" id="breaks"></div>
-    <textarea id="code" aria-label="Kernel code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000" {{ "readonly" if static }}></textarea>
-    <div class="lab-row" style="margin:12px 0 0">
-      <button class="primary" id="check" type="button">{{ "Show the recorded check" if static else "Check this kernel" }}</button>
-      <span class="muted" id="hint" style="font-size:12.5px"></span>
-    </div>
-  </section>
-
-  <section>
-    <div class="alert idle" id="alert" role="alert">
-      <h2 id="title">Not checked yet</h2>
-      <p id="say">Pick a way to break it, or change the code yourself. Then press Check this kernel.</p>
-      <dl class="facts" id="facts"></dl>
-    </div>
-    <ol class="steps" id="steps">
-      {% for name, how, file in steps %}
-      <li><span class="m">{{ loop.index }}</span><span>{{ name }}</span><span class="st"></span>
-        <span class="how">{{ how }} <span class="file">{{ file }}</span></span></li>
-      {% endfor %}
-    </ol>
-    <details id="techbox" hidden><summary>Full error message</summary><pre class="err" id="tech"></pre></details>
-    <div class="lab-row" id="actions" hidden>
-      {% if not static %}<button class="primary" id="agnes" type="button">Ask Agnes to fix it</button>{% endif %}
-      <button id="show" type="button">Show what was broken</button>
-      {% if static %}<span class="muted" style="font-size:12.5px">In the <a href="{{ repo_url }}#readme" style="text-decoration:underline">local app</a>
-        you can also edit the code yourself and ask Agnes to repair it.</span>{% endif %}
-    </div>
-  </section>
-</div>
-
-<section class="card fix" id="known" hidden>
-  <h3>What was broken, and the fix</h3>
-  <p class="muted" id="why" style="margin:0"></p>
-  <div id="known-diff"></div>
-  <button id="apply" type="button">{{ "Go back to the good version" if static else "Use the good version and check it again" }}</button>
-  <span class="muted" style="font-size:12.5px">The good version is one of our own examples, not written by Agnes.</span>
-</section>
-<div id="rounds"></div>
+    <div class="res" id="res" role="status"><h2 class="show-h2" id="title"></h2><p id="say"></p><ol class="todo" id="todo" hidden></ol>
+      <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button></div></div>
+  </div>
+  <details class="det" id="det" hidden><summary>Details</summary><dl id="facts"></dl><pre class="err" id="tech"></pre></details>
+  {% if static %}<p class="fine">These are real checks, recorded on {{ recorded_on }} on {{ recorded_at }}. In the <a href="{{ repo_url }}#readme">app</a>, you can edit the code and AI writes the fix live.</p>
+  {% else %}<p class="fine">Nothing here is saved.</p>{% endif %}
+</main>
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script>{
 const KERNELS = {{ kernels|tojson }};
-{% if not static %}const MAX_ROUNDS = {{ max_rounds|tojson }}, REPAIR_MODEL = {{ repair_model|tojson }};{% endif %}
-const $ = (id) => document.getElementById(id);
-const code = $("code"), op = $("op");
-let last = null, busy = false, timer = null;
+const $ = (id) => document.getElementById(id), op = $("op");
+let code = "", last = null, busy = false, timer = null, poll = null;
 
-function el(tag, text, cls) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function draw(text, marks = [], cls = "") {   // text only: code is never treated as HTML
+  code = text;
+  $("src").replaceChildren(...text.replace(/\n+$/, "").split("\n").map((line, i) => el("span", line, marks.includes(i + 1) ? cls : "")));
+  const first = $("src").querySelector("." + (cls || "none"));
+  $("src").scrollTop = first ? first.offsetTop - $("src").offsetTop - 120 : 0;
 }
-function idle(title = "Not checked yet", say = {{ ( "Pick a way to break it. Then press Show the recorded check." if static else "Pick a way to break it, or change the code yourself. Then press Check this kernel." )|tojson }}) {
-  last = null;
-  $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say;
-  $("facts").replaceChildren(); $("techbox").hidden = $("actions").hidden = $("known").hidden = true;
-  $("rounds").replaceChildren(); steps();
+function press(i) { [...$("dmg").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i)); }
+function button(id, label, run) { $(id).hidden = !label; $(id).textContent = label || ""; $(id).onclick = run || null; }
+function say(cls, title, text, main, second) {
+  $("res").className = "res " + cls; $("title").textContent = title; $("say").textContent = text; $("say").hidden = !text;
+  $("todo").hidden = true; button("main", ...(main || [])); button("second", ...(second || []));
+  $("main").className = "big-btn" + (cls === "good" ? " two" : "");
 }
-function steps(list) {
-  [...$("steps").children].forEach((li, i) => {
-    const s = list ? list[i].state : "";
-    li.className = s;
-    li.querySelector(".m").textContent = {pass: "✓", stop: "✕", skip: "–"}[s] || i + 1;
-    li.querySelector(".st").textContent = {pass: "passed", stop: "stopped here", skip: "not reached"}[s] || "";
-  });
+function details(v, extra = []) {
+  const rows = [...v.steps.map((s) => [s.name, {pass: "passed", stop: "stopped here", skip: "not reached"}[s.state]]), ...v.facts,
+    ...(v.passed ? [["Speed", v.speedup.toFixed(2) + "× the original" + (v.ci ? ` (95% range ${v.ci[0].toFixed(2)}–${v.ci[1].toFixed(2)}×)` : "")]] : []), ...extra];
+  $("facts").replaceChildren(...rows.flatMap(([k, t]) => [el("dt", k), el("dd", t)]));
+  $("tech").textContent = v.error; $("tech").hidden = !v.error; $("det").hidden = false;
 }
-function breaks() {
-  const box = $("breaks"), list = KERNELS[op.value].breaks;
-  box.replaceChildren(el("span", list.length ? "Ready-made ways to break it" : {{ ("No ready-made breaks for this one." if static else "No ready-made breaks here: change the code yourself.")|tojson }}, "label"));
-  for (const b of list) {
-    const btn = el("button", b.label);
-    btn.type = "button";
-    btn.addEventListener("click", () => { code.value = b.code; mark(); idle(); });
-    box.append(btn);
-  }
-}
-function mark() {   // highlight the break that is in the editor, if it is exactly one of ours
-  KERNELS[op.value].breaks.forEach((b, i) => $("breaks").querySelectorAll("button")[i].classList.toggle("on", b.code === code.value));
-}
-function reset() { code.value = KERNELS[op.value].code; mark(); idle(); }
+const added = (rows) => rows.filter((r) => r.kind === "add" && r.text.trim()).map((r) => r.no);
 
-function working(on, title, say) {
-  busy = on;
-  for (const id of ["check", "agnes", "show", "apply", "reset"]) $(id).disabled = on;
-  op.disabled = code.readOnly = on;
-  $("breaks").querySelectorAll("button").forEach((b) => (b.disabled = on));
-  clearInterval(timer); $("hint").textContent = "";
-  if (!on) return;
-  $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say; $("facts").replaceChildren();
-  $("actions").hidden = $("techbox").hidden = true;
-  steps();
-  const t0 = Date.now(), tick = () => ($("hint").textContent = `${Math.round((Date.now() - t0) / 1000)} s`);
-  tick(); timer = setInterval(tick, 1000);
+function clean() {
+  editing(false); last = null; press(-1); draw(KERNELS[op.value].code); $("det").hidden = true;
+  say("", "This code is good", {{ ("Pick a way to break it." if static else "Pick a way to break it, or edit it.")|tojson }});
 }
-function difflines(rows, before, after) {   // text only: code is never treated as HTML
-  const box = el("div", undefined, "difflines");
-  box.append(el("div", `− ${before}   + ${after}`, "key"));
-  for (const r of rows) {
-    const line = el("div", undefined, r.kind);
-    line.append(el("span", r.no ?? "", "no"), el("span", {del: "−", add: "+"}[r.kind] || "", "sign"), r.text);
-    box.append(line);
-  }
-  return box;
+function kernels() {
+  $("dmg").replaceChildren(...KERNELS[op.value].breaks.map((b, i) => {
+    const e = el("button", b.label); e.type = "button";
+    e.onclick = () => { if (busy) return; editing(false); press(i); draw(b.code, b.marks, "b"); check(); }; return e; }));
+  clean();
 }
-function facts(box, rows) {
-  box.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
-}
-function show(v, passedTitle) {
-  last = v;
-  $("alert").className = "alert " + (v.passed ? "ok" : v.failure_type === "slower" ? "warn" : "");
-  $("title").textContent = v.passed ? passedTitle || v.title : v.title;
-  $("say").textContent = v.passed ? {{ ("Verified within tolerance on hidden inputs, and faster than NumPy or SciPy on " ~ (recorded_on if static else "this machine") ~ ".")|tojson }} : v.say;
-  facts($("facts"), v.passed
-    ? [["Speed", `${v.speedup.toFixed(2)}× the original` + (v.ci ? ` (95% range ${v.ci[0].toFixed(2)}–${v.ci[1].toFixed(2)}×)` : "")]] : v.facts);
-  steps(v.steps);
-  $("tech").textContent = v.error; $("techbox").hidden = !v.error;
-}
-function failed(v) {   // the kernel was stopped: offer the fix
-  $("actions").hidden = false; $("show").hidden = !v.fix.length;
-  $("known-diff").replaceChildren(...(v.fix.length ? [difflines(v.fix, "broken", "good version")] : []));
-  const b = KERNELS[op.value].breaks.find((b) => b.code === code.value);
-  $("why").textContent = b ? b.why : "Everything that differs from the good version is marked.";
+function failed(v) { say("bad", v.title, v.say, ["Fix it", fix]); }
+function ourFix(note) {   // our own good kernel, never presented as the AI's work
+  draw(KERNELS[op.value].code, added(last.fix), "g"); $("det").hidden = true;
+  say("good", "Our fix", note, ["Try another", clean]);
 }
 {% if static %}
-// This page cannot run code: it shows the verdict recorded for exactly this code, at once.
-function check() {
-  $("known").hidden = true;
-  const k = KERNELS[op.value], v = [k, ...k.breaks].find((x) => x.code === code.value).recorded;
-  show(v); $("actions").hidden = v.passed;
-  if (!v.passed) failed(v);
+function editing() {}
+function check() {   // the verdict recorded for exactly this code
+  const k = KERNELS[op.value]; last = [k, ...k.breaks].find((x) => x.code === code).recorded;
+  details(last); failed(last);
 }
+function fix() { ourFix("This is our own good version. It passed every check when we recorded it."); }
 {% else %}
+const MAX = {{ max_rounds|tojson }}, NAMES = {writing: "Writing new code", testing: "Testing the answers", timing: "Timing it"};
+function editing(on) {
+  $("code").hidden = $("check").hidden = $("undo").hidden = !on; $("src").hidden = $("edit").hidden = on;
+  if (on) { $("code").value = code; $("code").focus(); }
+}
+function working(title, phases) {   // steps that follow what the server says it is doing
+  busy = true; lock(); say("", title, ""); $("det").hidden = true;
+  const items = phases.map((p) => { const li = el("li", ""); li.append(el("span", "", "dot"), el("span", NAMES[p]), el("span", "")); return li; });
+  $("todo").replaceChildren(...items); $("todo").hidden = false;
+  let at = 0, t0 = Date.now(); items[0].className = "now";
+  timer = setInterval(() => { items[at].lastChild.textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 250);
+  poll = setInterval(async () => {
+    const r = await fetch("/lab/progress").then((x) => x.json()).catch(() => ({})), n = phases.indexOf(r.phase);
+    if (!busy || n <= at) return;
+    for (; at < n; at++) items[at].className = "done";
+    items[at].className = "now"; t0 = Date.now();
+  }, 400);
+}
+function done() { busy = false; clearInterval(timer); clearInterval(poll); lock(); }
+function lock() { op.disabled = $("edit").disabled = $("check").disabled = $("undo").disabled = busy; for (const b of $("dmg").children) b.disabled = busy; }
 async function post(url, body) {
   const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The check could not run.");
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong on our side.");
   return data;
 }
-function problem(message) {   // our problem, not the kernel's: never shown as a verdict on the code
-  $("alert").className = "alert warn"; $("title").textContent = "This could not run"; $("say").textContent = message;
-}
-
 async function check() {
   if (busy) return;
-  $("known").hidden = true; $("rounds").replaceChildren();
-  const wasGood = code.value.trim() === KERNELS[op.value].code.trim();
-  working(true, "Checking…", "Running every check on fresh hidden inputs. Usually 5 to 20 seconds.");
+  working("Checking it", ["testing", "timing"]);
   try {
-    const v = await post("/lab/check", {operator: op.value, code: code.value});
-    show(v);
-    if (v.passed && !wasGood) $("say").textContent += " Your change did no harm: we judge what the code does, not how it looks.";
-    if (!v.passed) failed(v);
-  } catch (err) { last = null; problem(err.message); }
-  working(false);
+    last = await post("/lab/check", {operator: op.value, code}); done(); details(last);
+    if (last.passed) say("good", "It works", `It passed every check. ${last.speedup.toFixed(2)}× faster.`, ["Try another", clean]);
+    else failed(last);
+  } catch (e) { done(); say("bad", "We could not check it", e.message, ["Try again", check]); }   // our problem, not a verdict
 }
-
-function roundCard(r) {
-  const card = el("section", undefined, "card fix");
-  card.append(el("h3", `Agnes, try ${r.round}: ${r.passed ? "fixed" : r.title.charAt(0).toLowerCase() + r.title.slice(1)}`));
-  card.append(el("p", r.passed ? "Its new code passed the same checks, on fresh hidden inputs." : r.say, "muted"));
-  if (r.diff.length) card.append(difflines(r.diff, "before", "written by Agnes"));
-  card.append(el("span", `${r.model} · ${r.tokens} tokens · $${r.cost_usd.toFixed(6)}`, "mono muted"));
-  return card;
-}
-async function askAgnes() {
-  if (busy || !last || last.passed) return;
-  $("known").hidden = true;
-  let v = last;
+async function fix() {
+  if (busy) return;
+  const broken = last;
+  const ours = ["Show our fix", () => { last = broken; ourFix("This is our own good version, not written by AI."); }];
   try {
-    for (let n = (v.round || 0) + 1; n <= MAX_ROUNDS && !v.passed; n++) {
-      working(true, `Agnes is fixing it (try ${n} of ${MAX_ROUNDS})…`,
-        `${REPAIR_MODEL} gets the code and the error, never the hidden inputs. Its answer goes through every check again.`);
-      v = await post("/lab/repair", {check_id: v.check_id});
-      if (v.code) { code.value = v.code; mark(); }
-      $("rounds").append(roundCard(v));
-      show(v, "Fixed by Agnes: passed every check");
+    for (let n = (last.round || 0) + 1; n <= MAX; n++) {
+      working(n > 1 ? `Fixing it, try ${n}` : "Fixing it", ["writing", "testing", "timing"]);
+      const v = await post("/lab/repair", {check_id: last.check_id});
+      v.fix = broken.fix; last = v; done();
+      if (v.code) draw(v.code, added(v.diff), v.passed ? "g" : "b");
+      details(v, [["Written by", v.model], ["Tokens", String(v.tokens)], ["Tries", String(v.round)]]);
+      if (v.passed) return say("good", "Fixed", `AI wrote new code. It passed every check. ${v.speedup.toFixed(2)}× faster.`, ["Try another", clean]);
     }
-    if (!v.passed) { $("title").textContent = `Not fixed after ${MAX_ROUNDS} tries`;
-                     $("say").textContent = "So it is rejected. A kernel that fails is never accepted."; }
-  } catch (err) { show(v); problem(err.message); }
-  working(false);
-  $("actions").hidden = !last || last.passed;
-  $("agnes").hidden = (last && last.round >= MAX_ROUNDS) || false;
-  $("show").hidden = !$("known-diff").children.length;
+    say("bad", "Not fixed", `${MAX} tries failed, so we reject it.`, ours);
+  } catch (e) { done(); say("bad", "The AI did not answer", e.message, ["Try again", fix], ours); }
 }
-{% endif %}
-
-op.addEventListener("change", () => { breaks(); reset(); });
-$("reset").addEventListener("click", reset);
-{% if static %}$("check").addEventListener("click", check);
-{% else %}$("check").addEventListener("click", () => { $("agnes").hidden = false; check(); });
-$("agnes").addEventListener("click", askAgnes);
-{% endif %}$("show").addEventListener("click", () => { $("known").hidden = false; $("known").scrollIntoView({behavior: "smooth", block: "nearest"}); });
-$("apply").addEventListener("click", () => { reset(); window.scrollTo({top: 0, behavior: "smooth"}); check(); });
-{% if not static %}code.addEventListener("input", () => { mark(); if (last) idle("Changed since the last check"); });
-code.addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor; Escape then Tab leaves
-  if (e.key !== "Tab" || e.shiftKey || code.dataset.leave) return;
-  e.preventDefault(); code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+$("edit").onclick = () => { editing(true); $("det").hidden = true; say("", "Your turn", "Change anything, then press Check."); };
+$("undo").onclick = clean;
+$("check").onclick = () => {
+  const good = KERNELS[op.value].code.split("\n"), text = $("code").value; press(-1); editing(false);
+  draw(text, text.split("\n").flatMap((l, i) => !l.trim() || good.includes(l) ? [] : [i + 1]), "b"); check();
+};
+$("code").addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor; Escape then Tab leaves
+  if (e.key === "Escape") return void ($("code").dataset.leave = "1");
+  if (e.key !== "Tab" || e.shiftKey || $("code").dataset.leave) return;
+  e.preventDefault(); $("code").setRangeText("    ", $("code").selectionStart, $("code").selectionEnd, "end");
 });
-code.addEventListener("keyup", (e) => { if (e.key === "Escape") code.dataset.leave = "1"; });
-code.addEventListener("blur", () => delete code.dataset.leave);{% endif %}
-breaks(); reset();
-</script>
+$("code").addEventListener("blur", () => delete $("code").dataset.leave);
+{% endif %}
+op.onchange = kernels; kernels();
+}</script>
 {% endblock %}

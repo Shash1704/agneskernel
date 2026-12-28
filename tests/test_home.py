@@ -70,10 +70,12 @@ def test_journey_explains_every_kernel_of_run_24():
 
 
 def test_home_page_without_any_runs_still_shows_the_kernels(client):
-    html = client.get("/").text
+    html = client.get("/evidence").text
     assert 'id="race"' in html and 'id="cert"' in html and 'id="red"' in html
     assert 'id="journey"' not in html                       # no recorded run in this database
-    assert 'href="/dashboard"' in html and "proven" not in html.lower()
+    front = client.get("/").text
+    assert 'href="/dashboard#runs"' in front and "9.347" in front and 'load("${k.operator}")' in front
+    assert "proven" not in html.lower() + front.lower()
     assert "https://fonts" not in html                      # works offline: the font is bundled
     font = client.get(re.search(r'src: url\("([^"]+)"\)', html)[1])
     assert font.status_code == 200 and font.content[:4] == b"wOF2"
@@ -81,17 +83,49 @@ def test_home_page_without_any_runs_still_shows_the_kernels(client):
 
 def test_home_says_that_small_arrays_do_not_gain_only_where_that_was_measured(client, tmp_path, monkeypatch):
     monkeypatch.setenv("AGNES_RESULTS_DIR", str(tmp_path / "results"))
-    assert "#sizes" not in client.get("/").text
+    assert "#sizes" not in client.get("/evidence").text and "On small arrays" not in client.get("/").text
     shutil.copytree(REPO / "results", tmp_path / "results")
-    assert "On small ones the original is faster" in client.get("/").text
+    assert "On small ones the original is faster" in client.get("/evidence").text
+    assert "On small arrays the original can be faster" in client.get("/").text
     assert 'id="sizes"' in client.get("/board").text
 
 
 def test_home_page_with_nothing_approved(client, tmp_path, monkeypatch):
     monkeypatch.setattr(home, "approved_dir", lambda: tmp_path / "none")
     r = client.get("/")
-    assert r.status_code == 200 and "times faster" not in r.text and 'id="race"' not in r.text
+    assert r.status_code == 200 and "Ready to use" not in r.text and "What could you save" not in r.text
+    assert client.get("/evidence").status_code == client.get("/proof").status_code == 200
 
 
 def test_dashboard_is_the_working_page(client):
     assert "Kernel runs" in client.get("/dashboard").text
+
+
+def test_every_page_has_the_same_three_places(client):
+    for path in ("/", "/lab", "/proof", "/board", "/redteam", "/fleet", "/dashboard"):
+        menu = client.get(path).text.split('aria-label="Main"')[1].split("</nav>")[0]
+        links = re.findall(r'href="([^"]+)"[^>]*>([^<]+)<', menu)
+        assert links == [("/", "Home"), ("/lab", "Break it"), ("/proof", "Proof")], path
+
+
+def test_home_savings_use_the_same_formula_as_savings_py(client):
+    from agneskernel.savings import yearly_savings
+    from agneskernel.store import Store as S
+    typical = home.home_context(S(":memory:"))["typical"]
+    assert f"it runs {typical:.2f}× faster" in client.get("/").text
+    assert yearly_savings(200_000, 0.2, typical).money_saved == pytest.approx(200_000 * 0.2 * (1 - 1 / typical))
+
+
+def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, approved):
+    assert "of 45</b>" in client.get("/proof").text and "12 of 12</b>" in client.get("/proof").text
+    assert "Intel" not in client.get("/proof").text             # no results from another computer in this folder
+    shutil.copytree(REPO / "results", tmp_path / "results")
+    monkeypatch.setenv("AGNES_RESULTS_DIR", str(tmp_path / "results"))
+    intel = home.other_computers(home.approved_kernels())[0]
+    assert (intel["verified"], intel["not_faster"], intel["failed"], intel["total"]) == (10, 1, 1, 12)
+    html = client.get("/proof").text
+    assert "10 of 12</b>" in html and "Also faster on an Intel computer" in html
+    f = approved / "stencil5" / "float64" / "kernel.py"         # a changed kernel is neither signed nor counted
+    f.write_text(f.read_text().replace("0.25", "0.26"))
+    html = client.get("/proof").text
+    assert "11 of 12</b>" in html and "9 of 11</b>" in html

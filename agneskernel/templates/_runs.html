@@ -86,7 +86,7 @@
 
 <style>
   .startrow { display: grid; grid-template-columns: 1fr 1fr auto; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .42); } .startrow .cell2 { padding: 14px 32px 15px; border-right: 1px solid var(--line); display: grid; gap: 3px; color: var(--muted); font-size: 16px; }
-  .startrow .cell2:first-child:last-child { grid-column: 1 / -1; border: none; } .startrow select { font-size: 20px; letter-spacing: -.01em; border: none; padding: 2px 34px 2px 0; background-color: transparent; background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%, 0 0; } .startrow code { color: var(--ink); overflow-wrap: anywhere; } .startrow .big-btn { font-size: 20px; padding: 0 36px; min-height: 74px; border: none; gap: 36px; }
+  .startrow .cell2:first-child:last-child { grid-column: 1 / -1; border: none; } .startrow select { font-size: 20px; letter-spacing: -.01em; border: none; border-radius: 0; padding: 2px 34px 2px 0; background-color: transparent; background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%, 0 0; } .startrow code { color: var(--ink); overflow-wrap: anywhere; } .startrow .big-btn { font-size: 20px; margin: 10px; padding: 0 28px; min-height: 56px; gap: 36px; }
   .strip .what { margin: 0; }
   .rows > a { display: grid; align-items: center; gap: 24px; padding: 14px 32px 15px; } .decide-rows > a { grid-template-columns: 250px minmax(0, 1fr) auto 130px; } .decide-rows > a .cta { justify-self: end; }
   .runlist > a { grid-template-columns: 230px minmax(0, 1fr) 132px 292px; } .rows > .current { background: rgba(255, 106, 51, .09); box-shadow: inset 2px 0 0 var(--orange); }
@@ -96,7 +96,7 @@
   .trip i::before { content: ""; position: absolute; left: 0; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--ok)); box-shadow: 0 0 12px var(--c, var(--ok)); } .trip i.bad { --c: #ff5a4e; } .trip i.warn { --c: var(--warn); } .trip i:not(:last-child)::after { content: ""; position: absolute; left: 15px; right: 6px; top: 8px; height: 1px; background: var(--line-2); }
   .none { text-align: center; padding: 48px 32px; } .flowbox { border-bottom: 1px solid var(--line); } .flowbox .art { min-width: 860px; }
   @media (max-width: 1080px) { .runlist > a, .decide-rows > a { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; } .trip { grid-column: 1 / -1; grid-row: 2; } .how { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; justify-items: start; } .decide-rows > a .cta { justify-self: start; } }
-  @media (max-width: 860px) { .startrow { grid-template-columns: minmax(0, 1fr); } .startrow .cell2 { padding: 16px 20px; border-right: none; border-bottom: 1px solid var(--line); } .startrow .big-btn { min-height: 60px; justify-content: space-between; padding: 0 20px; } .rows > a { padding: 14px 20px 16px; } .trip { overflow-x: auto; } }
+  @media (max-width: 860px) { .startrow { grid-template-columns: minmax(0, 1fr); } .startrow .cell2 { padding: 16px 20px; border-right: none; border-bottom: 1px solid var(--line); } .startrow .big-btn { margin: 14px 20px; min-height: 56px; justify-content: space-between; padding: 0 20px; } .rows > a { padding: 14px 20px 16px; } .trip { overflow-x: auto; } }
 </style>
 <script>
 {% if not static %}

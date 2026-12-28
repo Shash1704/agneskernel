@@ -20,7 +20,7 @@
     --violet: #b5533c; --orange: #ff6a33; --hot: #ff6a33; --pink: #f3c7bb; --red: #ff5a5f; --amber: #f0c05a;
     --ok: #86d9a8; --ok-bg: rgba(134, 217, 168, .12); --bad: #ff9a94; --bad-bg: rgba(255, 70, 80, .14); --warn: #f0c05a; --warn-bg: rgba(240, 192, 90, .12);
     --sans: "Times UI", "Times New Roman", Times, serif; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --ease: cubic-bezier(.2, .75, .15, 1); --bar: 72px;
+    --ease: cubic-bezier(.2, .75, .15, 1); --bar: 72px; --round: 10px; --round-s: 6px;   /* corners: buttons and fields, then small labels */
     --dots: radial-gradient(rgba(242, 227, 224, .085) .7px, transparent 1px) 0 0 / 8px 8px;
   }
   @view-transition { navigation: auto; }
@@ -53,11 +53,11 @@
   @media (max-width: 1180px) { .mainnav { font-size: 17px; } .mainnav a + a { margin-left: 0; } .mainnav a + a::before { left: -4px; } }
   .mainnav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
   .mainnav a:hover, .mainnav a[aria-current] { color: var(--ink); } .mainnav a[aria-current]::after { transform: none; }
-  .cta, .btn.newrun { font: 19px/1.3 var(--sans); color: var(--ink); background: none; border: none; padding: 5px 0; display: inline-flex; align-items: center; gap: 22px; cursor: pointer;
+  .cta, .btn.newrun { font: 19px/1.3 var(--sans); color: var(--ink); background: none; border: none; border-radius: 0; padding: 5px 0; display: inline-flex; align-items: center; gap: 22px; cursor: pointer;
          background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease); }
   .cta::after, .newrun::after, .big-btn.go::after { content: ""; width: 11px; height: 11px; flex: none; background: currentColor; clip-path: polygon(18% 0, 100% 0, 100% 82%, 88% 82%, 88% 20%, 9% 100%, 0 91%, 80% 12%, 18% 12%); transition: transform .45s var(--ease); }
   .cta:hover::after, .newrun:hover::after, .big-btn.go:hover::after { transform: translate(4px, -4px); } .btn.newrun { justify-self: end; }
-  .big-btn { display: inline-flex; align-items: center; gap: 30px; background: var(--orange); color: #1c0702; font: 700 19px/1.3 var(--sans); padding: 17px 24px; border: 1px solid var(--orange); cursor: pointer; transition: background .25s, transform .25s var(--ease), color .25s; }
+  .big-btn { display: inline-flex; align-items: center; gap: 30px; background: var(--orange); color: #1c0702; font: 700 19px/1.3 var(--sans); padding: 17px 24px; border: 1px solid var(--orange); border-radius: var(--round); cursor: pointer; transition: background .25s, transform .25s var(--ease), color .25s; }
   .big-btn.try { grid-column: -2; justify-self: end; font-size: 18px; padding: 10px 18px 11px; gap: 18px; }
   .big-btn:hover { background: #ff8a5c; } .big-btn:active { transform: scale(.98); }
   .big-btn.two { background: none; color: var(--ink); font-weight: 400; border-color: var(--line-2); } .big-btn.two:hover { background: var(--ink); color: var(--paper); }
@@ -79,11 +79,11 @@
   .show-h3 { margin: 0; font-size: clamp(22px, 1.9vw, 26px); line-height: 1.12; letter-spacing: -.016em; }
   .show-lead { color: var(--muted); font-size: 18px; line-height: 1.4; max-width: 46ch; }
   .fine { color: var(--muted); font-size: 16px; margin: 0; max-width: 84ch; } .pad { padding: 18px 32px; }
-  .tag { display: inline-block; border: 1px solid var(--line-2); padding: 3px 7px 4px; font-size: 14px; line-height: 1.1; color: var(--ink); background: rgba(12, 4, 3, .25); white-space: nowrap; }
+  .tag { display: inline-block; border: 1px solid var(--line-2); border-radius: var(--round-s); padding: 3px 7px 4px; font-size: 14px; line-height: 1.1; color: var(--ink); background: rgba(12, 4, 3, .25); white-space: nowrap; }
   .mark { display: inline-flex; align-items: center; } .mark i { width: 20px; height: 1px; background: linear-gradient(90deg, var(--line-2), var(--ink)); position: relative; } .mark i::before { content: ""; position: absolute; left: 0; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
 
   /* a pane of smoked glass; a soft light follows the pointer */
-  .plate { position: relative; border: 1px solid var(--line); background: radial-gradient(420px circle at var(--mx, 78%) var(--my, 110%), rgba(242, 227, 224, .13), transparent 70%), rgba(242, 227, 224, .05); }
+  .plate { position: relative; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(420px circle at var(--mx, 78%) var(--my, 110%), rgba(242, 227, 224, .13), transparent 70%), rgba(242, 227, 224, .05); }
   .plate.deep { background-color: rgba(12, 4, 3, .42); }
 
   /* rows that light up one at a time */
@@ -107,7 +107,7 @@
   .art { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
   .art .axis { stroke: rgba(242, 227, 224, .28); fill: none; } .art .dash { stroke: rgba(242, 227, 224, .75); stroke-dasharray: 5 5; fill: none; } .art .wire { stroke: rgba(242, 227, 224, .75); fill: none; } .art .hotline { stroke: var(--orange); fill: none; }
   .art .node { fill: var(--ink); } .art .node.hot { fill: var(--orange); } .art .node.ok { fill: var(--ok); }
-  .art .lbl rect { fill: #1b0b07; stroke: rgba(242, 227, 224, .6); stroke-width: .8; } .art .lbl text { fill: var(--ink); font-size: 14px; }
+  .art .lbl rect { rx: 5px; fill: #1b0b07; stroke: rgba(242, 227, 224, .6); stroke-width: .8; } .art .lbl text { fill: var(--ink); font-size: 14px; }
   .art .run { fill: #fff; } .art .pulse { fill: #ff3b2e; } .art .halo { fill: rgba(255, 59, 46, .28); transform-box: fill-box; transform-origin: center; animation: halo 2.4s ease-out infinite; } @keyframes halo { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
   /* arriving on screen */
@@ -130,7 +130,7 @@
   .state { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; color: var(--muted); margin: 10px 0 2px; } .state svg { width: 15px; height: 15px; }
   .state.ok svg { color: var(--ok); } .state.bad svg { color: var(--bad); } .state.warn svg { color: var(--warn); }
   .banner { padding: 15px 32px; font-size: 16px; border-bottom: 1px solid var(--line); color: var(--muted); } .banner.bad { background: var(--bad-bg); color: var(--bad); } .banner.warn { background: var(--warn-bg); color: var(--warn); }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 15px; line-height: 1.15; color: var(--ink); border: 1px solid var(--line-2); white-space: nowrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 15px; line-height: 1.15; color: var(--ink); border: 1px solid var(--line-2); border-radius: var(--round-s); white-space: nowrap; }
   .chip.ok { color: var(--ok); border-color: rgba(134, 217, 168, .45); } .chip.bad { color: var(--bad); border-color: rgba(255, 122, 114, .5); } .chip.warn { color: var(--warn); border-color: rgba(240, 192, 90, .5); } .chip.muted { color: var(--muted); } .chip.sm { font-size: 14px; padding: 2px 7px 3px; }
   .scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 15px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; } th { font-size: 15px; color: var(--muted); font-weight: 400; white-space: nowrap; }
@@ -138,20 +138,19 @@
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   tbody tr { transition: background .3s; } tbody tr:hover td { background: rgba(242, 227, 224, .05); }
   .card.flush { padding: 0; }
-  button, .btn { font: inherit; font-size: 17px; padding: 10px 18px; border: 1px solid var(--line-2); background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: background .25s, color .25s, border-color .25s; }
+  button, .btn { font: inherit; font-size: 17px; padding: 10px 18px; border: 1px solid var(--line-2); border-radius: var(--round); background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: background .25s, color .25s, border-color .25s; }
   button:hover, .btn:hover { border-color: var(--ink); } button:disabled { opacity: .45; cursor: default; }
   button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); } button.approve { background: var(--orange); color: #1c0702; border-color: var(--orange); font-weight: 700; } button.reject { color: var(--bad); border-color: rgba(255, 122, 114, .6); }
-  select, textarea, input { font: inherit; font-size: 17px; padding: 10px 12px; color: var(--ink); background: rgba(12, 4, 3, .5); border: 1px solid var(--line-2); border-radius: 0; } textarea { width: 100%; resize: vertical; } select option { background: var(--solid); }
+  select, textarea, input { font: inherit; font-size: 17px; padding: 10px 12px; color: var(--ink); background: rgba(12, 4, 3, .5); border: 1px solid var(--line-2); border-radius: var(--round); } textarea { width: 100%; resize: vertical; } select option { background: var(--solid); }
   select { appearance: none; padding-right: 34px; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 18px) 55% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 13px) 55% / 5px 5px no-repeat, rgba(12, 4, 3, .5); }
   .field { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
-  input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: none; cursor: grab;   /* a ruler */
+  input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: none; border-radius: 0; cursor: grab;   /* a ruler */
     background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 2.5%) 0 100% / 100% 14px no-repeat, linear-gradient(var(--line-2), var(--line-2)) 0 100% / 100% 1px no-repeat; }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 44px; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 106, 51, .16), 0 0 26px 4px rgba(255, 106, 51, .6); } input[type=range]::-moz-range-thumb { width: 3px; height: 44px; border: none; border-radius: 0; background: var(--orange); }
-  pre { background: rgba(12, 4, 3, .5); border: 1px solid var(--line); padding: 16px 18px; margin: 10px 0; overflow-x: auto; font: 14px/1.6 var(--mono); white-space: pre-wrap; } pre.err { max-height: 260px; overflow-y: auto; }
+  pre { background: rgba(12, 4, 3, .5); border: 1px solid var(--line); border-radius: var(--round); padding: 16px 18px; margin: 10px 0; overflow-x: auto; font: 14px/1.6 var(--mono); white-space: pre-wrap; } pre.err { max-height: 260px; overflow-y: auto; }
   details > summary { cursor: pointer; color: var(--muted); font-size: 17px; margin: 8px 0 4px; } details > summary:hover { color: var(--ink); }
 
   /* ---------- small charts (SVG from ui.py) ---------- */
-  svg rect { rx: 0; }
   .minichart { width: 100%; height: auto; display: block; font-family: var(--sans); } .minichart .grid { stroke: rgba(242, 227, 224, .05); } .minichart .line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
   .minichart circle.ok { fill: var(--ink); } .minichart circle.bad { fill: var(--paper); stroke: var(--red); stroke-width: 1.6; } .minichart .lbl { fill: var(--muted); font-size: 11px; } .minichart .ax { fill: var(--faint); font-size: 11px; }
   .minichart .base { fill: rgba(242, 227, 224, .3); } .minichart .cand, .minichart .reason { fill: var(--hot); } .minichart .whisker { stroke: var(--ink); stroke-width: 1.2; opacity: .8; } .minichart .prompt { fill: rgba(242, 227, 224, .22); } .minichart .out { fill: var(--ink); }
@@ -159,7 +158,7 @@
 
   /* ---------- code ---------- */
   .editor-head { display: flex; align-items: center; gap: 12px; padding: 14px 32px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-  .tabs, .roundpick { display: flex; flex-wrap: wrap; } .tabs button, .roundpick button { color: var(--muted); margin-left: -1px; } .tabs button.on, .roundpick button.on { color: var(--ink); background: var(--card-hi); box-shadow: inset 0 -1px 0 var(--orange); }
+  .tabs, .roundpick { display: flex; flex-wrap: wrap; gap: 6px; } .tabs button, .roundpick button { color: var(--muted); } .tabs button.on, .roundpick button.on { color: var(--ink); background: var(--card-hi); border-color: var(--orange); }
   .editor-grid { display: grid; grid-template-columns: 1fr 1fr; background: rgba(12, 4, 3, .5); } .editor-grid > div { min-width: 0; overflow-x: auto; } .editor-grid > div + div { border-left: 1px solid var(--line); }
   .pane-title { font-size: 15px; color: var(--muted); padding: 13px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .code { font: 14px/1.7 var(--mono); padding: 14px 0; } .code .ln { display: flex; white-space: pre; } .code .no { width: 48px; flex: none; text-align: right; padding-right: 18px; color: var(--faint); opacity: .7; user-select: none; } .code .src { padding-right: 20px; }
@@ -216,7 +215,7 @@
   .hero .under { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; font-size: 18px; text-align: center; color: var(--muted); }
   .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0 32px 16px; min-height: 300px; } .case .txt { padding: 24px 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .case .txt p { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); width: 100%; color: var(--muted); font-size: 18px; } .case .pic { display: grid; place-items: center; background: linear-gradient(200deg, rgba(242, 227, 224, .12), rgba(242, 227, 224, .02)); overflow: hidden; } .case .pic .art { max-width: 430px; } .case .pic text { font-size: 16px; fill: var(--ink); } .case .pic .bad { fill: #ffb08c; } .core { fill: rgba(242, 227, 224, .6); } .core.hot { fill: var(--orange); } .slot { fill: none; stroke: rgba(242, 227, 224, .4); stroke-dasharray: 3 4; } .art .line { fill: none; stroke: var(--ink); stroke-width: 1.5; } .art .line.hot { stroke: var(--orange); stroke-width: 2; } .case.flip .txt { order: 2; }
-  .show { display: grid; grid-template-columns: 300px minmax(0, 1fr); } .pick { display: flex; flex-direction: column; } .pick button { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 32px 16px; border: none; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 20px; letter-spacing: -.01em; text-align: left; position: relative; }
+  .show { display: grid; grid-template-columns: 300px minmax(0, 1fr); } .pick { display: flex; flex-direction: column; } .pick button { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 32px 16px; border: none; border-radius: 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 20px; letter-spacing: -.01em; text-align: left; position: relative; }
   .pick button:last-child { border: none; } .pick button small { font-size: 16px; opacity: 0; transition: opacity .3s; } .pick button:hover { color: var(--ink); } .pick [aria-pressed=true] { color: var(--ink); background: linear-gradient(90deg, rgba(255, 106, 51, .3), transparent); } .pick [aria-pressed=true] small { opacity: 1; }
   .panel { padding: 24px 32px 26px; border-left: 1px solid var(--line); min-width: 0; background: radial-gradient(90% 100% at 100% 0, rgba(224, 70, 29, .5), transparent 72%); } .panel p { margin: 0; } .panel .use { color: var(--muted); font-size: 18px; }
   .panel .num { font-size: clamp(76px, 8.2vw, 116px); line-height: 1; letter-spacing: -.045em; margin: 6px 0 20px -4px; font-variant-numeric: tabular-nums; white-space: nowrap; } .panel .num small { font-size: 25px; letter-spacing: -.01em; margin-left: 18px; color: var(--rose); }
@@ -323,9 +322,9 @@ if (U) {
 }
 }</script>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=190a953d04" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="index.html?v=9fcab4d207" aria-label="AgnesKernel home">AgnesKernel</a>
   
-  <a class="big-btn go try" href="lab/index.html?v=190a953d04">Try Kernel</a>
+  <a class="big-btn go try" href="lab/index.html?v=9fcab4d207">Try Kernel</a>
   
 </div></header>
 
@@ -342,15 +341,15 @@ if (U) {
 <section class="sec" data-light=".78">
   <div class="head mid" data-in><div><span class="tag">The problem</span><h2 class="show-h2">AI can write fast code.<br><em>Can you trust it?</em></h2></div></div>
   
-  <div class="case plate corner" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h3 class="show-h3">Your computer sits idle</h3><p>Most of the original code uses one core. The others wait.</p></div>
+  <div class="case plate" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">01</span></span><h3 class="show-h3">Your computer sits idle</h3><p>Most of the original code uses one core. The others wait.</p></div>
   <div class="pic"><svg class="art" viewBox="20 70 480 280" role="img" aria-label="Your computer sits idle">
     <path class="axis" d="M50 330H470"/><rect class="core" x="68" y="318" width="24" height="12"/><rect class="slot" x="68" y="130" width="24" height="200"/><rect class="core" x="108" y="318" width="24" height="12"/><rect class="slot" x="108" y="130" width="24" height="200"/><rect class="core hot" x="148" y="130" width="24" height="200"/><rect class="core" x="188" y="318" width="24" height="12"/><rect class="slot" x="188" y="130" width="24" height="200"/><rect class="core" x="228" y="318" width="24" height="12"/><rect class="slot" x="228" y="130" width="24" height="200"/><rect class="core" x="268" y="318" width="24" height="12"/><rect class="slot" x="268" y="130" width="24" height="200"/><rect class="core" x="308" y="318" width="24" height="12"/><rect class="slot" x="308" y="130" width="24" height="200"/><rect class="core" x="348" y="318" width="24" height="12"/><rect class="slot" x="348" y="130" width="24" height="200"/><rect class="core" x="388" y="318" width="24" height="12"/><rect class="slot" x="388" y="130" width="24" height="200"/><rect class="core" x="428" y="318" width="24" height="12"/><rect class="slot" x="428" y="130" width="24" height="200"/><g class="lbl" transform="translate(121 90)"><rect width="78" height="22"/><text x="39.0" y="15.5" text-anchor="middle">Working</text></g><g class="lbl" transform="translate(311 90)"><rect width="74" height="22"/><text x="37.0" y="15.5" text-anchor="middle">Waiting</text></g><path class="dash" d="M385 101H454V122"/>
     
-  </svg></div></div><div class="case plate corner flip" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">02</span></span><h3 class="show-h3">AI code can be wrong</h3><p>It runs. It looks right. The answers are off.</p></div>
+  </svg></div></div><div class="case plate flip" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">02</span></span><h3 class="show-h3">AI code can be wrong</h3><p>It runs. It looks right. The answers are off.</p></div>
   <div class="pic"><svg class="art" viewBox="20 70 480 280" role="img" aria-label="AI code can be wrong">
     <path class="axis" d="M50 330H470M50 110V330"/><path class="line" d="M50 300C130 300 170 240 240 218S360 190 470 180"/><path class="line hot" d="M50 304C130 304 170 244 240 222S350 262 470 292"/><circle class="halo" cx="240" cy="220" r="15.600000000000001"/><circle class="pulse" cx="240" cy="220" r="6"/><text x="470" y="168" text-anchor="end">Original</text><text class="bad" x="470" y="316" text-anchor="end">AI</text><g class="lbl" transform="translate(150 122)"><rect width="118" height="22"/><text x="59.0" y="15.5" text-anchor="middle">Answers differ</text></g><path class="dash" d="M209 144V170L234 208"/>
     
-  </svg></div></div><div class="case plate corner" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">03</span></span><h3 class="show-h3">Fast can be fake</h3><p>Some code is only quick because it skips the work.</p></div>
+  </svg></div></div><div class="case plate" data-in><div class="txt"><span class="mark" aria-hidden="true"><i></i><span class="tag">03</span></span><h3 class="show-h3">Fast can be fake</h3><p>Some code is only quick because it skips the work.</p></div>
   <div class="pic"><svg class="art" viewBox="20 70 480 280" role="img" aria-label="Fast can be fake">
     <path class="line" d="M50 150V198" opacity=".75"/><path class="line" d="M60 150V198" opacity=".75"/><path class="line" d="M70 150V198" opacity=".75"/><path class="line" d="M80 150V198" opacity=".75"/><path class="line" d="M90 150V198" opacity=".75"/><path class="line" d="M100 150V198" opacity=".75"/><path class="line" d="M110 150V198" opacity=".75"/><path class="line" d="M120 150V198" opacity=".75"/><path class="line" d="M130 150V198" opacity=".75"/><path class="line" d="M140 150V198" opacity=".75"/><path class="line" d="M150 150V198" opacity=".75"/><path class="line" d="M160 150V198" opacity=".75"/><path class="line" d="M170 150V198" opacity=".75"/><path class="line" d="M180 150V198" opacity=".75"/><path class="line" d="M190 150V198" opacity=".75"/><path class="line" d="M200 150V198" opacity=".75"/><path class="line" d="M210 150V198" opacity=".75"/><path class="line" d="M220 150V198" opacity=".75"/><path class="line" d="M230 150V198" opacity=".75"/><path class="line" d="M240 150V198" opacity=".75"/><path class="line" d="M250 150V198" opacity=".75"/><path class="line" d="M260 150V198" opacity=".75"/><path class="line" d="M270 150V198" opacity=".75"/><path class="line" d="M280 150V198" opacity=".75"/><path class="line" d="M290 150V198" opacity=".75"/><path class="line" d="M300 150V198" opacity=".75"/><path class="line" d="M310 150V198" opacity=".75"/><path class="line" d="M320 150V198" opacity=".75"/><path class="line" d="M330 150V198" opacity=".75"/><path class="line" d="M340 150V198" opacity=".75"/><path class="line" d="M350 150V198" opacity=".75"/><path class="line" d="M360 150V198" opacity=".75"/><path class="line" d="M370 150V198" opacity=".75"/><path class="line" d="M380 150V198" opacity=".75"/><path class="line" d="M390 150V198" opacity=".75"/><path class="line" d="M400 150V198" opacity=".75"/><path class="line" d="M410 150V198" opacity=".75"/><path class="line" d="M420 150V198" opacity=".75"/><path class="line" d="M430 150V198" opacity=".75"/><path class="line" d="M440 150V198" opacity=".75"/><path class="line" d="M450 150V198" opacity=".75"/><path class="line" d="M460 150V198" opacity=".75"/><path class="line" d="M470 150V198" opacity=".75"/><path class="line hot" d="M50 270V318"/><path class="line hot" d="M60 270V318"/><path class="line hot" d="M70 270V318"/><path class="line hot" d="M80 270V318"/><path class="line hot" d="M90 270V318"/><path class="line hot" d="M430 270V318"/><path class="line hot" d="M440 270V318"/><path class="line hot" d="M450 270V318"/><path class="line hot" d="M460 270V318"/><path class="line hot" d="M470 270V318"/><path class="hotline" stroke-dasharray="5 5" d="M96 294H424"/><circle class="halo" cx="150" cy="294" r="15.600000000000001"/><circle class="pulse" cx="150" cy="294" r="6"/><text x="50" y="136">Real work</text><text x="50" y="256">Fake</text><g class="lbl" transform="translate(191 283)"><rect width="138" height="22"/><text x="69.0" y="15.5" text-anchor="middle">Skipped the work</text></g>
   </svg></div></div>
@@ -381,7 +380,7 @@ if (U) {
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <pre class="snip" id="snip" hidden></pre>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=190a953d04">All numbers</a></p>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=9fcab4d207">All numbers</a></p>
 </section>
 
 <section class="sec" data-light=".68">
@@ -395,11 +394,11 @@ if (U) {
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=190a953d04" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=9fcab4d207" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=190a953d04">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=9fcab4d207">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -408,15 +407,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=190a953d04" aria-current="page">Home</a>
+    <a href="index.html?v=9fcab4d207" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=190a953d04#runs">Runs</a>
+    <a href="runs/24/index.html?v=9fcab4d207#runs">Runs</a>
 
-    <a href="board/index.html?v=190a953d04">Board</a>
+    <a href="board/index.html?v=9fcab4d207">Board</a>
 
-    <a href="lab/index.html?v=190a953d04">Break it</a>
+    <a href="lab/index.html?v=9fcab4d207">Break it</a>
 
-    <a href="proof/index.html?v=190a953d04">Proof</a>
+    <a href="proof/index.html?v=9fcab4d207">Proof</a>
 </div></footer>
 
 <script>{

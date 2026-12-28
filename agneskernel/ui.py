@@ -60,7 +60,7 @@ def highlight(code: str) -> Markup:
 # --- pipeline graph ------------------------------------------------------------------
 
 STAGES = [("extract", "Extract"), ("safety", "Safety"), ("sandbox", "Sandbox"),
-          ("gate", "Accuracy gate"), ("bench", "Benchmark")]
+          ("gate", "Accuracy"), ("bench", "Benchmark")]
 FAIL_STAGE = {"safety": "safety", "compile": "sandbox", "runtime": "sandbox", "timeout": "sandbox",
               "accuracy": "gate", "sanity": "bench", "slower": "bench"}
 

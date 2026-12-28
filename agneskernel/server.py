@@ -12,6 +12,7 @@ HTML
     GET  /dashboard                         the run that needs attention, all runs, "start run" form
     GET  /runs/{id}/page                    run page: diff, accuracy, speedup, cost, review
     GET  /board                             results board, roofline of all kernels, savings calculator
+    GET  /lab                               break a kernel, see which check stops it, see the fix (lab.py)
     GET  /fleet                             approved kernels x machines (M15; its API is in fleet/coordinator.py)
 
 Design notes:
@@ -35,7 +36,7 @@ import math
 import threading
 from collections import defaultdict
 from collections.abc import Callable
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager, closing, contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -47,8 +48,9 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from pydantic import BaseModel, Field
 
-from agneskernel import roofline, sizes
+from agneskernel import lab, roofline, sizes
 from agneskernel.agnes_client import AgnesClient, AgnesConfigError, ChatClient
+from agneskernel.budget import time_budget
 from agneskernel.certify import CertifyError, approved_dir, certify_run, shown, verify_dir
 from agneskernel.config import get_settings
 from agneskernel.energy import NOT_MEASURED
@@ -453,6 +455,85 @@ def redteam_context() -> dict:
 @app.get("/redteam", response_class=HTMLResponse)
 def redteam_page(request: Request):
     return TEMPLATES.TemplateResponse(request, "redteam.html", redteam_context())
+
+
+# --- /lab: break a kernel and watch the checks (nothing is stored or approved) --------------
+
+_lab = lab.Memory()
+
+
+class LabCheck(BaseModel):
+    operator: str = Field(max_length=80)
+    code: str = Field(min_length=1, max_length=20_000)
+
+
+class LabRepair(BaseModel):
+    check_id: str = Field(max_length=64)
+
+
+def _lab_spec(operator: str):
+    if operator not in lab.operators():
+        raise HTTPException(404, f"Unknown operator '{operator}'")
+    return load_spec(operator)
+
+
+@contextmanager
+def _one_check_at_a_time():
+    """Shares the runs' lock: two checks at once would spoil each other's timing."""
+    if not _run_lock.acquire(blocking=False):
+        raise HTTPException(409, "Another kernel is being checked right now. Try again when it finishes.")
+    try:
+        yield
+    finally:
+        _run_lock.release()
+
+
+@app.get("/lab", response_class=HTMLResponse)
+def lab_page(request: Request):
+    settings = get_settings()
+    return TEMPLATES.TemplateResponse(request, "lab.html", {
+        "kernels": lab.page_data(), "steps": lab.STEPS, "repair_model": settings.repair_model,
+        "max_rounds": settings.max_repair_rounds})
+
+
+@app.post("/lab/check")
+def lab_check(body: LabCheck) -> dict:
+    """Synchronous like an edit: the page waits, usually 5 to 20 seconds."""
+    spec, settings = _lab_spec(body.operator), get_settings()
+    with _one_check_at_a_time():
+        ev, seed = lab.check(body.code, spec, default_benchmark(settings.bench_threads), settings.sandbox_timeout_s)
+    good = lab.good_code(body.operator)
+    return {**lab.verdict(ev, seed),
+            "check_id": _lab.add(lab.Entry(body.operator, body.code, ev)),
+            "fix": [] if ev.passed else lab.changed_lines(body.code, good)}
+
+
+@app.post("/lab/repair")
+def lab_repair(body: LabRepair) -> dict:
+    """One repair round by the real repair model. The page asks again, up to the usual number of rounds."""
+    entry, settings = _lab.get(body.check_id), get_settings()
+    if entry is None:
+        raise HTTPException(404, "That check is no longer remembered. Check the kernel again first.")
+    if entry.ev.passed:
+        raise HTTPException(409, "That kernel passed: there is nothing to repair.")
+    if entry.round >= settings.max_repair_rounds:
+        raise HTTPException(409, f"Agnes already had {settings.max_repair_rounds} tries at this kernel.")
+    spec = _lab_spec(entry.operator)
+    with _one_check_at_a_time(), time_budget(settings.run_budget_s or None):
+        try:
+            client = client_factory()
+        except AgnesConfigError as e:
+            raise HTTPException(503, redact(str(e))) from None
+        try:
+            reply, code, ev, seed = lab.repair_round(entry, spec, client, default_benchmark(settings.bench_threads),
+                                                     settings.sandbox_timeout_s)
+        except Exception as e:      # no internet, bad key, rate limit: the page still has our own fix to show
+            why = redact(scrub_paths(f"The repair by Agnes did not finish. {type(e).__name__}: {e}"))
+            raise HTTPException(502, why) from None
+    new = lab.Entry(entry.operator, code or entry.code, ev, entry.round + 1)
+    return {**lab.verdict(ev, seed), "check_id": _lab.add(new), "round": new.round, "code": code, "model": reply.model,
+            "tokens": reply.prompt_tokens + reply.completion_tokens, "cost_usd": reply.cost_usd,
+            "diff": lab.changed_lines(entry.code, code) if code else []}
 
 
 @app.get("/fleet", response_class=HTMLResponse)

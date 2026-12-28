@@ -97,6 +97,7 @@ the operating system.
 | CORE-43 | A worker checks the certificate with its **own** public key before running anything. | crypto | `fleet/protocol.py` | `test_fleet.py` |
 | CORE-44 | Results from other machines are strictly validated, limited to 1 MB, and a job accepts one answer from the worker that holds it. | app | `protocol.py`, `coordinator.py` | `test_fleet.py` |
 | CORE-46 | Pages cannot be shown inside another site's frame, and load from and talk to this server only. | app | `coordinator.py` (`SECURITY_HEADERS`) | `security/test_isolation.py` |
+| CORE-47 | Code typed on the "Break it" page gets the same safety scan and sandbox as model code. Only this laptop can check or repair there, nothing is stored or approved, and code is shown as text, never as HTML. | app + sandbox | `server.py`, `lab.py`, `lab.html` | `test_lab.py` |
 | CORE-45 | Text from workers is escaped before it reaches a page. | app | templates | `test_fleet.py` |
 
 ## What we found by attacking it

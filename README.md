@@ -172,6 +172,10 @@ Start the web UI, then open http://127.0.0.1:8000:
 - **`/dashboard`**: the run that needs attention. Its tabs are **Summary** (accuracy, speed and the Approve /
   Reject decision, with a heat map of every hidden test), **Code** (side by side, changes, or edit before
   approving), **Rounds**, **Details** (every test and timing) and **All runs**, with **New run** at the top right.
+- **`/lab`** (**Break it**): start from a good kernel and damage it, by hand or with a ready-made break. An alert
+  names the check that stopped it. **Show what was broken** shows the changed lines and works offline; **Ask Agnes
+  to fix it** calls the real repair model (up to 3 tries), and each answer goes through the same checks. Nothing
+  here is saved or approved.
 - **`/board`**, **`/redteam`** and **`/fleet`** are described below.
 
 The API key never reaches the browser.

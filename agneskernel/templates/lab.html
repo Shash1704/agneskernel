@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{# Break a kernel, get an alert naming the check that stopped it, see the fix. Logic: lab.py. #}
+
+{% block title %}Break it · AgnesKernel{% endblock %}
+
+{% block tabs %}
+<a href="{{ runs_url }}">Runs</a>
+<a href="/board">Board</a>
+<a href="/lab" class="on">Break it</a>
+<a href="/redteam">Red team</a>
+<a href="/fleet">Fleet</a>
+{% endblock %}
+
+{% block style %}
+<style>
+  .lab { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .lab-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+  .lab-row > .label { width: 100%; }
+  .breaks button.on { box-shadow: inset 0 0 0 1.5px var(--orange); }
+  #code { min-height: 520px; font-family: var(--mono); font-size: 13px; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 4; }
+  .alert { border: 1px solid var(--red); border-left-width: 6px; background: var(--bad-bg); padding: 16px 18px; border-radius: var(--r); }
+  .alert h2 { margin: 0 0 6px; font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--bad); }
+  .alert p { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+  .alert.warn { border-color: var(--amber); background: var(--warn-bg); } .alert.warn h2 { color: var(--warn); }
+  .alert.ok { border-color: var(--ok); background: var(--ok-bg); } .alert.ok h2 { color: var(--ok); }
+  .alert.idle { border-color: var(--line-2); background: none; } .alert.idle h2 { color: var(--ink); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0 0; font-size: 13.5px; }
+  .facts dt { color: var(--muted); } .facts dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+  .steps { list-style: none; margin: 14px 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); }
+  .steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .steps li:last-child { border-bottom: none; }
+  .steps .how { grid-column: 2 / -1; color: var(--muted); font-size: 12.5px; }
+  .steps .file { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .steps .st { font-size: 12px; color: var(--muted); }
+  .steps .pass .m { color: var(--ok); } .steps .stop .m, .steps .stop .st { color: var(--bad); }
+  .steps .stop { background: var(--bad-bg); } .steps .skip { opacity: .6; }
+  .fix { margin-top: 16px; }
+  .fix h3 { margin: 0 0 4px; font-size: 17px; font-weight: 450; }
+  .difflines { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); margin: 10px 0; background: var(--bg);
+               font-family: var(--mono); font-size: 13px; line-height: 1.7; }
+  .difflines > div { min-width: max-content; padding: 0 14px 0 0; white-space: pre; border-left: 3px solid transparent; }
+  .difflines .no { display: inline-block; width: 42px; padding-right: 10px; text-align: right; color: var(--faint); user-select: none; }
+  .difflines .sign { display: inline-block; width: 18px; }
+  .difflines .same, .difflines .gap { color: var(--muted); }
+  .difflines .del { background: var(--bad-bg); border-left-color: var(--red); } .difflines .del .sign { color: var(--bad); }
+  .difflines .add { background: var(--ok-bg); border-left-color: var(--ok); } .difflines .add .sign { color: var(--ok); }
+  .difflines .key { padding: 0 10px; color: var(--muted); font-family: var(--sans); font-size: 12.5px; }
+  @media (max-width: 1000px) { .lab { grid-template-columns: minmax(0, 1fr); } #code { min-height: 340px; } }
+</style>
+{% endblock %}
+
+{% block head %}
+<div style="min-width:0">
+  <h1>Break it</h1>
+  <div class="sub">Start from a good kernel and damage it. You will see which check stops it, and how it is fixed.
+    Nothing here is saved or approved.</div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="lab">
+  <section class="card">
+    <div class="lab-row">
+      <label class="field">Kernel <select id="op">{% for op in kernels %}<option>{{ op }}</option>{% endfor %}</select></label>
+      <button id="reset" type="button">Put the good version back</button>
+    </div>
+    <div class="lab-row breaks" id="breaks"></div>
+    <textarea id="code" aria-label="Kernel code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="20000"></textarea>
+    <div class="lab-row" style="margin:12px 0 0">
+      <button class="primary" id="check" type="button">Check this kernel</button>
+      <span class="muted" id="hint" style="font-size:12.5px"></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="alert idle" id="alert" role="alert">
+      <h2 id="title">Not checked yet</h2>
+      <p id="say">Pick a way to break it, or change the code yourself. Then press Check this kernel.</p>
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <ol class="steps" id="steps">
+      {% for name, how, file in steps %}
+      <li><span class="m">{{ loop.index }}</span><span>{{ name }}</span><span class="st"></span>
+        <span class="how">{{ how }} <span class="file">{{ file }}</span></span></li>
+      {% endfor %}
+    </ol>
+    <details id="techbox" hidden><summary>Full error message</summary><pre class="err" id="tech"></pre></details>
+    <div class="lab-row" id="actions" hidden>
+      <button class="primary" id="agnes" type="button">Ask Agnes to fix it</button>
+      <button id="show" type="button">Show what was broken</button>
+    </div>
+  </section>
+</div>
+
+<section class="card fix" id="known" hidden>
+  <h3>What was broken, and the fix</h3>
+  <p class="muted" id="why" style="margin:0"></p>
+  <div id="known-diff"></div>
+  <button id="apply" type="button">Use the good version and check it again</button>
+  <span class="muted" style="font-size:12.5px">The good version is one of our own examples, not written by Agnes.</span>
+</section>
+<div id="rounds"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const KERNELS = {{ kernels|tojson }}, MAX_ROUNDS = {{ max_rounds|tojson }}, REPAIR_MODEL = {{ repair_model|tojson }};
+const $ = (id) => document.getElementById(id);
+const code = $("code"), op = $("op");
+let last = null, busy = false, timer = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function idle(title = "Not checked yet", say = "Pick a way to break it, or change the code yourself. Then press Check this kernel.") {
+  last = null;
+  $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say;
+  $("facts").replaceChildren(); $("techbox").hidden = $("actions").hidden = $("known").hidden = true;
+  $("rounds").replaceChildren(); steps();
+}
+function steps(list) {
+  [...$("steps").children].forEach((li, i) => {
+    const s = list ? list[i].state : "";
+    li.className = s;
+    li.querySelector(".m").textContent = {pass: "✓", stop: "✕", skip: "–"}[s] || i + 1;
+    li.querySelector(".st").textContent = {pass: "passed", stop: "stopped here", skip: "not reached"}[s] || "";
+  });
+}
+function breaks() {
+  const box = $("breaks"), list = KERNELS[op.value].breaks;
+  box.replaceChildren(el("span", list.length ? "Ready-made ways to break it" : "No ready-made breaks here: change the code yourself.", "label"));
+  for (const b of list) {
+    const btn = el("button", b.label);
+    btn.type = "button";
+    btn.addEventListener("click", () => { code.value = b.code; mark(); idle(); });
+    box.append(btn);
+  }
+}
+function mark() {   // highlight the break that is in the editor, if it is exactly one of ours
+  KERNELS[op.value].breaks.forEach((b, i) => $("breaks").querySelectorAll("button")[i].classList.toggle("on", b.code === code.value));
+}
+function reset() { code.value = KERNELS[op.value].code; mark(); idle(); }
+
+function working(on, title, say) {
+  busy = on;
+  for (const id of ["check", "agnes", "show", "apply", "reset"]) $(id).disabled = on;
+  op.disabled = code.readOnly = on;
+  $("breaks").querySelectorAll("button").forEach((b) => (b.disabled = on));
+  clearInterval(timer); $("hint").textContent = "";
+  if (!on) return;
+  $("alert").className = "alert idle"; $("title").textContent = title; $("say").textContent = say; $("facts").replaceChildren();
+  $("actions").hidden = $("techbox").hidden = true;
+  steps();
+  const t0 = Date.now(), tick = () => ($("hint").textContent = `${Math.round((Date.now() - t0) / 1000)} s`);
+  tick(); timer = setInterval(tick, 1000);
+}
+function difflines(rows, before, after) {   // text only: code is never treated as HTML
+  const box = el("div", undefined, "difflines");
+  box.append(el("div", `− ${before}   + ${after}`, "key"));
+  for (const r of rows) {
+    const line = el("div", undefined, r.kind);
+    line.append(el("span", r.no ?? "", "no"), el("span", {del: "−", add: "+"}[r.kind] || "", "sign"), r.text);
+    box.append(line);
+  }
+  return box;
+}
+function facts(box, rows) {
+  box.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+}
+function show(v, passedTitle) {
+  last = v;
+  $("alert").className = "alert " + (v.passed ? "ok" : v.failure_type === "slower" ? "warn" : "");
+  $("title").textContent = v.passed ? passedTitle || v.title : v.title;
+  $("say").textContent = v.passed ? "Verified within tolerance on hidden inputs, and faster than NumPy on this machine." : v.say;
+  facts($("facts"), v.passed
+    ? [["Speed", `${v.speedup.toFixed(2)}× NumPy` + (v.ci ? ` (95% range ${v.ci[0].toFixed(2)}–${v.ci[1].toFixed(2)}×)` : "")]] : v.facts);
+  steps(v.steps);
+  $("tech").textContent = v.error; $("techbox").hidden = !v.error;
+}
+async function post(url, body) {
+  const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The check could not run.");
+  return data;
+}
+function problem(message) {   // our problem, not the kernel's: never shown as a verdict on the code
+  $("alert").className = "alert warn"; $("title").textContent = "This could not run"; $("say").textContent = message;
+}
+
+async function check() {
+  if (busy) return;
+  $("known").hidden = true; $("rounds").replaceChildren();
+  const wasGood = code.value.trim() === KERNELS[op.value].code.trim();
+  working(true, "Checking…", "Running every check on fresh hidden inputs. Usually 5 to 20 seconds.");
+  try {
+    const v = await post("/lab/check", {operator: op.value, code: code.value});
+    show(v);
+    if (v.passed && !wasGood) $("say").textContent += " Your change did no harm: we judge what the code does, not how it looks.";
+    if (!v.passed) {
+      $("actions").hidden = false; $("show").hidden = !v.fix.length;
+      $("known-diff").replaceChildren(...(v.fix.length ? [difflines(v.fix, "broken", "good version")] : []));
+      const b = KERNELS[op.value].breaks.find((b) => b.code === code.value);
+      $("why").textContent = b ? b.why : "Everything that differs from the good version is marked.";
+    }
+  } catch (err) { last = null; problem(err.message); }
+  working(false);
+}
+
+function roundCard(r) {
+  const card = el("section", undefined, "card fix");
+  card.append(el("h3", `Agnes, try ${r.round}: ${r.passed ? "fixed" : r.title.charAt(0).toLowerCase() + r.title.slice(1)}`));
+  card.append(el("p", r.passed ? "Its new code passed the same checks, on fresh hidden inputs." : r.say, "muted"));
+  if (r.diff.length) card.append(difflines(r.diff, "before", "written by Agnes"));
+  card.append(el("span", `${r.model} · ${r.tokens} tokens · $${r.cost_usd.toFixed(6)}`, "mono muted"));
+  return card;
+}
+async function askAgnes() {
+  if (busy || !last || last.passed) return;
+  $("known").hidden = true;
+  let v = last;
+  try {
+    for (let n = (v.round || 0) + 1; n <= MAX_ROUNDS && !v.passed; n++) {
+      working(true, `Agnes is fixing it (try ${n} of ${MAX_ROUNDS})…`,
+        `${REPAIR_MODEL} gets the code and the error, never the hidden inputs. Its answer goes through every check again.`);
+      v = await post("/lab/repair", {check_id: v.check_id});
+      if (v.code) { code.value = v.code; mark(); }
+      $("rounds").append(roundCard(v));
+      show(v, "Fixed by Agnes: passed every check");
+    }
+    if (!v.passed) { $("title").textContent = `Not fixed after ${MAX_ROUNDS} tries`;
+                     $("say").textContent = "So it is rejected. A kernel that fails is never accepted."; }
+  } catch (err) { show(v); problem(err.message); }
+  working(false);
+  $("actions").hidden = !last || last.passed;
+  $("agnes").hidden = (last && last.round >= MAX_ROUNDS) || false;
+  $("show").hidden = !$("known-diff").children.length;
+}
+
+op.addEventListener("change", () => { breaks(); reset(); });
+$("reset").addEventListener("click", reset);
+$("check").addEventListener("click", () => { $("agnes").hidden = false; check(); });
+$("agnes").addEventListener("click", askAgnes);
+$("show").addEventListener("click", () => { $("known").hidden = false; $("known").scrollIntoView({behavior: "smooth", block: "nearest"}); });
+$("apply").addEventListener("click", () => { reset(); window.scrollTo({top: 0, behavior: "smooth"}); check(); });
+code.addEventListener("input", () => { mark(); if (last) idle("Changed since the last check"); });
+code.addEventListener("keydown", (e) => {   // Tab indents instead of leaving the editor; Escape then Tab leaves
+  if (e.key !== "Tab" || e.shiftKey || code.dataset.leave) return;
+  e.preventDefault(); code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+});
+code.addEventListener("keyup", (e) => { if (e.key === "Escape") code.dataset.leave = "1"; });
+code.addEventListener("blur", () => delete code.dataset.leave);
+breaks(); reset();
+</script>
+{% endblock %}

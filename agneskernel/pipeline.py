@@ -89,6 +89,7 @@ def gate_summary(report: GateReport) -> str:
 
 BOUNDS_ELEMENTS = 70_000     # plain Python is slow: 0.5 s for a shape this size, minutes for the largest
 BOUNDS_TIMEOUT_S = 20
+OUTSIDE_ARRAY = "The kernel uses an index outside an array."     # also how lab.py recognises this failure
 
 
 def bounds_cases(cases: list[Case]) -> list[Case]:
@@ -116,7 +117,7 @@ def check_bounds(code: str, cases: list[Case]) -> tuple[int, str]:
     if run.ok or run.failure_type != "runtime" or not lines or not lines[-1].startswith("IndexError"):
         return run.ran or 0, ""
     at = next((ln.strip() for ln in reversed(lines[:-1]) if ln.strip(" ~^")), "")      # the offending line of code
-    return 0, (f"Failed on case {run.case}:\nThe kernel uses an index outside an array. Numba does not check this, "
+    return 0, (f"Failed on case {run.case}:\n{OUTSIDE_ARRAY} Numba does not check this, "
                f"so the compiled kernel silently reads or writes memory it does not own.\n    {at}\n{lines[-1]}")
 
 

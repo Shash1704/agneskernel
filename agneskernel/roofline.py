@@ -177,7 +177,7 @@ def position(flops: int, nbytes: int, seconds: float, dtype: str, peaks: Peaks) 
 
 # --- plot -------------------------------------------------------------------------------
 
-INK, KERNEL, BASELINE, ARROW, PAPER = "#f2e3e0", "#ff6a33", "#b08d85", "#f3c7bb", "#1d0b07"
+INK, KERNEL, BASELINE, ARROW, PAPER = "#E8D2B5", "#E8D2B5", "#A5A79B", "#c9b79c", "#240506"
 
 
 def _name_points(fig, ax, labels: list[tuple[str, float, float]], marks: list[tuple[float, float]]) -> None:

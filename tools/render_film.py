@@ -20,8 +20,9 @@ from numba import njit
 ASPECT = 1.6
 GRID = 420                       # height field resolution per world unit
 TILT = np.deg2rad(52)            # the camera looks down on the hills at this angle
-PALETTE = np.array([[0.0, 5, 1, 1], [0.12, 20, 4, 3], [0.3, 62, 13, 6], [0.52, 128, 36, 11],   # light, r, g, b
-                    [0.72, 188, 74, 25], [0.88, 232, 120, 54], [1.0, 255, 182, 122]])
+PALETTE = np.array([[0.0, 16, 4, 4], [0.12, 36, 5, 5], [0.3, 78, 9, 7],       # light, r, g, b: burgundy,
+                    [0.44, 104, 30, 24], [0.58, 142, 96, 82], [0.74, 178, 168, 148],                # sage,
+                    [0.88, 232, 210, 181], [1.0, 247, 234, 212]])                                   # cream
 
 
 def waves(x, y, turn, parts):

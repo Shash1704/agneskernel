@@ -172,8 +172,8 @@
   @media (max-width: 1080px) { .flow { flex-direction: column; align-items: stretch; gap: 4px; } .flow .round, .flow .review { flex: none; max-width: none; } .flow .to { align-self: center; transform: rotate(90deg); } }
 
   /* ---------- the end of every page ---------- */
-  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .bottom > div { padding: 28px 32px 32px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px; font-size: 18px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
+  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; }
+  .bottom > div { padding: 28px 32px 32px; }
   .bottom .site-footnote { margin: 14px 0 0; padding: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js [data-in] { opacity: 1; transform: none; filter: none; } }
@@ -185,7 +185,7 @@
   @media (max-width: 860px) {
     .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head.mid { padding: 56px 20px 40px; }
     .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
-    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
+    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom > div { padding: 32px 20px; } .show-lead { font-size: 18px; }
   }
 </style>
 <style>/* static/theme.css (add-on) */
@@ -325,19 +325,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../../index.html?v=0ce3f3b417" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=b5a2be0441" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=0ce3f3b417">Home</a>
+    <a href="../../index.html?v=b5a2be0441">Home</a>
 
-    <a href="../../runs/24/index.html?v=0ce3f3b417#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=b5a2be0441#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=0ce3f3b417">Board</a>
+    <a href="../../board/index.html?v=b5a2be0441">Board</a>
 
-    <a href="../../lab/index.html?v=0ce3f3b417">Break it</a>
+    <a href="../../lab/index.html?v=b5a2be0441">Break it</a>
 
-    <a href="../../proof/index.html?v=0ce3f3b417">Proof</a>
+    <a href="../../proof/index.html?v=b5a2be0441">Proof</a>
 
   </nav>
   
@@ -353,9 +353,6 @@ if (U) {
 <a href="#details">Details</a>
 <a href="#runs">All runs <span class="faint">8</span></a>
 <a href="#how">How it works</a></nav>
-  <div class="banner info"><strong>Read-only snapshot</strong> of runs recorded on macOS-26.4-arm64-arm-64bit · 10 cores.
-    Nothing runs here: starting runs, calling Agnes and approving kernels need the local server
-    (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</div>
   <div class="head corner">
 <div><span><span class="tag">Run #10 · softmax</span> <span class="chip ">awaiting review</span></span><div>
   <h1 class="show-h1">Softmax</h1>
@@ -371,14 +368,14 @@ if (U) {
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/30/index.html?v=0ce3f3b417" >
-        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=0ce3f3b417" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=0ce3f3b417" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=0ce3f3b417" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=0ce3f3b417" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=0ce3f3b417" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=0ce3f3b417" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=0ce3f3b417" selected>
+      <option value="../../runs/30/index.html?v=b5a2be0441" >
+        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=b5a2be0441" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=b5a2be0441" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=b5a2be0441" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=b5a2be0441" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=b5a2be0441" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=b5a2be0441" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=b5a2be0441" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -2481,7 +2478,7 @@ Rules (a violation means the kernel is rejected):
   
   <h2 class="section-title">Waiting <em>for you</em></h2>
   <div class="rows decide-rows">
-    <a class="on" href="../../runs/10/index.html?v=0ce3f3b417#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
+    <a class="on" href="../../runs/10/index.html?v=b5a2be0441#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span><span class="fast">1.69×</span><span class="cta">Decide</span></a>
   </div>
   
@@ -2491,56 +2488,56 @@ Rules (a violation means the kernel is rejected):
   
   <div class="rows runlist">
     
-    <a href="../../runs/30/index.html?v=0ce3f3b417">
+    <a href="../../runs/30/index.html?v=b5a2be0441">
       <span class="who"><b>Image filter</b><small>Run #30 · filter3x3</small></span>
       <span class="trip"><i class="bad">timeout</i><i class="ok">verified</i></span>
       <span class="fast">18.41×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">3 min 4 s</span> · $0.0017 · 2026-12-28 21:18</small></span>
     </a>
     
-    <a href="../../runs/26/index.html?v=0ce3f3b417">
+    <a href="../../runs/26/index.html?v=b5a2be0441">
       <span class="who"><b>GELU</b><small>Run #26 · gelu</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">6.21×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 23 s</span> · $0.0012 · 2026-12-22 09:52</small></span>
     </a>
     
-    <a href="../../runs/25/index.html?v=0ce3f3b417">
+    <a href="../../runs/25/index.html?v=b5a2be0441">
       <span class="who"><b>Stencil</b><small>Run #25 · stencil5</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="ok">verified</i></span>
       <span class="fast">5.11×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 43 s</span> · $0.0012 · 2026-12-22 09:51</small></span>
     </a>
     
-    <a href="../../runs/24/index.html?v=0ce3f3b417">
+    <a href="../../runs/24/index.html?v=b5a2be0441">
       <span class="who"><b>Sparse matrix multiply</b><small>Run #24 · spmm_csr</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="warn">slower</i><i class="ok">verified</i></span>
       <span class="fast">3.44×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">2 min 51 s</span> · $0.0013 · 2026-12-22 09:48</small></span>
     </a>
     
-    <a href="../../runs/23/index.html?v=0ce3f3b417">
+    <a href="../../runs/23/index.html?v=b5a2be0441">
       <span class="who"><b>Softmax</b><small>Run #23 · softmax</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">2.09×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">40 s</span> · $0.0012 · 2026-12-22 09:47</small></span>
     </a>
     
-    <a href="../../runs/22/index.html?v=0ce3f3b417">
+    <a href="../../runs/22/index.html?v=b5a2be0441">
       <span class="who"><b>RMSNorm</b><small>Run #22 · rmsnorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">1.58×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 18 s</span> · $0.0010 · 2026-12-22 05:06</small></span>
     </a>
     
-    <a href="../../runs/19/index.html?v=0ce3f3b417">
+    <a href="../../runs/19/index.html?v=b5a2be0441">
       <span class="who"><b>LayerNorm</b><small>Run #19 · layernorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">2.33×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 34 s</span> · $0.0011 · 2026-12-22 04:59</small></span>
     </a>
     
-    <a href="../../runs/10/index.html?v=0ce3f3b417" class="current">
+    <a href="../../runs/10/index.html?v=b5a2be0441" class="current">
       <span class="who"><b>Softmax</b><small>Run #10 · softmax</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span>
       <span class="fast">1.69×</span>
@@ -2591,24 +2588,13 @@ Rules (a violation means the kernel is rejected):
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=0ce3f3b417">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=b5a2be0441">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
   suite, faster under a fair benchmark, and approved by a person. Passing tests is evidence,
   not a formal proof.
 </footer>
-</div><div class="links">
-
-    <a href="../../index.html?v=0ce3f3b417">Home</a>
-
-    <a href="../../runs/24/index.html?v=0ce3f3b417#runs" aria-current="page">Runs</a>
-
-    <a href="../../board/index.html?v=0ce3f3b417">Board</a>
-
-    <a href="../../lab/index.html?v=0ce3f3b417">Break it</a>
-
-    <a href="../../proof/index.html?v=0ce3f3b417">Proof</a>
 </div></footer>
 
 <script>{

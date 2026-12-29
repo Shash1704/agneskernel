@@ -170,8 +170,8 @@
   @media (max-width: 1080px) { .flow { flex-direction: column; align-items: stretch; gap: 4px; } .flow .round, .flow .review { flex: none; max-width: none; } .flow .to { align-self: center; transform: rotate(90deg); } }
 
   /* ---------- the end of every page ---------- */
-  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .bottom > div { padding: 28px 32px 32px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px; font-size: 18px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
+  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; }
+  .bottom > div { padding: 28px 32px 32px; }
   .bottom .site-footnote { margin: 14px 0 0; padding: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js [data-in] { opacity: 1; transform: none; filter: none; } }
@@ -183,7 +183,7 @@
   @media (max-width: 860px) {
     .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head.mid { padding: 56px 20px 40px; }
     .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
-    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
+    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom > div { padding: 32px 20px; } .show-lead { font-size: 18px; }
   }
 </style>
 {% if theme_css %}<style>/* static/theme.css (add-on) */
@@ -208,9 +208,6 @@
 
 <main class="page" data-light="{% block light %}.62{% endblock %}">
   {% set tabs = self.tabs()|trim %}{% if tabs %}<nav class="navtabs" aria-label="Sections">{{ tabs }}</nav>{% endif %}
-  {% if static %}<div class="banner info"><strong>Read-only snapshot</strong> of runs recorded on {{ snapshot_machine }}.
-    Nothing runs here: starting runs, calling Agnes and approving kernels need the local server
-    (<a href="{{ repo_url }}#readme">see the README</a>).</div>{% endif %}
   <div class="head corner">{% block head %}{% endblock %}</div>
   {% block content %}{% endblock %}
 </main>
@@ -218,7 +215,7 @@
 
 <footer class="bottom" data-light=".7"><div><a class="brand" href="{{ home }}">AgnesKernel</a>
 {% for p in partials %}{% include p %}
-{% endfor %}</div><div class="links">{% include "_menu.html" %}</div></footer>
+{% endfor %}</div></footer>
 
 {% include "_motion.html" %}
 <script>

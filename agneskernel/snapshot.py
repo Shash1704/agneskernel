@@ -39,14 +39,6 @@ REPO_URL = "https://github.com/Shash1704/agneskernel"
 ASSETS = ("film.mp4", "film.webp")
 
 
-def _machine_label(run: dict) -> str:
-    import json
-
-    info = json.loads(run.get("machine_info_json") or "{}")
-    parts = [info.get("platform"), f"{info['cpu_count']} cores" if info.get("cpu_count") else None]
-    return " · ".join(p for p in parts if p) or "the team's machine"
-
-
 def build_version(exports: list[Path]) -> str:
     """Short hash of everything that shapes the pages: exports, templates and view code."""
     pkg = Path(__file__).parent
@@ -78,8 +70,7 @@ def build_snapshot(exports: list[Path], out_dir: Path, repo_url: str = REPO_URL)
     written: list[Path] = []
     with closing(Store(":memory:")) as store:
         run_ids = [store.import_run(load_export(e)) for e in exports]
-        common = {"static": True, "repo_url": repo_url,
-                  "snapshot_machine": _machine_label(store.get_run(run_ids[0]))}
+        common = {"static": True, "repo_url": repo_url}
 
         # Links are relative so the site works under github.io/<repo>/ and from disk.
         v = f"?v={build_version(exports)}"

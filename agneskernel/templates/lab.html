@@ -45,8 +45,7 @@
       <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button><button class="big-btn two" id="third" type="button" hidden></button></div></div>
   </div>
   <details class="det" id="det" hidden><summary>Details</summary><dl id="facts"></dl><pre class="err" id="tech"></pre></details>
-  {% if static %}<p class="fine pad">These are real checks, recorded on {{ recorded_on }} on {{ recorded_at }}. In the <a href="{{ repo_url }}#readme">app</a>, you can edit the code and AI writes the fix live.</p>
-  {% else %}<p class="fine pad">Nothing here is saved.</p>{% endif %}
+  {% if not static %}<p class="fine pad">Nothing here is saved.</p>{% endif %}
 {% endblock %}
 
 {% block scripts %}
@@ -96,7 +95,7 @@ function ourFix(note) {   // our own good kernel, never presented as the AI's wo
 function editing() {}
 function check() {   // the verdict recorded for exactly this code
   const k = KERNELS[op.value]; last = [k, ...k.breaks].find((x) => x.code === code).recorded;
-  details(last); failed(last);
+  details(last, [["Recorded", {{ (recorded_at ~ ", " ~ recorded_on)|tojson }}]]); failed(last);   // not run in the browser: say so
 }
 function fix() { ourFix("This is our own good version. It passed every check when we recorded it."); }
 {% else %}

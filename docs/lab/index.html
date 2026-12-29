@@ -172,8 +172,8 @@
   @media (max-width: 1080px) { .flow { flex-direction: column; align-items: stretch; gap: 4px; } .flow .round, .flow .review { flex: none; max-width: none; } .flow .to { align-self: center; transform: rotate(90deg); } }
 
   /* ---------- the end of every page ---------- */
-  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .bottom > div { padding: 28px 32px 32px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px; font-size: 18px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
+  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; }
+  .bottom > div { padding: 28px 32px 32px; }
   .bottom .site-footnote { margin: 14px 0 0; padding: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js [data-in] { opacity: 1; transform: none; filter: none; } }
@@ -185,7 +185,7 @@
   @media (max-width: 860px) {
     .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head.mid { padding: 56px 20px 40px; }
     .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
-    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
+    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom > div { padding: 32px 20px; } .show-lead { font-size: 18px; }
   }
 </style>
 <style>/* static/theme.css (add-on) */
@@ -310,19 +310,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=0ce3f3b417" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=b5a2be0441" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=0ce3f3b417">Home</a>
+    <a href="../index.html?v=b5a2be0441">Home</a>
 
-    <a href="../runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
+    <a href="../runs/24/index.html?v=b5a2be0441#runs">Runs</a>
 
-    <a href="../board/index.html?v=0ce3f3b417">Board</a>
+    <a href="../board/index.html?v=b5a2be0441">Board</a>
 
-    <a href="../lab/index.html?v=0ce3f3b417" aria-current="page">Break it</a>
+    <a href="../lab/index.html?v=b5a2be0441" aria-current="page">Break it</a>
 
-    <a href="../proof/index.html?v=0ce3f3b417">Proof</a>
+    <a href="../proof/index.html?v=b5a2be0441">Proof</a>
 
   </nav>
   
@@ -333,9 +333,6 @@ if (U) {
 
 <main class="page" data-light=".62">
   
-  <div class="banner info"><strong>Read-only snapshot</strong> of runs recorded on macOS-26.4-arm64-arm-64bit · 10 cores.
-    Nothing runs here: starting runs, calling Agnes and approving kernels need the local server
-    (<a href="https://github.com/Shash1704/agneskernel#readme">see the README</a>).</div>
   <div class="head corner">
 <div><h1 class="show-h1">Break it. <em>We catch it.</em></h1></div>
 <label class="field">Kernel <select id="op"><option value="stencil5">Stencil</option><option value="softmax">Softmax</option><option value="gelu">GELU</option><option value="pairdist">Pairwise distance</option><option value="filter3x3">Image filter</option></select></label>
@@ -351,30 +348,18 @@ if (U) {
       <div class="acts"><button class="big-btn" id="main" type="button" hidden></button><button class="big-btn two" id="second" type="button" hidden></button><button class="big-btn two" id="third" type="button" hidden></button></div></div>
   </div>
   <details class="det" id="det" hidden><summary>Details</summary><dl id="facts"></dl><pre class="err" id="tech"></pre></details>
-  <p class="fine pad">These are real checks, recorded on Apple M5, 10 cores, macOS-26.4 on 2026-12-28. In the <a href="https://github.com/Shash1704/agneskernel#readme">app</a>, you can edit the code and AI writes the fix live.</p>
   
 
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=0ce3f3b417">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=b5a2be0441">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
   suite, faster under a fair benchmark, and approved by a person. Passing tests is evidence,
   not a formal proof.
 </footer>
-</div><div class="links">
-
-    <a href="../index.html?v=0ce3f3b417">Home</a>
-
-    <a href="../runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
-
-    <a href="../board/index.html?v=0ce3f3b417">Board</a>
-
-    <a href="../lab/index.html?v=0ce3f3b417" aria-current="page">Break it</a>
-
-    <a href="../proof/index.html?v=0ce3f3b417">Proof</a>
 </div></footer>
 
 <script>{
@@ -497,7 +482,7 @@ function ourFix(note) {   // our own good kernel, never presented as the AI's wo
 function editing() {}
 function check() {   // the verdict recorded for exactly this code
   const k = KERNELS[op.value]; last = [k, ...k.breaks].find((x) => x.code === code).recorded;
-  details(last); failed(last);
+  details(last, [["Recorded", "2026-12-28, Apple M5, 10 cores, macOS-26.4"]]); failed(last);   // not run in the browser: say so
 }
 function fix() { ourFix("This is our own good version. It passed every check when we recorded it."); }
 

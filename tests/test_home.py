@@ -127,8 +127,7 @@ def test_front_page_has_one_button_to_the_working_part_instead_of_a_menu(client)
     assert 'aria-label="Main"' not in html and "New run" not in html
     assert re.search(r'href="/dashboard#start">Try Kernel<', html)
     footer = html.split('<footer class="bottom"')[1]
-    for url in ("/dashboard#runs", "/board", "/lab", "/redteam", "/fleet", "/proof"):      # still one click away
-        assert f'href="{url}"' in footer, url
+    assert re.findall(r'href="([^"]+)"', footer.split("<script")[0]) == ["/"]      # only the name: no second menu
 
 
 def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, approved):

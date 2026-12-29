@@ -172,8 +172,8 @@
   @media (max-width: 1080px) { .flow { flex-direction: column; align-items: stretch; gap: 4px; } .flow .round, .flow .review { flex: none; max-width: none; } .flow .to { align-self: center; transform: rotate(90deg); } }
 
   /* ---------- the end of every page ---------- */
-  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .bottom > div { padding: 28px 32px 32px; } .bottom > div + div { border-left: 1px solid var(--line); } .bottom .links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px; font-size: 18px; align-content: start; } .bottom .links a { color: var(--muted); transition: color .25s; } .bottom .links a:hover, .bottom .links a[aria-current] { color: var(--ink); }
+  .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; }
+  .bottom > div { padding: 28px 32px 32px; }
   .bottom .site-footnote { margin: 14px 0 0; padding: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js [data-in] { opacity: 1; transform: none; filter: none; } }
@@ -185,7 +185,7 @@
   @media (max-width: 860px) {
     .sec, .page, .bottom { border-left: none; border-right: none; } .rule, .sec + .sec::before { margin: 0; } .head, .pad, .card, .banner, .strip > div, .section-title, .editor-head { padding-left: 20px; padding-right: 20px; } .head.mid { padding: 56px 20px 40px; }
     .list > div { grid-template-columns: 96px minmax(0, 1fr); } .list > div > * { padding: 16px 20px 18px; }
-    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom { grid-template-columns: minmax(0, 1fr); } .bottom > div { padding: 32px 20px; } .bottom > div + div { border-left: none; border-top: 1px solid var(--line); } .show-lead { font-size: 18px; }
+    .section-title { padding-top: 32px; } th:first-child, td:first-child { padding-left: 20px; } .bottom > div { padding: 32px 20px; } .show-lead { font-size: 18px; }
   }
 </style>
 <style>/* static/theme.css (add-on) */
@@ -311,19 +311,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=0ce3f3b417" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=b5a2be0441" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=0ce3f3b417">Home</a>
+    <a href="../index.html?v=b5a2be0441">Home</a>
 
-    <a href="../runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
+    <a href="../runs/24/index.html?v=b5a2be0441#runs">Runs</a>
 
-    <a href="../board/index.html?v=0ce3f3b417">Board</a>
+    <a href="../board/index.html?v=b5a2be0441">Board</a>
 
-    <a href="../lab/index.html?v=0ce3f3b417">Break it</a>
+    <a href="../lab/index.html?v=b5a2be0441">Break it</a>
 
-    <a href="../proof/index.html?v=0ce3f3b417" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=b5a2be0441" aria-current="page">Proof</a>
 
   </nav>
   
@@ -342,8 +342,8 @@ if (U) {
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All 10 cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
 <div id="lanes"></div><p class="fine pad" id="rn" aria-live="polite"></p>
-<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=0ce3f3b417#sizes">see from what size each kernel wins</a>.</p>
-<div class="more"><a class="cta" href="../board/index.html?v=0ce3f3b417">Every result</a></div></section>
+<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=b5a2be0441#sizes">see from what size each kernel wins</a>.</p>
+<div class="more"><a class="cta" href="../board/index.html?v=b5a2be0441">Every result</a></div></section>
 
 
 
@@ -365,7 +365,7 @@ if (U) {
 <div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="pickk" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on end" style="--l:var(--ink)"><s class="near">–</s></div><div class="c" style="--l:var(--ink)"></div><div class="c" style="--l:var(--ink)"></div><div class="why">Good, but not the fastest</div></div>
 </div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel 1A: Passed once by luck</b><p>It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP).</p></div>
-<div class="more"><a class="cta" href="../runs/24/index.html?v=0ce3f3b417">Open run 24</a></div></section>
+<div class="more"><a class="cta" href="../runs/24/index.html?v=b5a2be0441">Open run 24</a></div></section>
 
 
 
@@ -399,24 +399,13 @@ if (U) {
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=0ce3f3b417">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=b5a2be0441">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
   suite, faster under a fair benchmark, and approved by a person. Passing tests is evidence,
   not a formal proof.
 </footer>
-</div><div class="links">
-
-    <a href="../index.html?v=0ce3f3b417">Home</a>
-
-    <a href="../runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
-
-    <a href="../board/index.html?v=0ce3f3b417">Board</a>
-
-    <a href="../lab/index.html?v=0ce3f3b417">Break it</a>
-
-    <a href="../proof/index.html?v=0ce3f3b417" aria-current="page">Proof</a>
 </div></footer>
 
 <script>{

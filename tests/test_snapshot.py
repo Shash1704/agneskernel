@@ -33,10 +33,9 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     proof = (tmp_path / "proof/index.html").read_text()
     evidence = (tmp_path / "evidence/index.html").read_text()
     page = (tmp_path / "runs/10/index.html").read_text()
-    # Links carry a build version (cache-busting). Every page links to the runs and the board.
-    assert re.search(r'href="proof/index\.html\?v=[0-9a-f]{10}', index)
-    assert re.search(r'href="runs/10/index\.html\?v=[0-9a-f]{10}#runs', index)
-    assert re.search(r'href="board/index\.html\?v=[0-9a-f]{10}', index)
+    # Links carry a build version (cache-busting). The front page opens the working pages; those have the full menu.
+    assert re.search(r'href="lab/index\.html\?v=[0-9a-f]{10}[^"]*">Try Kernel<', index)
+    assert re.search(r'href="\.\./\.\./board/index\.html\?v=[0-9a-f]{10}', page)
     for html in (proof, evidence):
         assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}#runs', html)
         assert re.search(r'href="\.\./board/index\.html\?v=[0-9a-f]{10}', html)
@@ -50,7 +49,6 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
         assert "fetch(" not in html and "data-decision" not in html and 'id="start-btn"' not in html
         assert SECRET not in html and "/Users/" not in html
         assert "proven" not in html.lower()
-    assert "Read-only snapshot" in page
     # The editor is shown, but checking an edit needs the server: the page says so, never fakes a result.
     assert 'id="edit-code"' in page and 'id="edit-copy"' in page
     assert "Not checked: this snapshot has no server" in page
@@ -61,7 +59,7 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     board = (tmp_path / "board/index.html").read_text()
     assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}', board)
     assert 'href="/' not in board and 'src="/' not in board and "fetch(" not in board
-    assert "Read-only snapshot" in board and "66,667 / year" in board and 'type="submit"' not in board
+    assert "66,667 / year" in board and 'type="submit"' not in board
     assert SECRET not in board and "/Users/" not in board and "proven" not in board.lower()
 
 
@@ -70,7 +68,7 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     broken = (tmp_path / "lab/index.html").read_text()
     for html in (index, page, board, proof, evidence):
         assert re.search(r'href="(\.\./)*lab/index\.html\?v=[0-9a-f]{10}', html)
-    assert "real checks, recorded on" in broken and "our own good version" in broken and "<textarea" not in broken
+    assert '[["Recorded", "' in broken and "our own good version" in broken and "<textarea" not in broken
     assert 'href="/' not in broken and "fetch(" not in broken and "AI wrote new code" not in broken
     assert SECRET not in broken and "/Users/" not in broken and "proven" not in broken.lower()
 

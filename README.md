@@ -215,9 +215,9 @@ in the same run, the kernel was verified within tolerance, passed the sanity che
 confidence interval lies above 1×; otherwise the row says why. Each speedup is shown with its CI,
 the kernel's worst ULP error next to NumPy's, its % of the roofline, repair rounds and cost.
 Click a column to sort. Below the table: one roofline plot with every verified kernel (points
-measured on another machine are left out), and a savings calculator.
+measured on another machine are left out).
 
-The calculator uses Amdahl's law: `saving = share × (1 − 1/speedup) × bill`, where `share` is
+What a speedup is worth is worked out on the command line, not on the page. It uses Amdahl's law: `saving = share × (1 − 1/speedup) × bill`, where `share` is
 the part of the compute bill spent in the operator. Share 0.2, speedup 1.5, bill 1,000,000 →
 about 66,667 a year. A speedup below 1 is shown as a loss. It assumes the bill scales with
 compute time; the energy figure is an estimate from the same fraction, not a measurement.

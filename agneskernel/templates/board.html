@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {# Results board (M11): the approved (else newest) result per operator x dtype x source, the roofline of every
-   verified kernel, the savings calculator and the model comparison. Built to be read on a
+   verified kernel and the model comparison. Built to be read on a
    projector: big type, few colours, every speedup with its confidence interval. #}
 
 {% block title %}Results board · AgnesKernel{% endblock %}
@@ -15,10 +15,8 @@
   table.board .op { font-size: 19px; letter-spacing: -.012em; white-space: nowrap; }
   table.sizes td.pt { text-align: center; font-variant-numeric: tabular-nums; border-left: 1px solid var(--line); padding: 13px 8px; } table.sizes td.pt b { font-weight: 400; font-size: 18px; } table.sizes td.pt.up { background: rgba(255, 106, 51, .2); } table.sizes td.pt.down { color: var(--faint); } table.sizes .ci { white-space: nowrap; font-size: 13px; }
   .roof { padding: 22px 32px; border-bottom: 1px solid var(--line); background: rgba(12, 4, 3, .35); } .roof svg { width: 100%; height: auto; display: block; } .roof .say { margin-top: 18px; }
-  .calc { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); } .calc > div { padding: 22px 32px 24px; display: grid; gap: 13px; align-content: start; } .calc > div + div { border-left: 1px solid var(--line); align-content: space-between; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .5), transparent 75%); }
-  .calc label { display: grid; gap: 6px; font-size: 16px; color: var(--muted); } .calc input, .calc select { width: 100%; } .calc button { justify-self: start; padding: 13px 26px; } .calc .answer { font-size: clamp(34px, 3.4vw, 48px); line-height: 1; letter-spacing: -.025em; white-space: nowrap; } .calc .answer.loss { color: var(--bad); }
   .fine.pad { max-width: none; border-bottom: 1px solid var(--line); }
-  @media (max-width: 860px) { .calc { grid-template-columns: minmax(0, 1fr); } .calc > div { padding: 24px 20px; } .calc > div + div { border-left: none; border-top: 1px solid var(--line); gap: 30px; } .roof { padding: 20px; } }
+  @media (max-width: 860px) { .roof { padding: 20px; } }
 </style>
 {% endblock %}
 
@@ -97,31 +95,6 @@
   {% else %}<div class="say">No roofline data yet: only runs benchmarked since M13 record it.</div>{% endif %}
   {% if roof_elsewhere %}<div class="say">{{ roof_elsewhere }} result(s) measured on another machine are not plotted
     (their roof is different).</div>{% endif %}</div>
-
-<h2 class="section-title" id="savings">What a speedup <em>is worth</em></h2>
-<form class="calc" method="get" action="{{ board_url }}#savings">
-  <div>
-    <label>Yearly compute bill (any currency)<input name="bill" inputmode="decimal" value="{{ form.bill }}" {{ "disabled" if static }}></label>
-    <label>Share of the bill spent in this operator (0–1)<input name="share" inputmode="decimal" value="{{ form.share }}" {{ "disabled" if static }}></label>
-    <label>Speedup<input name="speedup" inputmode="decimal" value="{{ form.speedup }}" {{ "disabled" if static }}></label>
-    {% if faster %}<label>…or use a verified speedup from the board
-      <select name="pick" {{ "disabled" if static }}><option value="">(type my own)</option>
-        {% for r in faster %}{% set key = r.operator ~ "/" ~ r.dtype ~ "/" ~ r.source %}
-        <option value="{{ key }}" {{ "selected" if key == pick }}>{{ r.operator }} {{ r.dtype }}{{ "" if r.source == "agnes" else " (" ~ r.source ~ ")" }}: {{ "%.2f"|format(r.speedup) }}×</option>{% endfor %}
-      </select></label>{% endif %}
-    <label>Price per kWh (optional, for an energy estimate)<input name="kwh_price" inputmode="decimal" value="{{ form.kwh_price or "" }}" {{ "disabled" if static }}></label>
-    {% if not static %}<button class="primary" type="submit">Calculate</button>{% endif %}
-  </div>
-  <div>
-    <div>{% if savings %}
-      <div class="answer {{ 'loss' if savings.loss }}">{{ "−" if savings.loss }}{{ "{:,.0f}".format(savings.money_saved|abs) }} / year</div>
-      <p class="say">{{ savings.describe() }}</p>
-    {% elif savings_error %}<p class="badtxt">{{ savings_error }}</p>{% endif %}</div>
-    <p class="fine">saving = share × (1 − 1/speedup) × bill. Only the operator's share gets faster
-      (Amdahl's law). Assumes the bill scales with compute time and that our speedup holds on your hardware. Energy is an estimate
-      from the same fraction, not a measurement.{% if static %} This read-only copy shows the worked example; the calculator works in the local app.{% endif %}</p>
-  </div>
-</form>
 
 <h2 class="section-title">Which model <em>should do the fixing?</em></h2>
 {% if comparison %}

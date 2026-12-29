@@ -158,14 +158,14 @@ def test_the_board_shows_the_sizes_of_todays_kernels_only(approved, tmp_path):
 
     def table() -> str:
         return server.TEMPLATES.get_template("board.html").render(
-            nav="board", rows=[], form={}, savings=None, **server._sizes_context())
+            nav="board", rows=[], **server._sizes_context())
 
-    assert "From what array size" not in table()                   # not measured: no empty table
+    assert 'id="sizes"' not in table()                   # not measured: no empty table
     save_sizes(approved, tmp_path, [point([8, 8], 512, 0.2, 0.1), point([512, 512], 10**6, 2.0, 1.9)])
     html = table()
     assert "512 × 512" in html and "2.00×" in html and "0.20×" in html
     (approved / "softmax/float32/kernel.py").write_text("# another kernel was approved since\n")
-    assert "From what array size" not in table()
+    assert 'id="sizes"' not in table()
 
 
 def test_damaged_size_results_are_ignored(tmp_path):

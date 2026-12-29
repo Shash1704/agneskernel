@@ -11,7 +11,7 @@ HTML
     GET  /                                  front page: approved kernels, one run, certificate, red team (home.py)
     GET  /dashboard                         the run that needs attention, all runs, "start run" form
     GET  /runs/{id}/page                    run page: diff, accuracy, speedup, cost, review
-    GET  /board                             results board, roofline of all kernels, savings calculator
+    GET  /board                             results board, roofline of all kernels
     GET  /lab                               break a kernel, see which check stops it, see the fix (lab.py)
     GET  /fleet                             approved kernels x machines (M15; its API is in fleet/coordinator.py)
 
@@ -625,9 +625,6 @@ def fleet_page(request: Request):
     return TEMPLATES.TemplateResponse(request, "fleet.html", fleet_context())
 
 
-DEFAULT_SAVINGS = {"bill": "1000000", "share": "0.2", "speedup": "1.5"}   # strings: shown as typed
-
-
 def board_roofline_svg(rows: list[ResultRow]) -> tuple[Markup | None, int]:
     """Every verified kernel (and its baseline) on this machine's roofline. Points measured on
     another machine are left out (its roof is different); returns (svg, how many were left out)."""
@@ -651,38 +648,23 @@ def board_roofline_svg(rows: list[ResultRow]) -> tuple[Markup | None, int]:
         return None, elsewhere
 
 
-def board_context(store: Store, query: dict | None = None) -> dict:
-    """Rows for /board (Agnes runs + external kernels), the roofline, the savings calculator
-    (inputs from the query string, so it works without JavaScript) and the model comparison."""
+def board_context(store: Store) -> dict:
+    """Rows for /board (Agnes runs + external kernels), the roofline and the model comparison."""
     from agneskernel import compare_models
     from agneskernel.results import load_external
-    from agneskernel.savings import yearly_savings
 
     rows = store.latest_results() + load_external()
     rows.sort(key=lambda r: (r.operator, r.dtype, r.source != "agnes", r.source))
-    faster = [r for r in rows if r.speedup]
-    q = {k: v for k, v in (query or {}).items() if v not in (None, "")}
-    form = {**{k: str(v) for k, v in DEFAULT_SAVINGS.items()}, **{k: q[k] for k in ("bill", "share", "speedup",
-                                                                                      "kwh_price") if k in q}}
-    picked = next((r for r in faster if f"{r.operator}/{r.dtype}/{r.source}" == q.get("pick")), None)
-    if picked:
-        form["speedup"] = f"{picked.speedup:.3f}"
-    try:
-        savings, savings_error = yearly_savings(form["bill"], form["share"], form["speedup"],
-                                                price_per_kwh=form.get("kwh_price") or None), None
-    except ValueError as e:
-        savings, savings_error = None, str(e)
     svg, elsewhere = board_roofline_svg(rows)
     # The tiles speak for Agnes only: kernels people wrote by hand are rows on the board, not Agnes's result.
     agnes = [r for r in rows if r.source == "agnes"]
     agnes_faster = [r for r in agnes if r.speedup]
     geo = math.exp(sum(math.log(r.speedup) for r in agnes_faster) / len(agnes_faster)) if agnes_faster else None
-    return {"nav": "board", "rows": rows, "faster": faster, "geo_speedup": geo,
+    return {"nav": "board", "rows": rows, "geo_speedup": geo,
             "agnes": agnes, "agnes_faster": agnes_faster,
             "first_try": (sum(r.first_try_pass for r in agnes), len(agnes)),
             "total_cost": sum({r.run_id: r.cost_usd for r in agnes}.values()),
             "roofline_svg": svg, "roof_elsewhere": elsewhere, "machine": roofline.machine_name(),
-            "form": form, "pick": q.get("pick", ""), "savings": savings, "savings_error": savings_error,
             "comparison": compare_models.load(), **_memory_context(), **_sizes_context()}
 
 
@@ -710,7 +692,7 @@ def _memory_context() -> dict:
 @app.get("/board", response_class=HTMLResponse)
 def board_page(request: Request):
     with closing(open_store()) as store:
-        return TEMPLATES.TemplateResponse(request, "board.html", board_context(store, dict(request.query_params)))
+        return TEMPLATES.TemplateResponse(request, "board.html", board_context(store))
 
 
 @app.get("/runs/{run_id}/page", response_class=HTMLResponse)

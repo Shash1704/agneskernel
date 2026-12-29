@@ -1,4 +1,4 @@
-"""What a verified speedup is worth per year: the savings calculator on /board (M11).
+"""What a verified speedup is worth per year: `cli savings` (M11).
 
     saving_fraction = op_share * (1 - 1 / speedup)            (Amdahl's law)
     money_saved     = compute_bill * saving_fraction

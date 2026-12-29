@@ -7,7 +7,7 @@ export files (which already have local paths scrubbed), and write plain HTML:
     out/index.html             the front page (home.py), like the server's "/"
     out/proof/index.html       three facts, linking to out/evidence/index.html (all of the evidence)
     out/runs/<id>/index.html   one dashboard per run
-    out/board/index.html       the results board of the exported runs (calculator read-only)
+    out/board/index.html       the results board of the exported runs
     out/lab/index.html         "Break it" with recorded checks (only if results/lab.json is up to date)
     out/assets/                the film behind the front page and its first picture
 

@@ -55,11 +55,11 @@ def test_snapshot_is_static_relative_and_read_only(tmp_path, monkeypatch):
     # The run page still shows the real content.
     assert "Verified within tolerance" in page and "1.69×" in page and 'class="diff"' in page
 
-    # M11: the board is in the snapshot too, with relative links and a read-only calculator.
+    # M11: the board is in the snapshot too, with relative links and nothing to submit.
     board = (tmp_path / "board/index.html").read_text()
     assert re.search(r'href="\.\./runs/10/index\.html\?v=[0-9a-f]{10}', board)
     assert 'href="/' not in board and 'src="/' not in board and "fetch(" not in board
-    assert "66,667 / year" in board and 'type="submit"' not in board
+    assert "<form" not in board and 'type="submit"' not in board
     assert SECRET not in board and "/Users/" not in board and "proven" not in board.lower()
 
 

@@ -225,10 +225,10 @@ def board_html(query: str = "") -> str:
 
 def test_board_without_runs_says_how_to_start(board_store):
     html = board_html()
-    assert "No finished runs yet" in html and "66,667 / year" in html and "Not run yet" in html
+    assert "No finished runs yet" in html and "Not run yet" in html
 
 
-def test_board_page_shows_rows_roofline_and_calculator(board_store):
+def test_board_page_shows_rows_and_roofline(board_store):
     ids = fill(board_store)
     html = board_html()
     assert 'id="board-table"' in html and "4.20×" in html and "3.00×" in html
@@ -236,20 +236,8 @@ def test_board_page_shows_rows_roofline_and_calculator(board_store):
     assert "includes 1x" in html                                # why softmax float32 has none
     assert f'href="/runs/{ids["stencil"]}/page"' in html
     assert "<svg" in html and "All verified kernels" in html   # the roofline of every verified kernel
-    assert "66,667 / year" in html                              # default calculator example
+    assert 'id="savings"' not in html and "<form" not in html   # the calculator lives in `cli savings` only
     assert SECRET not in html and "proven" not in html.lower()
-
-
-def test_board_calculator_reads_the_query_and_reports_errors(board_store):
-    fill(board_store)
-    assert "costs 125,000" in board_html("bill=1000000&share=0.5&speedup=0.8")
-    assert "−125,000 / year" in board_html("bill=1000000&share=0.5&speedup=0.8")
-    assert "at most 1" in board_html("bill=1000&share=7&speedup=2")
-    # picking a verified speedup from the board overrides the typed one
-    html = board_html("bill=1000000&share=0.2&speedup=9&pick=stencil5/float32/agnes")
-    assert "A 4.2x speedup" in html and 'value="stencil5/float32/agnes" selected' in html
-    # a pick that is not a verified row is ignored (the typed speedup is used)
-    assert "A 9x speedup" in board_html("bill=1&share=0.2&speedup=9&pick=softmax/float32/agnes")
 
 
 def test_board_roofline_skips_points_from_another_machine(board_store):

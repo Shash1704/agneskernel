@@ -166,12 +166,13 @@
   table.diff { font: 14px/1.6 var(--mono); background: rgba(12, 4, 3, .5); } table.diff td, table.diff th { border: none; padding: 1px 8px; white-space: pre-wrap; } table.diff th { color: var(--muted); padding: 8px; } table.diff td.diff_header { color: var(--faint); text-align: right; } table.diff td.diff_next { display: none; }
   .diff_add { background: rgba(127, 214, 164, .14); } .diff_chg { background: rgba(240, 192, 90, .18); } .diff_sub { background: rgba(255, 106, 85, .14); }
 
-  /* ---------- the flow of a run (SVG from ui.pipeline_graph) ---------- */
-  .graph { display: block; font-family: var(--sans); width: 100%; height: auto; } .graph .node rect { fill: rgba(20, 8, 6, .55); stroke: var(--line-2); } .graph .node .t1 { fill: var(--ink); font-size: 15px; } .graph .node .t2 { fill: var(--muted); font-size: 13px; } .graph .node .mark { font-size: 15px; font-weight: 700; }
-  .graph .attempt { cursor: pointer; } .graph .attempt:hover rect { stroke: var(--ink); } .graph .attempt.selected rect { fill: rgba(255, 106, 51, .18); stroke: var(--hot); }
-  .graph .stage.pass .mark { fill: var(--ok); } .graph .stage.fail rect { stroke: var(--red); fill: rgba(255, 106, 85, .1); } .graph .stage.fail .mark, .graph .stage.fail .t2 { fill: var(--bad); } .graph .stage.skip { opacity: .35; } .graph .stage.skip .mark { fill: var(--faint); }
-  .graph .stage.review.pending rect { stroke-dasharray: 4 3; stroke: rgba(242, 227, 224, .7); } .graph .stage.review.pass rect { stroke: var(--ok); } .graph .stage.review.fail rect { stroke: var(--bad); }
-  .graph .edge { stroke: rgba(242, 227, 224, .5); stroke-width: 1.2; fill: none; } .graph .edge.dim { stroke: rgba(242, 227, 224, .2); stroke-dasharray: 3 4; } .graph .edge.repair { stroke: var(--hot); stroke-width: 1.5; } .graph .arrowhead { fill: rgba(242, 227, 224, .7); } .graph .chip rect { fill: var(--solid); stroke: var(--hot); } .graph .chip text { fill: #ffb596; font-size: 14px; }
+  /* ---------- the flow of a run (ui.pipeline_graph): one box per round ---------- */
+  .flow { display: flex; align-items: center; gap: 12px; } .flow .to { color: var(--hot); font-size: 24px; flex: none; }
+  .flow .round { flex: 1 1 0; min-width: 0; max-width: 340px; padding: 16px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(20, 8, 6, .55); } .flow h3 { margin: 0; font-size: 20px; font-weight: 400; } .flow p { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+  .flow .attempt { display: flex; align-items: baseline; gap: 10px; width: calc(100% + 20px); margin: 0 -10px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--round); background: none; color: var(--ink); font: 17px/1.35 var(--sans); text-align: left; white-space: normal; cursor: pointer; } .flow .attempt b { font-weight: 400; color: var(--muted); } .flow .attempt span { flex: 1; min-width: 0; } .flow .attempt i { font-style: normal; }
+  .flow .attempt.bad span, .flow .attempt.bad i { color: var(--bad); } .flow .attempt.ok i { color: var(--ok); } .flow .attempt:hover { border-color: var(--line-2); } .flow .attempt.kept { background: var(--ok-bg); } .flow .attempt.selected { border-color: var(--hot); }
+  .flow .review { flex: 0 1 170px; } .flow .review p { margin: 0; } .flow .review.ok { border-color: var(--ok); } .flow .review.bad { border-color: var(--bad); } .flow .review.pending { border-style: dashed; }
+  @media (max-width: 1080px) { .flow { flex-direction: column; align-items: stretch; gap: 4px; } .flow .round, .flow .review { flex: none; max-width: none; } .flow .to { align-self: center; transform: rotate(90deg); } }
 
   /* ---------- the end of every page ---------- */
   .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
@@ -300,19 +301,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=4a80cd30f0" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=614f5393fa" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=4a80cd30f0">Home</a>
+    <a href="../index.html?v=614f5393fa">Home</a>
 
-    <a href="../runs/24/index.html?v=4a80cd30f0#runs">Runs</a>
+    <a href="../runs/24/index.html?v=614f5393fa#runs">Runs</a>
 
-    <a href="../board/index.html?v=4a80cd30f0">Board</a>
+    <a href="../board/index.html?v=614f5393fa">Board</a>
 
-    <a href="../lab/index.html?v=4a80cd30f0">Break it</a>
+    <a href="../lab/index.html?v=614f5393fa">Break it</a>
 
-    <a href="../proof/index.html?v=4a80cd30f0" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=614f5393fa" aria-current="page">Proof</a>
 
   </nav>
   
@@ -341,12 +342,12 @@ if (U) {
       <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="no"></i><i class="no"></i></div>
       <b>10<small> of 12</small></b><h2>Also faster on an Intel computer</h2><p>One was not faster there and one failed a check. That is why we test on each computer.</p></div>
   </div>
-  <div class="check-us"><a class="cta" style="font-size:20px" href="../evidence/index.html?v=4a80cd30f0">See details</a></div>
+  <div class="check-us"><a class="cta" style="font-size:20px" href="../evidence/index.html?v=614f5393fa">See details</a></div>
 
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=4a80cd30f0">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=614f5393fa">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -355,15 +356,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="../index.html?v=4a80cd30f0">Home</a>
+    <a href="../index.html?v=614f5393fa">Home</a>
 
-    <a href="../runs/24/index.html?v=4a80cd30f0#runs">Runs</a>
+    <a href="../runs/24/index.html?v=614f5393fa#runs">Runs</a>
 
-    <a href="../board/index.html?v=4a80cd30f0">Board</a>
+    <a href="../board/index.html?v=614f5393fa">Board</a>
 
-    <a href="../lab/index.html?v=4a80cd30f0">Break it</a>
+    <a href="../lab/index.html?v=614f5393fa">Break it</a>
 
-    <a href="../proof/index.html?v=4a80cd30f0" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=614f5393fa" aria-current="page">Proof</a>
 </div></footer>
 
 <script>{

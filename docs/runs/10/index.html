@@ -166,12 +166,13 @@
   table.diff { font: 14px/1.6 var(--mono); background: rgba(12, 4, 3, .5); } table.diff td, table.diff th { border: none; padding: 1px 8px; white-space: pre-wrap; } table.diff th { color: var(--muted); padding: 8px; } table.diff td.diff_header { color: var(--faint); text-align: right; } table.diff td.diff_next { display: none; }
   .diff_add { background: rgba(127, 214, 164, .14); } .diff_chg { background: rgba(240, 192, 90, .18); } .diff_sub { background: rgba(255, 106, 85, .14); }
 
-  /* ---------- the flow of a run (SVG from ui.pipeline_graph) ---------- */
-  .graph { display: block; font-family: var(--sans); width: 100%; height: auto; } .graph .node rect { fill: rgba(20, 8, 6, .55); stroke: var(--line-2); } .graph .node .t1 { fill: var(--ink); font-size: 15px; } .graph .node .t2 { fill: var(--muted); font-size: 13px; } .graph .node .mark { font-size: 15px; font-weight: 700; }
-  .graph .attempt { cursor: pointer; } .graph .attempt:hover rect { stroke: var(--ink); } .graph .attempt.selected rect { fill: rgba(255, 106, 51, .18); stroke: var(--hot); }
-  .graph .stage.pass .mark { fill: var(--ok); } .graph .stage.fail rect { stroke: var(--red); fill: rgba(255, 106, 85, .1); } .graph .stage.fail .mark, .graph .stage.fail .t2 { fill: var(--bad); } .graph .stage.skip { opacity: .35; } .graph .stage.skip .mark { fill: var(--faint); }
-  .graph .stage.review.pending rect { stroke-dasharray: 4 3; stroke: rgba(242, 227, 224, .7); } .graph .stage.review.pass rect { stroke: var(--ok); } .graph .stage.review.fail rect { stroke: var(--bad); }
-  .graph .edge { stroke: rgba(242, 227, 224, .5); stroke-width: 1.2; fill: none; } .graph .edge.dim { stroke: rgba(242, 227, 224, .2); stroke-dasharray: 3 4; } .graph .edge.repair { stroke: var(--hot); stroke-width: 1.5; } .graph .arrowhead { fill: rgba(242, 227, 224, .7); } .graph .chip rect { fill: var(--solid); stroke: var(--hot); } .graph .chip text { fill: #ffb596; font-size: 14px; }
+  /* ---------- the flow of a run (ui.pipeline_graph): one box per round ---------- */
+  .flow { display: flex; align-items: center; gap: 12px; } .flow .to { color: var(--hot); font-size: 24px; flex: none; }
+  .flow .round { flex: 1 1 0; min-width: 0; max-width: 340px; padding: 16px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(20, 8, 6, .55); } .flow h3 { margin: 0; font-size: 20px; font-weight: 400; } .flow p { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+  .flow .attempt { display: flex; align-items: baseline; gap: 10px; width: calc(100% + 20px); margin: 0 -10px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--round); background: none; color: var(--ink); font: 17px/1.35 var(--sans); text-align: left; white-space: normal; cursor: pointer; } .flow .attempt b { font-weight: 400; color: var(--muted); } .flow .attempt span { flex: 1; min-width: 0; } .flow .attempt i { font-style: normal; }
+  .flow .attempt.bad span, .flow .attempt.bad i { color: var(--bad); } .flow .attempt.ok i { color: var(--ok); } .flow .attempt:hover { border-color: var(--line-2); } .flow .attempt.kept { background: var(--ok-bg); } .flow .attempt.selected { border-color: var(--hot); }
+  .flow .review { flex: 0 1 170px; } .flow .review p { margin: 0; } .flow .review.ok { border-color: var(--ok); } .flow .review.bad { border-color: var(--bad); } .flow .review.pending { border-style: dashed; }
+  @media (max-width: 1080px) { .flow { flex-direction: column; align-items: stretch; gap: 4px; } .flow .round, .flow .review { flex: none; max-width: none; } .flow .to { align-self: center; transform: rotate(90deg); } }
 
   /* ---------- the end of every page ---------- */
   .bottom { position: relative; max-width: 1200px; margin: 0 auto; border: solid var(--line); border-width: 1px 1px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
@@ -327,19 +328,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../../index.html?v=4a80cd30f0" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../../index.html?v=614f5393fa" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../../index.html?v=4a80cd30f0">Home</a>
+    <a href="../../index.html?v=614f5393fa">Home</a>
 
-    <a href="../../runs/24/index.html?v=4a80cd30f0#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=614f5393fa#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=4a80cd30f0">Board</a>
+    <a href="../../board/index.html?v=614f5393fa">Board</a>
 
-    <a href="../../lab/index.html?v=4a80cd30f0">Break it</a>
+    <a href="../../lab/index.html?v=614f5393fa">Break it</a>
 
-    <a href="../../proof/index.html?v=4a80cd30f0">Proof</a>
+    <a href="../../proof/index.html?v=614f5393fa">Proof</a>
 
   </nav>
   
@@ -373,14 +374,14 @@ if (U) {
 <div class="head-actions">
   <label class="field">Run
     <select id="run-pick" aria-label="Open another run">
-      <option value="../../runs/30/index.html?v=4a80cd30f0" >
-        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=4a80cd30f0" >
-        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=4a80cd30f0" >
-        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=4a80cd30f0" >
-        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=4a80cd30f0" >
-        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=4a80cd30f0" >
-        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=4a80cd30f0" >
-        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=4a80cd30f0" selected>
+      <option value="../../runs/30/index.html?v=614f5393fa" >
+        #30 · approved · 18.41×</option><option value="../../runs/26/index.html?v=614f5393fa" >
+        #26 · approved · 6.21×</option><option value="../../runs/25/index.html?v=614f5393fa" >
+        #25 · approved · 5.11×</option><option value="../../runs/24/index.html?v=614f5393fa" >
+        #24 · approved · 3.44×</option><option value="../../runs/23/index.html?v=614f5393fa" >
+        #23 · approved · 2.09×</option><option value="../../runs/22/index.html?v=614f5393fa" >
+        #22 · approved · 1.58×</option><option value="../../runs/19/index.html?v=614f5393fa" >
+        #19 · approved · 2.33×</option><option value="../../runs/10/index.html?v=614f5393fa" selected>
         #10 · awaiting review · 1.69×</option>
     </select></label>
 </div>
@@ -1430,12 +1431,11 @@ def kernel(x: np.ndarray) -&gt; np.ndarray:
 
 <section data-view="attempts" aria-label="Rounds" hidden>
   <div class="view-head"><h2>Every round, <em>good and bad</em></h2></div>
-  <p class="view-say">Round 0 is written by agnes-3.0-flash; if
-    none is accepted, the one that got furthest is sent back for repair (or to be made faster), up to 3 times.
+  <p class="view-say">If no kernel passes, the one that got furthest goes to the next round, up to 3 times.
+     Click a kernel to see why it passed or failed.</p>
+  <div class="card"><div class="flow" role="group" aria-label="What happened in each round"><div class="round"><h3>Write</h3><p>agnes-3.0-flash</p><button type="button" class="attempt bad" data-attempt="18"><b>0</b><span>Crashed</span><i>✕</i></button></div><span class="to" aria-hidden="true">→</span><div class="round"><h3>Fix</h3><p>agnes-2.5-flash</p><button type="button" class="attempt bad" data-attempt="19"><b>1</b><span>Did not compile</span><i>✕</i></button></div><span class="to" aria-hidden="true">→</span><div class="round"><h3>Fix</h3><p>agnes-2.5-flash</p><button type="button" class="attempt ok kept selected" data-attempt="20"><b>2</b><span>1.69× faster</span><i>✓</i></button></div><span class="to" aria-hidden="true">→</span><div class="round review pending"><h3>Your turn</h3><p>approve or reject</p></div></div>
     
-    Click a kernel to see its error and token use. ✓ passed · ✕ failed · – not reached.</p>
-  
-  <div class="card scroll"><svg class="graph" viewBox="0 0 1146 338" style="max-width:1146px" role="img" aria-label="Pipeline graph"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line class="edge" x1="210" y1="57.0" x2="254" y2="57.0"/><line class="edge" x1="372" y1="57.0" x2="402" y2="57.0"/><line class="edge" x1="520" y1="57.0" x2="550" y2="57.0"/><line class="edge dim" x1="668" y1="57.0" x2="698" y2="57.0"/><line class="edge dim" x1="816" y1="57.0" x2="846" y2="57.0"/><g class="node attempt" data-attempt="18" tabindex="0" role="button" aria-label="Round 0"><rect x="24" y="24" width="186" height="66" rx="12"/><text class="t1" x="40" y="52">Round 0 · write</text><text class="t2" x="40" y="72">agnes-3.0-flash</text></g><g class="node stage pass"><rect x="254" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="53.0">✓</text><text class="t1" x="284" y="53.0">Extract</text><text class="t2" x="268" y="72.0">passed</text></g><g class="node stage pass"><rect x="402" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="53.0">✓</text><text class="t1" x="432" y="53.0">Safety</text><text class="t2" x="416" y="72.0">passed</text></g><g class="node stage fail"><rect x="550" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="53.0">✕</text><text class="t1" x="580" y="53.0">Sandbox</text><text class="t2" x="564" y="72.0">runtime</text></g><g class="node stage skip"><rect x="698" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="53.0">–</text><text class="t1" x="728" y="53.0">Accuracy</text><text class="t2" x="712" y="72.0">not run</text></g><g class="node stage skip"><rect x="846" y="30.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="53.0">–</text><text class="t1" x="876" y="53.0">Benchmark</text><text class="t2" x="860" y="72.0">not run</text></g><line class="edge" x1="210" y1="169.0" x2="254" y2="169.0"/><line class="edge" x1="372" y1="169.0" x2="402" y2="169.0"/><line class="edge" x1="520" y1="169.0" x2="550" y2="169.0"/><line class="edge dim" x1="668" y1="169.0" x2="698" y2="169.0"/><line class="edge dim" x1="816" y1="169.0" x2="846" y2="169.0"/><g class="node attempt" data-attempt="19" tabindex="0" role="button" aria-label="Round 1"><rect x="24" y="136" width="186" height="66" rx="12"/><text class="t1" x="40" y="164">Round 1 · repair</text><text class="t2" x="40" y="184">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="165.0">✓</text><text class="t1" x="284" y="165.0">Extract</text><text class="t2" x="268" y="184.0">passed</text></g><g class="node stage pass"><rect x="402" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="165.0">✓</text><text class="t1" x="432" y="165.0">Safety</text><text class="t2" x="416" y="184.0">passed</text></g><g class="node stage fail"><rect x="550" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="165.0">✕</text><text class="t1" x="580" y="165.0">Sandbox</text><text class="t2" x="564" y="184.0">compile</text></g><g class="node stage skip"><rect x="698" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="165.0">–</text><text class="t1" x="728" y="165.0">Accuracy</text><text class="t2" x="712" y="184.0">not run</text></g><g class="node stage skip"><rect x="846" y="142.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="165.0">–</text><text class="t1" x="876" y="165.0">Benchmark</text><text class="t2" x="860" y="184.0">not run</text></g><line class="edge" x1="210" y1="281.0" x2="254" y2="281.0"/><line class="edge" x1="372" y1="281.0" x2="402" y2="281.0"/><line class="edge" x1="520" y1="281.0" x2="550" y2="281.0"/><line class="edge" x1="668" y1="281.0" x2="698" y2="281.0"/><line class="edge" x1="816" y1="281.0" x2="846" y2="281.0"/><g class="node attempt selected" data-attempt="20" tabindex="0" role="button" aria-label="Round 2"><rect x="24" y="248" width="186" height="66" rx="12"/><text class="t1" x="40" y="276">Round 2 · repair</text><text class="t2" x="40" y="296">agnes-2.5-flash</text></g><g class="node stage pass"><rect x="254" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="268" y="277.0">✓</text><text class="t1" x="284" y="277.0">Extract</text><text class="t2" x="268" y="296.0">passed</text></g><g class="node stage pass"><rect x="402" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="416" y="277.0">✓</text><text class="t1" x="432" y="277.0">Safety</text><text class="t2" x="416" y="296.0">passed</text></g><g class="node stage pass"><rect x="550" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="564" y="277.0">✓</text><text class="t1" x="580" y="277.0">Sandbox</text><text class="t2" x="564" y="296.0">passed</text></g><g class="node stage pass"><rect x="698" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="712" y="277.0">✓</text><text class="t1" x="728" y="277.0">Accuracy</text><text class="t2" x="712" y="296.0">54/54 cases</text></g><g class="node stage pass"><rect x="846" y="254.0" width="118" height="54" rx="10"/><text class="mark" x="860" y="277.0">✓</text><text class="t1" x="876" y="277.0">Benchmark</text><text class="t2" x="860" y="296.0">1.69× faster</text></g><line class="edge" x1="964" y1="281.0" x2="994" y2="281.0" marker-end="url(#arr)"/><g class="node stage review pending"><rect x="994" y="254.0" width="128" height="54" rx="10"/><text class="t1" x="1008" y="277.0">Human review</text><text class="t2" x="1008" y="296.0">awaiting you</text></g></svg></div>
+  </div>
 
   
   <article class="card attempt-detail" id="detail-18" hidden>
@@ -2484,7 +2484,7 @@ Rules (a violation means the kernel is rejected):
   
   <h2 class="section-title">Waiting <em>for you</em></h2>
   <div class="rows decide-rows">
-    <a class="on" href="../../runs/10/index.html?v=4a80cd30f0#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
+    <a class="on" href="../../runs/10/index.html?v=614f5393fa#review"><span class="who"><b>Softmax</b><small>Run #10 · 1 thread 0.28×</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span><span class="fast">1.69×</span><span class="cta">Decide</span></a>
   </div>
   
@@ -2494,56 +2494,56 @@ Rules (a violation means the kernel is rejected):
   
   <div class="rows runlist">
     
-    <a href="../../runs/30/index.html?v=4a80cd30f0">
+    <a href="../../runs/30/index.html?v=614f5393fa">
       <span class="who"><b>Image filter</b><small>Run #30 · filter3x3</small></span>
       <span class="trip"><i class="bad">timeout</i><i class="ok">verified</i></span>
       <span class="fast">18.41×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">3 min 4 s</span> · $0.0017 · 2026-12-28 21:18</small></span>
     </a>
     
-    <a href="../../runs/26/index.html?v=4a80cd30f0">
+    <a href="../../runs/26/index.html?v=614f5393fa">
       <span class="who"><b>GELU</b><small>Run #26 · gelu</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">6.21×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 23 s</span> · $0.0012 · 2026-12-22 09:52</small></span>
     </a>
     
-    <a href="../../runs/25/index.html?v=4a80cd30f0">
+    <a href="../../runs/25/index.html?v=614f5393fa">
       <span class="who"><b>Stencil</b><small>Run #25 · stencil5</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="ok">verified</i></span>
       <span class="fast">5.11×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 43 s</span> · $0.0012 · 2026-12-22 09:51</small></span>
     </a>
     
-    <a href="../../runs/24/index.html?v=4a80cd30f0">
+    <a href="../../runs/24/index.html?v=614f5393fa">
       <span class="who"><b>Sparse matrix multiply</b><small>Run #24 · spmm_csr</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="warn">slower</i><i class="ok">verified</i></span>
       <span class="fast">3.44×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">2 min 51 s</span> · $0.0013 · 2026-12-22 09:48</small></span>
     </a>
     
-    <a href="../../runs/23/index.html?v=4a80cd30f0">
+    <a href="../../runs/23/index.html?v=614f5393fa">
       <span class="who"><b>Softmax</b><small>Run #23 · softmax</small></span>
       <span class="trip"><i class="ok">verified</i></span>
       <span class="fast">2.09×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">40 s</span> · $0.0012 · 2026-12-22 09:47</small></span>
     </a>
     
-    <a href="../../runs/22/index.html?v=4a80cd30f0">
+    <a href="../../runs/22/index.html?v=614f5393fa">
       <span class="who"><b>RMSNorm</b><small>Run #22 · rmsnorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">1.58×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 18 s</span> · $0.0010 · 2026-12-22 05:06</small></span>
     </a>
     
-    <a href="../../runs/19/index.html?v=4a80cd30f0">
+    <a href="../../runs/19/index.html?v=614f5393fa">
       <span class="who"><b>LayerNorm</b><small>Run #19 · layernorm</small></span>
       <span class="trip"><i class="bad">accuracy</i><i class="ok">verified</i></span>
       <span class="fast">2.33×</span>
       <span class="how"><span><span class="chip ok">approved</span></span><small><span class="" title="R11 target: under 5 min">1 min 34 s</span> · $0.0011 · 2026-12-22 04:59</small></span>
     </a>
     
-    <a href="../../runs/10/index.html?v=4a80cd30f0" class="current">
+    <a href="../../runs/10/index.html?v=614f5393fa" class="current">
       <span class="who"><b>Softmax</b><small>Run #10 · softmax</small></span>
       <span class="trip"><i class="bad">runtime</i><i class="bad">compile</i><i class="ok">verified</i></span>
       <span class="fast">1.69×</span>
@@ -2594,7 +2594,7 @@ Rules (a violation means the kernel is rejected):
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=4a80cd30f0">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../../index.html?v=614f5393fa">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -2603,15 +2603,15 @@ Rules (a violation means the kernel is rejected):
 </footer>
 </div><div class="links">
 
-    <a href="../../index.html?v=4a80cd30f0">Home</a>
+    <a href="../../index.html?v=614f5393fa">Home</a>
 
-    <a href="../../runs/24/index.html?v=4a80cd30f0#runs" aria-current="page">Runs</a>
+    <a href="../../runs/24/index.html?v=614f5393fa#runs" aria-current="page">Runs</a>
 
-    <a href="../../board/index.html?v=4a80cd30f0">Board</a>
+    <a href="../../board/index.html?v=614f5393fa">Board</a>
 
-    <a href="../../lab/index.html?v=4a80cd30f0">Break it</a>
+    <a href="../../lab/index.html?v=614f5393fa">Break it</a>
 
-    <a href="../../proof/index.html?v=4a80cd30f0">Proof</a>
+    <a href="../../proof/index.html?v=614f5393fa">Proof</a>
 </div></footer>
 
 <script>{
@@ -2689,10 +2689,10 @@ document.querySelectorAll("time[data-ago]").forEach((t) => {
 </script>
 
 <script>
-// ---- one selected round, shared by the Rounds graph and the Code tab's round buttons
+// ---- one selected round, shared by the Rounds flow and the Code tab's round buttons
 function selectAttempt(id) {
   id = String(id);
-  document.querySelectorAll(".graph .attempt").forEach((g) => g.classList.toggle("selected", g.dataset.attempt === id));
+  document.querySelectorAll(".flow .attempt").forEach((g) => g.classList.toggle("selected", g.dataset.attempt === id));
   document.querySelectorAll(".attempt-detail").forEach((c) => (c.hidden = c.id !== `detail-${id}`));
   document.querySelectorAll(".roundpick button").forEach((b) => b.classList.toggle("on", b.dataset.attempt === id));
   let hasCode = false;
@@ -2704,11 +2704,7 @@ function selectAttempt(id) {
   const none = document.querySelector(".cand-none");
   if (none) none.hidden = hasCode;
 }
-document.querySelectorAll(".graph .attempt").forEach((el) => {
-  const go = () => selectAttempt(el.dataset.attempt);
-  el.addEventListener("click", go);
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-});
+document.querySelectorAll(".flow .attempt").forEach((el) => el.addEventListener("click", () => selectAttempt(el.dataset.attempt)));
 document.querySelectorAll(".roundpick button").forEach((b) => b.addEventListener("click", () => selectAttempt(b.dataset.attempt)));
 const runPick = document.getElementById("run-pick");
 if (runPick) runPick.addEventListener("change", () => (window.location = runPick.value));

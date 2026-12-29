@@ -1,5 +1,5 @@
-"""Server-side helpers for the web UI: a tiny Python syntax highlighter, the pipeline node
-graph, the accuracy heat map and a few small charts (all SVG/HTML). Everything is rendered on
+"""Server-side helpers for the web UI: a tiny Python syntax highlighter, the flow of a
+run, the accuracy heat map and a few small charts (all SVG/HTML). Everything is rendered on
 the server with no CDN or chart library, so the demo works offline and as static files.
 """
 
@@ -59,46 +59,14 @@ def highlight(code: str) -> Markup:
 
 # --- pipeline graph ------------------------------------------------------------------
 
-STAGES = [("extract", "Extract"), ("safety", "Safety"), ("sandbox", "Sandbox"),
-          ("gate", "Accuracy"), ("bench", "Benchmark")]
 FAIL_STAGE = {"safety": "safety", "compile": "sandbox", "runtime": "sandbox", "timeout": "sandbox",
               "accuracy": "gate", "sanity": "bench", "slower": "bench"}
 
-# Layout (SVG units)
-PAD, ROW_H = 24, 112
-A_W, A_H = 186, 66          # attempt node
-S_W, S_H = 118, 54          # stage node
-GAP = 30
-S_X0 = PAD + A_W + 44
-R_W = 128                   # review node
-
-
-def stage_states(attempt: dict) -> list[tuple[str, str, str]]:
-    """[(stage_key, state, caption)] with state in pass | fail | skip."""
-    ft = attempt.get("failure_type")
-    if ft == "syntax":  # no code block -> extract failed; code that does not parse -> safety
-        fail = "extract" if not attempt.get("code") else "safety"
-    else:
-        fail = FAIL_STAGE.get(ft) if ft else None
-    out, reached_fail = [], False
-    for key, _label in STAGES:
-        if reached_fail:
-            out.append((key, "skip", "not run"))
-        elif key == fail:
-            out.append((key, "fail", ft))
-            reached_fail = True
-        else:
-            out.append((key, "pass", _pass_caption(key, attempt)))
-    return out
-
-
-def _pass_caption(key: str, a: dict) -> str:
-    if key == "gate" and a.get("gate"):
-        cases = a["gate"]["cases"]
-        return f"{sum(c['passed'] for c in cases)}/{len(cases)} cases"
-    if key == "bench" and a.get("bench") and a["bench"].get("speedup"):
-        return f"{a['bench']['speedup']:.2f}× faster"
-    return "passed"
+# The run's flow: what each round was for, and the check that stopped a kernel, in plain words.
+ROUND_WORDS = {"write": "Write", "repair": "Fix", "speed": "Speed up", "edit": "Human edit"}
+STOPPED = {"syntax": "No usable code", "safety": "Unsafe", "compile": "Did not compile", "runtime": "Crashed",
+           "timeout": "Took too long", "accuracy": "Not accurate", "sanity": "Speed not trusted",
+           "slower": "Not faster"}
 
 
 def round_label(a: dict, attempts: list[dict]) -> str:
@@ -131,86 +99,35 @@ def _esc(s: str) -> str:
 
 def pipeline_graph(attempts: list[dict], run_status: str, selected_id: int | None,
                    final_id: int | None = None) -> Markup:
-    """One row per attempt: [Round n] -> Extract -> Safety -> Sandbox -> Gate -> Benchmark,
-    with an orange curve from the failed stage of the candidate a round started from to that
-    round, and a Review node after the kernel up for approval (`final_id`; without it, after
-    every verified, faster attempt)."""
+    """One box per round, left to right: each kernel is one line saying how it ended. A later round names
+    the kernel it started from. The last box is the person's decision, shown once there is a kernel to
+    decide on (`final_id`; without it, any verified and timed one)."""
     if not attempts:
         return Markup('<p class="muted">No attempts yet.</p>')
-    n = len(attempts)
-    width = S_X0 + len(STAGES) * (S_W + GAP) + R_W + PAD
-    height = PAD * 2 + n * ROW_H - (ROW_H - A_H)
-    # Scales to the canvas width (down to a readable minimum, then scrolls).
-    parts = [f'<svg class="graph" viewBox="0 0 {width} {height}" style="max-width:{width}px" '
-             f'role="img" aria-label="Pipeline graph">']
-    parts.append('<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" '
-                 'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>')
-
-    for i, a in enumerate(attempts):
-        y = PAD + i * ROW_H
-        cy = y + A_H / 2
-        states = stage_states(a)
-        verified = a.get("failure_type") is None
-
-        # connectors along the row
-        x_prev_right = PAD + A_W
-        for j, (_key, state, _cap) in enumerate(states):
-            sx = S_X0 + j * (S_W + GAP)
-            cls = "edge dim" if state == "skip" else "edge"
-            parts.append(f'<line class="{cls}" x1="{x_prev_right}" y1="{cy}" x2="{sx}" y2="{cy}"/>')
-            x_prev_right = sx + S_W
-
-        # attempt node
-        sel = " selected" if a["id"] == selected_id else ""
-        kind, name = kind_of(a), f"Round {round_label(a, attempts)}"
-        parts.append(
-            f'<g class="node attempt{sel}" data-attempt="{a["id"]}" tabindex="0" role="button" '
-            f'aria-label="{name}">'
-            f'<rect x="{PAD}" y="{y}" width="{A_W}" height="{A_H}" rx="12"/>'
-            f'<text class="t1" x="{PAD + 16}" y="{y + 28}">{name} · {kind}</text>'
-            f'<text class="t2" x="{PAD + 16}" y="{y + 48}">{_esc(a["model"])}</text></g>')
-
-        # stage nodes
-        for j, (key, state, cap) in enumerate(states):
-            sx = S_X0 + j * (S_W + GAP)
-            sy = cy - S_H / 2
-            label = dict(STAGES)[key]
-            mark = {"pass": "✓", "fail": "✕", "skip": "–"}[state]
-            parts.append(
-                f'<g class="node stage {state}"><rect x="{sx}" y="{sy}" width="{S_W}" height="{S_H}" rx="10"/>'
-                f'<text class="mark" x="{sx + 14}" y="{sy + 23}">{mark}</text>'
-                f'<text class="t1" x="{sx + 30}" y="{sy + 23}">{_esc(label)}</text>'
-                f'<text class="t2" x="{sx + 14}" y="{sy + 42}">{_esc(cap)}</text></g>')
-
-        # curve: failed stage -> first attempt of the round that repairs this one
-        target = next((j for j, o in enumerate(attempts) if o.get("base_id") == a["id"]), None)
-        if target is None and i + 1 < n and not attempts[i + 1].get("base_id") and not attempts[i + 1].get("kind"):
-            target = i + 1      # recorded before M16: each attempt repaired the one before it
-        if not verified and target is not None:
-            curve = "speed up" if kind_of(attempts[target]) == "speed" else "repair"
-            fail_j = next(j for j, (_k, s, _c) in enumerate(states) if s == "fail")
-            fx = S_X0 + fail_j * (S_W + GAP) + S_W / 2
-            fy = cy + S_H / 2
-            ny = PAD + target * ROW_H + A_H / 2
-            nx = PAD + A_W
-            parts.append(f'<path class="edge repair" marker-end="url(#arr)" '
-                         f'd="M{fx},{fy} C{fx},{ny} {nx + 120},{ny} {nx + 2},{ny}"/>')
-            lx, ly = (fx + nx) / 2 + 30, (fy + ny) / 2 + 8
-            parts.append(f'<g class="chip"><rect x="{lx - 30}" y="{ly - 13}" width="60" height="20" rx="10"/>'
-                         f'<text x="{lx}" y="{ly + 1}" text-anchor="middle">{curve}</text></g>')
-
-        # review node after the verified attempt
-        if verified and a.get("bench") and final_id in (None, a["id"]):
-            rx = S_X0 + len(STAGES) * (S_W + GAP)
-            last_right = S_X0 + (len(STAGES) - 1) * (S_W + GAP) + S_W
-            parts.append(f'<line class="edge" x1="{last_right}" y1="{cy}" x2="{rx}" y2="{cy}" marker-end="url(#arr)"/>')
-            state = {"approved": "pass", "rejected_by_reviewer": "fail"}.get(run_status, "pending")
-            cap = {"approved": "approved", "rejected_by_reviewer": "rejected"}.get(run_status, "awaiting you")
-            parts.append(f'<g class="node stage review {state}"><rect x="{rx}" y="{cy - S_H / 2}" width="{R_W}" '
-                         f'height="{S_H}" rx="10"/><text class="t1" x="{rx + 14}" y="{cy - 4}">Human review</text>'
-                         f'<text class="t2" x="{rx + 14}" y="{cy + 15}">{cap}</text></g>')
-    parts.append("</svg>")
-    return Markup("".join(parts))
+    labels = {a["id"]: round_label(a, attempts) for a in attempts}
+    boxes = []
+    for rnd in sorted({a["round"] for a in attempts}):
+        mine = [a for a in attempts if a["round"] == rnd]
+        base = labels.get(mine[0].get("base_id"))
+        source = f"starts from {base}" if base else mine[0]["model"]
+        lines = []
+        for a in mine:
+            failure, kept = a.get("failure_type"), a["id"] == final_id
+            speedup = (a.get("bench") or {}).get("speedup")
+            result = STOPPED[failure] if failure else f"{speedup:.2f}× faster" if speedup else "Accurate"
+            cls = "attempt" + (" bad" if failure else " ok") + (" kept" if kept else "")
+            cls += " selected" if a["id"] == selected_id else ""
+            lines.append(f'<button type="button" class="{cls}" data-attempt="{a["id"]}"><b>{labels[a["id"]]}</b>'
+                         f'<span>{_esc(result)}</span><i>{"✕" if failure else "✓"}</i></button>')
+        boxes.append(f'<div class="round"><h3>{ROUND_WORDS[kind_of(mine[0])]}</h3><p>{_esc(source)}</p>'
+                     f'{"".join(lines)}</div>')
+    if any(not a.get("failure_type") and a.get("bench") and final_id in (None, a["id"]) for a in attempts):
+        state, word, note = {"approved": ("ok", "Approved", "by a person"),
+                             "rejected_by_reviewer": ("bad", "Rejected", "by a person")}.get(
+            run_status, ("pending", "Your turn", "approve or reject"))
+        boxes.append(f'<div class="round review {state}"><h3>{word}</h3><p>{note}</p></div>')
+    arrow = '<span class="to" aria-hidden="true">→</span>'
+    return Markup(f'<div class="flow" role="group" aria-label="What happened in each round">{arrow.join(boxes)}</div>')
 
 
 # --- accuracy heat map ---------------------------------------------------------------

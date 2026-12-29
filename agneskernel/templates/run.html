@@ -329,12 +329,12 @@
 {# ================================================================ ROUNDS #}
 <section data-view="attempts" aria-label="Rounds" hidden>
   <div class="view-head"><h2>Every round, <em>good and bad</em></h2></div>
-  <p class="view-say">Round 0 is written by {{ run.attempts[0].model if run.attempts else "the writer model" }}; if
-    none is accepted, the one that got furthest is sent back for repair (or to be made faster), up to 3 times.
-    {% if run.attempts|length > run.rounds|length %}A, B, C are alternative kernels from the same round; the fastest accepted one is kept.{% endif %}
-    Click a kernel to see its error and token use. ✓ passed · ✕ failed · – not reached.</p>
-  {% for n in run.notes %}<div class="banner info">{{ n|scrub }}</div>{% endfor %}
-  <div class="card scroll">{{ graph }}</div>
+  <p class="view-say">If no kernel passes, the one that got furthest goes to the next round, up to 3 times.
+    {% if run.attempts|length > run.rounds|length %}The fastest one that passes is kept.{% endif %} Click a kernel to see why it passed or failed.</p>
+  <div class="card">{{ graph }}
+    {% if run.notes %}<details class="notes"><summary>Notes from this run ({{ run.notes|length }})</summary>
+      {% for n in run.notes %}<p class="say">{{ n|scrub }}</p>{% endfor %}</details>{% endif %}
+  </div>
 
   {% for a in run.attempts %}
   <article class="card attempt-detail" id="detail-{{ a.id }}" {% if a.id != selected_id %}hidden{% endif %}>
@@ -471,10 +471,10 @@
 
 {% block scripts %}
 <script>
-// ---- one selected round, shared by the Rounds graph and the Code tab's round buttons
+// ---- one selected round, shared by the Rounds flow and the Code tab's round buttons
 function selectAttempt(id) {
   id = String(id);
-  document.querySelectorAll(".graph .attempt").forEach((g) => g.classList.toggle("selected", g.dataset.attempt === id));
+  document.querySelectorAll(".flow .attempt").forEach((g) => g.classList.toggle("selected", g.dataset.attempt === id));
   document.querySelectorAll(".attempt-detail").forEach((c) => (c.hidden = c.id !== `detail-${id}`));
   document.querySelectorAll(".roundpick button").forEach((b) => b.classList.toggle("on", b.dataset.attempt === id));
   let hasCode = false;
@@ -486,11 +486,7 @@ function selectAttempt(id) {
   const none = document.querySelector(".cand-none");
   if (none) none.hidden = hasCode;
 }
-document.querySelectorAll(".graph .attempt").forEach((el) => {
-  const go = () => selectAttempt(el.dataset.attempt);
-  el.addEventListener("click", go);
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-});
+document.querySelectorAll(".flow .attempt").forEach((el) => el.addEventListener("click", () => selectAttempt(el.dataset.attempt)));
 document.querySelectorAll(".roundpick button").forEach((b) => b.addEventListener("click", () => selectAttempt(b.dataset.attempt)));
 const runPick = document.getElementById("run-pick");
 if (runPick) runPick.addEventListener("change", () => (window.location = runPick.value));

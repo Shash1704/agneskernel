@@ -248,14 +248,14 @@ def test_run_page_shows_candidates_notes_and_memory(monkeypatch):
     assert "2 round(s), 4 kernels" in html and "2 of 2 accepted" in html and "timed again" in html
     assert "accepted, not the one kept" in html and "similar past repair(s)" in html
     graph = server.run_page_context(Store(get_settings().db_path), run_id)["graph"]     # the page has other diagrams
-    assert graph.count('class="node stage review pending"') == 1 and graph.count('class="edge repair"') == 1
+    assert graph.count('class="round review pending"') == 1 and graph.count("starts from 0") == 1
     assert "2 different Numba kernels" in html
 
 
 def test_graph_survives_a_sanity_failure():
     a = {"id": 1, "round": 0, "model": "m", "failure_type": "sanity", "code": "x", "gate": None, "bench": None}
-    svg = str(pipeline_graph([a, {**a, "id": 2, "round": 1, "base_id": 1, "kind": "repair"}], "rejected", 1))
-    assert svg.count('class="edge repair"') == 1
+    flow = str(pipeline_graph([a, {**a, "id": 2, "round": 1, "base_id": 1, "kind": "repair"}], "rejected", 1))
+    assert "Speed not trusted" in flow and "starts from 0" in flow
 
 
 def test_cli_memory_lists_and_rebuilds(spec, tmp_path, monkeypatch, capsys):  # noqa: F811

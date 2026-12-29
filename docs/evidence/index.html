@@ -144,9 +144,6 @@
   select, textarea, input { font: inherit; font-size: 17px; padding: 10px 12px; color: var(--ink); background: rgba(12, 4, 3, .5); border: 1px solid var(--line-2); border-radius: var(--round); } textarea { width: 100%; resize: vertical; } select option { background: var(--solid); }
   select { appearance: none; padding-right: 34px; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 18px) 55% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 13px) 55% / 5px 5px no-repeat, rgba(12, 4, 3, .5); }
   .field { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
-  input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: none; border-radius: 0; cursor: grab;   /* a ruler */
-    background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 2.5%) 0 100% / 100% 14px no-repeat, linear-gradient(var(--line-2), var(--line-2)) 0 100% / 100% 1px no-repeat; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 44px; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 106, 51, .16), 0 0 26px 4px rgba(255, 106, 51, .6); } input[type=range]::-moz-range-thumb { width: 3px; height: 44px; border: none; border-radius: 0; background: var(--orange); }
   pre { background: rgba(12, 4, 3, .5); border: 1px solid var(--line); border-radius: var(--round); padding: 16px 18px; margin: 10px 0; overflow-x: auto; font: 14px/1.6 var(--mono); white-space: pre-wrap; } pre.err { max-height: 260px; overflow-y: auto; }
   details > summary { cursor: pointer; color: var(--muted); font-size: 17px; margin: 8px 0 4px; } details > summary:hover { color: var(--ink); }
 
@@ -314,19 +311,19 @@ if (U) {
 }
 }</script>
 <header class="topbar" id="bar"><div class="barin">
-  <a class="brand" href="../index.html?v=614f5393fa" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="../index.html?v=0ce3f3b417" aria-label="AgnesKernel home">AgnesKernel</a>
   <nav class="mainnav" aria-label="Main">
     
 
-    <a href="../index.html?v=614f5393fa">Home</a>
+    <a href="../index.html?v=0ce3f3b417">Home</a>
 
-    <a href="../runs/24/index.html?v=614f5393fa#runs">Runs</a>
+    <a href="../runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
 
-    <a href="../board/index.html?v=614f5393fa">Board</a>
+    <a href="../board/index.html?v=0ce3f3b417">Board</a>
 
-    <a href="../lab/index.html?v=614f5393fa">Break it</a>
+    <a href="../lab/index.html?v=0ce3f3b417">Break it</a>
 
-    <a href="../proof/index.html?v=614f5393fa" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=0ce3f3b417" aria-current="page">Proof</a>
 
   </nav>
   
@@ -345,8 +342,8 @@ if (U) {
 <div class="seg" id="cr" role="group" aria-label="Cores"><button data-v="all" aria-pressed="true">All 10 cores</button><button data-v="one" aria-pressed="false">One core</button></div>
 <button class="go" id="again">Race again</button></div>
 <div id="lanes"></div><p class="fine pad" id="rn" aria-live="polite"></p>
-<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=614f5393fa#sizes">see from what size each kernel wins</a>.</p>
-<div class="more"><a class="cta" href="../board/index.html?v=614f5393fa">Every result</a></div></section>
+<p class="fine pad" style="padding-top:0">These arrays are large. On small ones the original is faster: <a href="../board/index.html?v=0ce3f3b417#sizes">see from what size each kernel wins</a>.</p>
+<div class="more"><a class="cta" href="../board/index.html?v=0ce3f3b417">Every result</a></div></section>
 
 
 
@@ -368,7 +365,7 @@ if (U) {
 <div class="row" data-title="Good, but not the fastest" data-text="Accurate and 2.67× faster. Only the fastest kernel of a round moves on." data-label="2C"><button class="pickk" aria-label="Kernel 2C: Good, but not the fastest"><span><u style="text-decoration:none">Kernel </u>2C</span></button><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on" style="--l:var(--ink)"></div><div class="c on end" style="--l:var(--ink)"><s class="near">–</s></div><div class="c" style="--l:var(--ink)"></div><div class="c" style="--l:var(--ink)"></div><div class="why">Good, but not the fastest</div></div>
 </div>
 <div class="tell" id="tell" aria-live="polite"><b>Kernel 1A: Passed once by luck</b><p>It passed the first set of hidden inputs, then failed a fresh one: less accurate than the reference: worst error 3.88 ULP vs the reference&#39;s 1.88 ULP (allowed: 2 x max(reference, 1) = 3.76 ULP).</p></div>
-<div class="more"><a class="cta" href="../runs/24/index.html?v=614f5393fa">Open run 24</a></div></section>
+<div class="more"><a class="cta" href="../runs/24/index.html?v=0ce3f3b417">Open run 24</a></div></section>
 
 
 
@@ -402,7 +399,7 @@ if (U) {
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=614f5393fa">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="../index.html?v=0ce3f3b417">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -411,15 +408,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="../index.html?v=614f5393fa">Home</a>
+    <a href="../index.html?v=0ce3f3b417">Home</a>
 
-    <a href="../runs/24/index.html?v=614f5393fa#runs">Runs</a>
+    <a href="../runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
 
-    <a href="../board/index.html?v=614f5393fa">Board</a>
+    <a href="../board/index.html?v=0ce3f3b417">Board</a>
 
-    <a href="../lab/index.html?v=614f5393fa">Break it</a>
+    <a href="../lab/index.html?v=0ce3f3b417">Break it</a>
 
-    <a href="../proof/index.html?v=614f5393fa" aria-current="page">Proof</a>
+    <a href="../proof/index.html?v=0ce3f3b417" aria-current="page">Proof</a>
 </div></footer>
 
 <script>{

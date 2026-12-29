@@ -144,9 +144,6 @@
   select, textarea, input { font: inherit; font-size: 17px; padding: 10px 12px; color: var(--ink); background: rgba(12, 4, 3, .5); border: 1px solid var(--line-2); border-radius: var(--round); } textarea { width: 100%; resize: vertical; } select option { background: var(--solid); }
   select { appearance: none; padding-right: 34px; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 18px) 55% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 13px) 55% / 5px 5px no-repeat, rgba(12, 4, 3, .5); }
   .field { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
-  input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: none; border-radius: 0; cursor: grab;   /* a ruler */
-    background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 2.5%) 0 100% / 100% 14px no-repeat, linear-gradient(var(--line-2), var(--line-2)) 0 100% / 100% 1px no-repeat; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 44px; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 106, 51, .16), 0 0 26px 4px rgba(255, 106, 51, .6); } input[type=range]::-moz-range-thumb { width: 3px; height: 44px; border: none; border-radius: 0; background: var(--orange); }
   pre { background: rgba(12, 4, 3, .5); border: 1px solid var(--line); border-radius: var(--round); padding: 16px 18px; margin: 10px 0; overflow-x: auto; font: 14px/1.6 var(--mono); white-space: pre-wrap; } pre.err { max-height: 260px; overflow-y: auto; }
   details > summary { cursor: pointer; color: var(--muted); font-size: 17px; margin: 8px 0 4px; } details > summary:hover { color: var(--ink); }
 
@@ -224,16 +221,13 @@
   .lane i { height: 32px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 24px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
   .paste { margin: 24px 0 0; position: relative; } .paste[hidden] { display: none; } .paste pre { margin: 0; padding-right: 112px; overflow-wrap: anywhere; } .paste button { position: absolute; top: 10px; right: 10px; background: #1a0805; } @media (max-width: 600px) { .paste pre { padding-right: 18px; } .paste button { position: static; margin-top: 10px; } } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
-  .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 26px 32px 28px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 28px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
-  .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
-  .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
   .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
   @media (max-width: 1080px) { :root { --bar: 72px; } .barin { padding: 12px 20px; } }
   @media (max-width: 860px) {
     .hero .say1 { font-size: 19px; } .hero .under { font-size: 16px; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
-    .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .money > div { padding: 22px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 80px 20px; }
+    .show { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .end { padding: 80px 20px; }
   }
 </style>
 
@@ -323,9 +317,9 @@ if (U) {
 }
 }</script>
 <header class="topbar clear" id="bar"><div class="barin">
-  <a class="brand" href="index.html?v=614f5393fa" aria-label="AgnesKernel home">AgnesKernel</a>
+  <a class="brand" href="index.html?v=0ce3f3b417" aria-label="AgnesKernel home">AgnesKernel</a>
   
-  <a class="big-btn go try" href="lab/index.html?v=614f5393fa">Try Kernel</a>
+  <a class="big-btn go try" href="lab/index.html?v=0ce3f3b417">Try Kernel</a>
   
 </div></header>
 
@@ -381,25 +375,17 @@ if (U) {
       <div class="foot"><button class="big-btn" id="useit" type="button">Use it</button><span class="tick">Accurate</span><span class="tick">Approved</span></div>
       <div class="paste" id="paste" hidden><pre id="snip" tabindex="0" aria-label="Python code to paste"></pre><button id="copy" type="button" aria-live="polite">Copy</button></div>
     </div></div>
-  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=614f5393fa">All numbers</a></p>
-</section>
-
-<section class="sec" data-light=".68">
-  <div class="head corner" data-in><div><span class="tag">Savings</span><h2 class="show-h2">What could <em>you save?</em></h2></div></div>
-  <div class="money"><div>
-    <label>Yearly computing bill <output id="bo"></output><input id="bill" type="range" min="10000" max="1000000" step="10000" value="200000"></label>
-    <label>Spent on this maths <output id="so"></output><input id="share" type="range" min="5" max="60" step="5" value="20"></label></div>
-  <div><p class="fine">Saved every year, if it runs 4.48× faster, our typical result. This is an estimate.</p><div class="cash" id="sv" aria-live="polite"></div></div></div>
+  <p class="fine pad">Large arrays, <span id="bits"></span>, using all 10 cores. Measured on Apple M5, 10 cores, macOS-26.4. On small arrays the original can be faster. <a href="evidence/index.html?v=0ce3f3b417">All numbers</a></p>
 </section>
 
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
   <h2 class="show-h1" data-in>See it catch<br><em>bad code.</em></h2>
-  <a class="cta" href="lab/index.html?v=614f5393fa" data-in style="--i:2">Break it</a></section>
+  <a class="cta" href="lab/index.html?v=0ce3f3b417" data-in style="--i:2">Break it</a></section>
 </main>
 
 
-<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=614f5393fa">AgnesKernel</a>
+<footer class="bottom" data-light=".7"><div><a class="brand" href="index.html?v=0ce3f3b417">AgnesKernel</a>
 
 <footer class="site-footnote">
   AgnesKernel accepts a kernel only when it is verified within tolerance on the hidden test
@@ -408,15 +394,15 @@ if (U) {
 </footer>
 </div><div class="links">
 
-    <a href="index.html?v=614f5393fa" aria-current="page">Home</a>
+    <a href="index.html?v=0ce3f3b417" aria-current="page">Home</a>
 
-    <a href="runs/24/index.html?v=614f5393fa#runs">Runs</a>
+    <a href="runs/24/index.html?v=0ce3f3b417#runs">Runs</a>
 
-    <a href="board/index.html?v=614f5393fa">Board</a>
+    <a href="board/index.html?v=0ce3f3b417">Board</a>
 
-    <a href="lab/index.html?v=614f5393fa">Break it</a>
+    <a href="lab/index.html?v=0ce3f3b417">Break it</a>
 
-    <a href="proof/index.html?v=614f5393fa">Proof</a>
+    <a href="proof/index.html?v=0ce3f3b417">Proof</a>
 </div></footer>
 
 <script>{
@@ -526,14 +512,6 @@ $("copy").onclick = async () => {
 };
 pick(0);
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); running.x = 0; pick(0); } }, {threshold: .5}).observe($("lanes"));   // race again when it comes into view
-// ---- savings: the same formula as savings.py, saving = bill × share × (1 − 1/speedup)
-const TYPICAL = 4.4775895572220135, usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
-function save() {
-  const bill = +$("bill").value, share = +$("share").value;
-  $("bo").value = usd(bill); $("so").value = share + "%";
-  roll("sv", Math.round(bill * share / 100 * (1 - 1 / TYPICAL) / 100) * 100, usd);
-}
-$("bill").oninput = $("share").oninput = save; save();
 
 // ---- the web: points in a ball that turns once in 48 seconds, each tied to its neighbours. A lit path walks from point to point.
 const web = $("web"), pen = web.getContext("2d");

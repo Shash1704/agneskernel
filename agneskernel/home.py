@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import ast
 import json
-import math
 import re
 from pathlib import Path
 
@@ -247,7 +246,6 @@ def proof_facts(kernels: list[dict]) -> list[dict]:
 def home_context(store: Store) -> dict:
     kernels = approved_kernels()
     cells = [d for k in kernels for d in k["dtypes"].values()]
-    typical = math.exp(sum(math.log(d["speedup"]) for d in cells) / len(cells)) if cells else None   # geometric mean
     return {
         "nav": "home", "kernels": kernels, "race": race_data(kernels),
         "count_word": in_words(len(kernels)), "best": max((d["speedup"] for d in cells), default=None),
@@ -255,6 +253,6 @@ def home_context(store: Store) -> dict:
         "repeats": min((d["repeats"] for d in cells), default=None),
         "dates": sorted({d["date"] for d in cells}),
         "cert": certificate_demo(kernels), "journey": kernel_journey(store, kernels),
-        "red": redteam_summary(), "typical": typical, "facts": proof_facts(kernels),
+        "red": redteam_summary(), "facts": proof_facts(kernels),
         "in_words": in_words, "sizes": bool(sizes.approved_only(sizes.load())),
     }

@@ -131,14 +131,6 @@ def test_front_page_has_one_button_to_the_working_part_instead_of_a_menu(client)
         assert f'href="{url}"' in footer, url
 
 
-def test_home_savings_use_the_same_formula_as_savings_py(client):
-    from agneskernel.savings import yearly_savings
-    from agneskernel.store import Store as S
-    typical = home.home_context(S(":memory:"))["typical"]
-    assert f"it runs {typical:.2f}× faster" in client.get("/").text
-    assert yearly_savings(200_000, 0.2, typical).money_saved == pytest.approx(200_000 * 0.2 * (1 - 1 / typical))
-
-
 def test_proof_counts_come_from_saved_results(client, tmp_path, monkeypatch, approved):
     planted = len(list((REPO / "agneskernel" / "redteam" / "bugs").glob("*.py")))      # the page may not go stale
     assert f"{planted}<small> of {planted}</small>" in client.get("/proof").text

@@ -187,7 +187,7 @@ Start the web UI, then open http://127.0.0.1:8000:
 
 The menu: **Home**, **Runs**, **Board**, **Break it**, **Red team**, **Fleet** and **Proof**, with **New run** beside it.
 
-- **`/`** (**Home**): each approved kernel with its speed, how to use it, and a savings estimate. **Start** opens
+- **`/`** (**Home**): each approved kernel with its speed and how to use it. **Start** opens
   the form that starts a run.
 - **`/proof`** (**Proof**): three facts counted from saved results, with the evidence behind **See details**.
 - **`/evidence`** (**See details** on Proof): the race against NumPy/SciPy (all cores or one), one run's kernels and

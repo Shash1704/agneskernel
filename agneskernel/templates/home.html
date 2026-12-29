@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# Front page: what you get, how it works, how much faster, what it could save. Every number comes from home.py
+{# Front page: what you get, how it works, how much faster. Every number comes from home.py
    (signed certificates). The evidence behind it is on /proof and /evidence. #}
 {% from "_macros.html" import plaque, alarm, mark %}
 {% set film = true %}
@@ -25,16 +25,13 @@
   .lane i { height: 32px; min-width: 4px; flex: none; background: repeating-linear-gradient(90deg, rgba(242, 227, 224, .75) 0 1px, transparent 1px 5px); } .lane.us i { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 5px); } .go i { animation: grow var(--t) linear both; } .go i + span { animation: fade .5s var(--t) both; } @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   .panel .foot { display: flex; gap: 28px; align-items: center; margin-top: 24px; flex-wrap: wrap; font-size: 18px; } .tick::before { content: ""; display: inline-block; width: 7px; height: 13px; border: solid var(--ok); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); margin-right: 12px; }
   .paste { margin: 24px 0 0; position: relative; } .paste[hidden] { display: none; } .paste pre { margin: 0; padding-right: 112px; overflow-wrap: anywhere; } .paste button { position: absolute; top: 10px; right: 10px; background: #1a0805; } @media (max-width: 600px) { .paste pre { padding-right: 18px; } .paste button { position: static; margin-top: 10px; } } .show + .fine { border-top: 1px solid var(--line); max-width: none; }
-  .money { display: grid; grid-template-columns: 1fr 1fr; } .money > div { padding: 26px 32px 28px; } .money > div + div { border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 28px; background: radial-gradient(100% 120% at 100% 100%, rgba(224, 70, 29, .55), transparent 75%); }
-  .money label { display: block; font-size: 18px; color: var(--muted); } .money label + label { margin-top: 28px; } .money output { float: right; color: var(--ink); font-size: 23px; line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } .money input { margin-top: 10px; }
-  .cash { font-size: clamp(50px, 5.6vw, 80px); letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; margin-left: -4px; }
   .end { position: relative; text-align: center; padding: 104px 20px 112px; overflow: hidden; } .end .art { position: absolute; left: 50%; top: 50%; width: 1100px; height: 640px; margin: -320px 0 0 -550px; } .end > :not(.art) { position: relative; } .end .cta { margin-top: 28px; font-size: 21px; }
   @media (max-width: 1080px) { :root { --bar: 72px; } .barin { padding: 12px 20px; } }
   @media (max-width: 860px) {
     .hero .say1 { font-size: 19px; } .hero .under { font-size: 16px; }
     .case { grid-template-columns: minmax(0, 1fr); margin: 0 20px 16px; } .case .txt { padding: 20px; } .case .pic { order: -1; } .case .pic .art { max-width: 340px; }
-    .show, .money { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .money > div { padding: 22px 20px; } .money > div + div { border-left: none; border-top: 1px solid var(--line); } .end { padding: 80px 20px; }
+    .show { grid-template-columns: minmax(0, 1fr); } .pick { display: grid; grid-template-columns: 1fr 1fr; } .pick button { font-size: 18px; padding: 13px 20px; } .pick button small { display: none; } .panel { padding: 26px 20px; border-left: none; border-top: 1px solid var(--line); } .panel .num { font-size: 72px; } .panel .num small { font-size: 22px; margin-left: 12px; } .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .end { padding: 80px 20px; }
   }
 </style>
 {% endblock %}
@@ -83,14 +80,6 @@
   <p class="fine pad">Large arrays, <span id="bits"></span>{% if cores %}, using all {{ cores }} cores{% endif %}. Measured on {{ machines|join("; ") }}.
     {%- if sizes %} On small arrays the original can be faster.{% endif %} <a href="{{ evidence_url }}">All numbers</a></p>
 </section>
-
-<section class="sec" data-light=".68">
-  <div class="head corner" data-in><div><span class="tag">Savings</span><h2 class="show-h2">What could <em>you save?</em></h2></div></div>
-  <div class="money"><div>
-    <label>Yearly computing bill <output id="bo"></output><input id="bill" type="range" min="10000" max="1000000" step="10000" value="200000"></label>
-    <label>Spent on this maths <output id="so"></output><input id="share" type="range" min="5" max="60" step="5" value="20"></label></div>
-  <div><p class="fine">Saved every year, if it runs {{ "%0.2f"|format(typical) }}× faster, our typical result. This is an estimate.</p><div class="cash" id="sv" aria-live="polite"></div></div></div>
-</section>
 {% endif %}
 
 <section class="sec end" data-light=".78"><svg class="art" viewBox="-550 -320 1100 640" aria-hidden="true"><path class="axis" d="M-550 0H550M0-320V320M0 0L-430-250M-424-240l-6-10 12 0M0 0L300-290M297-279l3-11-11 4M0 0L470 210M460 211l10-1-5-9M0 0L-330 260M-327 249l-3 11 11-4M0 0L380-150M369-150l11 0-6 9"/></svg>
@@ -133,14 +122,6 @@ $("copy").onclick = async () => {
 };
 pick(0);
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); running.x = 0; pick(0); } }, {threshold: .5}).observe($("lanes"));   // race again when it comes into view
-// ---- savings: the same formula as savings.py, saving = bill × share × (1 − 1/speedup)
-const TYPICAL = {{ typical|tojson }}, usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
-function save() {
-  const bill = +$("bill").value, share = +$("share").value;
-  $("bo").value = usd(bill); $("so").value = share + "%";
-  roll("sv", Math.round(bill * share / 100 * (1 - 1 / TYPICAL) / 100) * 100, usd);
-}
-$("bill").oninput = $("share").oninput = save; save();
 {% endif %}
 // ---- the web: points in a ball that turns once in 48 seconds, each tied to its neighbours. A lit path walks from point to point.
 const web = $("web"), pen = web.getContext("2d");

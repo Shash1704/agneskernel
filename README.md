@@ -502,7 +502,7 @@ sandbox.
 "Too small" is measured, not guessed. `python -m agneskernel.cli sizes` (about 2 minutes, no API calls) times every approved
 kernel on 8 sizes and shows the result on the board. On an Apple M5 (macOS) with 10 threads, 64-bit GELU is clearly faster
 from 64 × 256 values, but 32-bit RMSNorm only at 512 × 4096, the largest size we time. On the smallest arrays every kernel
-is 10 to 25 times slower than the original, because waking 10 threads costs more than the work.
+is 4 to 24 times slower than the original, because waking 10 threads costs more than the work.
 
 ## Verification fleet (M15)
 

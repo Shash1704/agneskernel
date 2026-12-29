@@ -20,7 +20,7 @@ Anyone who runs the same numerical step many times: model inference on a process
 Often, for common operations. We help when you are on a processor, or your operation has no fast library version.
 
 **When should I not use one of your kernels?**
-On small arrays. Waking ten threads costs more than the work, so NumPy wins, by 10 to 25 times on the tiniest ones. We
+On small arrays. Waking ten threads costs more than the work, so NumPy wins, by 4 to 24 times on the tiniest ones. We
 measured where that turns: 64-bit GELU wins from 64 × 256 values, 32-bit RMSNorm only at the largest size we time. The board
 has the full table, and our loader uses NumPy below that size by itself.
 
